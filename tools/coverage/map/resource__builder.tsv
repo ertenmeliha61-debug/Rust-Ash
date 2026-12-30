@@ -1,0 +1,2 @@
+test/resource/builder_test.exs	40	test resource builder build action change	covered	suite::resource_dsl::actions::pipelines_are_expanded_in_place	`ChangeDef::new` can not fail, and its result is a step of an action
+test/resource/builder_test.exs	45	test resource builder build action validation	covered	suite::resource_dsl::actions::pipelines_are_expanded_in_place	`ValidationDef::new` can not fail, and its result is a step of an action

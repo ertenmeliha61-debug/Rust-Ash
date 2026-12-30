@@ -1,0 +1,6 @@
+test/resource/attributes_test.exs	32	test representation attributes are persisted on the resource properly	covered	suite::resource_dsl::attributes::are_kept_in_order_with_their_defaults
+test/resource/attributes_test.exs	67	test representation uuid_v7 attributes are persisted on the resource properly	covered	suite::definitions::entities::attributes_of_time_ordered_ids
+test/resource/attributes_test.exs	102	test validation raises if the attribute name is not an atom	covered	ash-macros/lib::tests::values_of_the_wrong_kind	an error of the macro, with its own text
+test/resource/attributes_test.exs	116	test validation raises if you pass an invalid value for `primary_key?`	covered	ash-macros/lib::tests::values_of_the_wrong_kind	an error of the macro, with its own text
+test/resource/attributes_test.exs	130	test validation raises if you pass an invalid value for `public?`	covered	ash-macros/lib::tests::values_of_the_wrong_kind	an error of the macro, with its own text
+test/resource/attributes_test.exs	144	test validation raises if you pass a reserved name for `name`	covered	suite::verifiers::fields::reserved_names

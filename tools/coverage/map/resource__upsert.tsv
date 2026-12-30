@@ -1,0 +1,16 @@
+test/resource/upsert_test.exs	148	test atomics atomics can be added to a changeset	covered	suite::upserts::atomics_apply_to_existing_records
+test/resource/upsert_test.exs	175	test upsert and load children Product.upsert_variants	covered	suite::upserts::children_are_matched_by_an_identity
+test/resource/upsert_test.exs	191	test upsert and load children upsert with upsert_fields	covered	suite::upserts::only_the_chosen_fields_are_replaced
+test/resource/upsert_test.exs	200	test upsert and load children upsert with :replace_all	covered	suite::upserts::only_the_chosen_fields_are_replaced
+test/resource/upsert_test.exs	215	test upsert and load children upsert with replace list	covered	suite::upserts::only_the_chosen_fields_are_replaced
+test/resource/upsert_test.exs	230	test upsert and load children upsert with :replace	covered	suite::upserts::only_the_chosen_fields_are_replaced
+test/resource/upsert_test.exs	245	test upsert and load children upsert with :replace_all_except	covered	suite::upserts::only_the_chosen_fields_are_replaced
+test/resource/upsert_test.exs	262	test upsert with upsert_condition referencing actor with correct actor	covered	suite::upserts::conditions_can_refer_to_the_actor
+test/resource/upsert_test.exs	267	test upsert with upsert_condition referencing actor with wrong actor	covered	suite::upserts::conditions_can_refer_to_the_actor
+test/resource/upsert_test.exs	275	test upsert with upsert_condition referencing actor with no actor	covered	suite::upserts::conditions_can_refer_to_the_actor
+test/resource/upsert_test.exs	354	test upsert with false condition upsert with expr(false) condition fails on conflict	covered	suite::upserts::conditions_can_refer_to_the_actor
+test/resource/upsert_test.exs	371	test expand_upsert_fields wildcard vs explicit conflict key handling expand_upsert_fields/3 excludes upsert_keys for :replace_all and :replace_all_except only	covered	suite::changeset_options::upsert_fields::wildcards_leave_out_the_keys
+test/resource/upsert_test.exs	391	test expand_upsert_fields wildcard vs explicit conflict key handling :replace_all and :replace_all_except preserve ci_string primary key while explicit fields overwrite it	covered	suite::changeset_options::upsert_fields::the_key_is_kept_unless_it_is_given suite::upserts::wildcards_leave_the_key_alone
+test/resource/upsert_test.exs	435	test expand_upsert_fields wildcard vs explicit conflict key handling deferred upsert_identity in Ash.create! re-expands wildcard upsert_fields from for_create	covered	suite::upserts::wildcards_leave_the_key_alone
+test/resource/upsert_test.exs	474	test expand_upsert_fields wildcard vs explicit conflict key handling bulk_create :replace_all preserves ci_string conflict key while explicit upsert_fields overwrites it	covered	suite::upserts::wildcards_leave_the_key_alone
+test/resource/upsert_test.exs	506	test expand_upsert_fields wildcard vs explicit conflict key handling :replace_all works on a key-only resource when stripping upsert_keys leaves no fields	covered	suite::upserts::resources_can_consist_of_their_key

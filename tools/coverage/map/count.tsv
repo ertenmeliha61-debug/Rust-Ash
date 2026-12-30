@@ -1,0 +1,3 @@
+test/count_test.exs	57	test counts all entries without authorization	covered	suite::pages::authorized_counts::of_actors
+test/count_test.exs	72	test counts only visible entries with authorization	covered	suite::pages::authorized_counts::of_actors
+test/count_test.exs	93	test trying to count a non-countable action is invalid	covered	suite::pages::authorized_counts::of_actors

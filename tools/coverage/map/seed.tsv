@@ -1,0 +1,12 @@
+test/seed_test.exs	291	test seed!/1 it creates a single record with resource and input	covered	suite::seed_generator::seeds::from_input_and_from_records
+test/seed_test.exs	298	test seed!/1 it creates a single record with a struct	covered	suite::seed_generator::seeds::from_input_and_from_records
+test/seed_test.exs	305	test seed!/1 defaults are set when using a struct	covered	suite::seed_generator::seeds::defaults_and_markers
+test/seed_test.exs	310	test seed!/1 it creates related entities	covered	suite::seed_generator::seeds::related_records_are_created
+test/seed_test.exs	337	test seed!/1 it reuses entities that have been loaded (doesnt try to create a copy)	covered	suite::seed_generator::seeds::related_records_are_created suite::seed_generator::seeds::loaded_records_are_reused
+test/seed_test.exs	385	test seed!/1 context multitenancy works	covered	suite::seed_generator::seeds::context_multitenancy_applies_to_related_records
+test/seed_test.exs	398	test seed!/1 context multitenancy creates related resources	covered	suite::seed_generator::seeds::context_multitenancy_applies_to_related_records
+test/seed_test.exs	416	test seed!/1 attribute multitenancy works	covered	suite::seed_generator::seeds::attribute_multitenancy
+test/seed_test.exs	430	test seed!/1 attribute multitenancy works on update	covered	suite::seed_generator::seeds::attribute_multitenancy
+test/seed_test.exs	452	test upsert!/2 it creates a single record with resource and input	covered	suite::seed_generator::seeds::upserts
+test/seed_test.exs	461	test upsert!/2 it creates a single record with a struct	covered	suite::seed_generator::seeds::upserts
+test/seed_test.exs	470	test upsert!/2 it updates when record is already present	covered	suite::seed_generator::seeds::upserts

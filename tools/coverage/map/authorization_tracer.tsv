@@ -1,0 +1,11 @@
+test/authorization_tracer_test.exs	201	test authorization spans are children of the action and identify the phase	covered	suite::tracer::authorization::the_phases_are_inside_of_the_action
+test/authorization_tracer_test.exs	229	test related authorization excludes surrounding calculation expansion	covered	suite::tracer::authorization::filters_are_expanded_outside_of_related_authorization
+test/authorization_tracer_test.exs	258	test related paths are grouped without tracing each policy solve	covered	suite::tracer::authorization::related_paths_are_one_span
+test/authorization_tracer_test.exs	277	test deferred runtime checks are traced and preserve record filtering	covered	suite::tracer::authorization::checks_on_records_are_a_phase
+test/authorization_tracer_test.exs	291	test the global tracer is respected and deduplicated	covered	config::a_configured_tracer_gets_every_span_once
+test/authorization_tracer_test.exs	309	test standalone permission checks inherit a tracer from the subject	covered	suite::tracer::authorization::questions_are_traced
+test/authorization_tracer_test.exs	318	test telemetry works without a tracer and forbidden results are unchanged	covered	suite::tracer::authorization::questions_are_traced
+test/authorization_tracer_test.exs	329	test tracer type filtering does not disable telemetry	covered	suite::tracer::authorization::questions_are_traced
+test/authorization_tracer_test.exs	337	test a tracer can select related authorization independently of other operations	covered	suite::tracer::authorization::checks_on_records_are_a_phase
+test/authorization_tracer_test.exs	359	test raised checks close both spans and allow subsequent tracing	covered	suite::tracer::authorization::panicking_checks_end_the_span
+test/authorization_tracer_test.exs	376	test actions with authorization disabled do not emit authorization spans	covered	suite::tracer::authorization::nothing_is_traced_without_authorization

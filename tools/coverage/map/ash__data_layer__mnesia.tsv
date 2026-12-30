@@ -1,0 +1,24 @@
+test/ash/data_layer/mnesia_test.exs	228	test create/2 it creates a user	covered	suite::mnesia::create
+test/ash/data_layer/mnesia_test.exs	244	test create/2 it rejects a create whose primary key already exists	covered	suite::mnesia::create
+test/ash/data_layer/mnesia_test.exs	262	test create/2 it allows duplicate rows for a resource without a primary key	covered	suite::mnesia_data_layer::records_without_a_primary_key
+test/ash/data_layer/mnesia_test.exs	276	test upsert upsert with empty upsert_fields does not update update_timestamp	covered	suite::mnesia::update_defaults_of_upserts
+test/ash/data_layer/mnesia_test.exs	292	test upsert upsert does not update update_timestamp when touch_update_defaults? is false	covered	suite::mnesia::update_defaults_of_upserts
+test/ash/data_layer/mnesia_test.exs	308	test upsert upsert preserves explicitly set update_default fields when touch_update_defaults? is false	covered	suite::mnesia::update_defaults_of_upserts
+test/ash/data_layer/mnesia_test.exs	329	test upsert an upsert on the primary key doesn't update or return a record in another tenant	covered	suite::mnesia::an_upsert_stays_in_its_tenant
+test/ash/data_layer/mnesia_test.exs	353	test changeset filters an update or destroy whose filter the record doesn't match is stale	covered	suite::mnesia::a_record_that_does_not_match_the_filter_is_stale
+test/ash/data_layer/mnesia_test.exs	383	test aggregates count and exists return their values	covered	suite::mnesia::aggregates
+test/ash/data_layer/mnesia_test.exs	395	test bulk_create/3 can? bulk_create	covered	suite::mnesia_data_layer::creating_updating_and_destroying
+test/ash/data_layer/mnesia_test.exs	399	test bulk_create/3 bulk_create/3 without returning records	covered	suite::mnesia::bulk_create	With `return_errors` unset, `errors` depends on `bulk_actions_default_to_errors?`, which upstream sets in its tests.
+test/ash/data_layer/mnesia_test.exs	417	test bulk_create/3 bulk_create/3 WITH returning records	covered	suite::mnesia::bulk_create
+test/ash/data_layer/mnesia_test.exs	449	test bulk_create/3 bulk_create with upsert updates update_timestamp	covered	suite::mnesia::update_defaults_of_upserts
+test/ash/data_layer/mnesia_test.exs	471	test bulk_create/3 bulk_create with empty upsert does not update update_timestamp	covered	suite::mnesia::update_defaults_of_upserts
+test/ash/data_layer/mnesia_test.exs	490	test bulk_create/3 bulk_create with upsert does not update update_timestamp when touch_update_defaults? is false	covered	suite::mnesia::update_defaults_of_upserts
+test/ash/data_layer/mnesia_test.exs	513	test bulk_create/3 bulk_create with upsert preserves explicitly set update_default fields when touch_update_defaults? is false	covered	suite::mnesia::update_defaults_of_upserts
+test/ash/data_layer/mnesia_test.exs	535	test bulk_create/3 bulk_create/3 with UPSERT without returning records	covered	suite::mnesia::bulk_create
+test/ash/data_layer/mnesia_test.exs	584	test a generic action on a resource with no data layer rolls back what it wrote when it fails	covered	suite::mnesia::a_generic_action_rolls_back_what_it_wrote
+test/ash/data_layer/mnesia_test.exs	590	test a generic action on a resource with no data layer rolls back the enclosing transaction when it fails inside one	covered	suite::mnesia::a_generic_action_rolls_back_what_it_wrote
+test/ash/data_layer/mnesia_test.exs	604	test transactions under contention simultaneous creates that check an identity all succeed	covered	suite::mnesia::simultaneous_creates_that_check_an_identity
+test/ash/data_layer/mnesia_test.exs	611	test transactions under contention a create waiting on a lock runs its hooks once	covered	suite::mnesia::hooks_run_once_when_an_action_waits
+test/ash/data_layer/mnesia_test.exs	618	test transactions under contention an action waits for a lock on a resource it declares in touches_resources	covered	suite::mnesia::locks_on_other_resources
+test/ash/data_layer/mnesia_test.exs	635	test transactions under contention actions that lock each other's tables in opposite orders all complete, running once	covered	suite::mnesia::hooks_run_once_when_an_action_waits
+test/ash/data_layer/mnesia_test.exs	653	test transactions under contention an action that meets a lock on a resource it does not declare fails without running again	covered	suite::mnesia::locks_on_other_resources

@@ -1,0 +1,6 @@
+test/ash/info/manifest/applicable_operator_test.exs	11	test %ApplicableOperator{} carries a name atom and an rhs descriptor	covered	suite::manifest::operators::types_of_the_right_side
+test/ash/info/manifest/applicable_operator_test.exs	17	test %ApplicableOperator{} rhs can be :any	covered	suite::manifest::json::capabilities
+test/ash/info/manifest/applicable_operator_test.exs	21	test %ApplicableOperator{} rhs can be a concrete module (builtin)	covered	suite::manifest::operators::types_of_the_right_side suite::manifest::json::capabilities
+test/ash/info/manifest/applicable_operator_test.exs	26	test %ApplicableOperator{} rhs can be a concrete module (custom)	covered	suite::manifest::json::capabilities
+test/ash/info/manifest/applicable_operator_test.exs	31	test %ApplicableOperator{} rhs can nest as {:array, rhs}	covered	suite::manifest::operators::types_of_the_right_side suite::manifest::json::capabilities
+test/ash/info/manifest/applicable_operator_test.exs	38	test %ApplicableFunction{} shares the same shape as ApplicableOperator	covered	suite::manifest::operators::types_of_the_right_side

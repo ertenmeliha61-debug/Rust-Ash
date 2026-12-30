@@ -1,0 +1,68 @@
+test/type/auto_type_test.exs	280	test simple attribute refs string	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	284	test simple attribute refs integer	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	288	test simple attribute refs float	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	292	test simple attribute refs boolean	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	296	test simple attribute refs uuid	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	300	test simple attribute refs decimal	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	304	test simple attribute refs ci_string	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	308	test simple attribute refs utc_datetime_usec	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	315	test complex type refs enum	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	319	test complex type refs embedded resource	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	323	test complex type refs union NewType	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	327	test complex type refs NewType (subtype_of :string)	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	333	test array type refs array of embedded resources	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	337	test array type refs array of enums	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	341	test array type refs array of strings	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	348	test expression type resolution string concatenation	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	352	test expression type resolution boolean comparison	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	356	test expression type resolution conditional if/else	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	360	test expression type resolution integer arithmetic	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	364	test expression type resolution type() wrapper	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	368	test expression type resolution map literal resolves to Ash.Type.Map with field constraints	covered	suite::auto_types::constraints_of_the_expression_are_kept suite::auto_types::types_and_values
+test/type/auto_type_test.exs	378	test expression type resolution map literal produces deterministic (alphabetic) field order	covered	suite::types_resolver::maps suite::auto_types::constraints_of_the_expression_are_kept
+test/type/auto_type_test.exs	388	test expression type resolution Ash.Type struct literal resolves to the type directly	none	difference	structs with fields in them are not expressions; that a record in an expression has the type of its resource is tested by types_resolver::values_of_resources
+test/type/auto_type_test.exs	395	test aggregate type resolution exists -> boolean	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	399	test aggregate type resolution count -> integer	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	403	test aggregate type resolution first -> field type	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	407	test aggregate type resolution max -> field type	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	411	test aggregate type resolution min -> field type	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	415	test aggregate type resolution sum -> field type	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	419	test aggregate type resolution list -> array of field type	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	425	test determine_type for aggregate expressions Ash.Query.Aggregate struct with type set	covered	suite::types_resolver::resolved_aggregates
+test/type/auto_type_test.exs	438	test determine_type for aggregate expressions Ash.Query.Aggregate struct with nil type falls back to kind	covered	suite::types_resolver::resolved_aggregates
+test/type/auto_type_test.exs	451	test determine_type for aggregate expressions Ash.Query.Aggregate struct for exists with nil type	covered	suite::types_resolver::resolved_aggregates
+test/type/auto_type_test.exs	464	test determine_type for aggregate expressions Ash.Query.Call for count aggregate	covered	suite::types_resolver::unresolved_aggregates
+test/type/auto_type_test.exs	469	test determine_type for aggregate expressions Ash.Query.Call for exists aggregate	covered	suite::types_resolver::unresolved_aggregates
+test/type/auto_type_test.exs	474	test determine_type for aggregate expressions Ash.Query.Call for avg aggregate	covered	suite::types_resolver::unresolved_aggregates
+test/type/auto_type_test.exs	481	test cross-resource refs string attribute via relationship	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	485	test cross-resource refs enum attribute via relationship	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	489	test cross-resource refs ref through belongs_to	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	495	test dependency chain auto calc referencing another auto calc resolves	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	503	test runtime - simple types string	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	508	test runtime - simple types integer	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	513	test runtime - simple types float	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	518	test runtime - simple types boolean	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	523	test runtime - simple types uuid	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	528	test runtime - simple types decimal	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	536	test runtime - simple types ci_string	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	546	test runtime - complex types enum	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	553	test runtime - complex types embedded resource	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	564	test runtime - complex types union NewType	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	579	test runtime - complex types NewType (subtype_of :string)	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	594	test runtime - array types array of enums	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	607	test runtime - array types array of strings	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	622	test runtime - expressions string concatenation	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	627	test runtime - expressions boolean comparison	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	632	test runtime - expressions conditional if/else - nil branch	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	637	test runtime - expressions conditional if/else - else branch	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	642	test runtime - expressions integer arithmetic	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	647	test runtime - expressions map literal returns correct value	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	655	test runtime - cross-resource string attribute via relationship	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	661	test runtime - cross-resource enum attribute via relationship	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	675	test runtime - cross-resource ref through belongs_to	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	683	test runtime - dependency chain auto calc referencing another auto calc	covered	suite::auto_types::types_and_values
+test/type/auto_type_test.exs	718	test is_nil with data layer that does not support filter_expr auto type resolves to boolean	covered	suite::auto_types::types_do_not_depend_on_the_data_layer
+test/type/auto_type_test.exs	747	test errors auto type with non-expression calculation raises	covered	suite::resource_dsl::info::auto_types_of_calculations
+test/type/auto_type_test.exs	790	test TypeResolver GenServer ensure_started is idempotent	none	elixir	about the process that waits for modules that are compiled at the same time; types are resolved on first use, by the thread that needs them
+test/type/auto_type_test.exs	796	test TypeResolver GenServer resolves immediately when type is already known	none	elixir	about the process that waits for modules that are compiled at the same time; there is no such state to register types in
+test/type/auto_type_test.exs	803	test TypeResolver GenServer deadlock detection finds cycles	covered	suite::auto_types::cycles::between_resources_are_reported

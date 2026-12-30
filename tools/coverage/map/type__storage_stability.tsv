@@ -1,0 +1,39 @@
+test/type/storage_stability_test.exs	183	test types are stable unless they say otherwise	covered	suite::types_composite::stability::new_types_are_as_stable_as_their_subtype_unless_they_say_otherwise
+test/type/storage_stability_test.exs	191	test new types can override the storage stability of their subtype	covered	suite::types_composite::stability::new_types_are_as_stable_as_their_subtype_unless_they_say_otherwise
+test/type/storage_stability_test.exs	196	test containers are as stable as their least stable value	covered	suite::types_composite::stability::containers_are_as_stable_as_their_least_stable_value suite::storage_stability::unstable_fields_can_not_be_sorted_on
+test/type/storage_stability_test.exs	217	test finds unstable storage even when the expression cannot be hydrated	covered	suite::storage_stability::fields_that_only_use_stable_storage
+test/type/storage_stability_test.exs	224	test remembers which fields only use stable storage	covered	suite::storage_stability::fields_that_only_use_stable_storage
+test/type/storage_stability_test.exs	241	test checks calculations that share their name with a calculation that only uses stable storage	covered	suite::storage_stability::calculations::names_do_not_matter
+test/type/storage_stability_test.exs	270	test query calculations with the name of a resource calculation are checked by their own expression	covered	suite::storage_stability::calculations::names_do_not_matter
+test/type/storage_stability_test.exs	280	test query calculations with the name of a resource calculation cannot be sorted on if their own expression uses unstable storage	covered	suite::storage_stability::calculations::names_do_not_matter
+test/type/storage_stability_test.exs	297	test attributes with unstable storage cannot be sorted	covered	suite::storage_stability::unstable_fields_can_not_be_sorted_on
+test/type/storage_stability_test.exs	325	test filters allow attributes with unstable storage in is_nil checks	covered	suite::storage_stability::filters::can_check_for_nil
+test/type/storage_stability_test.exs	331	test filters reject other references to attributes with unstable storage	covered	suite::storage_stability::filters::can_not_do_anything_else suite::storage_stability::filters::can_check_for_nil
+test/type/storage_stability_test.exs	350	test filters reject references through calculations	covered	suite::storage_stability::filters::can_not_do_anything_else
+test/type/storage_stability_test.exs	359	test filters allow stable fields of containers with unstable storage	covered	suite::storage_stability::filters::stable_values_in_unstable_containers suite::storage_stability::unstable_fields_can_not_be_sorted_on
+test/type/storage_stability_test.exs	379	test filters reject references to unstable values in containers	covered	suite::storage_stability::filters::can_not_do_anything_else suite::storage_stability::filters::can_check_for_nil
+test/type/storage_stability_test.exs	396	test filters reject references in parent	covered	suite::storage_stability::filters::can_not_do_anything_else
+test/type/storage_stability_test.exs	405	test filters reject references in unrelated exists inside of calculations	covered	suite::storage_stability::filters::can_not_do_anything_else
+test/type/storage_stability_test.exs	414	test filters reject references in unrelated exists	covered	suite::storage_stability::filters::can_not_do_anything_else
+test/type/storage_stability_test.exs	430	test calculations evaluate references to attributes with runtime storage on loaded values	covered	suite::storage_stability::calculations::run_on_loaded_values
+test/type/storage_stability_test.exs	434	test calculations evaluate references into containers with runtime storage on loaded values	covered	suite::storage_stability::calculations::run_on_loaded_values
+test/type/storage_stability_test.exs	447	test calculations Ash.calculate never sends values with unstable storage to the data layer	covered	suite::storage_stability::calculations::values_are_never_sent_to_the_data_layer
+test/type/storage_stability_test.exs	456	test calculations reject expressions that cannot be calculated in Elixir	covered	suite::storage_stability::calculations::that_need_the_data_layer_fail
+test/type/storage_stability_test.exs	465	test calculations reject references to attributes with opaque storage	covered	suite::storage_stability::calculations::that_need_the_data_layer_fail
+test/type/storage_stability_test.exs	474	test calculations allow attributes with opaque storage in is_nil checks	covered	suite::storage_stability::calculations::run_on_loaded_values
+test/type/storage_stability_test.exs	491	test aggregates count, return and check the existence of values with unstable storage	covered	suite::storage_stability::aggregates::values_can_be_counted_and_returned
+test/type/storage_stability_test.exs	498	test aggregates cannot compare values with unstable storage	covered	suite::storage_stability::aggregates::values_can_not_be_compared
+test/type/storage_stability_test.exs	507	test aggregates cannot use expression calculations on values with unstable storage	covered	suite::storage_stability::aggregates::values_can_not_be_compared
+test/type/storage_stability_test.exs	514	test aggregates results with unstable storage are treated like attributes with unstable storage	covered	suite::storage_stability::aggregates::results_are_as_unstable_as_the_field suite::storage_stability::aggregates::values_can_be_counted_and_returned suite::storage_stability::the_manifest_offers_only_nil_checks
+test/type/storage_stability_test.exs	540	test aggregates report the least stable storage they support	covered	suite::storage_stability::aggregates::the_least_stable_storage_that_is_supported
+test/type/storage_stability_test.exs	561	test writes evaluate expressions for attributes with unstable storage on the loaded record	covered	suite::storage_stability::writes::expressions_are_evaluated_on_the_loaded_record
+test/type/storage_stability_test.exs	574	test writes evaluate expressions that reference attributes with unstable storage on the loaded record	covered	suite::storage_stability::writes::expressions_are_evaluated_on_the_loaded_record
+test/type/storage_stability_test.exs	582	test writes reject actions that must be atomic and reference attributes with unstable storage	covered	suite::storage_stability::writes::actions_that_must_be_atomic_fail
+test/type/storage_stability_test.exs	593	test writes cannot run atomic changes that reference attributes with unstable storage atomically	covered	suite::storage_stability::writes::bulk_updates_stream_instead
+test/type/storage_stability_test.exs	606	test writes run validations that reference attributes with unstable storage on the loaded record	covered	suite::storage_stability::writes::bulk_updates_stream_instead
+test/type/storage_stability_test.exs	620	test identities cannot use attributes with unstable storage	covered	suite::storage_stability::definitions::that_need_stable_storage_are_reported
+test/type/storage_stability_test.exs	644	test primary keys cannot have unstable storage	covered	suite::storage_stability::definitions::that_need_stable_storage_are_reported
+test/type/storage_stability_test.exs	665	test upserts cannot compute values from incoming values with unstable storage	covered	suite::storage_stability::writes::upserts_can_not_use_the_incoming_value
+test/type/storage_stability_test.exs	677	test relationships cannot join on attributes with unstable storage	covered	suite::storage_stability::definitions::that_need_stable_storage_are_reported
+test/type/storage_stability_test.exs	704	test multitenancy cannot use attributes with unstable storage	covered	suite::storage_stability::definitions::that_need_stable_storage_are_reported
+test/type/storage_stability_test.exs	729	test the manifest offers only is_nil for attributes with unstable storage	covered	suite::storage_stability::the_manifest_offers_only_nil_checks

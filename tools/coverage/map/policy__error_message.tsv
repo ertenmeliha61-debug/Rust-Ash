@@ -1,0 +1,6 @@
+test/policy/error_message_test.exs	111	test static error_message string surfaces on a policy whose checks fail to authorize	covered	suite::policy::conditions::error_messages::of_the_responsible_policy
+test/policy/error_message_test.exs	118	test static error_message string surfaces on a policy whose forbid_if fires	covered	suite::policy::conditions::error_messages::of_the_responsible_policy
+test/policy/error_message_test.exs	127	test dynamic error_message function returning a string receives subject + context and the returned string is surfaced	covered	suite::policy::conditions::error_messages::of_the_responsible_policy
+test/policy/error_message_test.exs	138	test dynamic error_message function returning an exception replaces the default Forbidden.Policy exception entirely	covered	suite::policy::conditions::error_messages::of_the_responsible_policy
+test/policy/error_message_test.exs	151	test multi-policy responsibility first responsible policy's message wins when neither has an explicit-forbid fact computed	covered	suite::policy::conditions::error_messages::of_the_responsible_policy
+test/policy/error_message_test.exs	165	test without error_message falls back to the default forbidden text	covered	suite::policy::conditions::error_messages::of_the_responsible_policy

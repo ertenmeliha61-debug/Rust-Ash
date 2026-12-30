@@ -1,0 +1,42 @@
+[package]
+name = "ash"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description.workspace = true
+
+[dependencies]
+ash-macros.workspace = true
+ash-sat.workspace = true
+reactor.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+bigdecimal.workspace = true
+indexmap.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+rand.workspace = true
+base64.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+aes-gcm.workspace = true
+ccm.workspace = true
+chacha20poly1305.workspace = true
+unicode-segmentation.workspace = true
+parking_lot.workspace = true
+stacker.workspace = true
+http = { workspace = true, optional = true }
+
+[features]
+# The actor, tenant and context of HTTP requests, for web frameworks: `ash::http`.
+http = ["dep:http"]
+
+
+# Uses every macro under strict lints. A library, because some of them are only for public items.
+[[example]]
+name = "lints"
+path = "tests/lints/lib.rs"
+crate-type = ["lib"]

@@ -1,0 +1,4 @@
+test/resource/preparations/lifecycle_hooks_test.exs	74	test before_action/1 it is called before the action is run	covered	suite::changes::hooks::of_reads
+test/resource/preparations/lifecycle_hooks_test.exs	82	test before_action/1 multiple before actions have the same phase	covered	suite::changes::hooks::of_reads
+test/resource/preparations/lifecycle_hooks_test.exs	93	test after_action/1 it is called after the action is run	covered	suite::changes::hooks::of_reads
+test/resource/preparations/lifecycle_hooks_test.exs	101	test after_action/1 multiple after actions have the same phase	covered	suite::changes::hooks::of_reads

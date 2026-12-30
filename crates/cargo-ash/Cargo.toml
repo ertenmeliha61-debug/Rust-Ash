@@ -1,0 +1,23 @@
+[package]
+name = "cargo-ash"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Code generators and project tasks for the Rust port of Ash (the counterpart of the mix tasks)"
+
+[[bin]]
+name = "cargo-ash"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+proc-macro2.workspace = true
+quote.workspace = true
+rand.workspace = true
+serde_json.workspace = true
+syn.workspace = true
+toml_edit.workspace = true
+
+[dev-dependencies]
+ash = { path = "../ash" }

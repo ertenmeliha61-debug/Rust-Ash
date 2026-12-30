@@ -1,0 +1,6 @@
+# `Value` holds shared trait objects, whose identity is what gets hashed and compared.
+# Callbacks have long signatures, and naming each of them would not help.
+type-complexity-threshold = 600
+enum-variant-size-threshold = 400
+disallowed-names = []
+ignore-interior-mutability = ["ash::Value", "ash::value::Value", "ash::policy::CheckRef", "ash::policy::check::CheckRef"]

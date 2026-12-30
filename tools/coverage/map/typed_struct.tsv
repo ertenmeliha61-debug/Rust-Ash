@@ -1,0 +1,28 @@
+test/typed_struct_test.exs	160	test a struct whose fields come from more than one typed_struct call builds one struct with the fields from every call	covered	suite::types_composite::typed_structs::fields_can_be_shared
+test/typed_struct_test.exs	174	test a struct whose fields come from more than one typed_struct call checks required fields no matter which call added them	covered	suite::types_composite::typed_structs::fields_can_be_shared
+test/typed_struct_test.exs	195	test a struct whose fields come from more than one typed_struct call still lets you override new	covered	suite::types_composite::typed_structs::input_can_be_prepared
+test/typed_struct_test.exs	221	test typed struct DSL struct DSL creates a proper struct type	covered	suite::types_composite::typed_structs::creates_instances
+test/typed_struct_test.exs	239	test typed struct DSL struct DSL validates email format	covered	suite::types_composite::typed_structs::validates_input
+test/typed_struct_test.exs	249	test typed struct DSL struct DSL validates age constraints	covered	suite::types_composite::typed_structs::validates_input
+test/typed_struct_test.exs	259	test typed struct DSL struct DSL enforces allow_nil? false	covered	suite::types_composite::typed_structs::validates_input
+test/typed_struct_test.exs	267	test typed struct DSL struct DSL applies defaults	covered	suite::types_composite::typed_structs::creates_instances
+test/typed_struct_test.exs	280	test typed struct DSL new! returns struct when all required fields are present	covered	suite::types_composite::typed_structs::creates_instances
+test/typed_struct_test.exs	295	test typed struct DSL new! raises when required fields with no default are missing	covered	suite::types_composite::typed_structs::validates_input
+test/typed_struct_test.exs	305	test typed struct DSL new! raises on errors	covered	suite::types_composite::typed_structs::validates_input
+test/typed_struct_test.exs	316	test typed struct DSL Thing struct uses default value	covered	suite::types_composite::typed_structs::defaults_can_be_collections suite::types_composite::typed_structs::as_attributes::defaults_are_applied
+test/typed_struct_test.exs	321	test typed struct DSL struct DSL handles empty list defaults	covered	suite::types_composite::typed_structs::defaults_can_be_collections suite::types_composite::typed_structs::as_attributes::defaults_are_applied
+test/typed_struct_test.exs	327	test typed struct DSL struct DSL handles empty map defaults	covered	suite::types_composite::typed_structs::defaults_can_be_collections suite::types_composite::typed_structs::as_attributes::defaults_are_applied
+test/typed_struct_test.exs	333	test typed struct DSL struct DSL handles non-empty collection defaults	covered	suite::types_composite::typed_structs::defaults_can_be_collections suite::types_composite::typed_structs::as_attributes::defaults_are_applied
+test/typed_struct_test.exs	340	test typed struct DSL struct DSL handles mixed scalar and collection defaults	covered	suite::types_composite::typed_structs::defaults_can_be_collections suite::types_composite::typed_structs::as_attributes::defaults_are_applied
+test/typed_struct_test.exs	350	test typed struct DSL struct DSL allows overriding collection defaults	covered	suite::types_composite::typed_structs::defaults_can_be_collections suite::types_composite::typed_structs::as_attributes::defaults_are_applied
+test/typed_struct_test.exs	368	test typed struct DSL struct DSL handles nested collection defaults	covered	suite::types_composite::typed_structs::defaults_can_contain_collections
+test/typed_struct_test.exs	376	test typed struct DSL struct DSL allows overriding nested collection defaults	covered	suite::types_composite::typed_structs::defaults_can_contain_collections
+test/typed_struct_test.exs	390	test typed struct DSL struct DSL handles array of TypedStructs with default value	covered	suite::types_composite::typed_structs::typed_structs_can_be_nested
+test/typed_struct_test.exs	408	test typed struct as resource attribute it handles valid maps	covered	suite::types_composite::typed_structs::as_attributes::maps_become_structs
+test/typed_struct_test.exs	421	test typed struct as resource attribute it handles missing maps	covered	suite::types_composite::typed_structs::as_attributes::maps_become_structs
+test/typed_struct_test.exs	429	test typed struct as resource attribute it handles nil maps	covered	suite::types_composite::typed_structs::as_attributes::maps_become_structs
+test/typed_struct_test.exs	439	test typed struct as resource attribute it handles TypedStruct with collection defaults as resource attribute	covered	suite::types_composite::typed_structs::as_attributes::defaults_are_applied
+test/typed_struct_test.exs	474	test typed struct introspection field names can be introspected in order	covered	suite::types_composite::typed_structs::introspection
+test/typed_struct_test.exs	478	test typed struct introspection all fields structs can be introspected	covered	suite::types_composite::typed_structs::introspection
+test/typed_struct_test.exs	490	test typed struct introspection field struct can be introspected by name	covered	suite::types_composite::typed_structs::introspection
+test/typed_struct_test.exs	495	test typed struct introspection extensions can be introspected	none	not-ported	typed structs have no extensions, only resources and domains do

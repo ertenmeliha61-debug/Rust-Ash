@@ -1,0 +1,2 @@
+test/resource/changes/optimistic_lock_test.exs	42	test optimistic_lock prevents concurrent writes on non atomic actions	covered	suite::changes::attributes::stale_records
+test/resource/changes/optimistic_lock_test.exs	52	test optimistic_lock prevents concurrent writes on atomic actions	covered	suite::changes::attributes::stale_records

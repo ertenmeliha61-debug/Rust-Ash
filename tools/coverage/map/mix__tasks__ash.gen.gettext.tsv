@@ -1,0 +1,6 @@
+test/mix/tasks/ash.gen.gettext_test.exs	29	test default (ash domain) copies ash.pot as before	covered	suite::tasks::messages_are_copied_for_translation
+test/mix/tasks/ash.gen.gettext_test.exs	42	test --domain errors creates new errors.pot when file does not exist	covered	suite::tasks::messages_are_copied_for_translation
+test/mix/tasks/ash.gen.gettext_test.exs	55	test --domain errors merges into existing errors.pot preserving existing entries	covered	lib::tasks::gettext::tests::merges_into_an_existing_file
+test/mix/tasks/ash.gen.gettext_test.exs	81	test --domain errors is idempotent — re-running replaces marker block	covered	suite::tasks::messages_are_copied_for_translation lib::tasks::gettext::tests::merges_into_an_existing_file
+test/mix/tasks/ash.gen.gettext_test.exs	91	test --domain errors preserves other library blocks after ash block	covered	lib::tasks::gettext::tests::keeps_the_blocks_of_other_libraries
+test/mix/tasks/ash.gen.gettext_test.exs	125	test domain validation rejects invalid domain names	covered	suite::tasks::messages_are_copied_for_translation

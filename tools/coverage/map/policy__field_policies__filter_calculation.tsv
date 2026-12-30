@@ -1,0 +1,6 @@
+test/policy/field_policies/filter_calculation_test.exs	114	test an actor who can see the field can filter on the attribute	covered	suite::field_policy::input::kinds_of_fields::filters
+test/policy/field_policies/filter_calculation_test.exs	121	test an actor who can see the field can filter on the calculation	covered	suite::field_policy::input::kinds_of_fields::filters
+test/policy/field_policies/filter_calculation_test.exs	128	test an actor who can see the field can filter on the aggregate	covered	suite::field_policy::input::kinds_of_fields::filters
+test/policy/field_policies/filter_calculation_test.exs	137	test an actor who cannot see the field filtering on the attribute sees nil	covered	suite::field_policy::input::kinds_of_fields::filters
+test/policy/field_policies/filter_calculation_test.exs	149	test an actor who cannot see the field filtering on the calculation sees nil	covered	suite::field_policy::input::kinds_of_fields::filters
+test/policy/field_policies/filter_calculation_test.exs	161	test an actor who cannot see the field filtering on the aggregate sees nil	covered	suite::field_policy::input::kinds_of_fields::filters

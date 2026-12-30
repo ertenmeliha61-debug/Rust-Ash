@@ -1,0 +1,13 @@
+test/resource/validation/all_test.exs	87	test All validation passes when all inner validations pass	covered	suite::validations::compositions::combine_results
+test/resource/validation/all_test.exs	101	test All validation fails when one inner validation fails	covered	suite::validations::compositions::combine_results
+test/resource/validation/all_test.exs	117	test All validation fails when all inner validations fail	covered	suite::validations::compositions::combine_results
+test/resource/validation/all_test.exs	132	test All validation works with builtin validations	covered	suite::validations::compositions::combine_results
+test/resource/validation/all_test.exs	146	test All validation fails with builtin validations when one does not match	covered	suite::validations::compositions::combine_results
+test/resource/validation/all_test.exs	161	test All validation returns error on init if validation does not export `describe/1`	covered	suite::validations::compositions::need_descriptions
+test/resource/validation/all_test.exs	167	test All validation describe returns appropriate message	covered	suite::validations::compositions::combine_results
+test/resource/validation/all_test.exs	184	test All validation works atomically with update actions when all validations pass	covered	suite::validations::compositions::work_in_updates
+test/resource/validation/all_test.exs	202	test All validation fails atomically with update actions when one validation fails	covered	suite::validations::compositions::work_in_updates
+test/resource/validation/all_test.exs	218	test All validation fails atomically with update actions when the other validation fails	covered	suite::validations::compositions::work_in_updates
+test/resource/validation/all_test.exs	234	test All validation composes with any, passing when the all branch passes	covered	suite::validations::compositions::work_in_updates
+test/resource/validation/all_test.exs	252	test All validation composes with any, passing when the other branch passes	covered	suite::validations::compositions::work_in_updates
+test/resource/validation/all_test.exs	270	test All validation composes with any, failing when the all branch only partially passes	covered	suite::validations::compositions::work_in_updates

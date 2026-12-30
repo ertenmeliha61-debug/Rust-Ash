@@ -1,0 +1,31 @@
+test/type/encrypted_test.exs	113	test is registered as :encrypted	covered	suite::types_scalar::crypto::encrypted::storage
+test/type/encrypted_test.exs	118	test has unstable storage	covered	suite::types_scalar::crypto::encrypted::storage suite::types_scalar::crypto::encrypted::new_types_can_give_the_keys
+test/type/encrypted_test.exs	129	test requires the keys constraint	covered	suite::types_scalar::crypto::encrypted::keys_are_required
+test/type/encrypted_test.exs	133	test casts only binaries by default	covered	suite::types_scalar::crypto::encrypted::round_trip
+test/type/encrypted_test.exs	139	test encrypts on dump and decrypts on load	covered	suite::types_scalar::crypto::encrypted::round_trip
+test/type/encrypted_test.exs	150	test handles nil	covered	suite::types_scalar::crypto::encrypted::round_trip
+test/type/encrypted_test.exs	157	test decrypts values encrypted with an older key	covered	suite::types_scalar::crypto::encrypted::keys_can_be_rotated
+test/type/encrypted_test.exs	168	test fails to load tampered or unknown values	covered	suite::types_scalar::crypto::encrypted::changed_values_are_rejected
+test/type/encrypted_test.exs	176	test stores Base64 encoded ciphertext in embedded values	covered	suite::types_scalar::crypto::encrypted::round_trip
+test/type/encrypted_test.exs	183	test supports arrays	covered	suite::types_scalar::crypto::encrypted::round_trip
+test/type/encrypted_test.exs	191	test encrypts the JSON of the embedded value of the inner type	covered	suite::types_scalar::crypto::encrypted::inner_types
+test/type/encrypted_test.exs	213	test encrypts the native value of inner types that store binaries	covered	suite::types_scalar::crypto::encrypted::inner_types
+test/type/encrypted_test.exs	221	test applies the constraints of the inner type	covered	suite::types_scalar::crypto::encrypted::inner_types
+test/type/encrypted_test.exs	233	test returns Ash.Encrypted structs with decrypt?: false	covered	suite::types_scalar::crypto::encrypted::decryption_on_demand
+test/type/encrypted_test.exs	253	test encrypts Ash.Encrypted structs again unless the first key encrypted them	covered	suite::types_scalar::crypto::encrypted::decryption_on_demand
+test/type/encrypted_test.exs	267	test refuses Ash.Encrypted structs of attributes that encrypt differently	covered	suite::types_scalar::crypto::encrypted::decryption_on_demand
+test/type/encrypted_test.exs	276	test passes changes on to the inner type	covered	suite::types_scalar::crypto::encrypted::changes_are_passed_on_to_the_inner_type
+test/type/encrypted_test.exs	290	test decrypts Ash.Encrypted structs with the inner type	covered	suite::types_scalar::crypto::encrypted::new_types_can_give_the_keys
+test/type/encrypted_test.exs	301	test new types can set the keys and the inner type	covered	suite::types_scalar::crypto::encrypted::new_types_can_give_the_keys
+test/type/encrypted_test.exs	310	test read_compatibility reads values that Ecto.Encrypted cannot decrypt	covered	suite::types_scalar::crypto::encrypted::other_formats_can_be_read
+test/type/encrypted_test.exs	317	test read_compatibility passes the options	covered	suite::types_scalar::crypto::encrypted::other_formats_can_be_read
+test/type/encrypted_test.exs	327	test read_compatibility writes values in the format of Ecto.Encrypted	covered	suite::types_scalar::crypto::encrypted::other_formats_can_be_read
+test/type/encrypted_test.exs	335	test read_compatibility reads values with decrypt?: false	covered	suite::types_scalar::crypto::encrypted::other_formats_can_be_read
+test/type/encrypted_test.exs	349	test read_compatibility writes values with decrypt?: false in the format of Ecto.Encrypted	covered	suite::types_scalar::crypto::encrypted::other_formats_can_be_read
+test/type/encrypted_test.exs	363	test read_compatibility without it, fails to read values in other formats	covered	suite::types_scalar::crypto::encrypted::other_formats_can_be_read
+test/type/encrypted_test.exs	368	test warns about attributes that are not safe	covered	suite::types_scalar::resources::unsafe_attributes::encrypted_attributes_that_leak_values_are_reported
+test/type/encrypted_test.exs	397	test runs expression calculations on the decrypted values	covered	suite::types_scalar::resources::encrypted::calculations_run_on_decrypted_values
+test/type/encrypted_test.exs	408	test rejects functions on values that are not decrypted	covered	suite::types_scalar::resources::encrypted::values_that_are_not_decrypted_can_not_be_used
+test/type/encrypted_test.exs	414	test cannot compare values that are not decrypted	covered	lib::comparable::tests::encrypted_values_can_not_be_compared
+test/type/encrypted_test.exs	426	test validations fail instead of comparing values that are not decrypted	covered	suite::types_scalar::resources::encrypted::values_that_are_not_decrypted_can_not_be_used
+test/type/encrypted_test.exs	435	test encrypts and decrypts attributes of a resource	covered	suite::types_scalar::resources::encrypted::values_are_decrypted_when_read

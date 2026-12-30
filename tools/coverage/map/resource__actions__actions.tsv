@@ -1,0 +1,5 @@
+test/resource/actions/actions_test.exs	13	test default actions default actions are added	covered	suite::definitions::entities::plain_actions
+test/resource/actions/actions_test.exs	30	test default accept all params	covered	suite::definitions::accepted_attributes::have_a_default
+test/resource/actions/actions_test.exs	57	test default accept some params	covered	suite::definitions::accepted_attributes::have_a_default
+test/resource/actions/actions_test.exs	84	test default accept no params	covered	suite::definitions::accepted_attributes::have_a_default
+test/resource/actions/actions_test.exs	113	test validations raises if you have multiple primary actions for a type	covered	suite::resource_dsl::actions::one_action_per_type_is_primary

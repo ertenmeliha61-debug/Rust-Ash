@@ -1,0 +1,65 @@
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	431	test :atomic strategy after_transaction hooks work with :atomic strategy	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	459	test :atomic strategy empty result set doesn't cause errors with after_transaction hooks	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	473	test :atomic strategy after_transaction hooks run on failure with :atomic strategy	covered	suite::bulk_destroy::validations_of_records
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	495	test :atomic strategy after_transaction hook error is captured in result	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	526	test :atomic strategy multiple after_transaction hooks execute in order	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	554	test :atomic strategy after_transaction hooks work with return_notifications?: true	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	582	test :atomic strategy after_transaction hooks work with notify?: true	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	614	test :atomic strategy atomic_batches strategy return_notifications?: true returns notifications	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	645	test :atomic strategy after_transaction hook partial failure sets status to :partial_success with :atomic strategy	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	689	test :atomic strategy hooks execute with :atomic strategy even without return_records?	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	722	test :atomic strategy load option with :atomic strategy and after_transaction hooks	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	758	test :atomic strategy atomic destroy with multiple records	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	789	test :atomic strategy atomic destroy with hook returning error	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	821	test :atomic strategy hooks return records when requested	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	842	test :atomic strategy hook receives correct changeset and result	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	858	test :atomic strategy return_errors?: true returns errors in result	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	879	test :atomic strategy after_transaction called when after_action fails with rollback_on_error?	covered	suite::bulk_destroy::hooks_replace_results
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	913	test :atomic strategy hook error on success is captured in result	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	936	test :atomic strategy load reflects modifications from after_transaction hook	covered	suite::bulk_destroy::hooks_replace_results
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	975	test :atomic_batches strategy after_transaction hooks work with list of records and atomic_batches strategy	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1004	test :atomic_batches strategy after_transaction hooks run on partial failure with :atomic_batches strategy	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1047	test :atomic_batches strategy after_transaction hook error is captured with :atomic_batches strategy	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1078	test :atomic_batches strategy after_transaction hooks work with notify?: true and :atomic_batches strategy	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1108	test :atomic_batches strategy load option with :atomic_batches strategy and after_transaction hooks	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1149	test :atomic_batches strategy atomic_batches destroy with after_transaction hooks	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1179	test :atomic_batches strategy after_transaction called when after_action fails with rollback_on_error?	covered	suite::bulk_destroy::hooks_replace_results
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1213	test :atomic_batches strategy hook error on success is captured	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1244	test :stream strategy after_transaction hooks work with :stream strategy	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1271	test :stream strategy after_transaction hooks work with :stream strategy and return_stream?	covered	suite::bulk_streams::destroys
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1297	test :stream strategy after_transaction hook error is captured with :stream strategy	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1328	test :stream strategy after_transaction hooks run on failure with return_stream?	covered	suite::bulk_streams::destroys
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1356	test :stream strategy after_transaction hooks work with :stream strategy on success	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1381	test :stream strategy after_transaction hooks work with return_notifications?: true and :stream strategy	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1407	test :stream strategy after_transaction hooks work with notify?: true and :stream strategy	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1435	test :stream strategy hook can convert validation error to success	covered	suite::bulk_destroy::hooks_replace_results
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1462	test :stream strategy load option is applied to records from after_transaction converting error to success	covered	suite::bulk_destroy::hooks_replace_results
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1500	test :stream strategy sorted? option works with after_transaction converting error to success	covered	suite::bulk_destroy::hooks_replace_results
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1532	test :stream strategy hook can modify validation error	covered	suite::bulk_destroy::hooks_replace_results
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1560	test :stream strategy error to success conversion with transaction: :all and sorted?: true	covered	suite::bulk_destroy::hooks_replace_results
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1595	test :stream strategy error to success conversion with transaction: :all without sorted?	covered	suite::bulk_destroy::hooks_replace_results
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1625	test :stream strategy after_action failure converted to success with transaction: :all	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1655	test :stream strategy after_action failure converted to success with transaction: :batch	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1684	test :stream strategy exception in hook is caught and converted to error	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1712	test :stream strategy hook raising exception with stop_on_error?: false processes all records	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1740	test :stream strategy hook returning error stops at first failure	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1774	test :stream strategy stop_on_error?: false continues after hook error	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1806	test :stream strategy after_transaction hooks modify result with :stream strategy	covered	suite::bulk_destroy::hooks_replace_results
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1834	test :stream strategy load option with transaction: :all and after_transaction hooks	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1873	test :stream strategy load option with return_stream? and mixed success/failure	covered	suite::bulk_streams::destroys
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1920	test :stream strategy strategy fallback from atomic to stream works	covered	suite::bulk_destroy::going_through_the_records
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	1967	test :stream strategy with Mnesia after_action error with rollback_on_error? triggers rollback	covered	suite::bulk_destroy::transactions bulk_logs::hooks_inside_of_the_transaction
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	2015	test :stream strategy with Mnesia after_action error with transaction: :batch rolls back failing batch only	covered	suite::bulk_destroy::transactions
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	2066	test :stream strategy with Mnesia after_transaction hooks run outside batch transaction - no warning	covered	bulk_logs::hooks_inside_of_the_transaction suite::bulk_destroy::transactions
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	2098	test :stream strategy with Mnesia after_transaction error with transaction: :batch - records still deleted (runs outside tx)	covered	suite::bulk_destroy::transactions
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	2130	test :stream strategy with Mnesia after_transaction error with transaction: :all - entire operation rolls back	covered	suite::bulk_destroy::transactions bulk_logs::hooks_inside_of_the_transaction
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	2173	test soft destroy after_transaction hooks execute on soft destroy	covered	suite::bulk_destroy::soft_destroys_update
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	2201	test manual actions after_transaction hooks work with manual destroy action	covered	suite::bulk_destroy::manual_actions_replace_the_data_layer
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	2226	test manual actions mixed success/failure with error conversion in manual destroy	covered	suite::bulk_destroy::manual_actions_replace_the_data_layer
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	2255	test manual actions manual destroy after_transaction hooks work with transaction: :all	covered	suite::bulk_destroy::manual_actions_replace_the_data_layer
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	2283	test forbidden errors after_transaction hook is called on forbidden error with :atomic strategy	covered	suite::bulk_destroy::destroys_are_authorized
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	2309	test forbidden errors after_transaction hook is called on forbidden error with :atomic_batches strategy	covered	suite::bulk_destroy::destroys_are_authorized
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	2335	test forbidden errors after_transaction hook is called on forbidden error with :stream strategy	covered	suite::bulk_destroy::destroys_are_authorized
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	2363	test validation errors validation error with :atomic strategy	covered	suite::bulk_destroy::validations_of_records
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	2387	test validation errors validation error with :atomic_batches strategy	covered	suite::bulk_destroy::validations_of_records
+test/actions/bulk/bulk_destroy_after_transaction_test.exs	2418	test validation errors validation error with :stream strategy	covered	suite::bulk_destroy::validations_of_records

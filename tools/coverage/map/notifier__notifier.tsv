@@ -1,0 +1,31 @@
+test/notifier/notifier_test.exs	454	test simple creates and updates a create notification occurs	covered	suite::notifier::writes_send_notifications
+test/notifier/notifier_test.exs	462	test simple creates and updates an update notification occurs	covered	suite::notifier::writes_send_notifications
+test/notifier/notifier_test.exs	472	test simple creates and updates a destroy notification occurs	covered	suite::notifier::writes_send_notifications
+test/notifier/notifier_test.exs	484	test custom notifications a custom notification can be returned in a before or after action hook	covered	suite::notifier::hooks_can_return_notifications
+test/notifier/notifier_test.exs	504	test custom notifications a custom notification without an action does not crash when telemetry handlers are attached	covered	suite::notifier::notifications_without_an_action_have_telemetry
+test/notifier/notifier_test.exs	539	test custom notifications a custom notification can be returned as a bare list from an after_action hook	covered	suite::notifier::hooks_can_return_notifications
+test/notifier/notifier_test.exs	557	test custom notifications a custom notification can be returned as a map from an after_action hook	covered	suite::notifier::hooks_can_return_notifications	Rust has one type for what a hook returns, instead of a list or a map
+test/notifier/notifier_test.exs	577	test custom notifications notifications from before and after action hooks are both delivered	covered	suite::notifier::hooks_can_return_notifications
+test/notifier/notifier_test.exs	606	test custom notifications all notifications returned from an after_action hook are delivered	covered	suite::notifier::hooks_can_return_notifications
+test/notifier/notifier_test.exs	627	test custom notifications a custom notification can be returned as a bare list from a before_action hook	covered	suite::notifier::hooks_can_return_notifications
+test/notifier/notifier_test.exs	646	test a nested notification is sent automatically	covered	suite::notifier::nested_actions_send_notifications
+test/notifier/notifier_test.exs	654	test the `load/1` change puts the loaded data into the notification	covered	suite::notifier::nested_actions_send_notifications
+test/notifier/notifier_test.exs	662	test notifications use the data before its limited by a select statement	covered	suite::notifier::notifications_have_unselected_data_and_the_final_changeset
+test/notifier/notifier_test.exs	671	test notifications use the changeset after before_action callbacks	covered	suite::notifier::notifications_have_unselected_data_and_the_final_changeset
+test/notifier/notifier_test.exs	685	test load/2 callback loaded fields are available on notification.data	covered	suite::notifier::notifiers_only_see_what_they_load
+test/notifier/notifier_test.exs	695	test load/2 callback two notifiers requesting the same field both receive the loaded data	covered	suite::notifier::notifiers_only_see_what_they_load
+test/notifier/notifier_test.exs	712	test related notifications an update notification occurs when relating many to many	covered	suite::notifier::managed_relationships_send_notifications
+test/notifier/notifier_test.exs	726	test related notifications a create notification occurs for the join through relationship	covered	suite::notifier::managed_relationships_send_notifications
+test/notifier/notifier_test.exs	740	test related notifications a destroy notification occurs for the join through relationship	covered	suite::notifier::managed_relationships_send_notifications
+test/notifier/notifier_test.exs	780	test rolled back transactions notifications queued in a rolled back create are not sent by the next action	covered	suite::notifier::rolled_back_writes_do_not_notify
+test/notifier/notifier_test.exs	795	test rolled back transactions notifications queued in a rolled back generic action are not sent by the next action	covered	suite::notifier::rolled_back_generic_actions_do_not_notify
+test/notifier/notifier_test.exs	810	test rolled back transactions notifications queued in a committed read transaction are sent when it completes	covered	suite::notifier::committed_reads_notify
+test/notifier/notifier_test.exs	818	test rolled back transactions notifications queued in a rolled back read are not sent by the next action	covered	suite::notifier::rolled_back_reads_do_not_notify
+test/notifier/notifier_test.exs	832	test rolled back transactions `return_notifications?: true` returns notifications queued by nested actions	covered	suite::notifier::notifications_of_nested_actions_are_returned
+test/notifier/notifier_test.exs	843	test rolled back transactions a bulk create with `transaction: :all` does not leave notifications queued for later	covered	suite::notifier::bulk_creates_in_one_transaction_notify_afterwards
+test/notifier/notifier_test.exs	873	test transactions ended by a throw or exit notifications queued in an `Ash.transaction` ended by a throw are not sent by the next action	covered	suite::notifier::panics_do_not_notify	a panic is what a throw is in Elixir
+test/notifier/notifier_test.exs	885	test transactions ended by a throw or exit notifications queued in an `Ash.transaction` ended by an exit are not sent by the next action	covered	suite::notifier::panics_do_not_notify	a panic is the only way out of a function without a result, there is no difference between throw and exit
+test/notifier/notifier_test.exs	897	test transactions ended by a throw or exit notifications queued in a create ended by a throw are not sent by the next action	covered	suite::notifier::panics_do_not_notify
+test/notifier/notifier_test.exs	908	test transactions ended by a throw or exit notifications queued in a generic action ended by a throw are not sent by the next action	covered	suite::notifier::panics_do_not_notify
+test/notifier/notifier_test.exs	919	test transactions ended by a throw or exit notifications queued in a read ended by a throw are not sent	covered	suite::notifier::rolled_back_reads_do_not_notify
+test/notifier/notifier_test.exs	926	test transactions ended by a throw or exit notifications queued in a bulk create ended by a throw are not sent by the next action	covered	suite::notifier::panics_do_not_notify

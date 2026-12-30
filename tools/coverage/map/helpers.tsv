@@ -1,0 +1,4 @@
+test/helpers_test.exs	10	test non_executable_binary_to_term/1 it works for simple terms	covered	lib::page::codec::tests::values_survive_a_round_trip	the format of values in signed keysets
+test/helpers_test.exs	21	test non_executable_binary_to_term/1 it fails on functions	covered	lib::page::codec::tests::only_plain_data_is_encoded lib::page::codec::tests::malformed_input_is_refused	functions can not even be encoded
+test/helpers_test.exs	37	test reject_sensitive/2 it drops sensitive fields by default	covered	config::sensitive_values_can_be_shown
+test/helpers_test.exs	41	test reject_sensitive/2 it keeps sensitive fields when they should be shown	covered	config::sensitive_values_can_be_shown

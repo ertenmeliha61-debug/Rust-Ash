@@ -1,0 +1,2 @@
+test/actions/update_many_literal_values_test.exs	94	test distinct datetime literals are written in one update_many call	covered	suite::update_many::literals_share_a_statement
+test/actions/update_many_literal_values_test.exs	113	test literal values are cast and constrained before they are written	covered	suite::update_many::literals_share_a_statement

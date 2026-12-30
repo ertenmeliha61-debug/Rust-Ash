@@ -1,0 +1,3 @@
+test/query/operator/eq_test.exs	12	test compare/2 returns :mutually_inclusive for equal left and right values	covered	suite::filter::reasoning::comparison_of_predicates
+test/query/operator/eq_test.exs	19	test compare/2 returns :mutually_exclusive for different right values	covered	suite::filter::reasoning::comparison_of_predicates
+test/query/operator/eq_test.exs	26	test compare/2 returns :right_includes_left for Eq in In	covered	suite::filter::reasoning::comparison_of_predicates

@@ -1,0 +1,26 @@
+test/scope_test.exs	96	test Ash.Scope.to_opts/1 with Map handles nested shared context pattern	covered	suite::scope::maps::shared_context suite::scope::maps::everything_else
+test/scope_test.exs	112	test Ash.Scope.to_opts/1 with Map handles top-level shared context pattern	covered	suite::scope::maps::shared_context suite::scope::maps::everything_else
+test/scope_test.exs	126	test Ash.Scope.to_opts/1 with Map handles empty shared context	covered	suite::scope::maps::shared_context suite::scope::maps::everything_else
+test/scope_test.exs	140	test Ash.Scope.to_opts/1 with Map handles context without shared key	covered	suite::scope::maps::shared_context suite::scope::maps::everything_else
+test/scope_test.exs	155	test Ash.Scope.to_opts/1 with Map prioritizes top-level shared over nested context	covered	suite::scope::maps::shared_context
+test/scope_test.exs	169	test Ash.Scope.to_opts/1 with Map handles all standard context keys	covered	suite::scope::maps::everything_else suite::scope::maps::shared_context
+test/scope_test.exs	189	test scope with update (issue #2662) scope tenant is used when record metadata has no tenant	covered	suite::scope::writes::update_with_the_tenant_of_the_scope
+test/scope_test.exs	209	test scope with update (issue #2662) scope tenant is used via Ash.Scope.to_opts workaround	covered	suite::scope::writes::update_with_the_tenant_of_the_scope
+test/scope_test.exs	228	test scope with destroy (issue #2662) scope tenant is used when record metadata has no tenant	covered	suite::scope::writes::destroy_with_the_scope
+test/scope_test.exs	243	test scope with destroy (issue #2662) scope actor is available to soft destroy changes	covered	suite::scope::writes::destroy_with_the_scope
+test/scope_test.exs	257	test scope with destroy (issue #2662) direct actor and tenant are available to soft destroy changes	covered	suite::scope::writes::destroy_with_the_scope
+test/scope_test.exs	277	test Ash.Context.to_opts/1 (deprecated) delegates to Ash.Scope.to_opts/1	none	not-ported	`Ash.Context.to_opts/1` is a deprecated name for `Ash.Scope.to_opts/1`, which is `Opts::from_scope`
+test/scope_test.exs	305	test bulk actions resolve the actor from scope: (require_actor? true) bulk_update (list input), strategy atomic	covered	suite::scope::bulk_actions::update_and_destroy suite::scope::bulk_actions::an_actor_is_required
+test/scope_test.exs	305	test bulk actions resolve the actor from scope: (require_actor? true) bulk_update (list input), strategy atomic_batches	covered	suite::scope::bulk_actions::update_and_destroy suite::scope::bulk_actions::an_actor_is_required
+test/scope_test.exs	305	test bulk actions resolve the actor from scope: (require_actor? true) bulk_update (list input), strategy stream	covered	suite::scope::bulk_actions::update_and_destroy suite::scope::bulk_actions::an_actor_is_required
+test/scope_test.exs	315	test bulk actions resolve the actor from scope: (require_actor? true) bulk_update (query input), strategy atomic	covered	suite::scope::bulk_actions::update_and_destroy suite::scope::bulk_actions::an_actor_is_required
+test/scope_test.exs	315	test bulk actions resolve the actor from scope: (require_actor? true) bulk_update (query input), strategy atomic_batches	covered	suite::scope::bulk_actions::update_and_destroy suite::scope::bulk_actions::an_actor_is_required
+test/scope_test.exs	315	test bulk actions resolve the actor from scope: (require_actor? true) bulk_update (query input), strategy stream	covered	suite::scope::bulk_actions::update_and_destroy suite::scope::bulk_actions::an_actor_is_required
+test/scope_test.exs	325	test bulk actions resolve the actor from scope: (require_actor? true) bulk_destroy, strategy atomic	covered	suite::scope::bulk_actions::update_and_destroy suite::scope::bulk_actions::an_actor_is_required
+test/scope_test.exs	325	test bulk actions resolve the actor from scope: (require_actor? true) bulk_destroy, strategy atomic_batches	covered	suite::scope::bulk_actions::update_and_destroy suite::scope::bulk_actions::an_actor_is_required
+test/scope_test.exs	325	test bulk actions resolve the actor from scope: (require_actor? true) bulk_destroy, strategy stream	covered	suite::scope::bulk_actions::update_and_destroy suite::scope::bulk_actions::an_actor_is_required
+test/scope_test.exs	335	test bulk actions resolve the actor from scope: (require_actor? true) bulk_create	covered	suite::scope::bulk_actions::create
+test/scope_test.exs	344	test bulk actions resolve the actor from scope: (require_actor? true) update_many	covered	suite::scope::bulk_actions::update_many
+test/scope_test.exs	366	test bulk action telemetry reflects the actor resolved from scope: bulk_update span metadata carries the scope actor	covered	suite::scope::bulk_actions::spans_know_the_actor
+test/scope_test.exs	385	test bulk action telemetry reflects the actor resolved from scope: bulk_create span metadata carries the scope actor	covered	suite::scope::bulk_actions::spans_know_the_actor
+test/scope_test.exs	399	test bulk action telemetry reflects the actor resolved from scope: bulk_destroy span metadata carries the scope actor	covered	suite::scope::bulk_actions::spans_know_the_actor

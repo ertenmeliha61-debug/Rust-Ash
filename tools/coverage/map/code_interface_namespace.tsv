@@ -1,0 +1,6 @@
+test/code_interface_namespace_test.exs	76	test resource-side namespace splitting block-level namespace generates on host.Namespace	covered	suite::code_interface::namespaces_are_structs_of_their_own
+test/code_interface_namespace_test.exs	84	test resource-side namespace splitting per-define namespace overrides the block default	covered	suite::code_interface::namespaces_are_structs_of_their_own
+test/code_interface_namespace_test.exs	92	test domain-side namespace splitting block-level namespace on `resource` generates on Domain.Namespace	covered	suite::code_interface::namespaces_are_structs_of_their_own
+test/code_interface_namespace_test.exs	100	test domain-side namespace splitting per-define namespace overrides block default	covered	suite::code_interface::namespaces_are_structs_of_their_own
+test/code_interface_namespace_test.exs	112	test collision detection raises when target module already exists	none	impossible	a namespace is a struct that the macro defines, so the compiler reports a second type with the same name
+test/code_interface_namespace_test.exs	157	test resource and domain namespaces retain compiler tracers and executable interfaces	covered	suite::code_interface::namespaces_are_structs_of_their_own	that both interfaces work on the same data; there are no compiler tracers

@@ -1,0 +1,14 @@
+test/mix/tasks/ash.setup_test.exs	45	test run/2 with no failures succeeds when compile and all extensions succeed	covered	suite::tasks::domains_can_be_selected suite::tasks::extensions_are_called_once_with_the_arguments
+test/mix/tasks/ash.setup_test.exs	52	test run/2 with no failures succeeds when there are no extensions with setup/1	covered	suite::tasks::setup_reports_all_failures suite::tasks::extensions_are_called_once_with_the_arguments
+test/mix/tasks/ash.setup_test.exs	60	test run/2 with no failures succeeds with empty extension list	covered	suite::tasks::setup_reports_all_failures
+test/mix/tasks/ash.setup_test.exs	67	test run/2 with no failures succeeds with multiple extensions all succeeding	covered	suite::tasks::domains_can_be_selected
+test/mix/tasks/ash.setup_test.exs	76	test run/2 with compile failure raises Mix.Error with message containing task name and error	none	impossible	Cargo compiles the program that runs the task. When that fails, the compiler reports it, and there is no task
+test/mix/tasks/ash.setup_test.exs	89	test run/2 with compile failure failure record is only {task, error} — task is "compile"	none	impossible	Cargo compiles the program that runs the task. When that fails, the compiler reports it, and there is no task
+test/mix/tasks/ash.setup_test.exs	105	test run/2 with extension setup failure raises Mix.Error with extension name and error message	covered	suite::tasks::setup_reports_all_failures
+test/mix/tasks/ash.setup_test.exs	118	test run/2 with extension setup failure extension without name/0 uses inspect(module) in message	none	impossible	An extension without a name does not compile, since the trait asks for one
+test/mix/tasks/ash.setup_test.exs	139	test run/2 with extension setup failure non-RuntimeError is captured and message is shown	covered	suite::tasks::setup_reports_all_failures
+test/mix/tasks/ash.setup_test.exs	150	test run/2 with multiple failures compile and extension failure both appear in error message	none	impossible	When the project does not compile, no extension can run. Failures of several extensions are covered
+test/mix/tasks/ash.setup_test.exs	164	test run/2 with multiple failures multiple extension failures all appear	covered	suite::tasks::setup_reports_all_failures
+test/mix/tasks/ash.setup_test.exs	181	test edge cases extensions without setup/1 are skipped and do not run	covered	suite::tasks::extensions_are_called_once_with_the_arguments
+test/mix/tasks/ash.setup_test.exs	189	test edge cases first extension succeeds, second fails — error mentions failing task only	covered	suite::tasks::setup_reports_all_failures
+test/mix/tasks/ash.setup_test.exs	198	test edge cases run with custom argv completes when extensions succeed	covered	suite::tasks::domains_can_be_selected

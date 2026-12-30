@@ -1,0 +1,57 @@
+test/policy/simple_test.exs	414	test breakdowns for resources with no policies explain the error	covered	suite::policy::simple::errors_explain_that_there_are_no_policies policy_config::errors_show_breakdowns
+test/policy/simple_test.exs	423	test breakdowns for action where no policies that apply explain the error	covered	suite::policy::simple::errors_explain_that_there_are_no_policies policy_config::errors_show_breakdowns
+test/policy/simple_test.exs	432	test breakdowns can be shown for all policy errors in a forbidden error	covered	suite::policy::simple::errors_explain_that_there_are_no_policies
+test/policy/simple_test.exs	457	test a create policy whose filter cannot match the inserted record is forbidden after the insert	covered	suite::policy::simple::a_create_that_can_not_match_the_filter_is_forbidden_after_the_insert
+test/policy/simple_test.exs	464	test a filter check shows a more in-depth breakdown of filter checks	covered	suite::policy::simple::breakdowns_show_the_filters_of_checks
+test/policy/simple_test.exs	482	test a filter check that reads the action can describe itself in the breakdown	covered	suite::policy::simple::breakdowns_show_the_filters_of_checks
+test/policy/simple_test.exs	507	test logged breakdowns with a filter check that reads the action the check describes itself in a successful breakdown	covered	policy_config::successful_breakdowns_are_logged
+test/policy/simple_test.exs	520	test logged breakdowns with a filter check that reads the action the check describes itself when field-level auth hides a field	covered	policy_config::successful_breakdowns_are_logged
+test/policy/simple_test.exs	537	test Ash.can? returns false when forbid_unless denies and authorize_if would pass	covered	suite::policy::simple::forbid_unless_comes_before_authorize_if
+test/policy/simple_test.exs	545	test Ash.can? returns true when both forbid_unless and authorize_if pass	covered	suite::policy::simple::forbid_unless_comes_before_authorize_if
+test/policy/simple_test.exs	551	test strict read policies do not result in a filter	covered	suite::policy::simple::strict_policies_do_not_become_filters
+test/policy/simple_test.exs	605	test strict policy without matching bypass returns forbidden instead of empty list	covered	suite::policy::simple::strict_policies_do_not_become_filters
+test/policy/simple_test.exs	630	test bypass with condition does not apply subsequent filters	covered	suite::policy::simple::a_bypass_with_a_condition_skips_later_filters
+test/policy/simple_test.exs	637	test Ash.can? accepts a record to determine if it can be read	covered	suite::policy::simple::a_bypass_with_a_condition_skips_later_filters
+test/policy/simple_test.exs	647	test Ash.can? honors a provided scope	none	difference	a scope is only given with the option `scope`, not in place of the actor; suite::code_interface::checks_resolve_scopes tests that the actor of the option decides where none is given
+test/policy/simple_test.exs	653	test Ash.can and Ash.can? honor a provided scope in opts	covered	suite::policy::simple::can_uses_the_context_of_a_scope
+test/policy/simple_test.exs	664	test Ash.can_do_all?/3 and Ash.can_do_all/3 returns true when all checks pass	covered	suite::policy::simple::can_do_all
+test/policy/simple_test.exs	674	test Ash.can_do_all?/3 and Ash.can_do_all/3 returns false when any check fails	covered	suite::policy::simple::can_do_all
+test/policy/simple_test.exs	684	test Ash.can_do_all?/3 and Ash.can_do_all/3 returns individual results as a list	covered	suite::policy::simple::can_do_all
+test/policy/simple_test.exs	695	test Ash.can_do_all?/3 and Ash.can_do_all/3 returns individual results as a map for keyword checks	covered	suite::policy::simple::can_do_all	the answers are in the order of the checks, so names can be zipped with them
+test/policy/simple_test.exs	706	test Ash.can_do_all?/3 and Ash.can_do_all/3 reuses shared scope context across checks	covered	suite::policy::simple::can_uses_the_context_of_a_scope
+test/policy/simple_test.exs	731	test Ash.can_do_all?/3 and Ash.can_do_all/3 supports per-check opts	covered	suite::policy::simple::can_do_all
+test/policy/simple_test.exs	755	test arguments can be referenced in expression policies	covered	suite::policy::simple::arguments_in_expressions
+test/policy/simple_test.exs	767	test functions can be used as checks through `matches`	covered	suite::policy::simple::functions_as_checks
+test/policy/simple_test.exs	783	test filter checks work on create/update/destroy actions	covered	suite::policy::simple::filters_on_writes
+test/policy/simple_test.exs	791	test relating_to_actor/1 works when creating	covered	suite::policy::simple::relating_to_the_actor
+test/policy/simple_test.exs	803	test scope is honored	covered	suite::policy::simple::relating_to_the_actor
+test/policy/simple_test.exs	821	test relating_to_actor/1 works when updating	covered	suite::policy::simple::relating_to_the_actor
+test/policy/simple_test.exs	841	test relating_to_actor/1 works when updating non-atomically	covered	suite::policy::simple::relating_to_the_actor
+test/policy/simple_test.exs	861	test filter checks work on update/destroy actions	covered	suite::policy::simple::strict_checks_of_changesets suite::policy::simple::relating_through_managed_input
+test/policy/simple_test.exs	882	test non-filter checks work on create/update/destroy actions	covered	suite::policy::simple::filters_on_related_data
+test/policy/simple_test.exs	890	test filter checks work with related data	covered	suite::policy::simple::filters_on_related_data
+test/policy/simple_test.exs	919	test authorize_with `:error` is an error if any records don't match	covered	suite::policy::simple::authorize_with_error
+test/policy/simple_test.exs	949	test filter policies bypassed for calculations	covered	suite::policy::simple::calculations_load_without_policies
+test/policy/simple_test.exs	960	test authorize_unless properly combines	covered	suite::policy::simple::authorize_unless_between_other_checks
+test/policy/simple_test.exs	966	test filter checks work on generic actions when they don't reference anything specifically	covered	suite::policy::simple::generic_actions
+test/policy/simple_test.exs	984	test filter checks work with many to many related data and a filter	covered	suite::policy::simple::many_to_many
+test/policy/simple_test.exs	1011	test count is skipped when no records are returned due to policies	covered	policy_config::nothing_is_read_or_counted_when_no_record_can_be_returned
+test/policy/simple_test.exs	1027	test calculations that reference aggregates are properly authorized	covered	suite::policy::simple::calculations_that_use_aggregates
+test/policy/simple_test.exs	1043	test filter checks work via deeply related data	covered	suite::policy::simple::filters_on_related_data
+test/policy/simple_test.exs	1047	test changing_attributes with `:to` option works	covered	suite::policy::simple::changing_attributes_to_a_value
+test/policy/simple_test.exs	1053	test checking context using expr works	covered	suite::policy::simple::context_in_expressions
+test/policy/simple_test.exs	1078	test a final always policy with a forbid if always is properly applied	covered	suite::policy::simple::a_final_policy_that_always_forbids
+test/policy/simple_test.exs	1091	test two filter condition checks combine properly	covered	suite::policy::simple::two_filters_as_conditions
+test/policy/simple_test.exs	1250	test Ash.Query.apply_to/3 authorizes what it loads with the options it is given	covered	suite::policy::simple::queries_that_are_applied_to_records_authorize_what_they_load
+test/policy/simple_test.exs	1263	test bypass with only admin check should not allow non-admin creates	covered	suite::policy::simple::a_bypass_for_admins_does_not_allow_others
+test/policy/simple_test.exs	1285	test before_transaction hook should not run when action is not authorized via bulk_update	covered	suite::policy::simple::hooks_of_bulk_updates_that_are_not_authorized
+test/policy/simple_test.exs	1326	test transaction hooks should not run when a generic action is not authorized	covered	suite::policy::simple::hooks_outside_of_the_transaction
+test/policy/simple_test.exs	1335	test an `around_transaction` hook should not run when a read is not authorized	covered	suite::policy::simple::hooks_outside_of_the_transaction
+test/policy/simple_test.exs	1357	test ResourceWithMixedActionTypePolicy when an actor is provided, the data is returned	covered	suite::policy::simple::actor_presence
+test/policy/simple_test.exs	1370	test ResourceWithMixedActionTypePolicy when no actor is provided, filtering is applied as expected	covered	policy_config::static_decisions_filter_reads suite::policy::simple::actor_presence	upstream's tests turn reads that are forbidden without looking at records into empty ones; they are errors by default, so both are tested
+test/policy/simple_test.exs	1385	test FilterCheck with trailing bypass bug returning raw true/false from FilterCheck fails with trailing bypass	covered	suite::policy::simple::filter_checks_with_fixed_results
+test/policy/simple_test.exs	1417	test FilterCheck with trailing bypass bug returning expr(true) and expr(false) from FilterCheck works correctly with trailing bypass	covered	suite::policy::simple::filter_checks_with_fixed_results policy_config::every_kind_of_static_decision_filters	upstream's tests turn reads that are forbidden without looking at records into empty ones; they are errors by default, so both are tested
+test/policy/simple_test.exs	1480	test Ash.can? log_policy_breakdown? option Ash.can? logs policy breakdown at global config level by default	covered	policy_config::breakdowns_are_logged
+test/policy/simple_test.exs	1489	test Ash.can? log_policy_breakdown? option Ash.can? suppresses policy breakdown log when set to false, overriding global config	covered	policy_config::breakdowns_are_logged
+test/policy/simple_test.exs	1503	test check init/1 callback init/1 is called and normalizes opts during compilation	covered	suite::policy::simple::invalid_options_of_checks	a check is a struct, so its constructor normalizes the options
+test/policy/simple_test.exs	1545	test check init/1 callback init/1 returning error prevents compilation	covered	suite::policy::simple::invalid_options_of_checks

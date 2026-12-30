@@ -1,0 +1,8 @@
+test/temporal_recorded_at_test.exs	83	test a resource that names a recorded_at attribute it doesn't declare gets a private, unwritable microsecond timestamp	covered	suite::temporal::recorded_at::the_attribute_is_added
+test/temporal_recorded_at_test.exs	93	test a resource that names a recorded_at attribute it doesn't declare a resource that doesn't name one has none	covered	suite::temporal::recorded_at::the_attribute_is_added
+test/temporal_recorded_at_test.exs	99	test a write that isn't back-dated records the instant its period starts at	covered	suite::temporal::recorded_at::a_write_that_is_made_now_has_one_instant
+test/temporal_recorded_at_test.exs	108	test a back-dated write stamps its other timestamps with as_of, and recorded_at with the wall clock	covered	suite::temporal::recorded_at::only_this_attribute_is_the_actual_time
+test/temporal_recorded_at_test.exs	118	test a back-dated write an update restamps the version it opens and leaves the one it split alone	covered	suite::temporal::recorded_at::only_this_attribute_is_the_actual_time
+test/temporal_recorded_at_test.exs	136	test a back-dated write an atomic update restamps it with the wall clock	covered	suite::temporal::recorded_at::only_this_attribute_is_the_actual_time
+test/temporal_recorded_at_test.exs	149	test a back-dated write set_attribute with &DateTime.utc_now/0 is the wall clock on recorded_at only	covered	suite::temporal::recorded_at::changes_that_set_the_current_time
+test/temporal_recorded_at_test.exs	164	test a resource that declares its own recorded_at attribute keeps it as declared, and it is not rewritten to as_of	covered	suite::temporal::recorded_at::a_declared_attribute_is_kept

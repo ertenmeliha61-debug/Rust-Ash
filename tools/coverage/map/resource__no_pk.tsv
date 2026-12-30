@@ -1,0 +1,2 @@
+test/resource/no_pk_test.exs	67	test records can be written and read	covered	suite::resource_dsl::actions_on_definitions::records_without_a_primary_key
+test/resource/no_pk_test.exs	80	test records can belong to other resources	covered	suite::resource_dsl::actions_on_definitions::records_without_a_primary_key

@@ -1,0 +1,2 @@
+test/reactor/read_test.exs	45	test when a posts exist it returns them	covered	suite::reactors::reads::reads_records
+test/reactor/read_test.exs	56	test when posts don't exist it returns an empty list	covered	suite::reactors::reads::reads_records

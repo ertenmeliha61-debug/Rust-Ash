@@ -1,0 +1,5 @@
+test/resource/validation/negate_test.exs	61	test Negate validation passes when inner validation fails	covered	suite::validations::compositions::combine_results
+test/resource/validation/negate_test.exs	70	test Negate validation fails when inner validation passes	covered	suite::validations::compositions::combine_results
+test/resource/validation/negate_test.exs	80	test Negate validation support custom validations	covered	suite::validations::compositions::combine_results
+test/resource/validation/negate_test.exs	88	test Negate validation returns error on init if validation do not export `describe/1`	covered	suite::validations::compositions::need_descriptions
+test/resource/validation/negate_test.exs	94	test Negate validation conditionally rejects changing an attribute in an atomic update	covered	suite::validations::negated_changes_as_an_atomic_condition

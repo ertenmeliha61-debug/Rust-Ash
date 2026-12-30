@@ -1,0 +1,3 @@
+test/policy/field_policies/sort_input_calculation_test.exs	80	test sorting on a calculation works when field policies are present	covered	suite::field_policy::input::kinds_of_fields::sorts
+test/policy/field_policies/sort_input_calculation_test.exs	94	test sorting on a calculation via sort_input works when field policies are present	covered	suite::field_policy::input::kinds_of_fields::sorts
+test/policy/field_policies/sort_input_calculation_test.exs	108	test sort_input on a calculation the actor cannot see replaces the sort key with nil	covered	suite::field_policy::input::kinds_of_fields::sorts

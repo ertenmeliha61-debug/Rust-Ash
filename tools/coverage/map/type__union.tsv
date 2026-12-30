@@ -1,0 +1,44 @@
+test/type/union_test.exs	443	test equality setting a union attribute to its current value is not a change	covered	suite::types_composite::attributes::equal_unions_are_not_a_change
+test/type/union_test.exs	455	test equality setting a NewType union attribute to its current value is not a change	covered	suite::types_composite::attributes::equal_unions_are_not_a_change
+test/type/union_test.exs	469	test equality setting an array of unions to its current value is not a change	covered	suite::types_composite::attributes::equal_unions_are_not_a_change
+test/type/union_test.exs	481	test equality Ash.Type.equal?/4 compares union members using the member type	covered	suite::types_composite::unions::members_are_compared_by_their_type suite::types_composite::attributes::stored_unions_can_change_their_member
+test/type/union_test.exs	498	test it handles UUIDs and strings	covered	suite::types_composite::unions::the_first_member_that_fits_wins
+test/type/union_test.exs	510	test it handles simple types	covered	suite::types_composite::unions::the_first_member_that_fits_wins
+test/type/union_test.exs	533	test map_with_tag cannot smuggle a conflicting tag to reload as another arm	covered	suite::types_composite::unions::the_tag_of_the_member_is_stored
+test/type/union_test.exs	555	test it handles changes between native types	covered	suite::types_composite::unions::changes_between_members
+test/type/union_test.exs	603	test it handles changes between native and tagged types	covered	suite::types_composite::attributes::members_change_between_values_and_records
+test/type/union_test.exs	634	test it handles tagged types	covered	suite::types_composite::unions::tags_select_the_member
+test/type/union_test.exs	663	test it handles paths	covered	suite::types_composite::unions::errors_in_arrays_have_a_path suite::types_composite::attributes::embedded_members_are_created
+test/type/union_test.exs	711	test it handles embedded structs and map_with_tag	covered	suite::types_composite::attributes::members_of_embedded_resources_are_stored_with_their_tag
+test/type/union_test.exs	719	test it handles changing union attribute on a resource	covered	suite::types_composite::attributes::the_member_can_change
+test/type/union_test.exs	729	test it handles paths on a resource	covered	suite::types_composite::attributes::embedded_members_are_created
+test/type/union_test.exs	735	test it dumps to native as explicit maps by default	covered	suite::types_composite::unions::stores_maps_with_tags
+test/type/union_test.exs	761	test it dumps to native as raw maps when configured	covered	suite::types_composite::unions::stores_maps_with_tags
+test/type/union_test.exs	788	test it should cast union arguments appropriately	covered	suite::types_composite::attributes::union_arguments_can_be_added_to_lists
+test/type/union_test.exs	797	test it should handle union arguments appropriately	covered	suite::types_composite::attributes::union_arguments_can_be_added_to_lists
+test/type/union_test.exs	808	test it should cast union arguments appropriately when the array is nil	covered	suite::types_composite::attributes::union_arguments_can_be_added_to_lists
+test/type/union_test.exs	817	test it should handle union arguments appropriately when the array is nil	covered	suite::types_composite::attributes::union_arguments_can_be_added_to_lists
+test/type/union_test.exs	828	test it should handle union attribute	covered	suite::types_composite::attributes::union_arguments_can_be_added_to_lists
+test/type/union_test.exs	839	test it should handle union attribute appropriately when the array is nil	covered	suite::types_composite::attributes::union_arguments_can_be_added_to_lists
+test/type/union_test.exs	909	test atomic updates of union attributes in ETS update changes the union member type from text to number	covered	suite::types_composite::attributes::stored_unions_can_change_their_member
+test/type/union_test.exs	909	test atomic updates of union attributes in ETS update_non_atomic changes the union member type from text to number	covered	suite::types_composite::attributes::stored_unions_can_change_their_member
+test/type/union_test.exs	919	test atomic updates of union attributes in ETS update changes the union member type to and from an embedded resource	covered	suite::types_composite::attributes::stored_unions_can_change_their_member
+test/type/union_test.exs	919	test atomic updates of union attributes in ETS update_non_atomic changes the union member type to and from an embedded resource	covered	suite::types_composite::attributes::stored_unions_can_change_their_member
+test/type/union_test.exs	956	test it handles updates to and from array in union types	covered	suite::types_composite::attributes::members_can_change_between_values_and_lists
+test/type/union_test.exs	993	test it initializes an untagged union attribute's constraints with default values applied	covered	suite::types_composite::unions::constraints_of_members_can_be_required
+test/type/union_test.exs	1004	test it handles NewTypes with required constraints in their parent type	covered	suite::types_composite::unions::constraints_of_members_can_be_required
+test/type/union_test.exs	1024	test cast_stored with struct instance_of union variants reconstructs a struct from type_and_value format	covered	suite::types_composite::unions::stores_members_that_are_structs
+test/type/union_test.exs	1031	test cast_stored with struct instance_of union variants round-trips through dump_to_native and cast_stored	covered	suite::types_composite::unions::stores_members_that_are_structs
+test/type/union_test.exs	1041	test cast_stored with struct instance_of union variants handles nil	covered	suite::types_composite::unions::stores_type_and_value
+test/type/union_test.exs	1048	test JSON safety of dump_to_native (#2747) dumped union with binary-native member type stays JSON-encodable	covered	suite::types_composite::unions::stores_type_and_value
+test/type/union_test.exs	1073	test dump_to_embedded uses dump_to_embedded on inner value with type_and_value storage	covered	suite::types_composite::unions::stores_type_and_value
+test/type/union_test.exs	1093	test dump_to_embedded uses dump_to_embedded on inner value with map_with_tag storage	covered	suite::types_composite::unions::stores_maps_with_tags
+test/type/union_test.exs	1119	test dump_to_embedded handles nil	covered	suite::types_composite::unions::stores_type_and_value
+test/type/union_test.exs	1132	test dump_to_embedded returns error for non-union values	covered	suite::types_composite::unions::stores_type_and_value
+test/type/union_test.exs	1145	test dump_to_embedded round-trips through dump_to_embedded and cast_stored	covered	suite::types_composite::unions::stores_type_and_value
+test/type/union_test.exs	1165	test cast_from_embedded uses cast_from_embedded on inner value with type_and_value storage	covered	suite::types_composite::unions::stores_type_and_value
+test/type/union_test.exs	1181	test cast_from_embedded uses cast_from_embedded on inner value with map_with_tag storage	covered	suite::types_composite::unions::stores_maps_with_tags
+test/type/union_test.exs	1202	test cast_from_embedded handles nil	covered	suite::types_composite::unions::stores_type_and_value
+test/type/union_test.exs	1215	test cast_from_embedded returns error for non-map values	covered	suite::types_composite::unions::stores_type_and_value
+test/type/union_test.exs	1228	test cast_from_embedded round-trips through dump_to_embedded and cast_from_embedded	covered	suite::types_composite::unions::stores_type_and_value
+test/type/union_test.exs	1247	test it fails when attempting to define a resource using a union with invalid constraints	covered	suite::types_composite::unions::constraints_of_members_can_be_required

@@ -1,0 +1,4 @@
+test/filter/multitenancy_test.exs	76	test reading an object doesn't require multitenancy attribute in the primary key	covered	suite::filter_types::tenants::are_no_part_of_the_key
+test/filter/multitenancy_test.exs	85	test cascade destroy works	covered	suite::filter_types::tenants::apply_to_related_records
+test/filter/multitenancy_test.exs	99	test should preserve loaded relationships when performing no-op update	covered	suite::filter_types::tenants::updates_without_changes_keep_what_is_loaded
+test/filter/multitenancy_test.exs	133	test reading an object without multitenancy requires attribute in the primary key	covered	suite::filter_types::tenants::are_no_part_of_the_key

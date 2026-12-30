@@ -1,0 +1,1 @@
+test/actions/update_many_after_batch_test.exs	93	test after_batch hooks see each row's own changeset	covered	suite::update_many::callbacks_get_the_changeset_of_each_record

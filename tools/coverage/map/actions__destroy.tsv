@@ -1,0 +1,18 @@
+test/actions/destroy_test.exs	226	test simple destroy allows destroying a record	covered	suite::destroy::removes_the_record
+test/actions/destroy_test.exs	237	test simple destroy before action hooks are run	covered	suite::destroy::hooks_can_refuse
+test/actions/destroy_test.exs	250	test simple destroy returns the record if requested	covered	suite::destroy::returns_the_record_and_notifications_on_request
+test/actions/destroy_test.exs	263	test simple destroy returns the record and notifications if requested	covered	suite::destroy::returns_the_record_and_notifications_on_request
+test/actions/destroy_test.exs	277	test simple destroy the destroy does not happen if it is unauthorized	covered	suite::destroy::destroys_are_authorized
+test/actions/destroy_test.exs	294	test soft destroy returns notifications when return_notifications? is true	covered	suite::destroy::soft_destroys_update
+test/actions/destroy_test.exs	306	test soft destroy returns record and notifications when both options are true	covered	suite::destroy::soft_destroys_update
+test/actions/destroy_test.exs	324	test soft destroy returns :ok when no return options are set	covered	suite::destroy::soft_destroys_update
+test/actions/destroy_test.exs	336	test load reloads the destroyed record with the action's context	covered	suite::write_results::results_are_loaded_with_the_context_of_the_action	private context is in the field `private` of the query, see docs/porting.md
+test/actions/destroy_test.exs	351	test load allows loading has_many relationship on the changeset	covered	suite::write_results::relationships_can_be_loaded
+test/actions/destroy_test.exs	372	test load allows loading has_many relationship on the action options	covered	suite::write_results::relationships_can_be_loaded suite::destroy::relationships_are_loaded_before_the_record_is_gone
+test/actions/destroy_test.exs	391	test load allows loading paginated has_many relationship on the changeset	covered	suite::write_results::relationships_can_be_loaded_in_pages	upstream's tests run with default_page_type :keyset, so its first page is a keyset page
+test/actions/destroy_test.exs	442	test load allows loading paginated has_many relationship on the action options	covered	suite::write_results::relationships_can_be_loaded_in_pages	upstream's tests run with default_page_type :keyset, so its first page is a keyset page
+test/actions/destroy_test.exs	489	test load allows loading many_to_many relationship on the changeset	covered	suite::write_results::relationships_can_be_loaded
+test/actions/destroy_test.exs	512	test load allows loading many_to_many relationship on the action options	covered	suite::write_results::relationships_can_be_loaded
+test/actions/destroy_test.exs	533	test load allows loading paginated many_to_many relationship on the changeset	covered	suite::write_results::relationships_can_be_loaded_in_pages	upstream's tests run with default_page_type :keyset, so its first page is a keyset page
+test/actions/destroy_test.exs	588	test load allows loading paginated many_to_many relationship on the action options	covered	suite::write_results::relationships_can_be_loaded_in_pages	upstream's tests run with default_page_type :keyset, so its first page is a keyset page
+test/actions/destroy_test.exs	641	test manual destroy allows destroying a record	covered	suite::destroy::manual_destroys_replace_the_data_layer

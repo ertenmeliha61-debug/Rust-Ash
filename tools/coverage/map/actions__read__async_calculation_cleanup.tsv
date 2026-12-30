@@ -1,0 +1,10 @@
+test/actions/read/async_calculation_cleanup_test.exs	91	test a typed error waits for a blocked sibling before stopping the owned limiter	covered	suite::read::concurrency::a_failure_waits_for_the_others
+test/actions/read/async_calculation_cleanup_test.exs	95	test a typed error drains multiple siblings	covered	suite::read::concurrency::a_failure_waits_for_the_others
+test/actions/read/async_calculation_cleanup_test.exs	99	test a later calculation error does not replace the original typed error	covered	suite::read::concurrency::a_failure_waits_for_the_others
+test/actions/read/async_calculation_cleanup_test.exs	103	test a wrapped sibling exception does not skip the remaining siblings	covered	suite::read::concurrency::a_failure_waits_for_the_others
+test/actions/read/async_calculation_cleanup_test.exs	107	test a borrowed limiter retains its available slots after the error	covered	lib::process::tests::threads_are_available_again_after_a_panic suite::read::concurrency::a_failure_waits_for_the_others
+test/actions/read/async_calculation_cleanup_test.exs	118	test successful asynchronous calculations still return their values	covered	suite::read::concurrency::a_failure_waits_for_the_others suite::read::concurrency::calculations_run_at_the_same_time
+test/actions/read/async_calculation_cleanup_test.exs	122	test a completed typed error and exception drain the pending calculation batch	covered	suite::read::concurrency::a_failure_waits_for_the_others
+test/actions/read/async_calculation_cleanup_test.exs	126	test a completed exception without a typed error drains the batch before raising	covered	suite::read::concurrency::a_failure_waits_for_the_others
+test/actions/read/async_calculation_cleanup_test.exs	130	test multiple completed exceptions retain the first yielded exception and its stacktrace	covered	suite::read::concurrency::a_failure_waits_for_the_others
+test/actions/read/async_calculation_cleanup_test.exs	134	test a borrowed limiter drains simultaneous errors and multiple pending siblings	covered	lib::process::tests::threads_are_available_again_after_a_panic suite::read::concurrency::a_failure_waits_for_the_others

@@ -1,0 +1,2 @@
+test/type/datetime_test.exs	38	test it allows dates by default	covered	suite::types_scalar::dates::dates_as_datetimes
+test/type/datetime_test.exs	51	test it does not allow dates if `cast_dates_as` is `:error`	covered	suite::types_scalar::resources::errors_name_the_attribute suite::types_scalar::dates::dates_as_datetimes

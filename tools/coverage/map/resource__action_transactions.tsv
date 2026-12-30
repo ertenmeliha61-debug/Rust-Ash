@@ -1,0 +1,3 @@
+test/resource/action_transactions_test.exs	18	test when the data layer does not support transactions, it doesn't enable them on explicitly defined actions	covered	suite::resource_dsl::actions::transactions_depend_on_the_data_layer
+test/resource/action_transactions_test.exs	37	test when the data layer does support transactions, it enables them on explicitly defined actions	covered	suite::resource_dsl::actions::transactions_depend_on_the_data_layer
+test/resource/action_transactions_test.exs	62	test read actions are left alone, since `transaction? true` on one is never a default	covered	suite::resource_dsl::actions::transactions_depend_on_the_data_layer

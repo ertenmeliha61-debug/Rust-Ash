@@ -1,0 +1,100 @@
+test/generator/generator_test.exs	511	test generator can generate one	covered	suite::seed_generator::changeset_generators::one_and_many suite::seed_generator::seed_generators::one_and_many
+test/generator/generator_test.exs	517	test generator can generate many	covered	suite::seed_generator::changeset_generators::one_and_many suite::seed_generator::seed_generators::one_and_many
+test/generator/generator_test.exs	523	test generator generate_many forwards only the generator's context, like generate	covered	suite::seed_generator::managed::only_the_given_context_is_used_for_a_batch
+test/generator/generator_test.exs	539	test generator after_action works with generate	covered	suite::seed_generator::changeset_generators::after_action suite::seed_generator::seed_generators::after_action
+test/generator/generator_test.exs	546	test generator after_action works with generate_many	covered	suite::seed_generator::changeset_generators::after_action suite::seed_generator::seed_generators::after_action
+test/generator/generator_test.exs	556	test generator can share generators with `uses`	covered	suite::seed_generator::changeset_generators::options_reach_the_changeset suite::seed_generator::seed_generators::values_can_be_shared
+test/generator/generator_test.exs	572	test generator can generate managed	covered	suite::seed_generator::managed::arguments_have_to_be_given
+test/generator/generator_test.exs	580	test generator can generate private arguments	covered	suite::seed_generator::managed::private_arguments
+test/generator/generator_test.exs	588	test generator errors are raised when generating invalid single items	covered	suite::seed_generator::changeset_generators::errors suite::seed_generator::seed_generators::invalid_input
+test/generator/generator_test.exs	600	test generator errors are raised when generating invalid many items	covered	suite::seed_generator::changeset_generators::errors suite::seed_generator::seed_generators::invalid_input
+test/generator/generator_test.exs	612	test generator notifications are emitted on generate_many	covered	suite::seed_generator::changeset_generators::one_and_many
+test/generator/generator_test.exs	619	test generator can generate embedded resource	covered	suite::seed_generator::changeset_generators::embedded_resources
+test/generator/generator_test.exs	628	test once generates the same value given the same name	covered	suite::seed_generator::values_that_are_generated_once_belong_to_a_thread
+test/generator/generator_test.exs	633	test once generates the same value given the same name, but only in the same process	covered	suite::seed_generator::values_that_are_generated_once_belong_to_a_thread
+test/generator/generator_test.exs	642	test action_input action input works with create actions	covered	suite::seed_generator::inputs::action_input_is_valid
+test/generator/generator_test.exs	650	test action_input overrides work with create actions	covered	suite::seed_generator::inputs::action_input_is_valid
+test/generator/generator_test.exs	664	test action_input action input works with read actions	covered	suite::seed_generator::inputs::action_input_is_valid
+test/generator/generator_test.exs	672	test action_input action input works with read actions that have arguments	covered	suite::seed_generator::inputs::action_input_is_valid
+test/generator/generator_test.exs	680	test action_input overrides work with read actions	covered	suite::seed_generator::inputs::overrides_and_what_can_be_left_out
+test/generator/generator_test.exs	693	test action_input action input works with update actions	covered	suite::seed_generator::inputs::input_for_existing_records
+test/generator/generator_test.exs	705	test action_input manage_relationship arguments declared on the action are not generated	covered	suite::seed_generator::managed::arguments_have_to_be_given
+test/generator/generator_test.exs	711	test action_input manage_relationship arguments declared in a global changes block are not generated	covered	suite::seed_generator::inputs::input_of_global_changes_is_managed_as_well
+test/generator/generator_test.exs	717	test action_input overrides work with update actions	covered	suite::seed_generator::inputs::input_for_existing_records
+test/generator/generator_test.exs	735	test action_input action input works with destroy actions	covered	suite::seed_generator::inputs::input_for_existing_records
+test/generator/generator_test.exs	747	test action_input action input works with destroy actions that have arguments	covered	suite::seed_generator::inputs::input_for_existing_records
+test/generator/generator_test.exs	759	test action_input overrides work with destroy actions	covered	suite::seed_generator::inputs::input_for_existing_records
+test/generator/generator_test.exs	781	test string generator honors trim?: true	covered	suite::seed_generator::strings_are_long_enough_after_trimming
+test/generator/generator_test.exs	788	test changeset a directly usable changeset can be created	covered	suite::seed_generator::inputs::queries_and_changesets
+test/generator/generator_test.exs	794	test changeset many changesets can be generated	covered	suite::seed_generator::inputs::queries_and_changesets
+test/generator/generator_test.exs	810	test seed_input it returns attributes generated	covered	suite::seed_generator::inputs::seed_input
+test/generator/generator_test.exs	840	test seed_input individual constructors can be supplied	covered	suite::seed_generator::inputs::seed_input
+test/generator/generator_test.exs	848	test seed_input it can be used in property testing	covered	suite::seed_generator::inputs::seed_input
+test/generator/generator_test.exs	854	test seed_input many seeds can be generated with seed_many!	covered	suite::seed_generator::inputs::seed_input
+test/generator/generator_test.exs	860	test seed_generator it correctly seeds a record	covered	suite::seed_generator::seed_generators::from_a_record
+test/generator/generator_test.exs	868	test seed_generator generate_rest? default behavior still generates all attributes	covered	suite::seed_generator::seed_generators::the_rest_can_be_left_out
+test/generator/generator_test.exs	876	test seed_generator generate_rest? generate_rest?: true generates all attributes	covered	suite::seed_generator::seed_generators::the_rest_can_be_left_out
+test/generator/generator_test.exs	884	test seed_generator generate_rest? generate_rest?: false only generates listed attributes	covered	suite::seed_generator::seed_generators::the_rest_can_be_left_out
+test/generator/generator_test.exs	897	test seed_generator generate_rest? generate_rest?: false applies resource defaults	covered	suite::seed_generator::seed_generators::the_rest_can_be_left_out
+test/generator/generator_test.exs	909	test seed_generator generate_rest? generate_rest?: false raises for missing required attributes	covered	suite::seed_generator::seed_generators::attributes_required_by_the_resource
+test/generator/generator_test.exs	921	test seed_generator generate_rest? generate_rest?: false works with overrides	covered	suite::seed_generator::seed_generators::the_rest_can_be_left_out
+test/generator/generator_test.exs	934	test seed_generator generate_rest? generate_rest?: false works with uses	covered	suite::seed_generator::seed_generators::the_rest_can_be_left_out
+test/generator/generator_test.exs	948	test seed_generator generate_rest? generate_rest?: false respects primary action's allow_nil_input	covered	suite::seed_generator::seed_generators::only_what_is_given
+test/generator/generator_test.exs	960	test seed_generator generate_rest? generate_rest?: false respects primary action's require_attributes	covered	suite::seed_generator::seed_generators::attributes_required_by_the_action
+test/generator/generator_test.exs	972	test seed_generator generate_rest? generate_rest?: false still raises for resource-level required attrs not in overrides	covered	suite::seed_generator::seed_generators::attributes_required_by_the_resource
+test/generator/generator_test.exs	986	test changeset_generator it correctly seeds a record	covered	suite::seed_generator::changeset_generators::one_and_many
+test/generator/generator_test.exs	992	test changeset_generator it raises an error for an invalid action name	covered	suite::seed_generator::inputs::unknown_actions
+test/generator/generator_test.exs	1002	test seed it seeds correctly a resource	covered	suite::seed_generator::seeds::from_input_and_from_records suite::seed_generator::inputs::seed_input
+test/generator/generator_test.exs	1006	test seed it works with the value :__keep_nil__	covered	suite::seed_generator::inputs::seed_input
+test/generator/generator_test.exs	1011	test seed it works with the value :__skip__	covered	suite::seed_generator::inputs::seed_input
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.Atom type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.Binary type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.Boolean type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.CiString type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.Date type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.DateTime type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.Decimal type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.Duration type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.DurationName type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.File type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.Float type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.Function type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.Integer type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.Module type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.NaiveDatetime type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.String type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.Term type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.Time type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.TimeUsec type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.UUID type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.UUIDv7 type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.UrlEncodedBinary type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.UtcDatetime type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.UtcDatetimeUsec type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators Ash.Type.Vector type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.Atom} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.Binary} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.Boolean} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.CiString} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.DateTime} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.Date} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.Decimal} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.DurationName} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.Duration} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.File} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.Float} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.Function} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.Integer} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.Module} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.NaiveDatetime} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.String} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.Term} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.TimeUsec} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.Time} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.UUIDv7} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.UUID} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.UrlEncodedBinary} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.UtcDatetimeUsec} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.UtcDatetime} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1041	test built in generators {:array, Ash.Type.Vector} type can be generated	covered	suite::seed_generator::types_generate_what_they_accept
+test/generator/generator_test.exs	1062	test query a directly usable query can be created	covered	suite::seed_generator::inputs::queries_and_changesets

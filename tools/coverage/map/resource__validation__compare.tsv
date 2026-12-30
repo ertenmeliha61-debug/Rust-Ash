@@ -1,0 +1,29 @@
+test/resource/validation/compare_test.exs	70	test is_nil validation validates that a value is nil	covered	suite::validations::comparing::nil
+test/resource/validation/compare_test.exs	80	test is_nil validation validates that a value is not nil	covered	suite::validations::comparing::nil
+test/resource/validation/compare_test.exs	90	test is_nil validation allows nil value when is_nil option is not specified	covered	suite::validations::comparing::nil
+test/resource/validation/compare_test.exs	99	test literal boolean/nil bounds a literal boolean bound is compared as a value, not treated as a field name	covered	suite::validations::comparing::equality
+test/resource/validation/compare_test.exs	111	test is_equal validation validates equality with numbers	covered	suite::validations::comparing::equality
+test/resource/validation/compare_test.exs	121	test is_equal validation validates equality with arguments	covered	suite::validations::comparing::names_refer_to_arguments_and_attributes
+test/resource/validation/compare_test.exs	131	test is_equal validation validates equality with other attributes	covered	suite::validations::comparing::every_option_with_every_kind_of_bound
+test/resource/validation/compare_test.exs	141	test is_equal validation validates equality with decimals	covered	suite::validations::comparing::kinds_of_numbers
+test/resource/validation/compare_test.exs	151	test is_equal validation validates equality with floats	covered	suite::validations::comparing::kinds_of_numbers
+test/resource/validation/compare_test.exs	161	test is_equal validation validates equality with complex data types	covered	suite::validations::comparing::structures
+test/resource/validation/compare_test.exs	190	test is_equal validation validates equality with special types	covered	suite::validations::comparing::names_refer_to_arguments_and_attributes suite::validations::comparing::structures
+test/resource/validation/compare_test.exs	216	test is_not_equal validation validates inequality with numbers	covered	suite::validations::comparing::equality
+test/resource/validation/compare_test.exs	226	test is_not_equal validation validates inequality with arguments	covered	suite::validations::comparing::every_option_with_every_kind_of_bound
+test/resource/validation/compare_test.exs	236	test is_not_equal validation validates inequality with other attributes	covered	suite::validations::comparing::every_option_with_every_kind_of_bound
+test/resource/validation/compare_test.exs	246	test is_not_equal validation validates inequality with decimals	covered	suite::validations::comparing::kinds_of_numbers suite::validations::comparing::equality
+test/resource/validation/compare_test.exs	256	test is_not_equal validation validates inequality with complex data types	covered	suite::validations::comparing::structures
+test/resource/validation/compare_test.exs	285	test is_not_equal validation validates inequality with special types	covered	suite::validations::comparing::structures
+test/resource/validation/compare_test.exs	316	test comparison validations validates greater_than	covered	suite::validations::comparing::every_option_with_every_kind_of_bound
+test/resource/validation/compare_test.exs	345	test comparison validations validates greater_than_or_equal_to with value syntax	covered	suite::validations::comparing::every_option_with_every_kind_of_bound
+test/resource/validation/compare_test.exs	357	test comparison validations validates less_than with value syntax	covered	suite::validations::comparing::every_option_with_every_kind_of_bound
+test/resource/validation/compare_test.exs	363	test comparison validations validates less_than_or_equal_to with value syntax	covered	suite::validations::comparing::every_option_with_every_kind_of_bound
+test/resource/validation/compare_test.exs	375	test comparison validations validates against another field with {:ref, field} syntax	covered	suite::validations::comparing::every_option_with_every_kind_of_bound suite::validations::comparing::names_refer_to_arguments_and_attributes
+test/resource/validation/compare_test.exs	407	test comparison validations validates with different numeric types	covered	suite::validations::comparing::kinds_of_numbers
+test/resource/validation/compare_test.exs	422	test validates against a range of values	covered	suite::validations::comparing::order
+test/resource/validation/compare_test.exs	447	test error handling returns :ok when attribute cannot be fetched	covered	suite::validations::comparing::nil
+test/resource/validation/compare_test.exs	456	test edge cases validates with nested data structures	covered	suite::validations::comparing::structures
+test/resource/validation/compare_test.exs	481	test edge cases validates with empty values	covered	suite::validations::comparing::structures
+test/resource/validation/compare_test.exs	513	test edge cases validates with function values	covered	suite::validations::comparing::functions
+test/resource/validation/compare_test.exs	554	test atomic path with {:ref, field} compares against the referenced field rather than a literal tuple	covered	suite::validations::in_actions::comparing_with_another_field_atomically

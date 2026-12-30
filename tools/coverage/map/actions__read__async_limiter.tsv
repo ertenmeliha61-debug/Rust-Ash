@@ -1,0 +1,1 @@
+test/actions/read/async_limiter_test.exs	11	test await_at_least_one blocks for pending tasks instead of busy-spinning	none	elixir	counts the reductions of the Erlang scheduler while tasks are awaited. Threads are joined here, which never spins

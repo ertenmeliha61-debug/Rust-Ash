@@ -1,0 +1,4 @@
+test/query/function/date_add_test.exs	11	test date_add query function 1 year from today	covered	suite::expr::functions::dates
+test/query/function/date_add_test.exs	22	test date_add :duration query function 1 year from today	covered	suite::expr::functions::dates
+test/query/function/date_add_test.exs	33	test type resolution a factor and an interval resolve to a date	covered	suite::expr_types::functions::dates
+test/query/function/date_add_test.exs	39	test type resolution a duration resolves to a date	covered	suite::expr_types::functions::dates

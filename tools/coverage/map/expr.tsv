@@ -1,0 +1,30 @@
+test/expr_test.exs	36	test compile time constants aggregate kinds match `Ash.Query.Aggregate.kinds/0`	covered	suite::expr::every_operator_and_aggregate_can_be_written	the names that the macro knows
+test/expr_test.exs	40	test compile time constants operator symbols match `Ash.Query.Operator.operator_symbols/0`	covered	suite::expr::every_operator_and_aggregate_can_be_written	the names that the macro knows
+test/expr_test.exs	46	test fragments allow pure binary sigils	covered	ash-macros/lib::tests::expressions suite::expr::expressions::fragments_with_functions
+test/expr_test.exs	63	test sigils are literal values	covered	suite::expr::expressions::sigils_are_literals
+test/expr_test.exs	71	test sigils with interpolation are rejected	none	impossible	the sigils of the macro have no text that could be interpolated, and `~s".."` is no valid Rust
+test/expr_test.exs	85	test determine_types it determines the type of an if statement with complex values	covered	suite::expr_types::functions::branches_that_fail_have_no_type
+test/expr_test.exs	101	test determine_types it determines the type of an if statement with semi-typed values	covered	suite::expr_types::functions::branches_that_fail_have_no_type
+test/expr_test.exs	127	test determine_types it determines the type of an if statement with only the return type	covered	suite::expr_types::functions::branches_that_fail_have_no_type
+test/expr_test.exs	153	test determine_types intersects resolves {:array, :same} to match the {:array, :any} type	covered	suite::expr_types::functions::lists
+test/expr_test.exs	171	test determine_types a long chain of the same operator resolves in linear time	covered	suite::expr_types::deep_expressions_take_linear_time
+test/expr_test.exs	191	test determine_types untyped expressions are not claimed by a signature nothing supports	covered	suite::expr_types::unknown::signatures_that_nothing_supports_are_not_used
+test/expr_test.exs	199	test determine_types literals give their types when nothing else does	covered	suite::expr_types::unknown::literals_have_a_type_when_nothing_else_does
+test/expr_test.exs	215	test determine_types literals don't override a type the expression gives	covered	suite::expr_types::unknown::literals_have_a_type_when_nothing_else_does
+test/expr_test.exs	231	test determine_types an untyped expression still takes a signature that another operand supports	covered	suite::expr_types::unknown::signatures_that_nothing_supports_are_not_used
+test/expr_test.exs	240	test determine_types an untyped expression still takes the only signature there is	covered	suite::expr_types::unknown::signatures_that_nothing_supports_are_not_used
+test/expr_test.exs	248	test determine_types typing every node from type trees agrees with determine_types/4	covered	suite::expr_types::types_from_trees_are_the_same differential::exprs::expressions
+test/expr_test.exs	283	test determine_types typing a deep expression top down from type trees takes linear time	covered	suite::expr_types::deep_expressions_take_linear_time
+test/expr_test.exs	301	test determine_types upsert_conflict/1 has the type of the attribute it refers to	covered	suite::expr_types::unknown::upsert_conflicts_have_the_type_of_the_attribute
+test/expr_test.exs	312	test string interpolation pinned values can be used in interpolation	covered	suite::expr::expressions::values_can_be_inserted_everywhere
+test/expr_test.exs	320	test type coercion integers are coerced to strings	covered	suite::expr::expressions::literals_and_containers suite::expr::operators::concatenation
+test/expr_test.exs	327	test date expressions datetime diff expression	covered	suite::expr::operators::dates_and_durations
+test/expr_test.exs	334	test date expressions date diff expression	covered	suite::expr::operators::dates_and_durations
+test/expr_test.exs	343	test operators over two literals a result that is not a struct	covered	suite::expr::expressions::values_can_be_inserted_everywhere
+test/expr_test.exs	347	test operators over two literals a decimal result	covered	suite::expr::operators::numbers
+test/expr_test.exs	351	test operators over two literals a datetime result	covered	suite::expr::operators::dates_and_durations suite::expr::expressions::values_can_be_inserted_everywhere
+test/expr_test.exs	358	test operators over two literals a date result	covered	suite::expr::operators::dates_and_durations suite::expr::expressions::values_can_be_inserted_everywhere
+test/expr_test.exs	365	test operators over two literals a duration result	covered	suite::expr::operators::dates_and_durations suite::expr::expressions::values_can_be_inserted_everywhere
+test/expr_test.exs	373	test rem expressions evaluates	covered	suite::expr::expressions::literals_and_containers
+test/expr_test.exs	382	test case expressions raises error when using case expressions	covered	ash-macros/lib::tests::expressions
+test/expr_test.exs	402	test walk_template walks into Ash.Query.Calculation structs to resolve arg references	covered	suite::expr::templates::ad_hoc_calculations

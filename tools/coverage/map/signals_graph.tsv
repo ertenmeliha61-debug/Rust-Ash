@@ -1,0 +1,9 @@
+test/signals_graph_test.exs	204	test build/1 returns each signal with its emitters and listeners	covered	suite::signals::graph::text
+test/signals_graph_test.exs	229	test build/1 finds emitters in resources that listen to signals, without being given them	covered	suite::signals::graph::text
+test/signals_graph_test.exs	238	test text/1 lists the emitters and listeners of each signal	covered	suite::signals::graph::text
+test/signals_graph_test.exs	283	test mermaid/1 renders a flowchart of resources, their actions, and signals	covered	suite::signals::graph::mermaid
+test/signals_graph_test.exs	317	test mermaid/1 renders the actions of a resource with the same edges as one node	covered	suite::signals::graph::mermaid
+test/signals_graph_test.exs	366	test mix ash.signals writes the signals of the given signal modules	covered	suite::tasks::signals_are_printed
+test/signals_graph_test.exs	379	test mix ash.signals writes a mermaid flowchart	covered	suite::tasks::signals_are_printed
+test/signals_graph_test.exs	401	test mix ash.signals rejects modules that aren't signal modules	covered	suite::tasks::signals_are_printed
+test/signals_graph_test.exs	407	test mix ash.signals rejects unknown formats, and images without an output	covered	suite::tasks::signals_are_printed

@@ -1,0 +1,14 @@
+test/actions/stream_test.exs	152	test action that can't be streamed with keyset or offset stream_strategy returns an error tuple when offset is allowed	covered	suite::read::streams::without_limits::there_are_no_offsets
+test/actions/stream_test.exs	159	test action that can't be streamed with keyset or offset Ash.stream! raises NonStreamableAction when offset is allowed	covered	suite::read::streams::without_limits::there_are_no_offsets
+test/actions/stream_test.exs	165	test action that can't be streamed with keyset or offset full_read still streams every record	covered	suite::read::streams::without_limits::there_are_no_offsets suite::read::streams::by_reading_everything
+test/actions/stream_test.exs	172	test action that can't be streamed with keyset or offset bulk update and destroy return NoMatchingBulkStrategy when offset is allowed	covered	suite::read::streams::without_limits::there_are_no_offsets
+test/actions/stream_test.exs	187	test a batch_size above the action's max_page_size still streams every record	covered	suite::read::streams::by_keyset
+test/actions/stream_test.exs	200	test a non-positive batch_size is rejected rather than looping forever	covered	suite::read::streams::strategies_have_to_be_allowed	batch sizes are unsigned, so only zero is left to refuse
+test/actions/stream_test.exs	214	test records can be streamed	covered	suite::read::streams::by_keyset
+test/actions/stream_test.exs	227	test records can be streamed using limit/offset strategy	covered	suite::read::streams::by_offset
+test/actions/stream_test.exs	240	test records can be streamed using limit/offset strategy with no pagination, count % batch_size != 0	covered	suite::read::streams::by_offset
+test/actions/stream_test.exs	254	test records can be streamed using limit/offset strategy with no pagination, count % batch_size == 0	covered	suite::read::streams::by_offset
+test/actions/stream_test.exs	268	test terminates when using limit/offset with no pagination if there are no results	covered	suite::read::streams::by_offset
+test/actions/stream_test.exs	278	test records can be streamed using full_read strategy	covered	suite::read::streams::by_reading_everything
+test/actions/stream_test.exs	291	test records can be streamed, and the overall limit will be honored	covered	suite::read::streams::by_keyset suite::read::streams::of_limited_queries
+test/actions/stream_test.exs	305	test runs successfully when actor is provided without authorize? - Issue #2224	covered	suite::read::streams::streamed_records_are_authorized

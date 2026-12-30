@@ -1,0 +1,25 @@
+test/notifier/pubsub_test.exs	298	test a calculation referenced in a topic is loaded and resolved without a `load` option	covered	suite::pub_sub::calculations_can_be_topics_and_payloads
+test/notifier/pubsub_test.exs	306	test publishing a message with a change value	covered	suite::pub_sub::a_topic_contains_values_of_the_record
+test/notifier/pubsub_test.exs	318	test from is the pid that sent the message	covered	suite::pub_sub::a_topic_contains_values_of_the_record
+test/notifier/pubsub_test.exs	331	test notification_metadata is included	covered	suite::pub_sub::a_topic_contains_values_of_the_record
+test/notifier/pubsub_test.exs	345	test publishing with a filter and a transform	covered	suite::pub_sub::publications_can_filter_and_transform
+test/notifier/pubsub_test.exs	374	test publishing a message with multiple matches/changes	covered	suite::pub_sub::previous_values_publish_to_old_and_new_topics
+test/notifier/pubsub_test.exs	397	test publishing a message with a pkey matcher	covered	suite::pub_sub::primary_keys_can_be_part_of_a_topic
+test/notifier/pubsub_test.exs	420	test a publication with previous_values? doesn't stop an atomic bulk update that won't notify	covered	suite::pub_sub::previous_values_need_the_original_data
+test/notifier/pubsub_test.exs	442	test publishing a message with a different delimiter	covered	suite::pub_sub::the_delimiter_can_be_changed
+test/notifier/pubsub_test.exs	453	test event as optional first positional argument atom event as first positional arg is used as the broadcast event	covered	suite::pub_sub::publications_load_what_they_ask_for
+test/notifier/pubsub_test.exs	462	test event as optional first positional argument string event as first positional arg is used as the broadcast event	covered	suite::pub_sub::publications_load_what_they_ask_for
+test/notifier/pubsub_test.exs	471	test event as optional first positional argument event set as keyword option still works	covered	suite::pub_sub::previous_values_publish_to_old_and_new_topics
+test/notifier/pubsub_test.exs	483	test publication load loaded fields are available on notification.data during broadcast	covered	suite::pub_sub::publications_load_what_they_ask_for
+test/notifier/pubsub_test.exs	492	test publication load publish_all with load loads fields for notification	covered	suite::pub_sub::publications_load_what_they_ask_for
+test/notifier/pubsub_test.exs	501	test publication load a streaming bulk_destroy loads fields before destroying the records	covered	suite::pub_sub::a_streaming_bulk_destroy_loads_before_destroying
+test/notifier/pubsub_test.exs	517	test public? option on publications public? defaults to false	covered	suite::pub_sub::publications_take_the_type_of_their_calculation
+test/notifier/pubsub_test.exs	522	test public? option on publications public? can be set to true	covered	suite::pub_sub::publications_take_the_type_of_their_calculation
+test/notifier/pubsub_test.exs	559	test returns/transform typed publications transform option shapes the broadcast payload	covered	suite::pub_sub::publications_load_what_they_ask_for
+test/notifier/pubsub_test.exs	570	test returns/transform typed publications bulk_update with load option populates notification data	covered	suite::pub_sub::publications_load_what_they_ask_for
+test/notifier/pubsub_test.exs	594	test publication load with multitenant resource update propagates tenant so PubSub load can re-fetch attributes	covered	suite::pub_sub::loads_use_the_tenant
+test/notifier/pubsub_test.exs	611	test publication load with multitenant resource bulk_update propagates tenant so PubSub load can re-fetch attributes	covered	suite::pub_sub::loads_use_the_tenant
+test/notifier/pubsub_test.exs	632	test notifier load/2 when the notifier module is not yet loaded dependencies are still loaded	none	elixir	about modules that the virtual machine has not loaded yet, for which `function_exported?/3` is false; `suite::notifier::notifiers_only_see_what_they_load` covers what `load` of a notifier does
+test/notifier/pubsub_test.exs	652	test verification warns when Ash.Notifier.PubSub is in extensions but not in notifiers	covered	suite::resource_dsl::publications::need_the_notifier
+test/notifier/pubsub_test.exs	681	test verification does not warn when an action lists Ash.Notifier.PubSub in its notifiers	covered	suite::pub_sub::actions_can_have_the_notifier
+test/notifier/pubsub_test.exs	708	test verification does not warn when Ash.Notifier.PubSub is in notifiers	covered	suite::pub_sub::actions_can_have_the_notifier

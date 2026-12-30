@@ -1,0 +1,4 @@
+test/policy/relates_to_actor_via_test.exs	202	test actor_at option relates_to_actor_via with belongs_to	covered	suite::policy::conditions::fields_of_the_actor::of_both_kinds
+test/policy/relates_to_actor_via_test.exs	224	test actor_at option relates_to_actor_via does not require relationship load for belongs_to	covered	suite::policy::conditions::fields_of_the_actor::use_the_source_attribute
+test/policy/relates_to_actor_via_test.exs	283	test actor_at option relates_to_actor_via with has_many	covered	suite::policy::conditions::fields_of_the_actor::of_both_kinds
+test/policy/relates_to_actor_via_test.exs	311	test actor_at option relates_to_actor_via raises if relationship does not exist	covered	suite::policy::conditions::fields_of_the_actor::relationships_have_to_exist

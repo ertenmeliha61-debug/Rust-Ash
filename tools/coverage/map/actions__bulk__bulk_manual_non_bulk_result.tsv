@@ -1,0 +1,3 @@
+test/actions/bulk/bulk_manual_non_bulk_result_test.exs	116	test bulk_create on a manual action without a bulk callback returns its notifications	covered	suite::bulk_create::manual_actions_create_records
+test/actions/bulk/bulk_manual_non_bulk_result_test.exs	132	test bulk_update on a manual action without a bulk callback returns its notifications	covered	suite::bulk_update::manual_actions
+test/actions/bulk/bulk_manual_non_bulk_result_test.exs	156	test the same manual modules still work through the single-record pipelines	covered	suite::bulk_create::manual_actions_create_records suite::bulk_update::manual_updates_of_single_records

@@ -1,0 +1,5 @@
+test/query/function/from_now_test.exs	13	test from now query function Years from now	covered	suite::expr::functions::dates
+test/query/function/from_now_test.exs	19	test from now query function Years from now :duration	covered	suite::expr::functions::dates
+test/query/function/from_now_test.exs	30	test from now query function a duration is callable as an expression	covered	suite::expr::expressions::values_can_be_inserted_everywhere
+test/query/function/from_now_test.exs	41	test type resolution a factor and an interval resolve to UtcDatetime	covered	suite::expr_types::functions::dates
+test/query/function/from_now_test.exs	46	test type resolution a duration resolves to UtcDatetime	covered	suite::expr_types::functions::dates

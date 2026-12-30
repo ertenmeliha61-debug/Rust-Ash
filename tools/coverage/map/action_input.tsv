@@ -1,0 +1,18 @@
+test/action_input_test.exs	154	test for_action/4 when the action doesn't exist, it raises an appropriate error	covered	suite::action_input::for_action::unknown_actions
+test/action_input_test.exs	164	test preparations set_context preparation works with generic actions	covered	suite::action_input::preparations::work_with_generic_actions
+test/action_input_test.exs	173	test preparations before_action preparation works with generic actions	covered	suite::action_input::preparations::work_with_generic_actions
+test/action_input_test.exs	182	test preparations after_action preparation works with generic actions	covered	suite::action_input::preparations::work_with_generic_actions
+test/action_input_test.exs	191	test preparations function preparation works with generic actions	covered	suite::action_input::preparations::work_with_generic_actions
+test/action_input_test.exs	202	test validations action_is validation works with generic actions	covered	suite::action_input::validations::work_with_generic_actions
+test/action_input_test.exs	211	test validations argument_equals validation works with generic actions - success case	covered	suite::action_input::validations::work_with_generic_actions
+test/action_input_test.exs	223	test validations argument_equals validation works with generic actions - failure case	covered	suite::action_input::validations::work_with_generic_actions
+test/action_input_test.exs	234	test validations argument_in validation works with generic actions - success case	covered	suite::action_input::validations::work_with_generic_actions
+test/action_input_test.exs	246	test validations argument_in validation works with generic actions - failure case	covered	suite::action_input::validations::work_with_generic_actions
+test/action_input_test.exs	257	test validations present validation works with generic actions - success case	covered	suite::action_input::validations::presence_and_confirmation
+test/action_input_test.exs	269	test validations present validation works with generic actions - failure case	covered	suite::action_input::validations::presence_and_confirmation
+test/action_input_test.exs	277	test validations match validation works with generic actions - success case	covered	suite::action_input::validations::work_with_generic_actions
+test/action_input_test.exs	289	test validations match validation works with generic actions - failure case	covered	suite::action_input::validations::work_with_generic_actions
+test/action_input_test.exs	300	test validations confirm validation works with generic actions - success case	covered	suite::action_input::validations::presence_and_confirmation
+test/action_input_test.exs	313	test validations confirm validation works with generic actions - failure case	covered	suite::action_input::validations::presence_and_confirmation
+test/action_input_test.exs	325	test validations compare validation works with generic actions - success case	covered	suite::action_input::validations::work_with_generic_actions
+test/action_input_test.exs	334	test validations compare validation works with generic actions - failure case	covered	suite::action_input::validations::work_with_generic_actions

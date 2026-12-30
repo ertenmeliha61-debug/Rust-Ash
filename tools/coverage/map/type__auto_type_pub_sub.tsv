@@ -1,0 +1,33 @@
+test/type/auto_type_pub_sub_test.exs	253	test type inference from calculations string concat infers :string	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	258	test type inference from calculations conditional expr infers :string	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	263	test type inference from calculations boolean expr infers :boolean	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	268	test type inference from calculations integer arithmetic infers :integer	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	273	test type inference from calculations aggregate count infers :integer	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	278	test type inference from calculations array type infers {:array, :string}	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	283	test type inference from calculations map type infers :map with field constraints	covered	suite::auto_types::publications_return_the_type_of_their_calculation suite::auto_types::constraints_of_the_expression_are_kept
+test/type/auto_type_pub_sub_test.exs	295	test type inference from calculations explicit returns is not overridden	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	302	test complex type inference enum type is propagated	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	307	test complex type inference embedded resource type is propagated	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	312	test complex type inference nested embedded resource type is propagated	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	317	test complex type inference union (NewType) type is propagated	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	322	test complex type inference NewType (subtype_of :string) is propagated	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	327	test complex type inference array of embedded resources is propagated	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	332	test complex type inference array of enums is propagated	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	337	test complex type inference decimal type is propagated	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	342	test complex type inference uuid type is propagated	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	347	test complex type inference utc_datetime_usec type is propagated	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	352	test complex type inference ci_string type is propagated	covered	suite::auto_types::publications_return_the_type_of_their_calculation
+test/type/auto_type_pub_sub_test.exs	359	test complex type broadcasts enum calculation broadcasts correctly	covered	suite::auto_types::calculated_values_are_broadcast
+test/type/auto_type_pub_sub_test.exs	367	test complex type broadcasts embedded resource broadcasts correctly	covered	suite::auto_types::calculated_values_are_broadcast
+test/type/auto_type_pub_sub_test.exs	383	test complex type broadcasts union calculation broadcasts correctly	covered	suite::auto_types::calculated_values_are_broadcast
+test/type/auto_type_pub_sub_test.exs	395	test complex type broadcasts NewType string broadcasts correctly	covered	suite::auto_types::calculated_values_are_broadcast
+test/type/auto_type_pub_sub_test.exs	403	test complex type broadcasts decimal broadcasts correctly	covered	suite::auto_types::calculated_values_are_broadcast
+test/type/auto_type_pub_sub_test.exs	413	test complex type broadcasts ci_string broadcasts correctly	covered	suite::auto_types::calculated_values_are_broadcast
+test/type/auto_type_pub_sub_test.exs	422	test complex type broadcasts array of enums broadcasts correctly	covered	suite::auto_types::calculated_values_are_broadcast
+test/type/auto_type_pub_sub_test.exs	435	test broadcast values string calculation broadcasts correctly	covered	suite::auto_types::calculated_values_are_broadcast
+test/type/auto_type_pub_sub_test.exs	443	test broadcast values conditional calculation broadcasts correctly	covered	suite::auto_types::calculated_values_are_broadcast
+test/type/auto_type_pub_sub_test.exs	451	test broadcast values conditional calculation with both branches	covered	suite::auto_types::calculated_values_are_broadcast
+test/type/auto_type_pub_sub_test.exs	459	test broadcast values boolean calculation broadcasts correctly	covered	suite::auto_types::calculated_values_are_broadcast
+test/type/auto_type_pub_sub_test.exs	467	test broadcast values integer calculation broadcasts correctly	covered	suite::auto_types::calculated_values_are_broadcast
+test/type/auto_type_pub_sub_test.exs	480	test broadcast values aggregate calculation broadcasts correctly	covered	suite::auto_types::calculated_values_are_broadcast
+test/type/auto_type_pub_sub_test.exs	488	test broadcast values map calculation broadcasts correctly	covered	suite::auto_types::calculated_values_are_broadcast

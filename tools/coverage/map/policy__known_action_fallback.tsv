@@ -1,0 +1,9 @@
+test/policy/known_action_fallback_test.exs	104	test known action prunes inapplicable checks before runtime simplification	covered	suite::policy::domain::checks_for_other_actions_are_not_simplified
+test/policy/known_action_fallback_test.exs	118	test domain prepend, action types, private actions, and bypasses retain their decisions	covered	suite::policy::domain::decisions
+test/policy/known_action_fallback_test.exs	152	test runtime custom simplification and actor decisions remain fresh	covered	suite::policy::domain::checks_for_other_actions_are_not_evaluated
+test/policy/known_action_fallback_test.exs	164	test specialized action facts remain available to policy breakdowns	covered	suite::policy::domain::checks_for_other_actions_are_not_evaluated
+test/policy/known_action_fallback_test.exs	182	test resource-only cached expressions keep their authorization decisions	covered	suite::policy::domain::policies_without_a_domain_or_an_action
+test/policy/known_action_fallback_test.exs	190	test field cache and noncached field fallback keep their authorization decisions	covered	suite::policy::domain::policies_without_a_domain_or_an_action
+test/policy/known_action_fallback_test.exs	212	test nil-action fallback still simplifies custom checks at runtime	covered	suite::policy::domain::policies_without_a_domain_or_an_action
+test/policy/known_action_fallback_test.exs	237	test remaining runtime checks still expand their custom invariants	covered	suite::policy::domain::checks_that_conflict
+test/policy/known_action_fallback_test.exs	263	test nil-policy field authorization retains its existing fallback	covered	suite::policy::solving::decided_policies	a list of policies can not be `nil`, so no policies are an empty list

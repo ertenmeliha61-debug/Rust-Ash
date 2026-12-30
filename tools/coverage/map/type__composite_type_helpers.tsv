@@ -1,0 +1,2 @@
+test/type/composite_type_helpers_test.exs	12	test convert_errors_to_invalid_attributes/1 keeps the field of keyword errors listed next to exceptions	covered	suite::types_composite::maps::different_kinds_of_errors_are_collected
+test/type/composite_type_helpers_test.exs	22	test convert_errors_to_invalid_attributes/1 passes the path of nested errors on	covered	suite::types_scalar::api::errors_for_fields suite::types_composite::maps::nested_errors_keep_their_field_and_get_a_path

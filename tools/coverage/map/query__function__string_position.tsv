@@ -1,0 +1,9 @@
+test/query/function/string_position_test.exs	13	test string_position is zero based	covered	suite::expr::functions::strings
+test/query/function/string_position_test.exs	17	test string_position is character based	covered	suite::expr::functions::strings
+test/query/function/string_position_test.exs	21	test string_position returns nil if no match	covered	suite::expr::functions::strings
+test/query/function/string_position_test.exs	25	test string_position case insensitive string	covered	suite::expr::functions::strings
+test/query/function/string_position_test.exs	29	test string_position case insensitive substring	covered	suite::expr::functions::strings
+test/query/function/string_position_test.exs	33	test string_position both case insensitive	covered	suite::expr::functions::strings
+test/query/function/string_position_test.exs	40	test string_position returns an integer	covered	suite::expr_types::functions::strings
+test/query/function/string_position_test.exs	45	test string_position of case insensitive strings returns an integer	covered	suite::expr_types::functions::strings
+test/query/function/string_position_test.exs	53	test comparing string_position resolves integer operands	covered	suite::expr_types::functions::strings

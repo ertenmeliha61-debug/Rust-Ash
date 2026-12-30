@@ -1,0 +1,11 @@
+test/query/required_error_test.exs	10	test required!/2 returns error when value is nil	covered	suite::expr::expressions::required
+test/query/required_error_test.exs	21	test required!/2 returns value when non-nil	covered	suite::expr::expressions::required
+test/query/required_error_test.exs	28	test required!/2 treats false as present	covered	suite::expr::expressions::required
+test/query/required_error_test.exs	35	test required!/2 treats 0 as present	covered	suite::expr::expressions::required
+test/query/required_error_test.exs	42	test required!/2 treats empty string as present	covered	suite::expr::expressions::required
+test/query/required_error_test.exs	49	test required!/2 does not require attribute keys when value is non-nil	covered	suite::expr::expressions::required
+test/query/required_error_test.exs	56	test required!/2 accepts attribute maps with string name key	covered	suite::expr::expressions::required
+test/query/required_error_test.exs	66	test required!/2 raises when attribute is missing :resource	covered	suite::expr::expressions::required
+test/query/required_error_test.exs	74	test required!/2 raises when attribute is missing :name and "name"	covered	suite::expr::expressions::required
+test/query/required_error_test.exs	82	test required!/2 new/1 validates arguments	covered	suite::expr::expressions::required
+test/query/required_error_test.exs	87	test required!/2 metadata helpers are correct	covered	suite::expr::expressions::required

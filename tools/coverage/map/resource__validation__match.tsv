@@ -1,0 +1,5 @@
+test/resource/validation/match_test.exs	59	test is atomic on arguments and fixed changes	covered	suite::validations::in_actions::matching_is_only_possible_for_known_values
+test/resource/validation/match_test.exs	68	test is atomic if arguments are omitted	covered	suite::validations::in_actions::matching_is_only_possible_for_known_values
+test/resource/validation/match_test.exs	74	test is atomic on atomic_update with fixed value	covered	suite::validations::in_actions::matching_is_only_possible_for_known_values
+test/resource/validation/match_test.exs	93	test is not atomic if the attribute is not changing	covered	suite::validations::in_actions::matching_is_only_possible_for_known_values
+test/resource/validation/match_test.exs	102	test is not atomic if the attribute is updated with atomic_update	covered	suite::validations::in_actions::matching_is_only_possible_for_known_values

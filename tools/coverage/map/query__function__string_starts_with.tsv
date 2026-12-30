@@ -1,0 +1,5 @@
+test/query/function/string_starts_with_test.exs	10	test returns true when string starts with the prefix	covered	suite::expr::functions::string_tests
+test/query/function/string_starts_with_test.exs	14	test returns false when string does not start with the prefix	covered	suite::expr::functions::string_tests
+test/query/function/string_starts_with_test.exs	18	test case-insensitive on the left	covered	suite::expr::functions::string_tests
+test/query/function/string_starts_with_test.exs	22	test case-insensitive on the right	covered	suite::expr::functions::string_tests
+test/query/function/string_starts_with_test.exs	26	test false on nil	covered	suite::expr::functions::string_tests

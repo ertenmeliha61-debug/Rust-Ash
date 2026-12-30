@@ -1,0 +1,2 @@
+test/policy/aggregate_field_policy_context_test.exs	52	test the field policy of an aggregated field is checked with the caller's context	covered	suite::field_policy::input::aggregate_context::is_the_one_of_the_caller
+test/policy/aggregate_field_policy_context_test.exs	58	test a field policy that forbids based on the caller's context forbids the aggregate	covered	suite::field_policy::input::aggregate_context::is_the_one_of_the_caller

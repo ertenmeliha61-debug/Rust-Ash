@@ -1,0 +1,8 @@
+test/actions/bulk/batch_callbacks_opts_test.exs	114	test a single create	covered	suite::bulk_callbacks::of_creates	Options are fields. Every callback gets a context and changesets that fill the template.
+test/actions/bulk/batch_callbacks_opts_test.exs	119	test bulk create	covered	suite::bulk_callbacks::of_creates
+test/actions/bulk/batch_callbacks_opts_test.exs	125	test bulk update with the atomic strategy	covered	suite::bulk_callbacks::of_updates_and_destroys
+test/actions/bulk/batch_callbacks_opts_test.exs	125	test bulk update with the atomic_batches strategy	covered	suite::bulk_callbacks::of_updates_and_destroys
+test/actions/bulk/batch_callbacks_opts_test.exs	125	test bulk update with the stream strategy	covered	suite::bulk_callbacks::of_updates_and_destroys
+test/actions/bulk/batch_callbacks_opts_test.exs	133	test bulk destroy with the atomic strategy	covered	suite::bulk_callbacks::of_updates_and_destroys
+test/actions/bulk/batch_callbacks_opts_test.exs	133	test bulk destroy with the atomic_batches strategy	covered	suite::bulk_callbacks::of_updates_and_destroys
+test/actions/bulk/batch_callbacks_opts_test.exs	133	test bulk destroy with the stream strategy	covered	suite::bulk_callbacks::of_updates_and_destroys

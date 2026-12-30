@@ -1,0 +1,13 @@
+test/query/function/range_bounds_test.exs	24	test a nil range is nil	covered	suite::expr::functions::bounds_of_ranges
+test/query/function/range_bounds_test.exs	29	test each end is returned as the inner type holds it	covered	suite::expr::functions::bounds_of_ranges
+test/query/function/range_bounds_test.exs	34	test the value is returned whatever the inclusivity	covered	suite::expr::functions::bounds_of_ranges
+test/query/function/range_bounds_test.exs	39	test an unbounded end is nil	covered	suite::expr::functions::bounds_of_ranges
+test/query/function/range_bounds_test.exs	46	test an empty range has neither end	covered	suite::expr::functions::bounds_of_ranges
+test/query/function/range_bounds_test.exs	51	test a datetime range keeps its inner type	covered	suite::expr::functions::bounds_of_ranges
+test/query/function/range_bounds_test.exs	64	test type resolution range_lower/1 and range_upper/1 comparisons resolve literals to the range inner type	covered	suite::expr_types::ranges::values_compared_with_a_bound_have_its_type
+test/query/function/range_bounds_test.exs	108	test type resolution a nil comparison literal adopts the known range bound type	covered	suite::expr_types::ranges::values_compared_with_a_bound_have_its_type
+test/query/function/range_bounds_test.exs	127	test type resolution datetime inner constraints are preserved by range_lower/1	covered	suite::expr_types::ranges::values_compared_with_a_bound_have_its_type
+test/query/function/range_bounds_test.exs	154	test type resolution a custom NewType can be used as a range inner type	covered	suite::expr_types::ranges::values_compared_with_a_bound_have_its_type
+test/query/function/range_bounds_test.exs	178	test type resolution a range without an inner type and malformed function calls stay unresolved	covered	suite::expr_types::ranges::bounds_of_something_unknown_have_no_type
+test/query/function/range_bounds_test.exs	194	test type resolution comparing range bounds with incompatible inner types still determines the predicate result	covered	suite::expr_types::ranges::values_compared_with_a_bound_have_its_type
+test/query/function/range_bounds_test.exs	218	test type resolution an invalid literal does not prevent determining the predicate result	covered	suite::expr_types::ranges::values_compared_with_a_bound_have_its_type

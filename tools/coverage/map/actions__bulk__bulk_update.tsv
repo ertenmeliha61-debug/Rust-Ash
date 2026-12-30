@@ -1,0 +1,96 @@
+test/actions/bulk/bulk_update_test.exs	663	test does not fall back when the action requires atomic bulk updates	covered	suite::bulk_update::actions_can_require_a_strategy
+test/actions/bulk/bulk_update_test.exs	677	test does not fall back when the action requires atomic batches	covered	suite::bulk_update::actions_can_require_a_strategy
+test/actions/bulk/bulk_update_test.exs	691	test allows falling back to stream when minimum_bulk_strategy is :stream	covered	suite::bulk_update::actions_can_require_a_strategy
+test/actions/bulk/bulk_update_test.exs	707	test raises when caller requests :stream on an action requiring :atomic	covered	suite::bulk_update::actions_can_require_a_strategy
+test/actions/bulk/bulk_update_test.exs	938	test returns updated records	covered	suite::bulk_update::every_kind_of_target suite::bulk_update::hooks_loads_and_notifications
+test/actions/bulk/bulk_update_test.exs	963	test update_many keeps the timeout when it falls back to atomic bulk updates	covered	suite::update_many::returns_what_was_asked_for
+test/actions/bulk/bulk_update_test.exs	975	test atomic updates that return records leave nothing in the process dictionary	covered	suite::bulk_update::a_finished_action_leaves_nothing_to_the_next_one	There is no process dictionary with keys to look for. The test proves that nothing of a finished action reaches the next ones.
+test/actions/bulk/bulk_update_test.exs	997	test the `filter` option skips records that no longer match it with the stream strategy	covered	suite::bulk_update::the_filter_option_applies_to_every_record
+test/actions/bulk/bulk_update_test.exs	1020	test sends notifications	covered	suite::bulk_update::hooks_loads_and_notifications
+test/actions/bulk/bulk_update_test.exs	1043	test sends notifications with stream strategy in transactions	covered	suite::bulk_update::transactions suite::bulk_update::nested_actions_notify_once
+test/actions/bulk/bulk_update_test.exs	1076	test sends only the correct amount notifications with stream strategy in transactions, when run in a before action hook	covered	suite::bulk_update::nested_actions_notify_once
+test/actions/bulk/bulk_update_test.exs	1119	test rolls back on errors in a `before_action` hook	covered	suite::bulk_update::before_action_errors_roll_back
+test/actions/bulk/bulk_update_test.exs	1145	test sends notifications with after action hooks in stream strategy in transactions	covered	suite::bulk_update::nested_actions_notify_once
+test/actions/bulk/bulk_update_test.exs	1180	test sends notifications with after action hooks with regular updates	covered	suite::bulk_update::nested_actions_notify_once
+test/actions/bulk/bulk_update_test.exs	1207	test notifications can be returned	covered	suite::bulk_update::hooks_loads_and_notifications
+test/actions/bulk/bulk_update_test.exs	1237	test an atomic bulk update given the action's name can report missed notifications	covered	bulk_logs::missed_notifications
+test/actions/bulk/bulk_update_test.exs	1262	test an atomic bulk update does not report a notification for no notifiers as missed	covered	bulk_logs::missed_notifications
+test/actions/bulk/bulk_update_test.exs	1287	test context provided in opts is set on changesets, query context is not	covered	suite::bulk_update::only_the_context_of_the_options_is_used
+test/actions/bulk/bulk_update_test.exs	1304	test runs changes	covered	suite::bulk_update::changes_and_hooks_run_for_each_record
+test/actions/bulk/bulk_update_test.exs	1331	test manual updates are supported	covered	suite::bulk_update::changes_and_hooks_run_for_each_record
+test/actions/bulk/bulk_update_test.exs	1358	test accepts arguments	covered	suite::bulk_update::changes_and_hooks_run_for_each_record
+test/actions/bulk/bulk_update_test.exs	1384	test runs after batch hooks	covered	suite::bulk_update::batches_have_the_requested_size suite::bulk_update::hooks_loads_and_notifications
+test/actions/bulk/bulk_update_test.exs	1411	test runs after batch hooks with legacy data layers (no refs)	covered	lib::actions::bulk::results::tests::records_belong_to_changesets
+test/actions/bulk/bulk_update_test.exs	1445	test runs changes in batches	covered	suite::bulk_update::batches_have_the_requested_size
+test/actions/bulk/bulk_update_test.exs	1480	test will return error count	covered	suite::bulk_update::invalid_input_is_one_error_per_changeset
+test/actions/bulk/bulk_update_test.exs	1501	test will return errors on request	covered	suite::bulk_update::invalid_input_is_one_error_per_changeset
+test/actions/bulk/bulk_update_test.exs	1522	test runs match validation with atomic_batches strategy	covered	suite::bulk_update::invalid_input_is_one_error_per_changeset
+test/actions/bulk/bulk_update_test.exs	1545	test runs before transaction hooks	covered	suite::bulk_update::changes_and_hooks_run_for_each_record
+test/actions/bulk/bulk_update_test.exs	1572	test runs after action hooks	covered	suite::bulk_update::changes_and_hooks_run_for_each_record
+test/actions/bulk/bulk_update_test.exs	1599	test runs after transaction hooks on success	covered	suite::bulk_update::hooks_replace_results
+test/actions/bulk/bulk_update_test.exs	1626	test runs after transaction hooks on failure	covered	suite::bulk_update::invalid_input_is_one_error_per_changeset
+test/actions/bulk/bulk_update_test.exs	1649	test works with empty list without the need to define a domain	covered	suite::bulk_update::every_kind_of_target
+test/actions/bulk/bulk_update_test.exs	1654	test handles numeric constraints correctly	covered	suite::bulk_update::invalid_input_is_one_error_per_changeset
+test/actions/bulk/bulk_update_test.exs	1679	test authorization policy success results in successes	covered	suite::bulk_update::updates_are_authorized
+test/actions/bulk/bulk_update_test.exs	1700	test authorization policy success results in successes with user-supplied context	covered	suite::bulk_update::updates_are_authorized
+test/actions/bulk/bulk_update_test.exs	1723	test authorization field authorization is run	covered	suite::bulk_update::updates_are_authorized
+test/actions/bulk/bulk_update_test.exs	1757	test authorization policy failure results in failures	covered	suite::bulk_update::updates_are_authorized
+test/actions/bulk/bulk_update_test.exs	1805	test authorization policy failure results in failures when using code interface	covered	suite::bulk_update::updates_are_authorized
+test/actions/bulk/bulk_update_test.exs	1820	test authorization a policy requiring the original data is checked against each record of a query	covered	suite::bulk_update::policies_can_need_the_original_data
+test/actions/bulk/bulk_update_test.exs	1845	test authorization a policy requiring the original data needs the stream strategy for a query	covered	suite::bulk_update::policies_can_need_the_original_data
+test/actions/bulk/bulk_update_test.exs	1859	test authorization a policy requiring the original data does not skip the read policies of a query	covered	suite::bulk_update::the_query_is_authorized_too
+test/actions/bulk/bulk_update_test.exs	1891	test authorization a query that is built for a read action is read and written as the actor it is built with	covered	suite::bulk_update::the_query_is_authorized_too
+test/actions/bulk/bulk_update_test.exs	1910	test authorization an actor that is given to the bulk action is used, and not the one of its query	covered	suite::bulk_update::the_query_is_authorized_too
+test/actions/bulk/bulk_update_test.exs	1927	test authorization a policy requiring the original data is checked against each record given	covered	suite::bulk_update::policies_can_need_the_original_data
+test/actions/bulk/bulk_update_test.exs	1961	test authorization respects filter when using atomic	covered	suite::bulk_update::the_filter_option_applies_to_every_record
+test/actions/bulk/bulk_update_test.exs	1985	test respects filter when using stream	covered	suite::bulk_update::the_filter_option_applies_to_every_record
+test/actions/bulk/bulk_update_test.exs	2008	test streams instead of using atomic batches when the read action adds hooks	covered	suite::bulk_update::explains_why_no_strategy_works
+test/actions/bulk/bulk_update_test.exs	2032	test stop_on_error? stops processing on invalid changesets	covered	suite::bulk_update::stops_at_the_first_invalid_changeset
+test/actions/bulk/bulk_update_test.exs	2062	test load reloads the updated records with the action's context with the :atomic strategy	covered	suite::bulk_update::reloads_see_the_context_of_the_action	The values under `private` are checked on the query, where the port keeps them.
+test/actions/bulk/bulk_update_test.exs	2062	test load reloads the updated records with the action's context with the :stream strategy	covered	suite::bulk_update::reloads_see_the_context_of_the_action	The values under `private` are checked on the query, where the port keeps them.
+test/actions/bulk/bulk_update_test.exs	2084	test load the reload leaves out the keys a bulk or atomic write keeps for itself	covered	suite::bulk_update::reloads_see_the_context_of_the_action
+test/actions/bulk/bulk_update_test.exs	2097	test load allows loading has_many relationship	covered	suite::bulk_update::relationships_can_be_loaded
+test/actions/bulk/bulk_update_test.exs	2128	test load allows loading paginated has_many relationship	covered	suite::bulk_update::relationships_can_be_loaded
+test/actions/bulk/bulk_update_test.exs	2190	test load allows loading many_to_many relationship	covered	suite::bulk_update::relationships_can_be_loaded
+test/actions/bulk/bulk_update_test.exs	2220	test load allows loading paginated many_to_many relationship	covered	suite::bulk_update::relationships_can_be_loaded
+test/actions/bulk/bulk_update_test.exs	2281	test load allows loading paginated many_to_many relationship for multitenant resources	covered	suite::bulk_update::tenants_are_applied
+test/actions/bulk/bulk_update_test.exs	2369	test notifications contain loaded data strategy [:stream], transaction: :batch, notify?: true	covered	suite::bulk_update::hooks_loads_and_notifications
+test/actions/bulk/bulk_update_test.exs	2390	test notifications contain loaded data strategy [:stream], transaction: :batch, return_notifications?: true	covered	suite::bulk_update::hooks_loads_and_notifications
+test/actions/bulk/bulk_update_test.exs	2412	test notifications contain loaded data strategy [:atomic], transaction: :batch, notify?: true	covered	suite::bulk_update::hooks_loads_and_notifications
+test/actions/bulk/bulk_update_test.exs	2435	test notifications contain loaded data strategy [:atomic], transaction: :batch, return_notifications?: true	covered	suite::bulk_update::hooks_loads_and_notifications
+test/actions/bulk/bulk_update_test.exs	2461	test notifications contain loaded data strategy [:atomic_batches], transaction: :batch, notify?: true	covered	suite::bulk_update::hooks_loads_and_notifications
+test/actions/bulk/bulk_update_test.exs	2482	test notifications contain loaded data strategy [:atomic_batches], transaction: :batch, return_notifications?: true	covered	suite::bulk_update::hooks_loads_and_notifications
+test/actions/bulk/bulk_update_test.exs	2508	test notifications contain loaded data return_records?: false with notify?: true still loads notification data	covered	suite::bulk_update::hooks_loads_and_notifications
+test/actions/bulk/bulk_update_test.exs	2530	test notifications contain loaded data return_records?: false with return_notifications?: true still loads notification data	covered	suite::bulk_update::hooks_loads_and_notifications
+test/actions/bulk/bulk_update_test.exs	2566	test notifications contain loaded data partial success with after_action failure and notify?: true	covered	suite::bulk_update::failures
+test/actions/bulk/bulk_update_test.exs	2591	test notifications contain loaded data partial success with after_action failure and return_notifications?: true	covered	suite::bulk_update::failures
+test/actions/bulk/bulk_update_test.exs	2617	test notifications contain loaded data partial success with strategy [:atomic] and notify?: true	covered	suite::bulk_update::failures
+test/actions/bulk/bulk_update_test.exs	2639	test notifications contain loaded data partial success with strategy [:atomic] and return_notifications?: true	covered	suite::bulk_update::failures
+test/actions/bulk/bulk_update_test.exs	2663	test notifications contain loaded data partial success with strategy [:atomic_batches] and notify?: true	covered	suite::bulk_update::failures
+test/actions/bulk/bulk_update_test.exs	2688	test notifications contain loaded data partial success with strategy [:atomic_batches] and return_notifications?: true	covered	suite::bulk_update::failures
+test/actions/bulk/bulk_update_test.exs	2716	test embedded attribute update allows partially updating an embedded attribute	covered	suite::bulk_update::embedded_resources_can_be_updated_in_part
+test/actions/bulk/bulk_update_test.exs	2763	test nested bulk operations supports bulk updates in after_action callbacks	covered	suite::bulk_update::nested_actions_notify_once
+test/actions/bulk/bulk_update_test.exs	2775	test nested bulk operations supports nested operations with atomic strategy	covered	suite::bulk_update::nested_actions_notify_once
+test/actions/bulk/bulk_update_test.exs	2787	test nested bulk operations maintains notification isolation between operations	covered	suite::bulk_update::nested_actions_notify_once
+test/actions/bulk/bulk_update_test.exs	2805	test notifications from rolled-back managed relationships single-record code interface updates discard rolled-back relationship notifications	covered	suite::bulk_update::notifications_of_managed_relationships_follow_the_transaction
+test/actions/bulk/bulk_update_test.exs	2813	test notifications from rolled-back managed relationships code interface updates by id discard rolled-back relationship notifications	covered	suite::bulk_update::notifications_of_managed_relationships_follow_the_transaction
+test/actions/bulk/bulk_update_test.exs	2821	test notifications from rolled-back managed relationships bulk updates do not send notifications from a rolled-back batch	covered	suite::bulk_update::notifications_of_managed_relationships_follow_the_transaction
+test/actions/bulk/bulk_update_test.exs	2831	test notifications from rolled-back managed relationships bulk updates do not return notifications from a rolled-back batch	covered	suite::bulk_update::notifications_of_managed_relationships_follow_the_transaction
+test/actions/bulk/bulk_update_test.exs	2842	test notifications from rolled-back managed relationships a failed batch preserves returned notifications from earlier committed batches	covered	suite::bulk_update::notifications_of_managed_relationships_follow_the_transaction
+test/actions/bulk/bulk_update_test.exs	2862	test notifications from rolled-back managed relationships a later failure discards relationship notifications for the entire batch	covered	suite::bulk_update::notifications_of_managed_relationships_follow_the_transaction
+test/actions/bulk/bulk_update_test.exs	2873	test notifications from rolled-back managed relationships streamed results do not send notifications from a rolled-back batch	covered	suite::bulk_streams::notifications_of_a_batch_that_was_rolled_back_are_not_sent
+test/actions/bulk/bulk_update_test.exs	2886	test notifications from rolled-back managed relationships successful batches send notifications for committed relationships	covered	suite::bulk_update::notifications_of_managed_relationships_follow_the_transaction
+test/actions/bulk/bulk_update_test.exs	2896	test notifications from rolled-back managed relationships notifications are preserved when rollback is disabled and relationships persist	covered	suite::bulk_update::notifications_of_managed_relationships_follow_the_transaction
+test/actions/bulk/bulk_update_test.exs	2927	test bulk update with manage_relationship manage_relationship changes are applied in bulk updates	covered	suite::bulk_update::relationships_can_be_managed
+test/actions/bulk/bulk_update_test.exs	2959	test bulk update with manage_relationship a failing managed belongs_to returns its error when notifying	covered	suite::bulk_update::errors_of_managed_belongs_to_relationships_are_returned
+test/actions/bulk/bulk_update_test.exs	2980	test bulk update with manage_relationship manage_relationship falls back to stream when atomic requested	covered	suite::bulk_update::relationships_can_be_managed
+test/actions/bulk/bulk_update_test.exs	3009	test bulk update with manage_relationship manage_relationship works in multitenant bulk updates	covered	suite::bulk_update::tenants_are_applied
+test/actions/bulk/bulk_update_test.exs	3029	test bulk update with manage_relationship bulk_update sets tenant in __metadata__ on returned records	covered	suite::bulk_update::tenants_are_applied
+test/actions/bulk/bulk_update_test.exs	3046	test bulk update with manage_relationship bulk_update sets tenant in __metadata__ on returned records with atomic strategy	covered	suite::bulk_update::tenants_are_applied
+test/actions/bulk/bulk_update_test.exs	3063	test bulk update with manage_relationship ignored manage_relationship runs atomically and does not modify relationships	covered	suite::bulk_update::relationships_can_be_managed
+test/actions/bulk/bulk_update_test.exs	3095	test bulk_update global validation ordering succeeds when global change sets status that passes both validations	covered	suite::bulk_update::global_validations_see_the_changes
+test/actions/bulk/bulk_update_test.exs	3114	test bulk_update global validation ordering regular global validation rejects with correct error	covered	suite::bulk_update::global_validations_see_the_changes
+test/actions/bulk/bulk_update_test.exs	3141	test bulk_update global validation ordering before_action? global validation rejects with correct error	covered	suite::bulk_update::global_validations_see_the_changes
+test/actions/bulk/bulk_update_test.exs	3168	test bulk_update global validation ordering keyword errors on arguments become InvalidArgument	covered	suite::bulk_update::global_validations_see_the_changes
+test/actions/bulk/bulk_update_test.exs	3192	test bulk_update global validation ordering before_action? validation falls back from atomic to stream strategy	covered	suite::bulk_update::global_validations_see_the_changes
+test/actions/bulk/bulk_update_test.exs	3238	test private action arguments are not settable from a user parameter map	covered	suite::bulk_update::private_arguments_are_not_input

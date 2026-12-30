@@ -1,0 +1,9 @@
+test/actions/async_load_test.exs	224	test loads it allows loading manual relationships	covered	suite::relationships::parallel::manual_relationships_and_calculations
+test/actions/async_load_test.exs	247	test loads it allows loading through manual relationships	covered	suite::relationships::parallel::manual_relationships_and_calculations
+test/actions/async_load_test.exs	268	test loads it allows loading calculations on and through manual relationships	covered	suite::relationships::parallel::manual_relationships_and_calculations
+test/actions/async_load_test.exs	305	test loads it allows loading related data	covered	suite::relationships::parallel::has_many_and_belongs_to
+test/actions/async_load_test.exs	337	test loads it allows loading multiple lazy relationships	covered	suite::relationships::parallel::has_many_and_belongs_to
+test/actions/async_load_test.exs	365	test loads it allows loading many to many relationships	covered	suite::relationships::parallel::many_to_many
+test/actions/async_load_test.exs	395	test loads it allows loading nested many to many relationships	covered	suite::relationships::parallel::many_to_many
+test/actions/async_load_test.exs	425	test loads loading multiple at once works	covered	suite::relationships::parallel::many_to_many
+test/actions/async_load_test.exs	461	test loads it loads sorted relationships in the proper order	covered	suite::relationships::parallel::has_many_and_belongs_to

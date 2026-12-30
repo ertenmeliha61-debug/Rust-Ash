@@ -1,0 +1,41 @@
+test/type/tuple_test.exs	52	test it handles valid tuples	covered	suite::types_composite::attributes::fields_are_cast suite::types_composite::tuples::casts_tuples_and_maps
+test/type/tuple_test.exs	63	test allow_nil? is true by default	covered	suite::types_composite::tuples::casts_tuples_and_maps
+test/type/tuple_test.exs	77	test keys that can be nil don't need to be there	covered	suite::types_composite::tuples::casts_tuples_and_maps
+test/type/tuple_test.exs	90	test keys that can not be nil need to be there	covered	suite::types_composite::attributes::errors_name_the_field_and_the_attribute suite::types_composite::tuples::collects_errors
+test/type/tuple_test.exs	112	test constraints of field types are checked	covered	suite::types_composite::attributes::errors_name_the_field_and_the_attribute suite::types_composite::tuples::collects_errors
+test/type/tuple_test.exs	134	test apply_constraints handles nil values	covered	suite::types_composite::tuples::casts_tuples_and_maps
+test/type/tuple_test.exs	138	test values are casted before checked	covered	suite::types_composite::attributes::errors_name_the_field_and_the_attribute suite::types_composite::tuples::collects_errors
+test/type/tuple_test.exs	164	test casting a map keyed by field name casts into a tuple in field order	covered	suite::types_composite::tuples::casts_tuples_and_maps suite::types_composite::attributes::fields_are_cast
+test/type/tuple_test.exs	180	test casting a map keyed by field name a missing field takes nil in its position	covered	suite::types_composite::tuples::casts_tuples_and_maps
+test/type/tuple_test.exs	189	test casting a map keyed by field name a missing field that does not allow nil is rejected	covered	suite::types_composite::attributes::errors_name_the_field_and_the_attribute suite::types_composite::tuples::collects_errors
+test/type/tuple_test.exs	205	test casting a map keyed by field name undeclared keys are ignored	covered	suite::types_composite::tuples::casts_tuples_and_maps
+test/type/tuple_test.exs	214	test casting a map keyed by field name structs are not cast	covered	suite::types_composite::tuples::casts_tuples_and_maps
+test/type/tuple_test.exs	221	test dump_to_native recursively dumps field types	covered	suite::types_composite::tuples::stores_maps
+test/type/tuple_test.exs	234	test dump_to_native handles nil	covered	suite::types_composite::tuples::stores_maps
+test/type/tuple_test.exs	239	test dump_to_native returns error for wrong tuple size	covered	suite::types_composite::tuples::checks_the_number_of_elements
+test/type/tuple_test.exs	251	test dump_to_native returns error for non-tuple values	covered	suite::types_composite::tuples::stores_maps
+test/type/tuple_test.exs	259	test dump_to_native handles nil field values	covered	suite::types_composite::tuples::stores_maps
+test/type/tuple_test.exs	274	test JSON safety of dump_to_native (#2747) dumped tuple with binary-native field types stays JSON-encodable	covered	suite::types_composite::tuples::round_trips_through_json
+test/type/tuple_test.exs	299	test dump_to_embedded recursively calls dump_to_embedded on field types	covered	suite::types_composite::containers::stored_fields_have_the_embedded_format
+test/type/tuple_test.exs	312	test dump_to_embedded dump_to_native also dumps fields with dump_to_embedded, for JSON safety	covered	suite::types_composite::containers::stored_fields_have_the_embedded_format
+test/type/tuple_test.exs	330	test dump_to_embedded handles nil	covered	suite::types_composite::containers::stored_fields_have_the_embedded_format
+test/type/tuple_test.exs	335	test dump_to_embedded returns error for non-tuple values	covered	suite::types_composite::containers::stored_fields_have_the_embedded_format
+test/type/tuple_test.exs	342	test dump_to_embedded returns error for wrong tuple size	covered	suite::types_composite::tuples::checks_the_number_of_elements
+test/type/tuple_test.exs	356	test cast_from_embedded recursively calls cast_from_embedded on field types	covered	suite::types_composite::containers::stored_fields_have_the_embedded_format
+test/type/tuple_test.exs	373	test cast_from_embedded handles nil	covered	suite::types_composite::containers::stored_fields_have_the_embedded_format
+test/type/tuple_test.exs	378	test cast_from_embedded returns error for non-map values	covered	suite::types_composite::containers::stored_fields_have_the_embedded_format
+test/type/tuple_test.exs	385	test cast_from_embedded handles string keys	covered	suite::types_composite::containers::stored_fields_have_the_embedded_format
+test/type/tuple_test.exs	417	test loading invalid stored values cast_stored returns an error when a field fails to cast	covered	suite::types_composite::tuples::missing_stored_fields_keep_the_positions
+test/type/tuple_test.exs	426	test loading invalid stored values cast_from_embedded returns an error when a field fails to cast	covered	suite::types_composite::tuples::missing_stored_fields_keep_the_positions
+test/type/tuple_test.exs	437	test loading invalid stored values a missing first field loads as nil in its position	covered	suite::types_composite::tuples::missing_stored_fields_keep_the_positions
+test/type/tuple_test.exs	442	test loading invalid stored values a missing middle field loads as nil in its position	covered	suite::types_composite::tuples::missing_stored_fields_keep_the_positions
+test/type/tuple_test.exs	450	test loading invalid stored values a missing last field loads as nil in its position	covered	suite::types_composite::tuples::missing_stored_fields_keep_the_positions
+test/type/tuple_test.exs	455	test loading invalid stored values apply_constraints rejects a missing field that does not allow nil	covered	suite::types_composite::tuples::missing_stored_fields_keep_the_positions
+test/type/tuple_test.exs	466	test init rejects duplicate field names	covered	suite::types_composite::containers::fields_have_unique_names
+test/type/tuple_test.exs	472	test load returns an error for load keys that are not declared fields	covered	suite::types_composite::containers::only_declared_fields_can_be_loaded
+test/type/tuple_test.exs	481	test apply_constraints rejects tuples with the wrong number of elements	covered	suite::types_composite::tuples::checks_the_number_of_elements
+test/type/tuple_test.exs	489	test apply_constraints reports every invalid field	covered	suite::types_composite::tuples::collects_errors
+test/type/tuple_test.exs	503	test dump/cast round-trip dump_to_native then cast_stored preserves data	covered	suite::types_composite::containers::values_are_the_same_after_they_were_stored
+test/type/tuple_test.exs	519	test dump/cast round-trip dump_to_native then cast_stored with string keys round-trips	covered	suite::types_composite::containers::values_are_the_same_after_they_were_stored
+test/type/tuple_test.exs	539	test dump/cast round-trip dump_to_embedded then cast_from_embedded preserves data	covered	suite::types_composite::containers::values_are_the_same_after_they_were_stored
+test/type/tuple_test.exs	555	test dump/cast round-trip dump_to_embedded then cast_from_embedded with string keys round-trips	covered	suite::types_composite::containers::values_are_the_same_after_they_were_stored

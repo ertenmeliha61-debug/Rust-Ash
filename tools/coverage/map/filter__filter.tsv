@@ -1,0 +1,117 @@
+test/filter/filter_test.exs	341	test reduce/3 visits every reference	covered	suite::expr::traversal::walking
+test/filter/filter_test.exs	349	test reduce/3 skips the expressions inside of an expression	covered	suite::expr::traversal::walking
+test/filter/filter_test.exs	357	test reduce/3 stops the walk	covered	suite::expr::traversal::walking
+test/filter/filter_test.exs	367	test in in can be done with references on both sides	covered	suite::filter_reads::refs_on_both_sides_of_in
+test/filter/filter_test.exs	382	test in a value on the left of `in` is cast to the item type of the reference on the right	covered	suite::filter_reads::refs_on_both_sides_of_in suite::filter::names::operators_cast_to_the_type_of_the_other_side
+test/filter/filter_test.exs	393	test in a value on the left of `in` that can't be cast to the item type is an invalid filter	covered	suite::filter::errors::values_that_can_not_be_cast
+test/filter/filter_test.exs	402	test comparison casting a value on the left of a comparison is cast to the type of the reference on the right	covered	suite::filter_reads::attributes suite::filter::names::operators_cast_to_the_type_of_the_other_side
+test/filter/filter_test.exs	415	test exists/2 errors returns a helpful error for invalid exists syntax	covered	suite::filter::names::exists_errors
+test/filter/filter_test.exs	427	test exists/2 errors returns a helpful error for an unknown relationship	covered	suite::filter::names::exists_errors
+test/filter/filter_test.exs	439	test exists/2 errors returns a helpful error for an unknown nested relationship	covered	suite::filter::names::exists_errors
+test/filter/filter_test.exs	452	test exists/2 hydrates valid exists syntax	covered	suite::filter::names::exists
+test/filter/filter_test.exs	461	test exists/2 returns exists errors from filter policy checks	covered	suite::filter_posts::policies::invalid_expressions_are_errors
+test/filter/filter_test.exs	475	test predicate optimization equality does not simplify to `in`	covered	suite::filter::simplification::equality_does_not_become_in
+test/filter/filter_test.exs	484	test predicate optimization in with equality does not simplify to `in`	covered	suite::filter::simplification::equality_does_not_become_in
+test/filter/filter_test.exs	493	test predicate optimization multiple nested equality does not simplify to `in`	covered	suite::filter::simplification::constants_are_dropped
+test/filter/filter_test.exs	520	test predicate optimization in across ands in ors isn't optimized	covered	suite::filter::simplification::equality_does_not_become_in
+test/filter/filter_test.exs	535	test predicate optimization in with non-equality simplifies to `in`	covered	suite::filter::simplification::in_is_narrowed_by_other_predicates
+test/filter/filter_test.exs	544	test predicate optimization in with or-in does not simplify to `in`	covered	suite::filter::simplification::equality_does_not_become_in
+test/filter/filter_test.exs	553	test predicate optimization in with and-in simplifies to `in` when multiple values overlap	covered	suite::filter::simplification::in_is_narrowed_by_other_predicates
+test/filter/filter_test.exs	562	test predicate optimization in with and-in simplifies to `eq` when one value overlaps	covered	suite::filter::simplification::in_is_narrowed_by_other_predicates
+test/filter/filter_test.exs	571	test predicate optimization duplicate not-equal filters are simplified correctly	covered	suite::filter::simplification::duplicates_are_dropped
+test/filter/filter_test.exs	583	test no such function errors provide disambiguation	covered	suite::filter::errors::unknown_functions
+test/filter/filter_test.exs	591	test no such function errors name the missing function	covered	suite::filter::errors::unknown_functions
+test/filter/filter_test.exs	601	test sigils can be compared against attributes	covered	suite::filter_posts::times::literals
+test/filter/filter_test.exs	641	test simple attribute filters single filter field	covered	suite::filter_reads::attributes
+test/filter/filter_test.exs	649	test simple attribute filters multiple filter field matches	covered	suite::filter_reads::attributes
+test/filter/filter_test.exs	657	test simple attribute filters no field matches	covered	suite::filter_reads::attributes
+test/filter/filter_test.exs	664	test simple attribute filters no field matches single record, but each matches one record	covered	suite::filter_reads::attributes
+test/filter/filter_test.exs	674	test simple attribute filters less than works	covered	suite::filter_reads::attributes
+test/filter/filter_test.exs	692	test simple attribute filters greater than works	covered	suite::filter_reads::attributes
+test/filter/filter_test.exs	726	test embedded filters simple equality filters work	covered	suite::filter_reads::embedded_values
+test/filter/filter_test.exs	733	test embedded filters expressions work on accessed values	covered	suite::filter_reads::embedded_values
+test/filter/filter_test.exs	811	test relationship filters filtering on a has_one relationship	covered	suite::filter_reads::relationships
+test/filter/filter_test.exs	818	test relationship filters filtering on a belongs_to relationship	covered	suite::filter_reads::relationships
+test/filter/filter_test.exs	825	test relationship filters filtering on a has_many relationship	covered	suite::filter_reads::relationships
+test/filter/filter_test.exs	832	test relationship filters filtering on a many_to_many relationship	covered	suite::filter_reads::relationships
+test/filter/filter_test.exs	839	test relationship filters filtering on a through relationship	covered	suite::filter_reads::relationships
+test/filter/filter_test.exs	846	test relationship filters relationship filters are honored when filtering on relationships	covered	suite::filter_posts::relationships::filters_of_relationships_are_honored
+test/filter/filter_test.exs	855	test filter subset logic can detect a filter is a subset of itself	covered	suite::filter::reasoning::of_itself
+test/filter/filter_test.exs	861	test filter subset logic can detect a filter is a subset of itself *and* something else	covered	suite::filter::reasoning::of_itself
+test/filter/filter_test.exs	869	test filter subset logic can detect a filter is not a subset of itself *or* something else	covered	suite::filter::reasoning::of_itself
+test/filter/filter_test.exs	877	test filter subset logic can detect a filter is a subset based on a simplification	covered	suite::filter::reasoning::sets_of_values suite::query::reasoning::subsets
+test/filter/filter_test.exs	885	test filter subset logic can detect a filter is not a subset based on a simplification	covered	suite::filter::reasoning::sets_of_values
+test/filter/filter_test.exs	893	test filter subset logic can detect that `not is_nil(field)` is the same as `field is_nil false`	covered	suite::filter::reasoning::nil_checks
+test/filter/filter_test.exs	901	test filter subset logic `not is_nil(field)` is a superset of `field == value`, never a subset	covered	suite::filter::reasoning::nil_checks
+test/filter/filter_test.exs	909	test filter subset logic can detect a more complicated scenario	covered	suite::filter::reasoning::sets_of_values
+test/filter/filter_test.exs	917	test filter subset logic can detect less than and greater than closing in on a single value	covered	suite::filter::reasoning::limits
+test/filter/filter_test.exs	925	test filter subset logic doesnt have false positives on less than and greater than closing in on a single value	covered	suite::filter::reasoning::limits
+test/filter/filter_test.exs	933	test filter subset logic understands unrelated negations	covered	suite::filter::reasoning::sets_of_values
+test/filter/filter_test.exs	942	test filter subset logic understands relationship filter subsets	covered	suite::filter::reasoning::relationships
+test/filter/filter_test.exs	952	test filter subset logic understands relationship filter subsets when a value coincides with the join field	covered	suite::filter::reasoning::relationships
+test/filter/filter_test.exs	962	test filter subset logic allows to omit the join field for belongs_to relationships	covered	suite::filter::reasoning::relationships suite::filter::statements::predicates_and_fields_mix_below_to_one_relationships
+test/filter/filter_test.exs	984	test filter subset logic raises an error if the underlying parse returns an error	covered	suite::filter::operations::combining	The breadcrumb is an addition of `add_to_filter!`. There are no variants with `!`
+test/filter/filter_test.exs	999	test parse! raises an error if the statement is invalid	covered	suite::filter::errors::unknown_fields	The breadcrumb is an addition of `parse!`. There are no variants with `!`
+test/filter/filter_test.exs	1019	test parse_input parse_input works when no private attributes are used	covered	suite::filter::untrusted_input::only_public_fields
+test/filter/filter_test.exs	1023	test parse_input parse_input fails when a private attribute is used	covered	suite::filter::untrusted_input::only_public_fields
+test/filter/filter_test.exs	1031	test parse_input parse_input rejects `lazy`, which would otherwise run an arbitrary MFA	covered	suite::filter_posts::errors::functions_that_run_code_are_for_trusted_filters
+test/filter/filter_test.exs	1039	test parse_input parse_input rejects `error`, which would otherwise call `exception/1` on an arbitrary module	covered	suite::filter_posts::errors::functions_that_run_code_are_for_trusted_filters
+test/filter/filter_test.exs	1047	test parse_input a valid nested predicate under a to-one relationship parses	covered	suite::filter::untrusted_input::nested_predicates
+test/filter/filter_test.exs	1059	test parse_input an unknown predicate nested under a to-one relationship returns an error	covered	suite::filter::untrusted_input::nested_predicates suite::filter_posts::errors::of_queries_are_kept
+test/filter/filter_test.exs	1076	test parse_input an invalid predicate value under a to-one relationship returns an error	covered	suite::filter::untrusted_input::nested_predicates
+test/filter/filter_test.exs	1084	test parse_input a list of bare values under a to-one relationship returns the same error as a to-many	covered	suite::filter::untrusted_input::lists_below_relationships_have_the_same_errors
+test/filter/filter_test.exs	1096	test base_filter resources that apply to the base filter are returned	covered	suite::filter_posts::base_filters
+test/filter/filter_test.exs	1105	test base_filter resources that don't apply to the base filter are not returned	covered	suite::filter_posts::base_filters
+test/filter/filter_test.exs	1116	test intersects/2 works when provided	covered	suite::filter_posts::lists::members
+test/filter/filter_test.exs	1136	test intersects/2 works for checking if the second argument is nil	covered	suite::filter_posts::lists::members
+test/filter/filter_test.exs	1151	test intersects/2 works for checking if array is nil	covered	suite::filter_posts::lists::members
+test/filter/filter_test.exs	1168	test has/2 works when provided	covered	suite::filter_posts::lists::members
+test/filter/filter_test.exs	1188	test has/2 works for checking if array is nil	covered	suite::filter_posts::lists::members
+test/filter/filter_test.exs	1205	test contains/2 works for simple strings	covered	suite::filter_posts::strings
+test/filter/filter_test.exs	1220	test contains/2 works for simple strings with a case insensitive search term	covered	suite::filter_posts::strings
+test/filter/filter_test.exs	1235	test contains/2 works for case insensitive strings	covered	suite::filter_posts::strings
+test/filter/filter_test.exs	1252	test length/1 with an attribute	covered	suite::filter_posts::lists::length
+test/filter/filter_test.exs	1271	test length/1 with an explicit list	covered	suite::filter_posts::lists::length
+test/filter/filter_test.exs	1291	test length/1 when nil	covered	suite::filter_posts::lists::length
+test/filter/filter_test.exs	1310	test length/1 with bad input	covered	suite::filter_posts::lists::length
+test/filter/filter_test.exs	1324	test get_path/2 it can be used by name	covered	suite::filter_posts::paths::of_embedded_values
+test/filter/filter_test.exs	1342	test get_path/2 it can be used with strings	covered	suite::filter_posts::paths::of_maps
+test/filter/filter_test.exs	1348	test get_path/2 it can be used with arguments	covered	suite::filter_posts::paths::of_embedded_values
+test/filter/filter_test.exs	1367	test errors are not produced by eager evaluation	covered	suite::filter_posts::lists::values_that_would_be_invalid_are_not_reached
+test/filter/filter_test.exs	1375	test calls in filters calls are evaluated and can be used in predicates	covered	suite::filter_posts::calls
+test/filter/filter_test.exs	1389	test calls in filters function calls are evaluated properly	covered	suite::filter_posts::times::relative_to_now
+test/filter/filter_test.exs	1413	test calls in filters now() evaluates to the current datetime	covered	suite::filter_posts::times::relative_to_now
+test/filter/filter_test.exs	1437	test calls in filters start_of_day() respects timezone	covered	suite::filter_posts::times::start_of_day_in_a_timezone
+test/filter/filter_test.exs	1487	test using tuple instead of keyword list does not raise an error	covered	suite::filter_posts::calls suite::filter::statements::tuples_are_predicates
+test/filter/filter_test.exs	1493	test parsing input with embedded references works	covered	suite::filter_reads::embedded_values
+test/filter/filter_test.exs	1513	test is_distinct_from/2 and is_not_distinct_from/2 is_distinct_from with nil values	covered	suite::filter_posts::distinct_from
+test/filter/filter_test.exs	1534	test is_distinct_from/2 and is_not_distinct_from/2 is_not_distinct_from with nil values	covered	suite::filter_posts::distinct_from
+test/filter/filter_test.exs	1555	test is_distinct_from/2 and is_not_distinct_from/2 is_distinct_from with non-nil values	covered	suite::filter_posts::distinct_from
+test/filter/filter_test.exs	1575	test is_distinct_from/2 and is_not_distinct_from/2 is_not_distinct_from with non-nil values	covered	suite::filter_posts::distinct_from
+test/filter/filter_test.exs	1595	test is_distinct_from/2 and is_not_distinct_from/2 is_distinct_from with literals is eagerly evaluated	covered	suite::filter_posts::distinct_from
+test/filter/filter_test.exs	1612	test is_distinct_from/2 and is_not_distinct_from/2 is_not_distinct_from with literals is eagerly evaluated	covered	suite::filter_posts::distinct_from
+test/filter/filter_test.exs	1704	test map_reduce/3 threads the accumulator through every expression	covered	suite::expr::traversal::walking suite::expr::traversal::replacing
+test/filter/filter_test.exs	1717	test map_reduce/3 replaces expressions like map/2	covered	suite::expr::traversal::replacing
+test/filter/filter_test.exs	1738	test map_reduce/3 does not traverse into the result of {:halt, expr}	covered	suite::expr::traversal::replacing
+test/filter/filter_test.exs	1752	test map_reduce/3 works on bare expressions and empty filters	covered	suite::expr::traversal::walking	Expressions are the only thing to go through: a filter has at most one
+test/filter/filter_test.exs	1765	test data layers that cannot join one ref through a relationship is allowed	covered	suite::filter::names::data_layers_that_can_not_join
+test/filter/filter_test.exs	1769	test data layers that cannot join two refs through the same relationship are allowed	covered	suite::filter::names::data_layers_that_can_not_join
+test/filter/filter_test.exs	1773	test data layers that cannot join refs through two different relationships are still rejected	covered	suite::filter::names::data_layers_that_can_not_join
+test/filter/filter_test.exs	1886	test at_path input: private keys are rejected a private attribute of an embedded resource	covered	suite::filter_posts::at_path::private_keys suite::filter::untrusted_input::private_keys_can_not_be_reached_with_at_path
+test/filter/filter_test.exs	1899	test at_path input: private keys are rejected a private attribute of a nested embedded resource	covered	suite::filter::untrusted_input::private_keys_can_not_be_reached_with_at_path
+test/filter/filter_test.exs	1906	test at_path input: private keys are rejected a public attribute below a private one	covered	suite::filter::untrusted_input::private_keys_can_not_be_reached_with_at_path
+test/filter/filter_test.exs	1913	test at_path input: private keys are rejected a key that is not an attribute of the embedded resource	covered	suite::filter::untrusted_input::private_keys_can_not_be_reached_with_at_path
+test/filter/filter_test.exs	1918	test at_path input: private keys are rejected a private attribute inside an array of embedded resources	covered	suite::filter::untrusted_input::private_keys_can_not_be_reached_with_at_path
+test/filter/filter_test.exs	1925	test at_path input: private keys are rejected a private attribute of an embedded resource in a union	covered	suite::filter::untrusted_input::private_keys_can_not_be_reached_with_at_path
+test/filter/filter_test.exs	1930	test at_path input: private keys are rejected naming the private attribute directly is rejected too	covered	suite::filter_posts::at_path::private_keys
+test/filter/filter_test.exs	1935	test at_path input: private keys are rejected get_path and access syntax in an expression given as input	covered	suite::filter::untrusted_input::private_keys_can_not_be_reached_with_at_path
+test/filter/filter_test.exs	1950	test at_path input: public keys still work a public attribute of an embedded resource	covered	suite::filter_posts::at_path::public_keys
+test/filter/filter_test.exs	1957	test at_path input: public keys still work a public attribute of a nested embedded resource	covered	suite::filter_posts::at_path::public_keys
+test/filter/filter_test.exs	1966	test at_path input: public keys still work fields of a map with field constraints	covered	suite::filter_posts::at_path::public_keys
+test/filter/filter_test.exs	1973	test at_path input: public keys still work keys of a map without field constraints	covered	suite::filter_posts::at_path::public_keys
+test/filter/filter_test.exs	1980	test at_path input: public keys still work get_path and access syntax in an expression given as input	covered	suite::filter_posts::at_path::public_keys
+test/filter/filter_test.exs	1996	test at_path input: not applies the outer at_path to the negated predicates	covered	suite::filter_posts::at_path::public_keys
+test/filter/filter_test.exs	2015	test at_path input: not an at_path inside not is relative to the outer one	covered	suite::filter_posts::at_path::public_keys
+test/filter/filter_test.exs	2027	test at_path input: not rejects private keys	covered	suite::filter::untrusted_input::private_keys_can_not_be_reached_with_at_path
+test/filter/filter_test.exs	2047	test at_path input: not without at_path is unchanged	covered	suite::filter_posts::at_path::public_keys
+test/filter/filter_test.exs	2059	test at_path in trusted filters can use private keys	covered	suite::filter_posts::at_path::public_keys

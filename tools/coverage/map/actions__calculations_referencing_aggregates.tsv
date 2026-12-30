@@ -1,0 +1,4 @@
+test/actions/calculations_referencing_aggregates_test.exs	213	test loading calculations that reference aggregates	covered	suite::aggregates::posts::in_calculations::inline_aggregates_of_aggregates
+test/actions/calculations_referencing_aggregates_test.exs	222	test loading calculations with multiple filtered aggregates	covered	suite::aggregates::posts::in_calculations::several_aggregates
+test/actions/calculations_referencing_aggregates_test.exs	260	test sorting on an aggregate under a domain that requires an actor	covered	suite::aggregates::posts::in_calculations::sorts_are_given_the_actor
+test/actions/calculations_referencing_aggregates_test.exs	271	test sorting on an aggregate whose read action has a preparation that needs the actor	covered	suite::aggregates::posts::in_calculations::sorts_are_given_the_actor

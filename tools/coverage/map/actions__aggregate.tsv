@@ -1,0 +1,34 @@
+test/actions/aggregate_test.exs	405	test Ash.aggregate aggregates with a path are rejected	covered	suite::aggregates::posts::of_queries::related_records_can_not_be_aggregated
+test/actions/aggregate_test.exs	420	test Ash.aggregate an aggregate's read_action filter is not bypassed by a supplied `action`	covered	suite::aggregates::posts::of_queries::the_read_action_of_an_aggregate_is_used
+test/actions/aggregate_test.exs	436	test Ash.aggregate allows counting records	covered	suite::aggregates::posts::of_queries::records_are_counted
+test/actions/aggregate_test.exs	452	test Ash.aggregate a false default is returned when there is nothing to aggregate	covered	suite::aggregates::posts::of_queries::defaults
+test/actions/aggregate_test.exs	461	test Ash.aggregate aggregates over a calculation field	covered	suite::aggregates::posts::of_queries::calculated_fields
+test/actions/aggregate_test.exs	474	test Ash.aggregate min, max and sum over no records at all return the default	covered	suite::aggregates::posts::of_queries::defaults
+test/actions/aggregate_test.exs	488	test Ash.aggregate min, max and sum over records whose values are all nil return the default	covered	suite::aggregates::posts::of_queries::defaults
+test/actions/aggregate_test.exs	508	test Ash.aggregate a datetime field sorts and firsts by chronology	covered	suite::aggregates::posts::of_queries::times_are_ordered
+test/actions/aggregate_test.exs	536	test Ash.aggregate min and max of a datetime field agree with that ordering	covered	suite::aggregates::posts::of_queries::times_are_ordered
+test/actions/aggregate_test.exs	555	test Ash.aggregate honors tenant	covered	suite::aggregates::posts::of_queries::tenants
+test/actions/aggregate_test.exs	579	test Ash.aggregate honors tenant as struct	covered	suite::aggregates::posts::of_queries::tenants
+test/actions/aggregate_test.exs	606	test Ash.aggregate counts should match read + Enum count	covered	suite::aggregates::posts::of_queries::sorted_and_limited_queries
+test/actions/aggregate_test.exs	627	test Ash.aggregate runs authorization	covered	suite::aggregates::posts::of_queries::authorization
+test/actions/aggregate_test.exs	658	test Ash.aggregate use custom actions from the query	covered	suite::aggregates::posts::of_queries::actions_of_the_query
+test/actions/aggregate_test.exs	683	test Ash.aggregate returns error for invalid input	covered	suite::aggregates::posts::of_queries::actions_of_the_query
+test/actions/aggregate_test.exs	692	test aggregate loading a false default is used when the relationship is empty	covered	suite::aggregates::posts::of_related_records::false_is_a_value
+test/actions/aggregate_test.exs	702	test aggregate loading an unrelated aggregate's false result is not replaced by its default	covered	suite::aggregates::posts::of_related_records::false_is_a_value
+test/actions/aggregate_test.exs	716	test aggregate loading the actor can be used in aggregate filters	covered	suite::aggregates::posts::of_related_records::filters_can_use_the_actor
+test/actions/aggregate_test.exs	733	test aggregate loading loading aggregates can be authorized or not	covered	suite::aggregates::posts::of_related_records::authorization
+test/actions/aggregate_test.exs	758	test aggregate loading loads relationship with limit	covered	suite::relationships::definitions::offsets_and_limits
+test/actions/aggregate_test.exs	782	test aggregate loading join filters are applied	covered	suite::aggregates::posts::of_related_records::join_filters
+test/actions/aggregate_test.exs	815	test aggregate loading multi-step aggregate join filters resolve exists paths against the resource at their subpath	covered	suite::aggregates::posts::of_related_records::join_filters_are_about_the_resource_at_their_path
+test/actions/aggregate_test.exs	844	test aggregate loading add_calc_context resolves multi-step aggregate join filters against the resource at their subpath	covered	suite::aggregates::posts::of_related_records::join_filters_are_about_the_resource_at_their_path
+test/actions/aggregate_test.exs	863	test aggregate loading min and max aggregates over a relationship order a datetime chronologically	covered	suite::aggregates::posts::of_related_records::numbers_and_times
+test/actions/aggregate_test.exs	882	test aggregate loading aggregations on decimal fields succeed	covered	suite::aggregates::posts::of_related_records::numbers_and_times
+test/actions/aggregate_test.exs	942	test aggregate loading aggregations with read_action should apply modify_query	covered	suite::aggregates::posts::of_related_records::modified_queries
+test/actions/aggregate_test.exs	961	test aggregate loading aggregates over a read action give modify_query the action's arguments	covered	suite::aggregates::posts::of_queries::modified_queries
+test/actions/aggregate_test.exs	973	test aggregate loading an aggregate's query for a read action with arguments keeps them when authorizing	covered	suite::aggregates::posts::of_related_records::modified_queries
+test/actions/aggregate_test.exs	991	test aggregate loading aggregates can reference calculations	covered	suite::aggregates::posts::of_related_records::numbers_and_times
+test/actions/aggregate_test.exs	1008	test aggregate loading Info.aggregate_type returns correct type for aggregate referencing a calculation	covered	suite::aggregates::posts::of_related_records::types
+test/actions/aggregate_test.exs	1015	test aggregate loading aggregates can sum on counts	covered	suite::aggregates::posts::of_related_records::of_aggregates
+test/actions/aggregate_test.exs	1036	test aggregate loading aggregates can sum on counts through a multi-hop relationship path	covered	suite::aggregates::posts::of_related_records::of_aggregates
+test/actions/aggregate_test.exs	1053	test aggregate loading aggregates use their read action when the destination has no primary read action	covered	suite::aggregates::posts::of_related_records::read_actions
+test/actions/aggregate_test.exs	1062	test aggregate loading aggregates over a destination with no read action to use return an error	covered	suite::aggregates::posts::of_related_records::read_actions

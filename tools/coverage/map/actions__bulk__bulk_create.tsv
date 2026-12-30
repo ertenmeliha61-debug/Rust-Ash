@@ -1,0 +1,75 @@
+test/actions/bulk/bulk_create_test.exs	824	test returns created records	covered	suite::bulk_create::returns_what_was_asked_for
+test/actions/bulk/bulk_create_test.exs	840	test reloads the created records with the action's context	covered	suite::bulk_create::the_context_reaches_reads_of_the_results	The position in the action is not part of the context, but of `PrivateContext`.
+test/actions/bulk/bulk_create_test.exs	854	test runs before action hooks	covered	suite::bulk_create::hooks_and_changes_run
+test/actions/bulk/bulk_create_test.exs	873	test runs before action hooks in the before_action phase	covered	suite::bulk_create::hooks_and_changes_run
+test/actions/bulk/bulk_create_test.exs	892	test runs changes	covered	suite::bulk_create::hooks_and_changes_run suite::bulk_create::tenants_are_applied
+test/actions/bulk/bulk_create_test.exs	917	test accepts arguments	covered	suite::bulk_create::hooks_and_changes_run
+test/actions/bulk/bulk_create_test.exs	935	test runs after batch hooks	covered	suite::bulk_create::hooks_and_changes_run
+test/actions/bulk/bulk_create_test.exs	964	test runs after batch hooks with legacy data layers (no refs)	covered	suite::bulk_create::records_are_matched_to_their_changesets lib::actions::bulk::results::tests::records_belong_to_changesets
+test/actions/bulk/bulk_create_test.exs	999	test will return error count	covered	suite::bulk_create::errors_are_counted_and_returned_on_request
+test/actions/bulk/bulk_create_test.exs	1019	test will return errors on request	covered	suite::bulk_create::errors_are_counted_and_returned_on_request
+test/actions/bulk/bulk_create_test.exs	1043	test supplies arguments to after_batch	covered	suite::bulk_create::callbacks_run_once_per_batch suite::bulk_callbacks::of_creates
+test/actions/bulk/bulk_create_test.exs	1063	test properly sets the status to `:partial_success` without `return_records?`	covered	suite::bulk_create::errors_are_counted_and_returned_on_request
+test/actions/bulk/bulk_create_test.exs	1086	test can upsert with list	covered	suite::bulk_create::upserts_only_replace_the_given_fields suite::bulk_create::upsert_conditions_skip_records
+test/actions/bulk/bulk_create_test.exs	1142	test can upsert with an actor reference in the upsert condition	covered	suite::bulk_create::upsert_conditions_skip_records
+test/actions/bulk/bulk_create_test.exs	1199	test respects upsert_condition despite we have a relationship	covered	suite::bulk_create::relationships_of_skipped_upserts_are_not_managed
+test/actions/bulk/bulk_create_test.exs	1252	test returns skipped upserts when upsert_condition prevents update and return_skipped_upserts? is true	covered	suite::bulk_create::upsert_conditions_skip_records
+test/actions/bulk/bulk_create_test.exs	1289	test can upsert with :replace	covered	suite::bulk_create::upserts_only_replace_the_given_fields
+test/actions/bulk/bulk_create_test.exs	1337	test can upsert with :replace_all	covered	suite::bulk_create::upserts_only_replace_the_given_fields
+test/actions/bulk/bulk_create_test.exs	1385	test can upsert with :replace_all_except	covered	suite::bulk_create::upserts_only_replace_the_given_fields
+test/actions/bulk/bulk_create_test.exs	1433	test runs before transaction hooks	covered	suite::bulk_create::hooks_and_changes_run
+test/actions/bulk/bulk_create_test.exs	1456	test runs after action hooks	covered	suite::bulk_create::hooks_and_changes_run
+test/actions/bulk/bulk_create_test.exs	1474	test runs after transaction hooks on success	covered	suite::bulk_create::hooks_run_with_all_options
+test/actions/bulk/bulk_create_test.exs	1495	test runs after transaction hooks on failure	covered	suite::bulk_create::hooks_run_with_all_options
+test/actions/bulk/bulk_create_test.exs	1517	test authorization policy success results in successes	covered	suite::bulk_create::every_record_is_authorized
+test/actions/bulk/bulk_create_test.exs	1536	test authorization field authorization is run	covered	suite::bulk_create::every_record_is_authorized
+test/actions/bulk/bulk_create_test.exs	1563	test authorization policy failure results in failures	covered	suite::bulk_create::every_record_is_authorized
+test/actions/bulk/bulk_create_test.exs	1588	test streaming a stream is returned when inputs are empty	covered	suite::bulk_streams::actions_run_while_the_results_are_read
+test/actions/bulk/bulk_create_test.exs	1601	test streaming by default nothing is returned in the stream	covered	suite::bulk_streams::actions_run_while_the_results_are_read bulk_logs::streams_that_only_contain_errors
+test/actions/bulk/bulk_create_test.exs	1648	test streaming batch size is honored while streaming	covered	suite::bulk_streams::actions_run_while_the_results_are_read
+test/actions/bulk/bulk_create_test.exs	1674	test streaming by returning notifications, you get the notifications in the stream	covered	suite::bulk_streams::streams_contain_what_was_asked_for
+test/actions/bulk/bulk_create_test.exs	1693	test streaming notifications are sent with notify?: true	covered	suite::bulk_streams::streams_contain_what_was_asked_for suite::bulk_streams::notifications_are_sent_after_each_batch
+test/actions/bulk/bulk_create_test.exs	1723	test streaming by returning records, you get the records in the stream	covered	suite::bulk_streams::notifications_are_sent_after_each_batch suite::bulk_streams::batches_can_run_at_the_same_time
+test/actions/bulk/bulk_create_test.exs	1749	test streaming by returning notifications and records, you get them both in the stream	covered	suite::bulk_streams::streams_contain_what_was_asked_for
+test/actions/bulk/bulk_create_test.exs	1784	test streaming any errors are also returned in the stream	covered	suite::bulk_streams::everything_is_authorized suite::bulk_streams::streams_contain_what_was_asked_for
+test/actions/bulk/bulk_create_test.exs	1827	test load allows loading has_many relationship	covered	suite::bulk_create::relationships_can_be_loaded
+test/actions/bulk/bulk_create_test.exs	1852	test load allows loading paginated has_many relationship	covered	suite::bulk_create::relationships_can_be_loaded
+test/actions/bulk/bulk_create_test.exs	1910	test load allows loading many_to_many relationship	covered	suite::bulk_create::relationships_can_be_loaded
+test/actions/bulk/bulk_create_test.exs	1935	test load allows loading paginated many_to_many relationship	covered	suite::bulk_create::relationships_can_be_loaded
+test/actions/bulk/bulk_create_test.exs	1993	test load allows loading paginated many_to_many relationship for multitenant resources	covered	suite::bulk_create::tenants_are_applied
+test/actions/bulk/bulk_create_test.exs	2072	test nested bulk operations supports bulk_update in after_action callbacks	covered	suite::bulk_create::bulk_actions_can_be_nested
+test/actions/bulk/bulk_create_test.exs	2085	test nested bulk operations supports bulk_create in after_action callbacks	covered	suite::bulk_create::bulk_actions_can_be_nested
+test/actions/bulk/bulk_create_test.exs	2099	test shows an error if an atomic only validation is used in a create	covered	suite::bulk_create::atomics_are_applied_to_each_record
+test/actions/bulk/bulk_create_test.exs	2132	test notifications contain loaded data transaction: :batch with notify?: true	covered	suite::bulk_create::notifications_are_sent_or_returned
+test/actions/bulk/bulk_create_test.exs	2158	test notifications contain loaded data transaction: :batch with return_notifications?: true	covered	suite::bulk_create::notifications_are_sent_or_returned
+test/actions/bulk/bulk_create_test.exs	2184	test notifications contain loaded data return_records?: false with notify?: true still loads notification data	covered	suite::bulk_create::notifications_are_sent_or_returned
+test/actions/bulk/bulk_create_test.exs	2212	test notifications contain loaded data return_records?: false with return_notifications?: true still loads notification data	covered	suite::bulk_create::notifications_are_sent_or_returned
+test/actions/bulk/bulk_create_test.exs	2239	test notifications contain loaded data partial success with after_action failure and notify?: true	covered	suite::bulk_create::notifications_are_sent_or_returned
+test/actions/bulk/bulk_create_test.exs	2276	test notifications contain loaded data partial success with after_action failure and return_notifications?: true	covered	suite::bulk_create::notifications_are_sent_or_returned
+test/actions/bulk/bulk_create_test.exs	2324	test changeset_id metadata cleanup bulk_changeset_id is removed from returned records	covered	suite::bulk_create::returns_what_was_asked_for
+test/actions/bulk/bulk_create_test.exs	2407	test data layer that stamps only :bulk_action_ref after_batch receives every record for an only_when_valid? change	covered	suite::bulk_create::records_are_matched_to_their_changesets
+test/actions/bulk/bulk_create_test.exs	2419	test data layer that stamps only :bulk_action_ref after_batch receives exactly the records a where clause matches	covered	suite::bulk_create::records_are_matched_to_their_changesets
+test/actions/bulk/bulk_create_test.exs	2504	test data layer partial_success data layer can return {:partial_success, errors, results}	covered	suite::bulk_create::data_layers_can_write_a_part_of_a_batch
+test/actions/bulk/bulk_create_test.exs	2528	test data layer partial_success data layer partial_success without return_records?	covered	suite::bulk_create::data_layers_can_write_a_part_of_a_batch
+test/actions/bulk/bulk_create_test.exs	2548	test data layer partial_success data layer partial_success without return_errors?	covered	suite::bulk_create::data_layers_can_write_a_part_of_a_batch
+test/actions/bulk/bulk_create_test.exs	2568	test data layer partial_success data layer partial_success mixes with validation errors	covered	suite::bulk_create::data_layers_can_write_a_part_of_a_batch
+test/actions/bulk/bulk_create_test.exs	2589	test data layer partial_success stop_on_error? stops at end of batch with partial success data layer	covered	suite::bulk_create::data_layers_can_write_a_part_of_a_batch
+test/actions/bulk/bulk_create_test.exs	2616	test data layer partial_success stop_on_error? with all successes in first batch continues to next batch	covered	suite::bulk_create::data_layers_can_write_a_part_of_a_batch
+test/actions/bulk/bulk_create_test.exs	2643	test data layer partial_success stop_on_error? with no errors processes all batches	covered	suite::bulk_create::data_layers_can_write_a_part_of_a_batch
+test/actions/bulk/bulk_create_test.exs	2665	test data layer partial_success with stop_on_error?: false processes all batches even with errors	covered	suite::bulk_create::data_layers_can_write_a_part_of_a_batch
+test/actions/bulk/bulk_create_test.exs	2689	test data layer partial_success stop_on_error? with return_notifications?: true returns notifications	covered	suite::bulk_create::notifications_of_partial_success
+test/actions/bulk/bulk_create_test.exs	2713	test data layer partial_success stop_on_error? with notify?: true sends notifications	covered	suite::bulk_create::notifications_of_partial_success
+test/actions/bulk/bulk_create_test.exs	2739	test bulk_create global validation ordering succeeds when global change sets status that passes both validations	covered	suite::bulk_create::global_validations_see_the_changes
+test/actions/bulk/bulk_create_test.exs	2751	test bulk_create global validation ordering regular global validation rejects with correct error	covered	suite::bulk_create::global_validations_see_the_changes
+test/actions/bulk/bulk_create_test.exs	2771	test bulk_create global validation ordering before_action? global validation rejects with correct error	covered	suite::bulk_create::global_validations_see_the_changes
+test/actions/bulk/bulk_create_test.exs	2791	test bulk_create global validation ordering keyword errors on arguments become InvalidArgument, matching Ash.create	covered	suite::bulk_create::global_validations_see_the_changes
+test/actions/bulk/bulk_create_test.exs	2817	test bulk_create global validation ordering validation message overrides keyword errors, matching Ash.create	covered	suite::bulk_create::global_validations_see_the_changes
+test/actions/bulk/bulk_create_test.exs	2845	test bulk_create global validation ordering deferred action validation sees before_transaction changes	covered	suite::bulk_create::deferred_validations_run_after_authorization
+test/actions/bulk/bulk_create_test.exs	2858	test bulk_create global validation ordering deferred global validation sees before_action changes	covered	suite::bulk_create::global_validations_see_the_changes
+test/actions/bulk/bulk_create_test.exs	2872	test bulk_create global validation ordering policy denial precedes deferred validation errors	covered	suite::bulk_create::deferred_validations_run_after_authorization
+test/actions/bulk/bulk_create_test.exs	2884	test bulk_create global validation ordering before_transaction rejection precedes deferred validation errors	covered	suite::bulk_create::deferred_validations_run_after_authorization
+test/actions/bulk/bulk_create_test.exs	2901	test atomic_set in bulk_create atomic_set changes are applied to each record	covered	suite::bulk_create::atomics_are_applied_to_each_record
+test/actions/bulk/bulk_create_test.exs	2922	test atomic_set in bulk_create atomic_set changes work with single record	covered	suite::bulk_create::atomics_are_applied_to_each_record
+test/actions/bulk/bulk_create_test.exs	2938	test atomic_set in bulk_create atomic-only change module (no change/3) works in bulk_create	covered	suite::bulk_create::atomics_are_applied_to_each_record
+test/actions/bulk/bulk_create_test.exs	2959	test atomic_set in bulk_create not_atomic change adds error to changeset in bulk_create	covered	suite::bulk_create::atomics_are_applied_to_each_record
+test/actions/bulk/bulk_create_test.exs	2974	test expand_upsert_fields excludes both identity keys and attribute multitenancy key for :replace_all	covered	suite::bulk_create::upserts_only_replace_the_given_fields

@@ -1,0 +1,1 @@
+test/type/lazyinit_reproduce/lazyinit_test.exs	40	test lazy init	covered	suite::types_composite::new_types::recursive_types_can_be_arguments	upstream only tests that the definition compiles

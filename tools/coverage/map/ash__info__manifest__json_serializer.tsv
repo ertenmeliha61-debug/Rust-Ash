@@ -1,0 +1,23 @@
+test/ash/info/manifest/json_serializer_test.exs	13	test to_json/2 serializes a full spec to valid JSON	covered	suite::manifest::json::text
+test/ash/info/manifest/json_serializer_test.exs	23	test to_json/2 pretty option produces formatted JSON	covered	suite::manifest::json::text
+test/ash/info/manifest/json_serializer_test.exs	30	test to_json/2 resources have expected structure	covered	suite::manifest::json::a_small_application suite::manifest::json::a_whole_application
+test/ash/info/manifest/json_serializer_test.exs	45	test to_json/2 fields have expected structure	covered	suite::manifest::json::a_small_application suite::manifest::json::a_whole_application
+test/ash/info/manifest/json_serializer_test.exs	60	test to_json/2 relationships have expected structure	covered	suite::manifest::json::a_small_application suite::manifest::json::a_whole_application
+test/ash/info/manifest/json_serializer_test.exs	73	test to_json/2 entrypoints have expected structure	covered	suite::manifest::json::a_small_application suite::manifest::json::a_whole_application
+test/ash/info/manifest/json_serializer_test.exs	94	test to_json/2 pagination is serialized in entrypoints	covered	suite::manifest::json::a_small_application suite::manifest::json::a_whole_application
+test/ash/info/manifest/json_serializer_test.exs	112	test to_json/2 generic action returns type is serialized	covered	suite::manifest::json::a_small_application
+test/ash/info/manifest/json_serializer_test.exs	126	test to_json/2 nil fields are omitted from JSON	covered	suite::manifest::json::a_whole_application suite::manifest::json::a_small_application
+test/ash/info/manifest/json_serializer_test.exs	138	test to_json/2 module atoms are converted to strings	covered	suite::manifest::json::a_whole_application
+test/ash/info/manifest/json_serializer_test.exs	150	test to_map/1 converts spec to plain map	covered	suite::manifest::json::a_small_application
+test/ash/info/manifest/json_serializer_test.exs	174	test to_map/1 top-level filter/sort capabilities includes filter_capabilities	covered	suite::manifest::json::capabilities suite::manifest::capabilities::built_in_operators_and_functions_are_the_ones_of_elixir
+test/ash/info/manifest/json_serializer_test.exs	185	test to_map/1 top-level filter/sort capabilities includes sort_capabilities	covered	suite::manifest::json::capabilities suite::manifest::capabilities::built_in_operators_and_functions_are_the_ones_of_elixir
+test/ash/info/manifest/json_serializer_test.exs	198	test to_map/1 top-level filter/sort capabilities each operator entry has name, module, predicate, signatures, returns	covered	suite::manifest::capabilities::built_in_operators_and_functions_are_the_ones_of_elixir
+test/ash/info/manifest/json_serializer_test.exs	210	test to_map/1 top-level filter/sort capabilities custom expression entries have name, module, predicate, signatures	covered	suite::manifest::json::capabilities
+test/ash/info/manifest/json_serializer_test.exs	226	test to_map/1 top-level filter/sort capabilities the JSON round-trips via Jason without errors	covered	suite::manifest::json::text
+test/ash/info/manifest/json_serializer_test.exs	233	test to_map/1 top-level filter/sort capabilities builtin function entries omit data_layer_module	covered	suite::manifest::json::capabilities
+test/ash/info/manifest/json_serializer_test.exs	243	test to_map/1 top-level filter/sort capabilities data-layer-sourced function entries include data_layer_module	covered	suite::manifest::json::capabilities
+test/ash/info/manifest/json_serializer_test.exs	280	test to_map/1 per-field filter operators/functions filterable fields include filter_operators and filter_functions	covered	suite::manifest::json::a_small_application suite::manifest::json::a_whole_application
+test/ash/info/manifest/json_serializer_test.exs	291	test to_map/1 per-field filter operators/functions filter_operators entries are {name, rhs} records	covered	suite::manifest::json::a_small_application suite::manifest::json::a_whole_application
+test/ash/info/manifest/json_serializer_test.exs	309	test to_map/1 per-field filter operators/functions filter_custom_expressions is present on filterable fields	covered	suite::manifest::json::a_small_application suite::manifest::json::a_whole_application
+test/ash/info/manifest/json_serializer_test.exs	316	test to_map/1 per-field filter operators/functions non-filterable fields omit filter_operators and filter_functions	covered	suite::manifest::json::a_whole_application
+test/ash/info/manifest/json_serializer_test.exs	333	test to_map/1 relationship filterable/sortable booleans relationships carry filterable + sortable booleans and cardinality	covered	suite::manifest::json::a_whole_application suite::manifest::json::a_small_application

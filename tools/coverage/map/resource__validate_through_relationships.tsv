@@ -1,0 +1,5 @@
+test/resource/validate_through_relationships_test.exs	42	test valid through paths has_many with valid through path compiles without error	covered	suite::verifiers::relationships::through_paths_exist
+test/resource/validate_through_relationships_test.exs	62	test valid through paths has_one with valid through path compiles without error	covered	suite::verifiers::relationships::through_paths_exist
+test/resource/validate_through_relationships_test.exs	84	test invalid through paths emits error when through path references non-existent relationship	covered	suite::verifiers::relationships::through_paths_exist
+test/resource/validate_through_relationships_test.exs	107	test invalid through paths emits error when intermediate relationship in through path does not exist	covered	suite::verifiers::relationships::through_paths_exist
+test/resource/validate_through_relationships_test.exs	133	test invalid through paths emits error when through path final destination does not match declared destination	covered	suite::verifiers::relationships::through_paths_exist

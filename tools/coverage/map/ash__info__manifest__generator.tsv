@@ -1,0 +1,31 @@
+test/ash/info/manifest/generator_test.exs	11	test generate/1 generates spec for otp_app	covered	suite::manifest::generator::a_whole_application suite::manifest::lookups_of_resources_actions_and_types
+test/ash/info/manifest/generator_test.exs	19	test generate/1 all resources have names and modules	covered	suite::manifest::generator::a_whole_application suite::manifest::lookups_of_resources_actions_and_types
+test/ash/info/manifest/generator_test.exs	34	test generate/1 includes Todo resource	covered	suite::manifest::generator::a_whole_application suite::manifest::lookups_of_resources_actions_and_types
+test/ash/info/manifest/generator_test.exs	46	test generate/1 includes User resource	covered	suite::manifest::generator::a_whole_application
+test/ash/info/manifest/generator_test.exs	53	test generate/1 with action filter narrows entrypoints to specified actions	covered	suite::manifest::generator::chosen_entrypoints
+test/ash/info/manifest/generator_test.exs	68	test generate/1 with action filter, reachable resources have no entrypoints	covered	suite::manifest::generator::chosen_entrypoints
+test/ash/info/manifest/generator_test.exs	81	test generate/1 resources have properly resolved field types	covered	suite::manifest::generator::a_whole_application
+test/ash/info/manifest/generator_test.exs	88	test generate/1 named type fields use type_ref, spec.types has full definitions	covered	suite::manifest::generator::named_types_are_references
+test/ash/info/manifest/generator_test.exs	109	test generate/1 resources are sorted by module name	covered	suite::manifest::generator::a_whole_application
+test/ash/info/manifest/generator_test.exs	116	test generate/1 embedded resources live in spec.types, not spec.resources	covered	suite::manifest::generator::embedded_resources_are_types suite::manifest::generator::a_whole_application
+test/ash/info/manifest/generator_test.exs	146	test aggregate field types an embedded resource reached only through a first aggregate is in spec.types	covered	suite::manifest::generator::types_of_aggregates
+test/ash/info/manifest/generator_test.exs	157	test aggregate field types an embedded resource reached only through a list aggregate is in spec.types	covered	suite::manifest::generator::types_of_aggregates
+test/ash/info/manifest/generator_test.exs	169	test aggregate field types a first aggregate with related?: false names its embedded type and reaches it	covered	suite::manifest::generator::types_of_aggregates
+test/ash/info/manifest/generator_test.exs	179	test aggregate field types a list aggregate with related?: false names its embedded type and reaches it	covered	suite::manifest::generator::types_of_aggregates
+test/ash/info/manifest/generator_test.exs	189	test aggregate field types a first aggregate over an aggregate names its embedded type and reaches it	covered	suite::manifest::generator::types_of_aggregates
+test/ash/info/manifest/generator_test.exs	199	test aggregate field types a list aggregate over an aggregate names its embedded type and reaches it	covered	suite::manifest::generator::types_of_aggregates
+test/ash/info/manifest/generator_test.exs	209	test aggregate field types an unrelated aggregate reads its field from the target resource, not the holder	covered	suite::manifest::generator::types_of_aggregates
+test/ash/info/manifest/generator_test.exs	243	test private actions are excluded from entrypoints by default	covered	suite::manifest::generator::private_actions
+test/ash/info/manifest/generator_test.exs	252	test private actions are excluded even when explicitly requested via action_entrypoints	covered	suite::manifest::generator::private_actions
+test/ash/info/manifest/generator_test.exs	264	test private actions are included when :include_private_actions? is true	covered	suite::manifest::generator::private_actions
+test/ash/info/manifest/generator_test.exs	277	test private actions :include_private_actions? works alongside explicit action_entrypoints	covered	suite::manifest::generator::private_actions
+test/ash/info/manifest/generator_test.exs	294	test overrides always_resources forces inclusion of unreachable resources	covered	suite::manifest::generator::resources_and_types_that_are_always_included
+test/ash/info/manifest/generator_test.exs	316	test overrides always_resources also discovers their field types via reachability	covered	suite::manifest::generator::resources_and_types_that_are_always_included
+test/ash/info/manifest/generator_test.exs	328	test overrides always_types forces inclusion of standalone types	covered	suite::manifest::generator::resources_and_types_that_are_always_included
+test/ash/info/manifest/generator_test.exs	350	test overrides empty overrides has no effect	covered	suite::manifest::generator::resources_and_types_that_are_always_included suite::manifest::generator::chosen_entrypoints	Without `always_resource` and `always_type` there is nothing to override with
+test/ash/info/manifest/generator_test.exs	382	test generate/1 populates filter/sort capabilities the manifest carries a populated filter_capabilities	covered	suite::manifest::generator::capabilities_are_included
+test/ash/info/manifest/generator_test.exs	390	test generate/1 populates filter/sort capabilities the manifest includes registered custom expressions	covered	suite::manifest::generator::capabilities_are_included
+test/ash/info/manifest/generator_test.exs	398	test generate/1 populates filter/sort capabilities the manifest carries a populated sort_capabilities	covered	suite::manifest::generator::capabilities_are_included
+test/ash/info/manifest/generator_test.exs	410	test per-field operator/function resolution invariants every field's filter_operators is a subset of predicate_operators	covered	suite::manifest::generator::capabilities_are_included
+test/ash/info/manifest/generator_test.exs	424	test per-field operator/function resolution invariants every field's filter_functions is a subset of predicate_functions	covered	suite::manifest::generator::capabilities_are_included
+test/ash/info/manifest/generator_test.exs	456	test describe a ticket reference code that clients can filter by equality	covered	suite::manifest::resources::fields_with_limited_filters

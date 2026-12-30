@@ -1,0 +1,40 @@
+test/type/struct_test.exs	117	test an embedded resource can be used	covered	suite::types_composite::structs::resources_declare_their_attributes
+test/type/struct_test.exs	124	test collects exception errors from every invalid field	covered	suite::types_composite::structs::collects_errors
+test/type/struct_test.exs	138	test collects exception errors from struct fields in arrays with the item index	covered	suite::types_composite::structs::collects_errors
+test/type/struct_test.exs	152	test cast_stored does not cast keys with nil values by default	covered	suite::types_composite::structs::stored_nil_values_do_not_replace_defaults
+test/type/struct_test.exs	164	test cast_stored keeps keys with nil values when preserve_nil_values? is true	covered	suite::types_composite::structs::stored_nil_values_do_not_replace_defaults
+test/type/struct_test.exs	177	test it handles valid maps	covered	suite::types_composite::attributes::fields_are_cast suite::types_composite::structs::builds_structs_from_maps
+test/type/struct_test.exs	190	test it handles missing maps	covered	suite::types_composite::attributes::fields_are_cast
+test/type/struct_test.exs	198	test it handles nil maps	covered	suite::types_composite::attributes::fields_are_cast
+test/type/struct_test.exs	208	test allow_nil? is true by default	covered	suite::types_composite::attributes::fields_are_cast suite::types_composite::structs::builds_structs_from_maps
+test/type/struct_test.exs	225	test cast result has only atom keys	covered	suite::types_composite::attributes::fields_are_cast
+test/type/struct_test.exs	242	test keys that can be nil don't need to be there	covered	suite::types_composite::attributes::fields_are_cast
+test/type/struct_test.exs	254	test keys that can not be nil need to be there	covered	suite::types_composite::attributes::errors_name_the_field_and_the_attribute suite::types_composite::structs::collects_errors
+test/type/struct_test.exs	276	test constraints of field types are checked	covered	suite::types_composite::attributes::errors_name_the_field_and_the_attribute
+test/type/struct_test.exs	298	test returns multiple field errors simultaneously	covered	suite::types_composite::attributes::errors_name_the_field_and_the_attribute
+test/type/struct_test.exs	327	test returns multiple constraint violations for different fields	covered	suite::types_composite::containers::every_error_is_reported
+test/type/struct_test.exs	402	test direct type casting returns multiple errors	covered	suite::types_composite::containers::every_error_is_reported
+test/type/struct_test.exs	432	test extra fields are removed	covered	suite::types_composite::structs::builds_structs_from_maps suite::types_composite::attributes::fields_are_cast
+test/type/struct_test.exs	452	test values are casted before checked	covered	suite::types_composite::attributes::errors_name_the_field_and_the_attribute
+test/type/struct_test.exs	480	test invalid instance of argument is checked	covered	suite::types_composite::attributes::errors_of_arguments_are_argument_errors
+test/type/struct_test.exs	498	test it handles nil argument	covered	suite::types_composite::attributes::errors_of_arguments_are_argument_errors
+test/type/struct_test.exs	506	test instance_of with nullable tuple fields handles nil values	covered	suite::types_composite::structs::resources_declare_their_attributes
+test/type/struct_test.exs	515	test instance_of auto-derived fields propagate allow_nil?	covered	suite::types_composite::structs::resources_declare_their_attributes
+test/type/struct_test.exs	532	test apply_constraints preserves __meta__ state for already valid struct instances	covered	suite::types_composite::structs::resources_declare_their_attributes
+test/type/struct_test.exs	550	test JSON safety of dump_to_native (#2747) dumped struct with binary-native field types stays JSON-encodable	covered	suite::types_composite::containers::values_are_the_same_after_they_were_stored
+test/type/struct_test.exs	583	test dump_to_embedded recursively calls dump_to_embedded on field types	covered	suite::types_composite::containers::stored_fields_have_the_embedded_format
+test/type/struct_test.exs	600	test dump_to_embedded dump_to_native also dumps fields with dump_to_embedded, for JSON safety	covered	suite::types_composite::containers::stored_fields_have_the_embedded_format
+test/type/struct_test.exs	617	test dump_to_embedded handles nil	covered	suite::types_composite::containers::stored_fields_have_the_embedded_format
+test/type/struct_test.exs	622	test dump_to_embedded dump retains nil fields when preserve_nil_values? is true	covered	suite::types_composite::structs::stores_maps_with_nil_fields
+test/type/struct_test.exs	633	test dump_to_embedded dump retains nil fields when preserve_nil_values? is false	covered	suite::types_composite::structs::stores_maps_with_nil_fields
+test/type/struct_test.exs	644	test dump_to_embedded returns error without instance_of	none	difference	values with fields, but without instance_of, are maps and can be dumped; stores_maps_with_nil_fields tests it
+test/type/struct_test.exs	653	test dump_to_embedded returns error for non-map values	covered	suite::types_composite::containers::stored_fields_have_the_embedded_format suite::types_composite::structs::stores_maps_with_nil_fields
+test/type/struct_test.exs	662	test dump_to_embedded handles missing fields gracefully	covered	suite::types_composite::structs::stores_maps_with_nil_fields
+test/type/struct_test.exs	681	test cast_from_embedded recursively calls cast_from_embedded on field types	covered	suite::types_composite::containers::stored_fields_have_the_embedded_format
+test/type/struct_test.exs	701	test cast_from_embedded handles nil	covered	suite::types_composite::containers::stored_fields_have_the_embedded_format
+test/type/struct_test.exs	706	test cast_from_embedded returns error for non-map values	covered	suite::types_composite::containers::stored_fields_have_the_embedded_format
+test/type/struct_test.exs	715	test cast_from_embedded handles string keys	covered	suite::types_composite::containers::stored_fields_have_the_embedded_format
+test/type/struct_test.exs	737	test dump/cast round-trip dump_to_native then cast_stored preserves data	covered	suite::types_composite::containers::values_are_the_same_after_they_were_stored
+test/type/struct_test.exs	754	test dump/cast round-trip dump_to_native then cast_stored with string keys round-trips	covered	suite::types_composite::containers::values_are_the_same_after_they_were_stored
+test/type/struct_test.exs	775	test dump/cast round-trip dump_to_embedded then cast_from_embedded preserves data	covered	suite::types_composite::containers::values_are_the_same_after_they_were_stored
+test/type/struct_test.exs	792	test dump/cast round-trip dump_to_embedded then cast_from_embedded with string keys round-trips	covered	suite::types_composite::containers::values_are_the_same_after_they_were_stored

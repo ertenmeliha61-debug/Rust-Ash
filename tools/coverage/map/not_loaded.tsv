@@ -1,0 +1,10 @@
+test/not_loaded_test.exs	55	test struct resource field defaults to nil	covered	suite::load::checks::what_is_not_loaded_names_its_resource_outside_of_records	the resource is an `Option`
+test/not_loaded_test.exs	60	test struct resource field can be set	covered	suite::load::checks::what_is_not_loaded_names_its_resource_outside_of_records
+test/not_loaded_test.exs	67	test resource in struct defaults relationship fields have resource set in struct default	covered	suite::load::checks::a_new_record_has_nothing_loaded
+test/not_loaded_test.exs	72	test resource in struct defaults aggregate fields have resource set in struct default	covered	suite::load::checks::a_new_record_has_nothing_loaded
+test/not_loaded_test.exs	77	test resource in struct defaults calculation fields have resource set in struct default	covered	suite::load::checks::a_new_record_has_nothing_loaded
+test/not_loaded_test.exs	84	test inspect shows resource when inspected standalone	covered	suite::load::checks::what_is_not_loaded_names_its_resource_outside_of_records
+test/not_loaded_test.exs	91	test inspect omits resource when resource is nil	covered	suite::load::checks::what_is_not_loaded_names_its_resource_outside_of_records
+test/not_loaded_test.exs	97	test inspect hides resource inside a record inspect	covered	suite::load::checks::what_is_not_loaded_names_its_resource_outside_of_records suite::resource_dsl::inspecting_records
+test/not_loaded_test.exs	104	test inspect hides resource when in_resource? custom option is set	covered	suite::load::checks::what_is_not_loaded_names_its_resource_outside_of_records
+test/not_loaded_test.exs	115	test inspect shows resource when in_resource? is not set	covered	suite::load::checks::what_is_not_loaded_names_its_resource_outside_of_records

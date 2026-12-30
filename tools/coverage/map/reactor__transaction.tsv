@@ -1,0 +1,5 @@
+test/reactor/transaction_test.exs	40	test when the transaction completes successfully it returns the last result	covered	suite::reactors::transactions::a_transaction_returns_the_result_of_a_step
+test/reactor/transaction_test.exs	63	test when the transaction completes successfully it returns the specified result	covered	suite::reactors::transactions::a_transaction_returns_the_result_of_a_step
+test/reactor/transaction_test.exs	89	test when the transaction fails it is rolled back	covered	suite::reactors::transactions::an_error_rolls_the_transaction_back
+test/reactor/transaction_test.exs	132	test steps inside a transaction can refer to step results outside the transaction	covered	suite::reactors::transactions::steps_inside_can_use_what_is_outside
+test/reactor/transaction_test.exs	159	test steps inside a transaction can refer to inputs outside the transaction	covered	suite::reactors::transactions::steps_inside_can_use_what_is_outside

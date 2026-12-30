@@ -1,0 +1,1 @@
+test/calculations/calculation_with_embedded_resource_test.exs	81	test embedded resources can be returned by calculations	covered	suite::calculations::embedded::embedded_values_can_be_returned

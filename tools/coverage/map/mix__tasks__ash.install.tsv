@@ -1,0 +1,4 @@
+test/mix/tasks/ash.install_test.exs	11	test writes the backwards compatibility config with an upcoming-defaults comment	covered	cargo-ash/suite::install::sets_up_a_new_project	Without `infer_generic_action_reactors?`, which docs/porting.md lists as not ported
+test/mix/tasks/ash.install_test.exs	45	test configures keyset signing secrets for each environment	covered	cargo-ash/suite::install::every_project_gets_its_own_secret	Development and tests share a secret: the settings are not a file per environment
+test/mix/tasks/ash.install_test.exs	66	test uses a placeholder keyset signing secret when generating docs	none	not-ported	The mode of Igniter in which tasks write documentation, with a placeholder for the secret
+test/mix/tasks/ash.install_test.exs	78	test derives the prod keyset signing secret from Phoenix's secret_key_base	none	difference	There is no Phoenix whose `secret_key_base` the secret could be derived from. Release builds ask for ASH_KEYSET_SIGNING_SECRET

@@ -1,0 +1,33 @@
+test/query_test.exs	111	test inspect queries can be inspected with or without an action	covered	suite::query::inspecting::with_and_without_an_action
+test/query_test.exs	116	test inspect loads through attributes are shown when inspected	covered	suite::query_reads::messages::show_nested_loads suite::load::statements::loads_through_values_are_shown
+test/query_test.exs	122	test inspect loads through calculations are shown when inspected	covered	suite::query_reads::messages::show_nested_loads suite::load::statements::loads_through_values_are_shown
+test/query_test.exs	130	test read argument validation it returns an appropriate error when an argument is invalid	covered	suite::query::for_read::invalid_arguments
+test/query_test.exs	135	test read argument validation it returns an appropriate error when an argument constraint is violated	covered	suite::query::for_read::invalid_arguments
+test/query_test.exs	142	test read argument validation it ignores unknown inputs with skip_unknown_inputs	covered	suite::query::for_read::unknown_inputs
+test/query_test.exs	153	test page validation it returns an appropriate error when a page is invalid	covered	suite::pagination::page_options_from_values suite::query::parts::invalid_pages
+test/query_test.exs	160	test sensitive attributes it hides the value in filters	covered	suite::query::inspecting::values_compared_with_sensitive_attributes_are_hidden suite::query_reads::messages::hide_sensitive_values
+test/query_test.exs	174	test sensitive attributes it hides the value of sensitive arguments	covered	suite::query::inspecting::sensitive_arguments_are_hidden
+test/query_test.exs	180	test sensitive attributes it leaves the attribute out when inspecting a record	covered	suite::query_reads::messages::hide_sensitive_values
+test/query_test.exs	189	test loading? it detects a simple load	covered	suite::query::loads::relationships_with_nested_loads_are_merged
+test/query_test.exs	197	test combinations it combines multiple queries into one result set	covered	suite::combination::several_queries_become_one_result
+test/query_test.exs	222	test combinations you can define computed properties	covered	suite::combination::calculations::decide_which_duplicate_is_kept
+test/query_test.exs	259	test combinations a union of parts that select only a shared field still returns both records	covered	suite::combination::parts_that_select_less_are_still_told_apart
+test/query_test.exs	278	test combinations the combination fieldset reports the primary key even when the parts do not select it	covered	suite::query::data_layer_queries::combinations
+test/query_test.exs	294	test combinations a combination calculation naming no resource field stays in :calculations	covered	suite::combination::calculations::are_on_the_records
+test/query_test.exs	308	test combinations a combination calculation shadowing a resource field is promoted onto the record	covered	suite::combination::calculations::are_on_the_records
+test/query_test.exs	324	test combinations a combination calculation can be sorted on from the outer query	covered	suite::combination::calculations::can_be_sorted_on
+test/query_test.exs	347	test combinations a combination calculation can be filtered on from the outer query	covered	suite::combination::calculations::can_be_filtered_on_in_any_order
+test/query_test.exs	388	test combinations it handles combinations with intersect	covered	suite::combination::intersect_and_except
+test/query_test.exs	403	test combinations it handles combinations with except	covered	suite::combination::intersect_and_except
+test/query_test.exs	420	test combinations a union following an except sees only the records the except left	covered	suite::combination::intersect_and_except
+test/query_test.exs	438	test combinations a union following an intersect sees only the records the intersect left	covered	suite::combination::intersect_and_except
+test/query_test.exs	457	test combinations combinations with multiple union_all	covered	suite::combination::offsets_and_many_parts
+test/query_test.exs	477	test combinations a ranked union_all sorts by its combination calculation	covered	suite::combination::calculations::tell_the_same_record_apart
+test/query_test.exs	510	test combinations combination with offset	covered	suite::combination::offsets_and_many_parts
+test/query_test.exs	534	test combinations combinations with complex calculations	covered	suite::combination::calculations::can_be_used_in_other_calculations
+test/query_test.exs	569	test combinations combinations with sorting by calculation	covered	suite::query_reads::distinct_combinations
+test/query_test.exs	597	test combinations combination with distinct	covered	suite::combination::calculations::can_be_distinct
+test/query_test.exs	635	test filter can filter by list	covered	suite::query_reads::lists_as_values
+test/query_test.exs	647	test action validation it fails when the action requested doesn't exist on the resource	covered	suite::query::for_read::unknown_actions
+test/query_test.exs	655	test adding errors it generates an appropriate exception when adding an error	covered	suite::query::parts::errors_are_converted
+test/query_test.exs	665	test aggregate using field option aggregates best friend list	covered	suite::query_reads::aggregates::of_lists

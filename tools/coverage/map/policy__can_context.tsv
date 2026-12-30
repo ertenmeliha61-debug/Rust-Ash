@@ -1,0 +1,5 @@
+test/policy/can_context_test.exs	55	test the `context` option is applied to a built subject query	covered	suite::policy::conditions::context_of_can::replaces_the_one_of_the_subject
+test/policy/can_context_test.exs	61	test the `context` option is applied to a built subject create changeset	covered	suite::policy::conditions::context_of_can::replaces_the_one_of_the_subject
+test/policy/can_context_test.exs	69	test the `context` option is applied to a built subject update changeset	covered	suite::policy::conditions::context_of_can::replaces_the_one_of_the_subject
+test/policy/can_context_test.exs	79	test the `context` option is applied to a built subject action input	covered	suite::policy::conditions::context_of_can::replaces_the_one_of_the_subject
+test/policy/can_context_test.exs	87	test the `context` option is applied to a built subject agrees with the action it is authorizing	covered	suite::policy::conditions::context_of_can::replaces_the_one_of_the_subject

@@ -1,0 +1,9 @@
+test/ash/info/manifest_test.exs	32	test filter/sort capabilities accessors operator_lookup/1 returns a name → operator map	covered	suite::manifest::lookups_of_capabilities
+test/ash/info/manifest_test.exs	38	test filter/sort capabilities accessors function_lookup/1 returns a name → function map	covered	suite::manifest::lookups_of_capabilities
+test/ash/info/manifest_test.exs	43	test filter/sort capabilities accessors custom_expression_lookup/1 returns a name → custom_expression map	covered	suite::manifest::lookups_of_capabilities
+test/ash/info/manifest_test.exs	50	test filter/sort capabilities accessors lookups handle a nil filter_capabilities	covered	suite::manifest::lookups_of_capabilities
+test/ash/info/manifest_test.exs	64	test applicable_filter_* per-field lookups applicable_filter_operators/2 returns the field's resolved %ApplicableOperator{} list	covered	suite::manifest::filters_of_a_field
+test/ash/info/manifest_test.exs	74	test applicable_filter_* per-field lookups applicable_filter_functions/2 returns the field's resolved %ApplicableFunction{} list	covered	suite::manifest::filters_of_a_field
+test/ash/info/manifest_test.exs	83	test applicable_filter_* per-field lookups applicable_filter_custom_expressions/2 returns the field's resolved list	covered	suite::manifest::filters_of_a_field
+test/ash/info/manifest_test.exs	94	test applicable_filter_* per-field lookups lookups raise on unknown resource	covered	suite::manifest::filters_of_a_field
+test/ash/info/manifest_test.exs	100	test applicable_filter_* per-field lookups lookups raise on unknown field	covered	suite::manifest::filters_of_a_field

@@ -1,0 +1,10 @@
+test/resource/validation/any_test.exs	77	test Any validation passes when at least one inner validation passes	covered	suite::validations::compositions::combine_results
+test/resource/validation/any_test.exs	92	test Any validation passes when all inner validations pass	covered	suite::validations::compositions::combine_results
+test/resource/validation/any_test.exs	106	test Any validation fails when all inner validations fail	covered	suite::validations::compositions::combine_results
+test/resource/validation/any_test.exs	121	test Any validation works with builtin validations	covered	suite::validations::compositions::combine_results
+test/resource/validation/any_test.exs	135	test Any validation fails with builtin validations when none match	covered	suite::validations::compositions::combine_results
+test/resource/validation/any_test.exs	150	test Any validation returns error on init if validation does not export `describe/1`	covered	suite::validations::compositions::need_descriptions
+test/resource/validation/any_test.exs	156	test Any validation describe returns appropriate message	covered	suite::validations::compositions::combine_results
+test/resource/validation/any_test.exs	173	test Any validation works atomically with update actions when one validation passes	covered	suite::validations::compositions::work_in_updates
+test/resource/validation/any_test.exs	191	test Any validation works atomically with update actions when other validation passes	covered	suite::validations::compositions::work_in_updates
+test/resource/validation/any_test.exs	209	test Any validation fails atomically with update actions when no validations pass	covered	suite::validations::compositions::work_in_updates

@@ -1,0 +1,4 @@
+test/calculations/calculation_with_union_type_test.exs	131	test load statement for calculations on embedded resource in union type doesn't fail when value is primitive	covered	suite::calculations::embedded::members_of_unions_are_loaded_on
+test/calculations/calculation_with_union_type_test.exs	140	test load statement for calculations on embedded resource in union type can be loaded when value is an embedded resource	covered	suite::calculations::embedded::members_of_unions_are_loaded_on
+test/calculations/calculation_with_union_type_test.exs	151	test load statement for calculations on an array member of a union type loads every element	covered	suite::calculations::embedded::lists_in_unions_are_loaded_on
+test/calculations/calculation_with_union_type_test.exs	172	test load statement for calculations on a nested array member of a union type preserves grouping	covered	suite::calculations::embedded::lists_in_unions_are_loaded_on

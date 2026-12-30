@@ -1,0 +1,6 @@
+test/comp_memoize_test.exs	21	test nothing is memoized while it is turned off	none	elixir	about caching the dispatch of the protocol `Comparable` in the VM; `compare` is a plain function without a cache
+test/comp_memoize_test.exs	27	test same-type primitives never touch the dispatch cache	none	elixir	about which calls use the cache for the dispatch of a protocol; that the comparisons are right is tested in lib::comparable::tests::numbers_compare_by_value
+test/comp_memoize_test.exs	37	test turning it on memoizes each type pair once	none	elixir	about caching the dispatch of the protocol `Comparable` once for each pair of types; there is no such dispatch
+test/comp_memoize_test.exs	54	test reset_dispatch/0 discards what was memoized	none	elixir	about clearing the cache for the dispatch of a protocol, which does not exist
+test/comp_memoize_test.exs	63	test toggling clears, so a stale answer cannot survive the switch	none	elixir	about clearing the cache for the dispatch of a protocol, which does not exist
+test/comp_memoize_test.exs	72	test answers are the same memoized or not	covered	lib::comparable::tests::numbers_compare_by_value lib::comparable::tests::strings_and_atoms lib::comparable::tests::dates_and_times	the answers; there is no cache

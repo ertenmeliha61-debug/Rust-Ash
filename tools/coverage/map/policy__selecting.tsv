@@ -1,0 +1,2 @@
+test/policy/selecting_test.exs	117	test owner can can select forbidden field on related resource	covered	suite::policy::conditions::selected_fields::of_related_records
+test/policy/selecting_test.exs	139	test guest is forbidden from querying if selecting a forbidden field on the rel	covered	suite::policy::conditions::selected_fields::of_related_records policy_config::static_decisions_filter_related_records	upstream's tests turn reads that are forbidden without looking at records into empty ones; they are errors by default, so both are tested

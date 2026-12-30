@@ -1,0 +1,107 @@
+test/actions/pagination_test.exs	197	test pagination is required by default	covered	suite::pages::pagination_can_be_required
+test/actions/pagination_test.exs	203	test a default limit allows not specifying page parameters	covered	suite::pages::pagination_can_be_required
+test/actions/pagination_test.exs	228	test offset pagination can be limited	covered	suite::pages::offsets::limits_offsets_and_counts suite::pages::page_options_of_the_query
+test/actions/pagination_test.exs	235	test offset pagination can be offset	covered	suite::pages::offsets::limits_offsets_and_counts
+test/actions/pagination_test.exs	243	test offset pagination can include a full count	covered	suite::pages::offsets::limits_offsets_and_counts
+test/actions/pagination_test.exs	248	test offset pagination can include a full count with an offset	covered	suite::pages::offsets::limits_offsets_and_counts
+test/actions/pagination_test.exs	256	test offset pagination can default to including a count	covered	suite::pages::offsets::limits_offsets_and_counts
+test/actions/pagination_test.exs	261	test offset pagination count is not included by default otherwise	covered	suite::pages::offsets::limits_offsets_and_counts
+test/actions/pagination_test.exs	265	test offset pagination `count: false` prevents the count from occurring even if it is on `by_default`	covered	suite::pages::offsets::limits_offsets_and_counts
+test/actions/pagination_test.exs	274	test offset pagination pagination works with a sort applied	covered	suite::pages::offsets::limits_offsets_and_counts
+test/actions/pagination_test.exs	285	test offset pagination pagination works with a reversed sort applied	covered	suite::pages::offsets::limits_offsets_and_counts
+test/actions/pagination_test.exs	296	test offset pagination pagination works with a filter	covered	suite::pages::offsets::pages_around_a_page
+test/actions/pagination_test.exs	308	test offset pagination the next page can be fetched	covered	suite::pages::offsets::pages_around_a_page
+test/actions/pagination_test.exs	319	test offset pagination the previous page can be fetched	covered	suite::pages::offsets::pages_around_a_page
+test/actions/pagination_test.exs	330	test offset pagination the first page can be fetched	covered	suite::pages::offsets::pages_around_a_page
+test/actions/pagination_test.exs	341	test offset pagination the last page can be fetched if the count was requested	covered	suite::pages::offsets::pages_around_a_page
+test/actions/pagination_test.exs	352	test offset pagination the same page can be re-fetched	covered	suite::pages::offsets::pages_around_a_page
+test/actions/pagination_test.exs	363	test offset pagination paginate_by_default? applies default limit when no page opts	covered	suite::pages::offsets::limits_offsets_and_counts
+test/actions/pagination_test.exs	386	test keyset pagination with nil fields can be paged through when a non-nil value is the keyset	covered	suite::pages::keysets::nils_are_paged_through
+test/actions/pagination_test.exs	407	test keyset pagination with nil fields can be paged through when a nil value is the keyset	covered	suite::pages::keysets::nils_are_paged_through
+test/actions/pagination_test.exs	426	test keyset pagination with nil fields can be paged through when a non-nil value is the keyset using asc_nils_first	covered	suite::pages::keysets::nils_are_paged_through
+test/actions/pagination_test.exs	445	test keyset pagination with nil fields can be paged through when a non-nil value is the keyset using desc_nils_first	covered	suite::pages::keysets::nils_are_paged_through
+test/actions/pagination_test.exs	464	test keyset pagination with nil fields can be paged through when a nil value is the keyset using asc_nils_first	covered	suite::pages::keysets::nils_are_paged_through
+test/actions/pagination_test.exs	483	test keyset pagination with nil fields can be paged through when a nil value is the keyset using desc_nils_first	covered	suite::pages::keysets::nils_are_paged_through
+test/actions/pagination_test.exs	524	test keyset pagination can be limited	covered	suite::pages::keysets::limits_and_counts
+test/actions/pagination_test.exs	531	test keyset pagination can include a full count	covered	suite::pages::keysets::limits_and_counts
+test/actions/pagination_test.exs	536	test keyset pagination can include a full count with a sort and limit	covered	suite::pages::keysets::limits_and_counts
+test/actions/pagination_test.exs	544	test keyset pagination can default to including a count	covered	suite::pages::keysets::limits_and_counts
+test/actions/pagination_test.exs	549	test keyset pagination count is not included by default otherwise	covered	suite::pages::keysets::limits_and_counts
+test/actions/pagination_test.exs	553	test keyset pagination `count: false` prevents the count from occurring even if it is on `by_default`	covered	suite::pages::keysets::limits_and_counts
+test/actions/pagination_test.exs	562	test keyset pagination can ask for records after a specific keyset	covered	suite::pages::keysets::the_primary_key_is_the_default_sort
+test/actions/pagination_test.exs	572	test keyset pagination can get the full count when asking for records after a specific keyset	covered	suite::pages::keysets::limits_and_counts
+test/actions/pagination_test.exs	580	test keyset pagination can get the full count when asking for records after a specific keyset use the query after applying `before_action` hooks	covered	suite::pages::keysets::counts_after_before_action_hooks
+test/actions/pagination_test.exs	591	test keyset pagination an invalid keyset returns an appropriate error	covered	suite::pages::keysets::invalid_keysets
+test/actions/pagination_test.exs	597	test keyset pagination an invalid keyset sorted on a sensitive attribute is redacted	covered	read_config::keysets_of_sensitive_fields_are_not_in_errors
+test/actions/pagination_test.exs	618	test keyset pagination an invalid keyset sorted on non-sensitive attributes is not redacted	covered	suite::pages::keysets::invalid_keysets read_config::keysets_of_sensitive_fields_are_not_in_errors
+test/actions/pagination_test.exs	632	test keyset pagination a signed keyset can be used to fetch the next page	covered	read_config::secrets::pages_follow_each_other
+test/actions/pagination_test.exs	644	test keyset pagination a tampered signed keyset is rejected	covered	read_config::secrets::pages_follow_each_other
+test/actions/pagination_test.exs	661	test keyset pagination an unsigned keyset is rejected when a signing secret is configured	covered	read_config::secrets::pages_follow_each_other
+test/actions/pagination_test.exs	672	test keyset pagination a keyset too short to contain a signature is rejected	covered	read_config::secrets::pages_follow_each_other
+test/actions/pagination_test.exs	687	test keyset pagination a read that isn't paginated doesn't compute keysets	covered	read_config::keysets_of_unpaginated_reads
+test/actions/pagination_test.exs	697	test keyset pagination with show_keysets_for_all_actions?, a read that isn't paginated computes keysets	covered	read_config::keysets_of_unpaginated_reads
+test/actions/pagination_test.exs	711	test keyset pagination keysets are not signed when no signing secret is configured	covered	suite::pages::keysets::keysets_have_the_values_of_the_sort
+test/actions/pagination_test.exs	722	test keyset pagination an empty signing secret raises when generating keysets	covered	read_config::secrets::can_not_be_empty
+test/actions/pagination_test.exs	730	test keyset pagination a non-string signing secret raises when generating keysets	none	impossible	`Config::keyset_signing_secret` holds bytes, a number does not compile
+test/actions/pagination_test.exs	738	test keyset pagination a non-string signing secret raises instead of reporting an invalid keyset	none	impossible	`Config::keyset_signing_secret` holds bytes, a number does not compile
+test/actions/pagination_test.exs	749	test keyset pagination a keyset signed with a different secret is rejected	covered	read_config::secrets::pages_follow_each_other
+test/actions/pagination_test.exs	762	test keyset pagination keysets are encrypted with the secret	covered	signed_keysets::every_field_can_be_sorted_on_and_nothing_is_shown read_config::secrets::hidden_values_do_not_stop_pages
+test/actions/pagination_test.exs	777	test keyset pagination signed keysets are not limited by max_keyset_byte_size	covered	read_config::secrets::the_size_is_only_limited_without_one
+test/actions/pagination_test.exs	791	test keyset pagination unsigned keysets are limited by max_keyset_byte_size	covered	read_config::secrets::the_size_is_only_limited_without_one
+test/actions/pagination_test.exs	802	test keyset pagination keyset pages work when sorted by an expression with no known type	covered	suite::pages::keysets::sorted_by_expressions
+test/actions/pagination_test.exs	812	test keyset pagination a keyset page sorted by values with no JSON form raises without a signing secret	covered	suite::pages::keysets::values_without_a_keyset
+test/actions/pagination_test.exs	825	test keyset pagination a keyset stream whose cursor has no JSON form raises instead of repeating its first batch	covered	read_config::values_without_a_public_form::streams
+test/actions/pagination_test.exs	856	test keyset pagination a bulk update that streams by a primary key with no JSON form raises instead of repeating its first batch	covered	read_config::values_without_a_public_form::bulk_updates_of_records_with_such_a_primary_key
+test/actions/pagination_test.exs	873	test keyset pagination an untyped expression sort over values with no JSON form names the expression and its type	covered	read_config::values_without_a_public_form::pages
+test/actions/pagination_test.exs	887	test keyset pagination a keyset page sorted by values with no JSON form pages with a signing secret	covered	read_config::values_without_a_public_form::pages
+test/actions/pagination_test.exs	904	test keyset pagination values with no JSON form are encoded as signed terms with a signing secret	covered	read_config::values_without_a_public_form::pages
+test/actions/pagination_test.exs	917	test keyset pagination can ask for records before a specific keyset	covered	suite::pages::keysets::the_primary_key_is_the_default_sort
+test/actions/pagination_test.exs	932	test keyset pagination can ask for records before a specific keyset, with the sort order honored	covered	suite::pages::keysets::limits_and_counts
+test/actions/pagination_test.exs	950	test keyset pagination can ask for records before a specific keyset, with the full count shown	covered	suite::pages::keysets::limits_and_counts
+test/actions/pagination_test.exs	967	test keyset pagination pagination works with a sort applied	covered	suite::pages::keysets::after_and_before
+test/actions/pagination_test.exs	986	test keyset pagination pagination works with a :desc sort applied	covered	suite::pages::keysets::after_and_before
+test/actions/pagination_test.exs	1005	test keyset pagination pagination works with a sort applied that uses an aggregate	covered	suite::pages::keysets::sorted_by_aggregates
+test/actions/pagination_test.exs	1028	test keyset pagination pagination more? is false when there are no more records	covered	suite::pages::keysets::sorted_by_aggregates
+test/actions/pagination_test.exs	1051	test keyset pagination pagination works with a sort applied that uses an aggregate using `before`	covered	suite::pages::keysets::sorted_by_aggregates
+test/actions/pagination_test.exs	1087	test keyset pagination pagination more? is false when there are no more records using `before`	covered	suite::pages::keysets::sorted_by_aggregates
+test/actions/pagination_test.exs	1110	test keyset pagination pagination works with a sort applied that uses an aggregate desc	covered	suite::pages::keysets::sorted_by_aggregates
+test/actions/pagination_test.exs	1135	test keyset pagination pagination works with a sort applied that uses a calculation with arguments	covered	suite::pages::keysets::sorted_by_calculations_with_arguments
+test/actions/pagination_test.exs	1154	test keyset pagination pagination utilities work with a sort applied that uses a calculation with arguments	covered	suite::pages::keysets::sorted_by_calculations_with_arguments
+test/actions/pagination_test.exs	1163	test keyset pagination pagination works with a sort applied that uses a calculation desc	covered	suite::pages::keysets::sorted_by_calculations_with_arguments
+test/actions/pagination_test.exs	1182	test keyset pagination pagination works with a reversed sort applied	covered	suite::pages::keysets::after_and_before
+test/actions/pagination_test.exs	1201	test keyset pagination pagination works with a filter	covered	suite::pages::keysets::after_and_before
+test/actions/pagination_test.exs	1221	test keyset pagination the next page can be fetched	covered	suite::pages::keysets::pages_around_a_page
+test/actions/pagination_test.exs	1232	test keyset pagination the previous page can be fetched	covered	suite::pages::keysets::pages_around_a_page
+test/actions/pagination_test.exs	1244	test keyset pagination the first page can be fetched	covered	suite::pages::keysets::pages_around_a_page
+test/actions/pagination_test.exs	1256	test keyset pagination the same page can be re-fetched	covered	suite::pages::keysets::pages_around_a_page
+test/actions/pagination_test.exs	1268	test keyset pagination the prev request right after the initial query remains the same as the initial result (like offset pagination)	covered	suite::pages::keysets::pages_around_a_page
+test/actions/pagination_test.exs	1289	test when both are supported it defaults to keyset pagination	covered	read_config::keyset_pages_can_be_the_default
+test/actions/pagination_test.exs	1293	test when both are supported it adds a keyset to the records, even though it returns an offset page	covered	suite::pages::both::records_of_offset_pages_have_keysets
+test/actions/pagination_test.exs	1299	test when both are supported invalid page options are an invalid error, like Ash.Query.page/2	covered	suite::pages::invalid_pages suite::pagination::page_options_from_values
+test/actions/pagination_test.exs	1326	test when the limit exceeds max_page_size offset pages are capped and report more?	covered	suite::pages::both::the_size_of_pages_is_capped
+test/actions/pagination_test.exs	1334	test when the limit exceeds max_page_size keyset pages are capped and report more?	covered	suite::pages::both::the_size_of_pages_is_capped
+test/actions/pagination_test.exs	1342	test when the limit exceeds max_page_size the last capped page reports no more	covered	suite::pages::both::the_size_of_pages_is_capped
+test/actions/pagination_test.exs	1359	test Ash.unpaginated_read/2 reads every record from an action that requires pagination	covered	suite::pages::unpaginated_reads_ignore_pages
+test/actions/pagination_test.exs	1364	test Ash.unpaginated_read/2 doesn't apply the action's default limit	covered	suite::pages::unpaginated_reads_ignore_pages
+test/actions/pagination_test.exs	1368	test Ash.unpaginated_read/2 ignores page options on the query, but not its limit	covered	suite::pages::unpaginated_reads_ignore_pages
+test/actions/pagination_test.exs	1382	test Ash.unpaginated_read/2 doesn't accept page options	covered	suite::pages::unpaginated_reads_ignore_pages
+test/actions/pagination_test.exs	1389	test loading with pagination it does not paginate loads	covered	suite::pages::relationships_are_not_paginated
+test/actions/pagination_test.exs	1418	test Query.page/2 works with offset pagination	covered	suite::pages::page_options_of_the_query
+test/actions/pagination_test.exs	1431	test Query.page/2 works with keyset pagination	covered	suite::pages::page_options_of_the_query
+test/actions/pagination_test.exs	1444	test Query.page/2 allows retrieving the pages with Ash.page!/2	covered	suite::pages::page_options_of_the_query
+test/actions/pagination_test.exs	1456	test Query.page/2 gets overridden by opts	covered	suite::pages::page_options_of_the_query
+test/actions/pagination_test.exs	1466	test counting counts synchronously when async is disabled	covered	read_config::records_are_counted_in_another_thread
+test/actions/pagination_test.exs	1477	test counting counts asynchronously when async is enabled	covered	read_config::records_are_counted_in_another_thread
+test/actions/pagination_test.exs	1616	test keyset secrecy without a signing secret a keyset sorted by a public field holds its values	covered	suite::pages::secrets::hidden_values_are_not_in_keysets
+test/actions/pagination_test.exs	1621	test keyset secrecy without a signing secret a keyset never holds a value hidden by a field policy	covered	suite::pages::secrets::hidden_values_are_not_in_keysets
+test/actions/pagination_test.exs	1636	test keyset secrecy without a signing secret pages sorted by a field hidden by a field policy follow each other	covered	suite::pages::secrets::pages_follow_each_other
+test/actions/pagination_test.exs	1641	test keyset secrecy without a signing secret a keyset never holds the value of a field that isn't public	covered	suite::pages::secrets::hidden_values_are_not_in_keysets
+test/actions/pagination_test.exs	1649	test keyset secrecy without a signing secret pages sorted by a field that isn't public follow each other	covered	suite::pages::secrets::pages_follow_each_other
+test/actions/pagination_test.exs	1653	test keyset secrecy without a signing secret a keyset sorted by an expression over a field that isn't public refers to its record	covered	suite::pages::secrets::hidden_values_are_not_in_keysets suite::pages::secrets::pages_follow_each_other
+test/actions/pagination_test.exs	1661	test keyset secrecy without a signing secret pages sorted by a calculation are computed with the inputs of the read	covered	suite::pages::secrets::pages_follow_each_other
+test/actions/pagination_test.exs	1670	test keyset secrecy without a signing secret a keyset that refers to a deleted record is rejected	covered	suite::pages::secrets::references_to_deleted_records
+test/actions/pagination_test.exs	1682	test keyset secrecy without a signing secret a keyset that refers to a record that doesn't exist is rejected	covered	suite::pagination::references_to_records_that_are_gone
+test/actions/pagination_test.exs	1698	test keyset secrecy with a signing secret keysets are encrypted	covered	read_config::secrets::hidden_values_do_not_stop_pages
+test/actions/pagination_test.exs	1709	test keyset secrecy with a signing secret pages sorted by fields the actor may not see follow each other	covered	read_config::secrets::hidden_values_do_not_stop_pages signed_keysets::every_field_can_be_sorted_on_and_nothing_is_shown
+test/actions/pagination_test.exs	1714	test keyset secrecy with a signing secret a keyset that is only signed is still accepted	none	difference	keysets that are only signed are Erlang terms from older versions of Ash. With a secret, keysets can not be exchanged with Elixir
+test/actions/pagination_test.exs	1726	test keyset secrecy with a signing secret a tampered keyset is rejected	covered	read_config::secrets::pages_follow_each_other

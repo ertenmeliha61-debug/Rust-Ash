@@ -1,0 +1,3 @@
+test/resource/validate_multitenancy_test.exs	11	test attribute strategy without an attribute set produces a clear error	covered	suite::verifiers::tenancy::the_attribute_strategy_needs_an_attribute
+test/resource/validate_multitenancy_test.exs	31	test attribute strategy with a non-existent attribute produces an error	covered	suite::verifiers::tenancy::the_attribute_strategy_needs_an_attribute
+test/resource/validate_multitenancy_test.exs	52	test attribute strategy with a real attribute is valid	covered	suite::verifiers::tenancy::the_attribute_strategy_needs_an_attribute

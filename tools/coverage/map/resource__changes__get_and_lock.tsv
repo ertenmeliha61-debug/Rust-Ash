@@ -1,0 +1,4 @@
+test/resource/changes/get_and_lock_test.exs	47	test get_and_lock can't be done atomically	covered	suite::changes::attributes::locks_are_not_atomic
+test/resource/changes/get_and_lock_test.exs	47	test get_and_lock_for_update can't be done atomically	covered	suite::changes::attributes::locks_are_not_atomic
+test/resource/changes/get_and_lock_test.exs	54	test get_and_lock with `skip_atomic?: true` is skipped when done atomically	covered	suite::changes::attributes::locks_are_not_atomic
+test/resource/changes/get_and_lock_test.exs	54	test get_and_lock_for_update with `skip_atomic?: true` is skipped when done atomically	covered	suite::changes::attributes::locks_are_not_atomic

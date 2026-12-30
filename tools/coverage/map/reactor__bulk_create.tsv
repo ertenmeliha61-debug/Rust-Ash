@@ -1,0 +1,3 @@
+test/reactor/bulk_create_test.exs	52	test it can create a bunch of records all at once	covered	suite::reactors::bulk::creates_many_records
+test/reactor/bulk_create_test.exs	77	test it can provide notification metadata with a static value	covered	suite::reactors::bulk::creates_many_records
+test/reactor/bulk_create_test.exs	118	test it can provide notification metadata from a template	covered	suite::reactors::bulk::creates_many_records

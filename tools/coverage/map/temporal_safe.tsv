@@ -1,0 +1,28 @@
+test/temporal_safe_test.exs	327	test Ash.Temporal.temporal_safe?/2 is false for a module that has not declared itself safe	covered	suite::temporal_safe::changes::have_to_declare_it suite::temporal_safe::validations::have_to_declare_it suite::temporal_safe::preparations::have_to_declare_it
+test/temporal_safe_test.exs	333	test Ash.Temporal.temporal_safe?/2 is false for a module that does not define the callback at all	covered	suite::temporal_safe::changes::have_to_declare_it	the trait has a default, which says that a change is not safe
+test/temporal_safe_test.exs	337	test Ash.Temporal.temporal_safe?/2 is true for a module that declares itself safe	covered	suite::temporal_safe::changes::have_to_declare_it suite::temporal_safe::validations::have_to_declare_it suite::temporal_safe::preparations::have_to_declare_it
+test/temporal_safe_test.exs	343	test Ash.Temporal.temporal_safe?/2 is true for a module listed in the `:temporal_safe_modules` config	covered	suite::temporal_safe::changes::can_be_configured_to_be_safe
+test/temporal_safe_test.exs	347	test Ash.Temporal.temporal_safe?/2 consults the options	covered	suite::temporal_safe::changes::atomic_ones_are_checked suite::temporal_safe::validations::have_to_declare_it	options are the fields of the struct
+test/temporal_safe_test.exs	352	test Ash.Temporal.temporal_safe?/2 composite validations are safe only when what they compose is	covered	suite::temporal_safe::validations::composed_ones_are_as_safe_as_their_parts suite::temporal_safe::built_ins_are_safe
+test/temporal_safe_test.exs	375	test changes on a temporal resource a change that has not declared itself temporal safe raises a framework error	covered	suite::temporal_safe::changes::have_to_declare_it
+test/temporal_safe_test.exs	383	test changes on a temporal resource the error names the action	covered	suite::temporal_safe::changes::have_to_declare_it
+test/temporal_safe_test.exs	392	test changes on a temporal resource a change that declared itself temporal safe runs	covered	suite::temporal_safe::changes::have_to_declare_it
+test/temporal_safe_test.exs	397	test changes on a temporal resource a change listed as temporal safe in config runs	covered	suite::temporal_safe::changes::can_be_configured_to_be_safe
+test/temporal_safe_test.exs	402	test changes on a temporal resource temporal safety may depend on the change's options	covered	suite::temporal_safe::changes::atomic_ones_are_checked suite::temporal_safe::validations::have_to_declare_it	options are the fields of the struct
+test/temporal_safe_test.exs	412	test changes on a temporal resource anonymous function changes are never temporal safe	covered	suite::temporal_safe::changes::functions_are_never_safe
+test/temporal_safe_test.exs	420	test changes on a temporal resource hook builtins wrapping a function are never temporal safe	covered	suite::temporal_safe::changes::functions_are_never_safe
+test/temporal_safe_test.exs	428	test changes on a temporal resource the check applies to atomic changes too	covered	suite::temporal_safe::changes::atomic_ones_are_checked
+test/temporal_safe_test.exs	448	test validations on a temporal resource a validation that has not declared itself temporal safe raises a framework error	covered	suite::temporal_safe::validations::have_to_declare_it
+test/temporal_safe_test.exs	458	test validations on a temporal resource a validation used in a `where` is checked too	covered	suite::temporal_safe::validations::conditions_are_checked
+test/temporal_safe_test.exs	466	test validations on a temporal resource anonymous function validations are never temporal safe	covered	suite::temporal_safe::validations::functions_are_never_safe
+test/temporal_safe_test.exs	476	test validations on a temporal resource a validation that declared itself temporal safe runs	covered	suite::temporal_safe::validations::have_to_declare_it
+test/temporal_safe_test.exs	481	test validations on a temporal resource composite validations surface an unsafe member	covered	suite::temporal_safe::validations::composed_ones_are_as_safe_as_their_parts suite::temporal_safe::built_ins_are_safe
+test/temporal_safe_test.exs	495	test validations on a temporal resource read action validations are checked	covered	suite::temporal_safe::validations::of_reads
+test/temporal_safe_test.exs	505	test preparations on a temporal resource a preparation that has not declared itself temporal safe raises a framework error	covered	suite::temporal_safe::preparations::have_to_declare_it
+test/temporal_safe_test.exs	513	test preparations on a temporal resource a preparation that declared itself temporal safe runs	covered	suite::temporal_safe::preparations::have_to_declare_it
+test/temporal_safe_test.exs	518	test preparations on a temporal resource anonymous function preparations are never temporal safe	covered	suite::temporal_safe::preparations::functions_are_never_safe
+test/temporal_safe_test.exs	526	test preparations on a temporal resource hook builtins wrapping a function are never temporal safe	covered	suite::temporal_safe::preparations::functions_are_never_safe
+test/temporal_safe_test.exs	534	test preparations on a temporal resource generic action preparations and validations are checked	covered	suite::temporal_safe::preparations::of_generic_actions
+test/temporal_safe_test.exs	563	test builtins the builtin changes, validations and preparations are temporal safe	covered	suite::temporal_safe::built_ins_are_safe
+test/temporal_safe_test.exs	574	test builtins set_attribute with `&DateTime.utc_now/0` resolves to the write's as_of	covered	suite::temporal_safe::built_ins_are_safe
+test/temporal_safe_test.exs	586	test non-temporal resources are not checked	covered	suite::temporal_safe::other_resources_are_not_checked

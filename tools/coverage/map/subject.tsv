@@ -1,0 +1,41 @@
+test/subject_test.exs	69	test add_error/2 - All Subject Types adds string error	covered	suite::subject::errors
+test/subject_test.exs	88	test add_error/2 - All Subject Types adds error list	covered	suite::subject::errors
+test/subject_test.exs	99	test add_error/2 - All Subject Types handles empty error list	covered	suite::subject::errors
+test/subject_test.exs	110	test add_error/2 - All Subject Types adds multiple errors sequentially	covered	suite::subject::errors
+test/subject_test.exs	127	test put_context/3 - All Subject Types puts single key-value pair	covered	suite::subject::context
+test/subject_test.exs	139	test set_context/2 - All Subject Types sets entire context map	covered	suite::subject::context
+test/subject_test.exs	152	test set_context/2 - All Subject Types handles nil context	covered	suite::subject::context
+test/subject_test.exs	162	test set_context/2 - All Subject Types deep merges context	covered	suite::subject::context
+test/subject_test.exs	178	test set_context/2 - All Subject Types handles shared context merging	covered	suite::subject::context
+test/subject_test.exs	191	test get_argument/2,3 - All Subject Types gets argument with atom key	covered	suite::subject::arguments	without a default as an argument: `fetch_argument` returns an `Option`
+test/subject_test.exs	203	test get_argument/2,3 - All Subject Types gets argument with string key	covered	suite::subject::arguments	without a default as an argument: `fetch_argument` returns an `Option`
+test/subject_test.exs	215	test get_argument/2,3 - All Subject Types returns default when argument not found	covered	suite::subject::arguments	without a default as an argument: `fetch_argument` returns an `Option`
+test/subject_test.exs	225	test get_argument/2,3 - All Subject Types returns argument value when found, ignoring default	covered	suite::subject::arguments	without a default as an argument: `fetch_argument` returns an `Option`
+test/subject_test.exs	239	test fetch_argument/2 - All Subject Types fetches existing argument	covered	suite::subject::arguments	without a default as an argument: `fetch_argument` returns an `Option`
+test/subject_test.exs	253	test fetch_argument/2 - All Subject Types supports atom to string conversion	covered	suite::subject::arguments	without a default as an argument: `fetch_argument` returns an `Option`
+test/subject_test.exs	267	test get_attribute/2 - Changeset Only gets attribute value	covered	suite::subject::attributes_of_changesets
+test/subject_test.exs	278	test get_attribute/2 - Changeset Only returns nil for non-existent attribute	covered	suite::subject::attributes_of_changesets
+test/subject_test.exs	284	test get_attribute/2 - Changeset Only gets attribute from data when no changes exist	covered	suite::subject::attributes_of_changesets
+test/subject_test.exs	293	test get_attribute/2 - Changeset Only prioritizes changes over data	covered	suite::subject::attributes_of_changesets
+test/subject_test.exs	310	test get_argument_or_attribute/2,3 - All Subject Types gets argument when exists for all types	covered	suite::subject::arguments
+test/subject_test.exs	321	test get_argument_or_attribute/2,3 - All Subject Types gets attribute for Changeset, falls back to argument for others	covered	suite::subject::attributes_of_changesets suite::subject::arguments
+test/subject_test.exs	339	test get_argument_or_attribute/2,3 - All Subject Types returns default when not found	covered	suite::subject::arguments
+test/subject_test.exs	347	test get_argument_or_attribute/2,3 - All Subject Types returns actual value when found, ignoring default	covered	suite::subject::arguments
+test/subject_test.exs	362	test set_argument/3 - All Subject Types sets argument	covered	suite::subject::arguments
+test/subject_test.exs	375	test set_arguments/2 - All Subject Types sets multiple arguments	covered	suite::subject::arguments
+test/subject_test.exs	388	test delete_argument/2 - All Subject Types deletes single argument	covered	suite::subject::arguments
+test/subject_test.exs	401	test delete_argument/2 - All Subject Types deletes multiple arguments	covered	suite::subject::arguments
+test/subject_test.exs	417	test before_action/2,3 - All Subject Types registers before_action callback	covered	suite::subject::hooks_run_for_every_kind_of_subject
+test/subject_test.exs	428	test before_action/2,3 - All Subject Types registers before_action callback with options	covered	suite::subject::hooks_run_for_every_kind_of_subject
+test/subject_test.exs	439	test before_action/2,3 - All Subject Types handles prepend option	covered	suite::subject::hooks_run_for_every_kind_of_subject
+test/subject_test.exs	457	test after_action/2,3 - All Subject Types registers after_action callback	covered	suite::subject::hooks_run_for_every_kind_of_subject
+test/subject_test.exs	470	test after_action/2,3 - All Subject Types registers after_action callback with options	covered	suite::subject::hooks_run_for_every_kind_of_subject
+test/subject_test.exs	484	test before_transaction/2-3 - All Subject Types registers before_transaction callback	covered	suite::subject::hooks_run_for_every_kind_of_subject
+test/subject_test.exs	497	test before_transaction/2-3 - All Subject Types handles prepend option	covered	suite::subject::hooks_run_for_every_kind_of_subject
+test/subject_test.exs	514	test before_transaction/2-3 - All Subject Types appends callbacks by default	covered	suite::subject::hooks_run_for_every_kind_of_subject
+test/subject_test.exs	535	test after_transaction/2-3 - All Subject Types registers after_transaction callback	covered	suite::subject::hooks_run_for_every_kind_of_subject
+test/subject_test.exs	548	test after_transaction/2-3 - All Subject Types handles prepend option	covered	suite::subject::hooks_run_for_every_kind_of_subject
+test/subject_test.exs	565	test after_transaction/2-3 - All Subject Types appends callbacks by default	covered	suite::subject::hooks_run_for_every_kind_of_subject
+test/subject_test.exs	585	test around_transaction/2-3 - All Subject Types registers around_transaction callback	covered	suite::subject::hooks_run_for_every_kind_of_subject
+test/subject_test.exs	598	test around_transaction/2-3 - All Subject Types handles prepend option	covered	suite::subject::hooks_run_for_every_kind_of_subject
+test/subject_test.exs	615	test around_transaction/2-3 - All Subject Types appends callbacks by default	covered	suite::subject::hooks_run_for_every_kind_of_subject

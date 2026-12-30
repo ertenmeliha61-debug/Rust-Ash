@@ -1,0 +1,28 @@
+test/policy/can_see_fields_test.exs	113	test fields with simple/strict-checkable field policies returns true when the actor can see the field	covered	suite::field_policy::visibility::policies_that_do_not_depend_on_the_record
+test/policy/can_see_fields_test.exs	117	test fields with simple/strict-checkable field policies returns false when the actor cannot see the field	covered	suite::field_policy::visibility::policies_that_do_not_depend_on_the_record
+test/policy/can_see_fields_test.exs	121	test fields with simple/strict-checkable field policies bypasses apply	covered	suite::field_policy::visibility::policies_that_do_not_depend_on_the_record
+test/policy/can_see_fields_test.exs	125	test fields with simple/strict-checkable field policies returns false if any requested field is not visible	covered	suite::field_policy::visibility::policies_that_do_not_depend_on_the_record
+test/policy/can_see_fields_test.exs	129	test fields with simple/strict-checkable field policies can_see_fields/4 returns per-field results	covered	suite::field_policy::visibility::policies_that_do_not_depend_on_the_record
+test/policy/can_see_fields_test.exs	136	test fields with filter check field policies count as visible by default	covered	suite::field_policy::visibility::policies_that_depend_on_the_record
+test/policy/can_see_fields_test.exs	142	test fields with filter check field policies count as not visible with filter_is: false	covered	suite::field_policy::visibility::policies_that_depend_on_the_record
+test/policy/can_see_fields_test.exs	149	test fields with filter check field policies filter_is does not affect fields that strict check to true	covered	suite::field_policy::visibility::policies_that_depend_on_the_record
+test/policy/can_see_fields_test.exs	154	test fields with filter check field policies expression policies referencing the actor produce filters	covered	suite::field_policy::visibility::policies_that_depend_on_the_record
+test/policy/can_see_fields_test.exs	160	test fields with filter check field policies the raw filter expression is available from Ash.Can	covered	suite::field_policy::visibility::policies_that_depend_on_the_record
+test/policy/can_see_fields_test.exs	170	test evaluating against a record with the data option filters are actually evaluated against the record	covered	suite::field_policy::visibility::for_a_record
+test/policy/can_see_fields_test.exs	183	test evaluating against a record with the data option a {record, read_action} subject evaluates against that record	covered	suite::field_policy::visibility::for_a_record
+test/policy/can_see_fields_test.exs	192	test evaluating against a record with the data option data does not affect fields that strict check	covered	suite::field_policy::visibility::policies_that_do_not_depend_on_the_record
+test/policy/can_see_fields_test.exs	201	test evaluating against a record with the data option filters evaluable from the record's own values resolve in memory	covered	suite::field_policy::visibility::for_a_record
+test/policy/can_see_fields_test.exs	210	test evaluating against a record with the data option with run_queries?: false, unresolvable filters fall back to filter_is	covered	suite::field_policy::visibility::for_a_record
+test/policy/can_see_fields_test.exs	227	test evaluating against a record with the data option with run_queries?: false, loaded relationships resolve in memory	covered	suite::field_policy::visibility::for_a_record
+test/policy/can_see_fields_test.exs	249	test evaluating against a record with the data option records of another resource raise an ArgumentError	covered	suite::field_policy::visibility::invalid_input
+test/policy/can_see_fields_test.exs	257	test primary keys are always visible	covered	suite::field_policy::visibility::fields_without_policies
+test/policy/can_see_fields_test.exs	264	test private fields are not visible when private_fields is :hide, even with a bypass	covered	suite::field_policy::visibility::fields_without_policies
+test/policy/can_see_fields_test.exs	272	test private fields are visible when private_fields is :show	covered	suite::field_policy::visibility::fields_without_policies
+test/policy/can_see_fields_test.exs	278	test subject shapes accepts a resource, a resource/action tuple, and a query	covered	suite::field_policy::visibility::policies_that_do_not_depend_on_the_record
+test/policy/can_see_fields_test.exs	291	test subject shapes accepts non-read actions	covered	suite::field_policy::visibility::policies_that_do_not_depend_on_the_record
+test/policy/can_see_fields_test.exs	296	test subject shapes accepts a single field instead of a list	none	impossible	the fields are a slice of names, so a single one is given as `&["internal_status"]`
+test/policy/can_see_fields_test.exs	302	test resources without field policies all fields are visible	covered	suite::field_policy::visibility::fields_without_policies
+test/policy/can_see_fields_test.exs	307	test resources without field policies all fields are visible without any authorizers	covered	suite::field_policy::visibility::fields_without_policies
+test/policy/can_see_fields_test.exs	313	test invalid input unknown fields raise an ArgumentError	covered	suite::field_policy::visibility::invalid_input
+test/policy/can_see_fields_test.exs	319	test invalid input relationships raise an ArgumentError	covered	suite::field_policy::visibility::invalid_input
+test/policy/can_see_fields_test.exs	327	test visibility before authorizer loading hide forbidden note fields before the first authorized read	none	elixir	about the module of the authorizer not being loaded yet; the code of a Rust program is always there. That hidden fields count as hidden is tested in suite::field_policy::visibility::policies_that_do_not_depend_on_the_record

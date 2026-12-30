@@ -1,0 +1,10 @@
+test/ash/info/manifest/result_nullability_test.exs	11	test for_aggregate/1 :count always returns 0 minimum — not nullable	covered	suite::manifest::resources::defaults_of_aggregates_replace_nil
+test/ash/info/manifest/result_nullability_test.exs	15	test for_aggregate/1 :exists returns boolean — not nullable	covered	suite::manifest::resources::defaults_of_aggregates_replace_nil
+test/ash/info/manifest/result_nullability_test.exs	19	test for_aggregate/1 :list returns [] on empty — not nullable	covered	suite::manifest::resources::defaults_of_aggregates_replace_nil
+test/ash/info/manifest/result_nullability_test.exs	23	test for_aggregate/1 :first is nil on empty relationship	covered	suite::manifest::resources::defaults_of_aggregates_replace_nil
+test/ash/info/manifest/result_nullability_test.exs	27	test for_aggregate/1 :max is nil on empty relationship	covered	suite::manifest::resources::defaults_of_aggregates_replace_nil
+test/ash/info/manifest/result_nullability_test.exs	31	test for_aggregate/1 :min is nil on empty relationship	covered	suite::manifest::resources::defaults_of_aggregates_replace_nil
+test/ash/info/manifest/result_nullability_test.exs	35	test for_aggregate/1 :sum is nil on empty relationship	covered	suite::manifest::resources::defaults_of_aggregates_replace_nil
+test/ash/info/manifest/result_nullability_test.exs	39	test for_aggregate/1 :avg is nil on empty relationship	covered	suite::manifest::resources::defaults_of_aggregates_replace_nil
+test/ash/info/manifest/result_nullability_test.exs	43	test for_aggregate/1 :custom preserves explicit allow_nil? when set	none	impossible	Aggregates have no option `allow_nil?`, neither here nor in upstream, whose test makes a map that has one
+test/ash/info/manifest/result_nullability_test.exs	48	test for_aggregate/1 :custom defaults to true when allow_nil? not present	covered	suite::manifest::resources::defaults_of_aggregates_replace_nil

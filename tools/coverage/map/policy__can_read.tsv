@@ -1,0 +1,18 @@
+test/policy/can_read_test.exs	512	test to-one relationships passes when the related record is readable by the actor	covered	suite::policy::can_read::records_that_belong_to_a_readable_one
+test/policy/can_read_test.exs	533	test to-one relationships does not pass when the relationship is empty	covered	suite::policy::can_read::records_that_belong_to_a_readable_one
+test/policy/can_read_test.exs	539	test to-one relationships uses the related read action's filter when given an action	covered	suite::policy::can_read::the_action_that_reads_the_related_record
+test/policy/can_read_test.exs	559	test to-one relationships returns nothing when the related action is statically forbidden for the actor	covered	suite::policy::can_read::the_action_that_reads_the_related_record policy_config::every_kind_of_static_decision_filters	upstream's tests turn reads that are forbidden without looking at records into empty ones; they are errors by default, so both are tested
+test/policy/can_read_test.exs	583	test to-one relationships works with Ash.can? for single records	covered	suite::policy::can_read::records_that_belong_to_a_readable_one
+test/policy/can_read_test.exs	596	test to-many and nested relationships passes when any related record is readable	covered	suite::policy::can_read::many_records_and_several_levels
+test/policy/can_read_test.exs	616	test to-many and nested relationships composes across multiple levels of can_read	covered	suite::policy::can_read::many_records_and_several_levels
+test/policy/can_read_test.exs	641	test to-many and nested relationships supports multi-step relationship paths	covered	suite::policy::can_read::many_records_and_several_levels
+test/policy/can_read_test.exs	669	test short-circuiting with accessing_from does not authorize the related action when accessing through the relationship	covered	suite::policy::can_read::accessing_from_avoids_the_check
+test/policy/can_read_test.exs	693	test counting tickets readable through their project load and count filtered tickets allowed by the project relationship	covered	suite::policy::can_read::pages_that_are_loaded_through_the_relationship
+test/policy/can_read_test.exs	729	test non-read actions applies to the original data for updates and destroys	covered	suite::policy::can_read::records_that_belong_to_a_readable_one
+test/policy/can_read_test.exs	759	test unrelated exists in the related resource's policies stays scoped to its own resource	covered	suite::policy::can_read::unrelated_exists_in_the_related_policies
+test/policy/can_read_test.exs	773	test errors raises when the related action requires runtime checks	covered	suite::policy::can_read::errors
+test/policy/can_read_test.exs	781	test errors raises when the related action has required arguments	covered	suite::policy::can_read::errors
+test/policy/can_read_test.exs	789	test errors raises when the related action does not exist	covered	suite::policy::can_read::errors
+test/policy/can_read_test.exs	797	test errors raises when the relationship does not exist	covered	suite::policy::can_read::errors
+test/policy/can_read_test.exs	805	test errors raises on cycles between can_read checks	covered	suite::policy::can_read::errors
+test/policy/can_read_test.exs	812	test describe/1	covered	suite::policy::solving::descriptions

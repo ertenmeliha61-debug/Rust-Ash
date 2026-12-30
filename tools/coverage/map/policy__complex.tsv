@@ -1,0 +1,38 @@
+test/policy/complex_test.exs	93	test it properly limits on reads	covered	suite::policy::social::reads_are_limited
+test/policy/complex_test.exs	105	test it applies policies from the domain	covered	suite::policy::social::policies_of_the_domain
+test/policy/complex_test.exs	113	test it properly limits on reads of comments	covered	suite::policy::social::reads_are_limited
+test/policy/complex_test.exs	125	test it properly scopes filters	covered	suite::policy::social::filters_only_see_what_the_actor_can_read
+test/policy/complex_test.exs	148	test it properly scopes exists in filters	covered	suite::policy::social::filters_only_see_what_the_actor_can_read
+test/policy/complex_test.exs	156	test it properly scopes single loads	covered	suite::policy::social::manual_relationships
+test/policy/complex_test.exs	165	test aggregates can be loaded and filtered on	covered	suite::policy::social::aggregates_in_filters_and_sorts
+test/policy/complex_test.exs	172	test forbidden fields can be returned for relationships	covered	suite::policy::social::relationships_that_are_forbidden
+test/policy/complex_test.exs	180	test forbidden relationships preserve other loaded relationships	covered	suite::policy::social::relationships_that_are_forbidden
+test/policy/complex_test.exs	197	test forbidden relationships fail without allowing forbidden fields	covered	suite::policy::social::relationships_that_are_forbidden
+test/policy/complex_test.exs	209	test calculations containing aggregates authorize their aggregates	covered	suite::policy::social::aggregates_in_filters_and_sorts
+test/policy/complex_test.exs	243	test aggregates join paths are authorized	covered	suite::policy::social::loaded_aggregates
+test/policy/complex_test.exs	263	test multiple aggregates join paths are authorized	covered	suite::policy::social::loaded_aggregates
+test/policy/complex_test.exs	272	test aggregates in calculations are authorized	covered	suite::policy::social::loaded_aggregates
+test/policy/complex_test.exs	278	test data can be loaded without forbidden errors from selecting	covered	suite::policy::social::loads_respect_accessing_from
+test/policy/complex_test.exs	288	test loading data honors `accessing_from` policies	covered	suite::policy::social::loads_respect_accessing_from policy_config::static_decisions_filter_reads	upstream's tests turn reads that are forbidden without looking at records into empty ones; they are errors by default, so both are tested
+test/policy/complex_test.exs	302	test it calls runtime checks when policy access_type == :runtime	covered	suite::policy::social::runtime_checks
+test/policy/complex_test.exs	317	test it calls runtime checks when policy access_type == :runtime, removing records that don't match	covered	suite::policy::social::runtime_checks
+test/policy/complex_test.exs	335	test calculations get context and actor	covered	suite::policy::social::calculations_get_the_context_and_the_actor
+test/policy/complex_test.exs	356	test atomic bulk update and destroy apply related policies like read filter_input across a relationship to a record the actor cannot read	covered	suite::policy::social::bulk_actions
+test/policy/complex_test.exs	364	test atomic bulk update and destroy apply related policies like read filter_input across a relationship to a record the actor can read	covered	suite::policy::social::bulk_actions
+test/policy/complex_test.exs	371	test atomic bulk update and destroy apply related policies like read filter_input on an aggregate counts only the related records the actor can read	covered	suite::policy::social::bulk_actions
+test/policy/complex_test.exs	404	test count, exists and aggregate apply related policies like read filter_input across a relationship	covered	suite::policy::social::filters_only_see_what_the_actor_can_read
+test/policy/complex_test.exs	416	test count, exists and aggregate apply related policies like read filter_input across a relationship inside a map literal	covered	suite::policy::social::filters_only_see_what_the_actor_can_read
+test/policy/complex_test.exs	444	test count, exists and aggregate apply related policies like read filter_input on an aggregate	covered	suite::policy::social::aggregates_in_filters_and_sorts
+test/policy/complex_test.exs	456	test count, exists and aggregate apply related policies like read filter on an aggregate	covered	suite::policy::social::aggregates_in_filters_and_sorts
+test/policy/complex_test.exs	463	test count, exists and aggregate apply related policies like read filter_input on a calculation over an aggregate	covered	suite::policy::social::aggregates_in_filters_and_sorts
+test/policy/complex_test.exs	470	test count, exists and aggregate apply related policies like read sorting on an aggregate with a limit	covered	suite::policy::social::aggregates_in_filters_and_sorts
+test/policy/complex_test.exs	500	test a calculation used as an aggregate's field authorizes the aggregates in it a loaded stacked aggregate over a resource calculation	covered	suite::policy::social::aggregates_over_aggregates
+test/policy/complex_test.exs	519	test a calculation used as an aggregate's field authorizes the aggregates in it a loaded stacked aggregate over an expression holding an inline aggregate	covered	suite::policy::social::aggregates_over_aggregates
+test/policy/complex_test.exs	552	test a calculation used as an aggregate's field authorizes the aggregates in it a filter on a stacked aggregate over a resource calculation	covered	suite::policy::social::aggregates_over_aggregates
+test/policy/complex_test.exs	575	test Ash.aggregate authorizes an aggregate's field like a loaded aggregate an aggregate field counts only the related rows the actor can read	covered	suite::policy::social::aggregates_over_aggregates
+test/policy/complex_test.exs	591	test Ash.aggregate authorizes an aggregate's field like a loaded aggregate a query aggregate field returns no value from a row the actor cannot read	covered	suite::policy::social::aggregates_over_aggregates
+test/policy/complex_test.exs	608	test Ash.aggregate authorizes an aggregate's field like a loaded aggregate a calculation field authorizes the aggregates in it	covered	suite::policy::social::aggregates_over_aggregates
+test/policy/complex_test.exs	618	test Ash.aggregate authorizes an aggregate's field like a loaded aggregate with authorize?: false every row is counted	covered	suite::policy::social::aggregates_over_aggregates
+test/policy/complex_test.exs	630	test Ash.aggregate authorizes an aggregate's query filter like the main query's an aggregate referenced in the filter counts only the related rows the actor can read	covered	suite::policy::social::aggregates_with_filters
+test/policy/complex_test.exs	650	test Ash.aggregate authorizes an aggregate's query filter like the main query's an input reference through a relationship sees only the related rows the actor can read	covered	suite::policy::social::aggregates_with_filters
+test/policy/complex_test.exs	665	test Ash.aggregate authorizes an aggregate's query filter like the main query's with authorize?: false the filter sees every row	covered	suite::policy::social::aggregates_with_filters

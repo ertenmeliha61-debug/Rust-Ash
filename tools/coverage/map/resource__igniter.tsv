@@ -1,0 +1,9 @@
+test/resource/igniter_test.exs	13	test add_new_attribute adds an attribute if it doesnt exists	covered	cargo-ash/suite::codemods::adds_what_is_missing
+test/resource/igniter_test.exs	27	test add_new_attribute doesnt an attribute if it exists	covered	cargo-ash/suite::codemods::adds_what_is_missing
+test/resource/igniter_test.exs	43	test add_new_attribute doesnt add an attribute if it exists in a fragment	covered	cargo-ash/suite::codemods::adds_what_is_missing
+test/resource/igniter_test.exs	64	test add_new_action add_new_action adds an attribute if it doesnt exists	covered	cargo-ash/suite::codemods::adds_what_is_missing
+test/resource/igniter_test.exs	79	test add_new_action add_new_action doesnt an attribute if it exists	covered	cargo-ash/suite::codemods::adds_what_is_missing
+test/resource/igniter_test.exs	97	test add_new_action add_new_action doesnt add an action if it exists in a fragment	covered	cargo-ash/suite::codemods::adds_what_is_missing
+test/resource/igniter_test.exs	152	test add_new_code_interface add_new_code_interface adds a new code interface to existing resource	covered	cargo-ash/suite::codemods::adds_code_interfaces
+test/resource/igniter_test.exs	170	test add_new_code_interface add_new_code_interface appends a new code interface to existing resource with code interface	covered	cargo-ash/suite::codemods::adds_code_interfaces
+test/resource/igniter_test.exs	199	test add_new_code_interface add_new_code_interface appends doesnt add code interface when one already exists	covered	cargo-ash/suite::codemods::adds_code_interfaces

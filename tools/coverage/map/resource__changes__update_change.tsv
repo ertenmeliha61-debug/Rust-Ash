@@ -1,0 +1,6 @@
+test/resource/changes/update_change_test.exs	49	test update_change builtin works with valid change	covered	suite::changes::updating_changes::functions_only_see_valid_values
+test/resource/changes/update_change_test.exs	58	test update_change builtin works with inline function	covered	suite::changes::attributes::changing_changes
+test/resource/changes/update_change_test.exs	67	test update_change builtin calls update function with casted attribute	covered	suite::changes::updating_changes::functions_only_see_valid_values
+test/resource/changes/update_change_test.exs	76	test update_change builtin doesn't call update function with failed constraint	covered	suite::changes::updating_changes::functions_only_see_valid_values
+test/resource/changes/update_change_test.exs	83	test update_change builtin doesn't call update function with missing required attribute	covered	suite::changes::updating_changes::functions_only_see_valid_values
+test/resource/changes/update_change_test.exs	90	test update_change builtin doesn't call update function with other changeset errors	covered	suite::changes::updating_changes::functions_only_see_valid_values

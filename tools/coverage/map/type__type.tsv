@@ -1,0 +1,7 @@
+test/type/type_test.exs	103	test it accepts valid data	covered	suite::types_scalar::api::custom::casts_and_checks
+test/type/type_test.exs	112	test it rejects invalid title data	covered	suite::types_scalar::api::custom::casts_and_checks
+test/type/type_test.exs	120	test storage_type/2 forwards item constraints to inner type for array types	covered	suite::types_scalar::api::custom::item_constraints_reach_the_inner_type
+test/type/type_test.exs	128	test rewrite/4 passes %Ash.NotLoaded{} and %Ash.ForbiddenField{} through for {:array, _} types	covered	suite::types_scalar::api::not_loaded_and_forbidden_values_pass_through
+test/type/type_test.exs	140	test load/5 passes %Ash.ForbiddenField{} and %Ash.NotLoaded{} in a list of values through	covered	suite::types_composite::loading::values_that_are_no_records_are_left_alone
+test/type/type_test.exs	157	test init/2 reads constraints/0 each time, so a type's defaults can come from config	covered	suite::types_scalar::api::custom::constraints_are_asked_for_every_time
+test/type/type_test.exs	166	test returns error for invalid keys	covered	suite::types_composite::maps::invalid_field_declarations

@@ -1,0 +1,6 @@
+test/query/function/string_join_test.exs	13	test when only strings are present join with separator	covered	suite::expr::functions::string_join
+test/query/function/string_join_test.exs	19	test when only strings are present join without separator	covered	suite::expr::functions::string_join
+test/query/function/string_join_test.exs	27	test when only ci_strings are present join with separator	covered	suite::expr::functions::string_join
+test/query/function/string_join_test.exs	38	test when only ci_strings are present join without separator	covered	suite::expr::functions::string_join
+test/query/function/string_join_test.exs	50	test when both strings and ci_strings coexist join with separator	covered	suite::expr::functions::string_join
+test/query/function/string_join_test.exs	61	test when both strings and ci_strings coexist join without separator	covered	suite::expr::functions::string_join

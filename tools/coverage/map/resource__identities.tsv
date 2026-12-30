@@ -1,0 +1,6 @@
+test/resource/identities_test.exs	39	test representation identities are persisted on the resource properly	covered	suite::definitions::entities::identities_and_validations
+test/resource/identities_test.exs	58	test representation eager_check_with requires a primary read action	covered	suite::verifiers::fields::checked_identities_need_a_primary_read
+test/resource/identities_test.exs	73	test representation Identity descriptions are allowed	covered	suite::definitions::entities::identities_and_validations
+test/resource/identities_test.exs	95	test representation Identity field names are allowed	covered	suite::definitions::entities::identities_and_validations
+test/resource/identities_test.exs	115	test representation enforce identity domain is inferred	covered	suite::resource_dsl::identities::checks_use_the_domain_of_the_resource
+test/resource/identities_test.exs	153	test representation enforce identity constraints on attributes	covered	suite::verifiers::fields::identity_keys_exist

@@ -1,0 +1,42 @@
+test/temporal_relative_time_test.exs	125	test now() inside a custom expression is anchored to as_of when the custom expression is used in a filter	covered	suite::temporal::relative_time::in_custom_expressions
+test/temporal_relative_time_test.exs	133	test now() inside a custom expression is anchored to as_of when a calculation using it is referenced from a filter	covered	suite::temporal::relative_time::in_custom_expressions
+test/temporal_relative_time_test.exs	145	test loaded calculations that reference the row are anchored to as_of	covered	suite::temporal::relative_time::in_loaded_calculations
+test/temporal_relative_time_test.exs	150	test loaded calculations that use a custom expression are anchored to as_of	covered	suite::temporal::relative_time::in_custom_expressions
+test/temporal_relative_time_test.exs	159	test ago and from_now with an amount from the row are anchored to as_of in a filter	covered	suite::temporal::relative_time::in_filters
+test/temporal_relative_time_test.exs	170	test ago and from_now with an amount from the row are anchored to as_of in a loaded calculation	covered	suite::temporal::relative_time::in_loaded_calculations
+test/temporal_relative_time_test.exs	177	test ago and from_now from_now with a Duration is anchored to as_of	covered	suite::temporal::relative_time::in_filters
+test/temporal_relative_time_test.exs	189	test ago and from_now ago with a Duration is anchored to as_of	covered	suite::temporal::relative_time::in_filters
+test/temporal_relative_time_test.exs	201	test ago and from_now with a duration from the row are anchored to as_of in a loaded calculation	covered	suite::temporal::relative_time::in_loaded_calculations
+test/temporal_relative_time_test.exs	210	test ago and from_now with a duration from the row are anchored to as_of in a filter	covered	suite::temporal::relative_time::in_filters
+test/temporal_relative_time_test.exs	232	test an expression calculation evaluated in Elixir anchors now() to as_of	covered	suite::temporal::relative_time::in_expressions_that_run_in_memory
+test/temporal_relative_time_test.exs	236	test an expression calculation evaluated in Elixir anchors now() inside a custom expression to as_of	covered	suite::temporal::relative_time::in_custom_expressions
+test/temporal_relative_time_test.exs	241	test an expression calculation evaluated in Elixir anchors ago with a literal amount to as_of	covered	suite::temporal::relative_time::in_expressions_that_run_in_memory
+test/temporal_relative_time_test.exs	245	test an expression calculation evaluated in Elixir anchors ago with an amount from a calculation to as_of	covered	suite::temporal::relative_time::in_expressions_that_run_in_memory
+test/temporal_relative_time_test.exs	251	test an expression calculation evaluated in Elixir uses the wall clock without an as_of	covered	suite::temporal::relative_time::in_expressions_that_run_in_memory
+test/temporal_relative_time_test.exs	259	test Ash.calculate/3 given no record anchors now() to as_of	covered	suite::temporal::relative_time::calculated_on_their_own::without_a_record
+test/temporal_relative_time_test.exs	263	test Ash.calculate/3 given no record anchors today() to as_of	covered	suite::temporal::relative_time::calculated_on_their_own::without_a_record
+test/temporal_relative_time_test.exs	267	test Ash.calculate/3 given no record anchors ago() to as_of	covered	suite::temporal::relative_time::calculated_on_their_own::without_a_record
+test/temporal_relative_time_test.exs	271	test Ash.calculate/3 given no record anchors ago() with an amount given in refs to as_of	covered	suite::temporal::relative_time::calculated_on_their_own::without_a_record
+test/temporal_relative_time_test.exs	275	test Ash.calculate/3 given no record anchors now() inside a custom expression to as_of	covered	suite::temporal::relative_time::in_custom_expressions
+test/temporal_relative_time_test.exs	283	test Ash.calculate/3 given no record gives a module calculation the as_of in its context	covered	suite::temporal::relative_time::calculated_on_their_own::without_a_record
+test/temporal_relative_time_test.exs	287	test Ash.calculate/3 given no record anchors now() when the data layer runs the calculation	covered	suite::temporal::relative_time::calculated_on_their_own::without_a_record
+test/temporal_relative_time_test.exs	291	test Ash.calculate/3 given no record anchors ago() when the data layer runs the calculation	covered	suite::temporal::relative_time::calculated_on_their_own::without_a_record
+test/temporal_relative_time_test.exs	295	test Ash.calculate/3 given no record resolves an as_of of :now to the wall clock	covered	suite::temporal::relative_time::calculated_on_their_own::at_the_current_time
+test/temporal_relative_time_test.exs	303	test Ash.calculate/3 given no record without as_of, takes the wall clock	covered	suite::temporal::relative_time::calculated_on_their_own::at_the_current_time
+test/temporal_relative_time_test.exs	313	test Ash.calculate/3 given a record anchors now() to as_of	covered	suite::temporal::relative_time::calculated_on_their_own::with_a_record
+test/temporal_relative_time_test.exs	317	test Ash.calculate/3 given a record anchors ago() with the record's amount to as_of	covered	suite::temporal::relative_time::calculated_on_their_own::with_a_record
+test/temporal_relative_time_test.exs	321	test Ash.calculate/3 given a record anchors now() inside a custom expression to as_of	covered	suite::temporal::relative_time::in_custom_expressions
+test/temporal_relative_time_test.exs	325	test Ash.calculate/3 given a record anchors without reusing the record's values	covered	suite::temporal::relative_time::calculated_on_their_own::with_a_record
+test/temporal_relative_time_test.exs	330	test Ash.calculate/3 given a record anchors an expression that is evaluated in Elixir	covered	suite::temporal::relative_time::calculated_on_their_own::with_a_record
+test/temporal_relative_time_test.exs	334	test Ash.calculate/3 given a record gives a module calculation the as_of in its context	covered	suite::temporal::relative_time::calculated_on_their_own::with_a_record
+test/temporal_relative_time_test.exs	338	test Ash.calculate/3 given a record takes the as_of in the record's metadata when given none	covered	suite::temporal::relative_time::calculated_on_their_own::records_know_their_instant
+test/temporal_relative_time_test.exs	344	test Ash.calculate/3 given a record prefers the as_of option to the one in the record's metadata	covered	suite::temporal::relative_time::calculated_on_their_own::records_know_their_instant
+test/temporal_relative_time_test.exs	350	test Ash.calculate/3 given a record without as_of, takes the wall clock	covered	suite::temporal::relative_time::calculated_on_their_own::at_the_current_time
+test/temporal_relative_time_test.exs	356	test Ash.calculate/3 given a record anchors ago() with the amount of a record that has no primary key	covered	suite::temporal::relative_time::calculated_on_their_own::with_a_record
+test/temporal_relative_time_test.exs	367	test Ash.Temporal.anchor_relative_time/2 leaves the expression alone without an as_of	covered	suite::temporal::anchoring::other_expressions_are_left_alone
+test/temporal_relative_time_test.exs	372	test Ash.Temporal.anchor_relative_time/2 replaces now and today with the instant and its date	covered	suite::temporal::anchoring::functions_without_references_become_values
+test/temporal_relative_time_test.exs	379	test Ash.Temporal.anchor_relative_time/2 computes ago and from_now when the amount is known	covered	suite::temporal::anchoring::functions_without_references_become_values
+test/temporal_relative_time_test.exs	395	test Ash.Temporal.anchor_relative_time/2 turns ago and from_now into datetime_add when the amount is a reference	covered	suite::temporal::anchoring::functions_with_references_become_datetime_add
+test/temporal_relative_time_test.exs	404	test Ash.Temporal.anchor_relative_time/2 turns ago and from_now into datetime_add when the duration is a reference	covered	suite::temporal::anchoring::functions_with_references_become_datetime_add
+test/temporal_relative_time_test.exs	413	test Ash.Temporal.anchor_relative_time/2 leaves other expressions alone	covered	suite::temporal::anchoring::other_expressions_are_left_alone
+test/temporal_relative_time_test.exs	418	test Ash.Temporal.anchor_relative_time/2 relative_time_function?/1 recognizes the relative time functions	covered	suite::temporal::anchoring::recognition

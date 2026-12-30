@@ -1,0 +1,10 @@
+test/query/function/datetime_add_test.exs	46	test accepts a utc_datetime_usec reference	covered	suite::filter_posts::times::datetime_add
+test/query/function/datetime_add_test.exs	53	test accepts a naive_datetime reference with an interval	covered	suite::filter_posts::times::datetime_add
+test/query/function/datetime_add_test.exs	65	test accepts a naive_datetime reference with a duration	covered	suite::filter_posts::times::datetime_add
+test/query/function/datetime_add_test.exs	75	test datetime_add query function 1 year from today	covered	suite::expr::functions::datetime_add_clamps
+test/query/function/datetime_add_test.exs	86	test datetime_add :duration query function 1 year from today	covered	suite::expr::functions::datetime_add_clamps
+test/query/function/datetime_add_test.exs	96	test evaluates naive datetimes directly	covered	suite::expr::expressions::values_can_be_inserted_everywhere suite::expr::functions::dates
+test/query/function/datetime_add_test.exs	105	test with every argument known is computed before it reaches the data layer	covered	suite::filter_posts::times::known_arguments_are_evaluated_first
+test/query/function/datetime_add_test.exs	113	test with every argument known is computed once an argument template is filled	covered	suite::filter_posts::times::known_arguments_are_evaluated_first
+test/query/function/datetime_add_test.exs	123	test with every argument known stays an expression when an argument isn't known	covered	suite::filter_posts::times::known_arguments_are_evaluated_first
+test/query/function/datetime_add_test.exs	130	test 29 February plus a year is 28 February, as in postgres and DateTime.shift/2	covered	suite::expr::functions::datetime_add_clamps

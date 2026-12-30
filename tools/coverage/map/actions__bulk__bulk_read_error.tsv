@@ -1,0 +1,13 @@
+test/actions/bulk/bulk_read_error_test.exs	63	test a non-atomic bulk update whose read fails returns the error from a get_by code interface	covered	suite::bulk_update::a_failing_read_is_an_error
+test/actions/bulk/bulk_read_error_test.exs	67	test a non-atomic bulk update whose read fails still raises from a bang get_by code interface	covered	suite::bulk_update::a_failing_read_is_an_error
+test/actions/bulk/bulk_read_error_test.exs	71	test a non-atomic bulk update whose read fails returns the error in the bulk result	covered	suite::bulk_update::a_failing_read_is_an_error
+test/actions/bulk/bulk_read_error_test.exs	80	test a non-atomic bulk update whose read fails counts the error when errors aren't returned	covered	suite::bulk_update::a_failing_read_is_an_error
+test/actions/bulk/bulk_read_error_test.exs	89	test a non-atomic bulk update whose read fails returns the error with stop_on_error?	covered	suite::bulk_update::a_failing_read_is_an_error
+test/actions/bulk/bulk_read_error_test.exs	98	test a non-atomic bulk update whose read fails emits the error into a returned stream	covered	suite::bulk_streams::a_failing_read_is_part_of_the_stream
+test/actions/bulk/bulk_read_error_test.exs	109	test a non-atomic bulk update whose read fails updates when the read is allowed	covered	suite::bulk_update::a_failing_read_is_an_error
+test/actions/bulk/bulk_read_error_test.exs	115	test a non-atomic bulk destroy whose read fails returns the error from a get_by code interface	covered	suite::bulk_update::a_failing_read_is_an_error
+test/actions/bulk/bulk_read_error_test.exs	119	test a non-atomic bulk destroy whose read fails still raises from a bang get_by code interface	covered	suite::bulk_update::a_failing_read_is_an_error
+test/actions/bulk/bulk_read_error_test.exs	123	test a non-atomic bulk destroy whose read fails returns the error in the bulk result	covered	suite::bulk_update::a_failing_read_is_an_error
+test/actions/bulk/bulk_read_error_test.exs	132	test a non-atomic bulk destroy whose read fails returns the error with stop_on_error?	covered	suite::bulk_update::a_failing_read_is_an_error
+test/actions/bulk/bulk_read_error_test.exs	141	test a non-atomic bulk destroy whose read fails emits the error into a returned stream	covered	suite::bulk_streams::a_failing_read_is_part_of_the_stream
+test/actions/bulk/bulk_read_error_test.exs	152	test a non-atomic bulk destroy whose read fails destroys when the read is allowed	covered	suite::bulk_update::a_failing_read_is_an_error

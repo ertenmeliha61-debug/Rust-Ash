@@ -1,0 +1,5 @@
+test/actions/generic_action_error_handler_test.exs	75	test a function error handler transforms errors raised during input building	covered	suite::generic_action::error_handlers::replace_errors
+test/actions/generic_action_error_handler_test.exs	84	test an mfa error handler transforms errors raised during input building	covered	suite::generic_action::error_handlers::replace_errors	a path of a function is the counterpart of {module, function, args}
+test/actions/generic_action_error_handler_test.exs	93	test returning :ignore discards the error but keeps the input invalid	covered	suite::generic_action::error_handlers::replace_errors
+test/actions/generic_action_error_handler_test.exs	100	test errors returned from the run implementation are piped through the handler	covered	suite::generic_action::error_handlers::replace_errors
+test/actions/generic_action_error_handler_test.exs	110	test exceptions raised in the run implementation are piped through the handler	none	elixir	rescuing exceptions: an action in Rust returns its errors, which the handler gets (see replace_errors). A panic is a bug of the program, and is passed on

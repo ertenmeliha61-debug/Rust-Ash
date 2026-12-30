@@ -1,0 +1,10 @@
+test/query/operator/operator_overloads_test.exs	82	test determine_types/2 with overloads an overload does not claim an operand of unknown type	covered	suite::types_resolver::overloads::do_not_claim_operands_of_unknown_type
+test/query/operator/operator_overloads_test.exs	93	test determine_types/2 with overloads an overload does not claim operands only evidenced on its other side	covered	suite::types_resolver::overloads::do_not_claim_operands_of_unknown_type
+test/query/operator/operator_overloads_test.exs	102	test determine_types/2 with overloads an overload applies when an operand is of the type that declares it	covered	suite::types_resolver::overloads::apply_to_operands_of_the_type
+test/query/operator/operator_overloads_test.exs	121	test evaluate/1 with overloads evaluates through the type an overload resolves to	covered	known_types::types_evaluate_operators
+test/query/operator/operator_overloads_test.exs	128	test evaluate/1 with overloads evaluates through the operator when the type an overload resolves to cannot	covered	known_types::operators_evaluate_what_types_do_not
+test/query/operator/operator_overloads_test.exs	136	test evaluate/1 with overloads follows a change to the known types	covered	known_types::types_evaluate_operators
+test/query/operator/operator_overloads_test.exs	149	test evaluate/1 with overloads follows a known type being recompiled	none	elixir	A type can not be compiled again while the program runs, so its overloads can not change
+test/query/operator/operator_overloads_test.exs	176	test evaluate/1 with overloads follows a module an overload resolves to being defined later	none	elixir	An overload refers to a type by value, not by the name of a module that may be defined later
+test/query/operator/operator_overloads_test.exs	199	test operator_overloads/1 does not crash when the same type appears once in known_types	covered	known_types::types_evaluate_operators
+test/query/operator/operator_overloads_test.exs	217	test operator_overloads/1 does not crash when the same type appears twice in known_types	covered	known_types::types_evaluate_operators

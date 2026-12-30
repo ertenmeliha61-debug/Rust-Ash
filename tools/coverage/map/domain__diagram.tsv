@@ -1,0 +1,5 @@
+test/domain/diagram_test.exs	9	test generate a mermaid entity relationship diagram from a domain	covered	suite::domain::documentation::entity_relationship_diagram
+test/domain/diagram_test.exs	27	test generate a mermaid class diagram from a domain	covered	suite::domain::documentation::class_diagram
+test/domain/diagram_test.exs	60	test include private fields in a mermaid entity relationship diagram from a domain if specified	covered	suite::domain::documentation::entity_relationship_diagram
+test/domain/diagram_test.exs	81	test include long names in mermaid entity relationship diagram if specified	covered	suite::domain::documentation::entity_relationship_diagram
+test/domain/diagram_test.exs	100	test include private fields in a mermaid class diagram from a domain if specified	covered	suite::domain::documentation::class_diagram

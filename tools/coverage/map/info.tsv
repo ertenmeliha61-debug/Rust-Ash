@@ -1,0 +1,2 @@
+test/info_test.exs	12	test extensions_in_use/1 returns extensions in use by all the domains and resources	covered	lib::info::tests::everything_about_the_configured_domains	the DSL itself is no extension here
+test/info_test.exs	19	test defined_extensions/1 returns all defined extensions in the application	none	not-ported	`Ash.Info.defined_extensions/1` needs the list of all modules of an application, which a Rust program does not have

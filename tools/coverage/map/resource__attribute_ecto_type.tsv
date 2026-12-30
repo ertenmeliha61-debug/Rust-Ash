@@ -1,0 +1,3 @@
+test/resource/attribute_ecto_type_test.exs	52	test the data layer's type is used for the attribute it claims	none	not-ported	there are no Ecto schemas, so no `attribute_ecto_type`; a data layer stores the values itself, see "Not ported" in docs/porting.md
+test/resource/attribute_ecto_type_test.exs	57	test returning nil falls back to the attribute type's own Ecto type	none	not-ported	there are no Ecto schemas, so no `attribute_ecto_type`; a data layer stores the values itself, see "Not ported" in docs/porting.md
+test/resource/attribute_ecto_type_test.exs	62	test a data layer that does not implement the callback is unaffected	none	not-ported	there are no Ecto schemas, so no `attribute_ecto_type`; a data layer stores the values itself, see "Not ported" in docs/porting.md

@@ -1,0 +1,7 @@
+test/resource/changes/lifecycle_hooks_test.exs	89	test before_action/2 it is called before the action is run	covered	suite::changes::hooks::run_in_their_phase
+test/resource/changes/lifecycle_hooks_test.exs	102	test before_transaction/2 it is called before the transaction is run	covered	suite::changes::hooks::run_in_their_phase
+test/resource/changes/lifecycle_hooks_test.exs	113	test before_transaction/2 returning an error tuple fails the action and runs after_transaction hooks	covered	suite::changes::hooks::errors_before_the_transaction
+test/resource/changes/lifecycle_hooks_test.exs	126	test before_transaction/2 returning an error tuple fails the record in a bulk create	covered	suite::changes::hooks::errors_before_the_transaction
+test/resource/changes/lifecycle_hooks_test.exs	138	test before_transaction/2 returning an invalid value raises an error	none	impossible	a `before_transaction` hook returns a `Result<Changeset>`, everything else is reported by the compiler
+test/resource/changes/lifecycle_hooks_test.exs	152	test after_action/2 it is called after the action is run	covered	suite::changes::hooks::run_in_their_phase
+test/resource/changes/lifecycle_hooks_test.exs	165	test after_transaction/2 it is called after the transaction is run	covered	suite::changes::hooks::run_in_their_phase

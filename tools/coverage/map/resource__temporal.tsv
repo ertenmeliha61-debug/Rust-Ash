@@ -1,0 +1,28 @@
+test/resource/temporal_test.exs	15	test declaring a resource temporal is accepted by a data layer that supports it	covered	suite::temporal::definitions::a_period_that_is_only_named suite::resource_dsl::temporal::the_period_is_added
+test/resource/temporal_test.exs	21	test declaring a resource temporal is refused by a data layer that does not	covered	suite::temporal::definitions::the_data_layer_has_to_support_it
+test/resource/temporal_test.exs	42	test declaring a resource temporal leaves a resource that declares no strategy alone	covered	suite::temporal::definitions::resources_without_a_period
+test/resource/temporal_test.exs	59	test a resource that names its period and declares nothing gets the attribute, as an inclusive-exclusive range over microsecond datetimes	covered	suite::temporal::definitions::a_period_that_is_only_named suite::resource_dsl::temporal::the_period_is_added
+test/resource/temporal_test.exs	70	test a resource that names its period and declares nothing keeps sub-second detail, so a version shorter than a second is not empty	covered	suite::temporal::definitions::a_period_that_is_only_named
+test/resource/temporal_test.exs	82	test a resource that names its period and declares nothing gets it marked generated?, so a create need not supply it	covered	suite::temporal::definitions::a_period_that_is_only_named
+test/resource/temporal_test.exs	86	test a resource that names its period and declares nothing does not get it made public	covered	suite::temporal::definitions::a_period_that_is_only_named
+test/resource/temporal_test.exs	90	test a resource that names its period and declares nothing gets it under the name it chose	covered	suite::temporal::definitions::a_period_that_is_only_named
+test/resource/temporal_test.exs	110	test a resource that declares its own period keeps the type and constraints it declared	covered	suite::resource_dsl::temporal::a_declared_period_is_kept_and_marked
+test/resource/temporal_test.exs	115	test a resource that declares its own period keeps sub-second detail when it asks for it	covered	suite::temporal::definitions::a_declared_period_keeps_its_precision
+test/resource/temporal_test.exs	151	test a resource that declares its own period is marked generated? whether or not it said so	covered	suite::resource_dsl::temporal::a_declared_period_is_kept_and_marked
+test/resource/temporal_test.exs	180	test a declared period is checked must be an Ash.Type.Range	covered	suite::resource_dsl::temporal::a_declared_period_is_checked
+test/resource/temporal_test.exs	199	test a declared period is checked must be a range over datetimes, not date	covered	suite::temporal::definitions::declared_periods_are_checked
+test/resource/temporal_test.exs	199	test a declared period is checked must be a range over datetimes, not integer	covered	suite::temporal::definitions::declared_periods_are_checked
+test/resource/temporal_test.exs	199	test a declared period is checked must be a range over datetimes, not naive_datetime	covered	suite::temporal::definitions::declared_periods_are_checked
+test/resource/temporal_test.exs	228	test a declared period is checked must not limit its lower bound	covered	suite::temporal::definitions::declared_periods_are_checked
+test/resource/temporal_test.exs	228	test a declared period is checked must not limit its upper bound	covered	suite::temporal::definitions::declared_periods_are_checked
+test/resource/temporal_test.exs	257	test a declared period is checked must not declare a resolution	covered	suite::temporal::definitions::declared_periods_are_checked
+test/resource/temporal_test.exs	283	test a declared period is checked must constrain its bounds to inclusive-exclusive	covered	suite::resource_dsl::temporal::a_declared_period_is_checked
+test/resource/temporal_test.exs	304	test a declared period is checked says which bounds it got when they are the wrong way round	covered	suite::resource_dsl::temporal::a_declared_period_is_checked
+test/resource/temporal_test.exs	329	test a declared period is checked must not allow nil	covered	suite::resource_dsl::temporal::a_declared_period_is_checked
+test/resource/temporal_test.exs	355	test the period attribute is refused as action input	covered	suite::resource_dsl::temporal::the_period_is_not_accepted
+test/resource/temporal_test.exs	393	test relationships involving a temporal resource overlap in time once both sides declare their period	covered	suite::temporal::definitions::relationships_name_the_periods_of_both_sides
+test/resource/temporal_test.exs	403	test relationships involving a temporal resource must declare temporal_keys	covered	suite::temporal::definitions::relationships_name_the_periods_of_both_sides
+test/resource/temporal_test.exs	425	test relationships involving a temporal resource may be keyed by the foreign key	covered	suite::temporal::definitions::resources_without_a_period
+test/resource/temporal_test.exs	445	test relationships involving a temporal resource are left alone when neither side is temporal	covered	suite::temporal::definitions::resources_without_a_period
+test/resource/temporal_test.exs	465	test a temporal resource on both sides keys each side's period	covered	suite::temporal::definitions::relationships_name_the_periods_of_both_sides
+test/resource/temporal_test.exs	470	test a resource that is not temporal has no period	covered	suite::temporal::definitions::resources_without_a_period

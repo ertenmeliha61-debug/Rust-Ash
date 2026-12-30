@@ -1,0 +1,86 @@
+test/actions/load_test.exs	719	test loads it handles {:ok, []} input	covered	suite::relationships::posts::nothing_to_load_on
+test/actions/load_test.exs	723	test loads it handles {:ok, nil} input	covered	suite::relationships::posts::nothing_to_load_on
+test/actions/load_test.exs	727	test loads it handles {:ok, record} input	covered	suite::relationships::posts::nothing_to_load_on	results are unwrapped with `?` before they are loaded on
+test/actions/load_test.exs	736	test loads it handles {:ok, [record]} input	covered	suite::relationships::posts::nothing_to_load_on	results are unwrapped with `?` before they are loaded on
+test/actions/load_test.exs	745	test loads expression calculations on a record missing from the data layer are evaluated in memory	covered	suite::relationships::posts::expressions_run_in_memory_for_records_that_are_not_stored
+test/actions/load_test.exs	751	test loads it allows loading manual relationships	covered	suite::relationships::posts::manual_relationships
+test/actions/load_test.exs	775	test loads manual relationships with parent() filter can be loaded without crashing	covered	suite::relationships::posts::manual_relationships
+test/actions/load_test.exs	794	test loads parent references work with no_attributes? true	covered	suite::relationships::posts::parent_expressions_without_attributes
+test/actions/load_test.exs	819	test loads parent expressions can be used for complex constraints	covered	suite::relationships::posts::parent_expressions_without_attributes
+test/actions/load_test.exs	842	test loads it allows loading through manual relationships	covered	suite::relationships::posts::manual_relationships
+test/actions/load_test.exs	865	test loads it uses `Comp.equal?/2` to support things like ci_string foreign keys	covered	suite::relationships::posts::keys_are_compared_by_their_type
+test/actions/load_test.exs	881	test loads it allows loading data	covered	suite::relationships::posts::has_many_and_belongs_to
+test/actions/load_test.exs	905	test loads it allows loading nested related data	covered	suite::relationships::posts::has_many_and_belongs_to
+test/actions/load_test.exs	935	test loads it allows using a custom read action for related data	covered	suite::relationships::posts::queries_can_use_other_actions
+test/actions/load_test.exs	953	test loads unloading related data sets it back to `%Ash.NotLoaded{}`	covered	suite::relationships::posts::has_many_and_belongs_to
+test/actions/load_test.exs	984	test loads loading something does not unload previously loaded things	covered	suite::relationships::posts::has_many_and_belongs_to
+test/actions/load_test.exs	1010	test loads you can load multiple relationships with `lazy?: true`	covered	suite::relationships::posts::lazy_loads::keep_what_is_there
+test/actions/load_test.exs	1034	test loads you can load multiple depths of relationships with `lazy?: true` and sorts will work	covered	suite::relationships::posts::lazy_loads::keep_the_order
+test/actions/load_test.exs	1079	test loads you can lazy load through empty relationships without errors	covered	suite::relationships::posts::lazy_loads::go_through_what_is_there
+test/actions/load_test.exs	1101	test loads lazy?: true does not recompute or requery an already loaded calculation	covered	suite::relationships::posts::lazy_loads::neither_calculate_nor_read_again
+test/actions/load_test.exs	1137	test loads loading something already loaded still loads it unless lazy?: true	covered	suite::relationships::posts::lazy_loads::keep_what_is_there
+test/actions/load_test.exs	1220	test loads it allows lazy-reloading calculations that have dependencies	covered	suite::relationships::posts::lazy_loads::neither_calculate_nor_read_again
+test/actions/load_test.exs	1245	test loads nested lazy loads work	covered	suite::relationships::posts::lazy_loads::go_through_what_is_there
+test/actions/load_test.exs	1283	test loads it allows loading across domains	covered	suite::relationships::posts::across_domains
+test/actions/load_test.exs	1311	test loads it allows loading many to many relationships	covered	suite::relationships::posts::many_to_many::of_queries_and_records
+test/actions/load_test.exs	1341	test loads ETS lateral join handles more records with matching source attribute	covered	suite::relationships::posts::many_to_many::other_records_with_the_same_source_attribute
+test/actions/load_test.exs	1369	test loads it allows loading filtered many to many relationships with lateral joins	covered	suite::relationships::posts::many_to_many::filtered_sorted_and_limited
+test/actions/load_test.exs	1417	test loads it allows loading nested many to many relationships lazily	covered	suite::relationships::posts::lazy_loads::through_many_to_many
+test/actions/load_test.exs	1450	test loads it allows loading many to many relationships after the fact	covered	suite::relationships::posts::many_to_many::of_queries_and_records
+test/actions/load_test.exs	1476	test loads it produces a nice error message on loading invalid loads	covered	suite::relationships::posts::invalid_loads
+test/actions/load_test.exs	1484	test loads it allows loading nested many to many relationships	covered	suite::relationships::posts::many_to_many::of_queries_and_records
+test/actions/load_test.exs	1514	test loads it loads sorted relationships in the proper order	covered	suite::relationships::posts::has_one_with_sort
+test/actions/load_test.exs	1539	test loads a has_one with a sort loaded with a limit of 0 is nil	covered	suite::relationships::posts::has_one_with_sort
+test/actions/load_test.exs	1553	test loads it throws an error when passing it an Ash.Query	none	impossible	`ash::load` accepts records, and options and lists of them. A `Query` does not compile
+test/actions/load_test.exs	1561	test loads loading belongs_to on resource without primary key returns correct result	covered	suite::relationships::posts::records_without_a_primary_key
+test/actions/load_test.exs	1586	test loads it allows loading manual relationships with non :id pkey, regardless of source_attribute	covered	suite::relationships::posts::manual_relationships_of_records_with_other_keys
+test/actions/load_test.exs	1611	test loads duplicate relationship load entries preserve select	covered	suite::relationships::posts::a_relationship_loaded_twice_keeps_the_selection
+test/actions/load_test.exs	1657	test forbidden lazy loads action context is properly passed to the lazy query	covered	suite::relationships::field_policies::lazily::loaded_records_are_authorized
+test/actions/load_test.exs	1680	test it returns error with invalid keys	covered	suite::relationships::posts::invalid_loads
+test/actions/load_test.exs	1707	test loading through attributes can load calculations through attributes	covered	suite::relationships::through_values::attributes
+test/actions/load_test.exs	1722	test loading through attributes can load calculations through nil attributes	covered	suite::relationships::through_values::attributes
+test/actions/load_test.exs	1733	test loading through attributes can load calculations through union	covered	suite::relationships::through_values::unions
+test/actions/load_test.exs	1770	test loading through attributes can load calculations through union produced by a calculation	covered	suite::relationships::through_values::unions
+test/actions/load_test.exs	1844	test loading through aggregates can load a first aggregate that returns an embedded resource	covered	suite::relationships::through_values::aggregates
+test/actions/load_test.exs	1851	test loading through aggregates can load calculations through a first aggregate	covered	suite::relationships::through_values::aggregates
+test/actions/load_test.exs	1858	test loading through aggregates can load calculations through a first aggregate with Ash.load	covered	suite::relationships::through_values::aggregates
+test/actions/load_test.exs	1863	test loading through aggregates can load calculations through a list aggregate	covered	suite::relationships::through_values::aggregates
+test/actions/load_test.exs	1870	test loading through aggregates can load calculations through an aggregate on a related resource	covered	suite::relationships::through_values::aggregates
+test/actions/load_test.exs	1877	test loading through aggregates loading through a count aggregate is still an invalid load	covered	suite::relationships::through_values::aggregates
+test/actions/load_test.exs	1934	test relationship pagination after_action hooks only see each parent's own page, not the extra row	covered	suite::relationships::pages::hooks_only_see_the_records_of_the_pages
+test/actions/load_test.exs	1956	test relationship pagination parents with differing numbers of children each get their own page	covered	suite::relationships::pages::every_record_has_a_page
+test/actions/load_test.exs	1977	test relationship pagination keyset relationship pagination keeps per-parent ordering	covered	suite::relationships::pages::every_page_keeps_the_order
+test/actions/load_test.exs	2003	test relationship pagination two paginated relationship loads on the same parent don't interfere	covered	suite::relationships::pages::pages_of_two_relationships
+test/actions/load_test.exs	2030	test relationship pagination a relationship load whose last page is exact reports more?: false	covered	suite::relationships::pages::pages_of_two_relationships
+test/actions/load_test.exs	2042	test relationship pagination it allows paginating has_many relationships with offset pagination	covered	suite::relationships::pages::next_pages_of_has_many
+test/actions/load_test.exs	2087	test relationship pagination it allows paginating has_many relationships with keyset pagination	covered	suite::relationships::pages::next_pages_of_has_many
+test/actions/load_test.exs	2133	test relationship pagination it allows paginating many_to_many relationships with offset pagination	covered	suite::relationships::pages::next_pages_of_many_to_many
+test/actions/load_test.exs	2182	test relationship pagination it allows paginating many_to_many relationships with keyset pagination	covered	suite::relationships::pages::next_pages_of_many_to_many
+test/actions/load_test.exs	2232	test relationship pagination works when nested with offset	covered	suite::relationships::pages::nested_pages
+test/actions/load_test.exs	2296	test relationship pagination works when nested with keyset	covered	suite::relationships::pages::nested_pages
+test/actions/load_test.exs	2362	test relationship pagination doesn't honor required? pagination to maintain backwards compatibility	covered	suite::relationships::pages::required_pagination_is_not_required_for_relationships
+test/actions/load_test.exs	2383	test relationship pagination it allows counting has_many relationships	covered	suite::relationships::pages::counts
+test/actions/load_test.exs	2420	test relationship pagination it allows counting many_to_many relationships	covered	suite::relationships::pages::counts
+test/actions/load_test.exs	2460	test relationship pagination allows counting nested relationships	covered	suite::relationships::pages::nested_pages
+test/actions/load_test.exs	2504	test relationship pagination doesn't leak the internal count aggregate when counting	covered	suite::relationships::pages::counts
+test/actions/load_test.exs	2529	test relationship pagination strict?: true option only loads specified fields on related resource	covered	suite::relationships::posts::strict_loads::select_only_what_is_asked_for
+test/actions/load_test.exs	2556	test relationship pagination all fields are loaded if no fields are specified when using strict?: true	covered	suite::relationships::posts::strict_loads::select_only_what_is_asked_for
+test/actions/load_test.exs	2582	test relationship pagination strict?: true option only loads specified fields on related resource for Ash.load	covered	suite::relationships::posts::strict_loads::select_only_what_is_asked_for
+test/actions/load_test.exs	2605	test relationship pagination all fields are loaded if no fields are specified when using strict?: true for Ash.load	covered	suite::relationships::posts::strict_loads::select_only_what_is_asked_for
+test/actions/load_test.exs	2648	test strict?: true on write actions create only loads specified fields on related resource	covered	suite::relationships::posts::strict_loads::on_write_actions
+test/actions/load_test.exs	2668	test strict?: true on write actions loads all fields on related resource without strict?	covered	suite::relationships::posts::strict_loads::on_write_actions
+test/actions/load_test.exs	2676	test strict?: true on write actions update only loads specified fields on related resource	covered	suite::relationships::posts::strict_loads::on_write_actions
+test/actions/load_test.exs	2682	test strict?: true on write actions destroy only loads specified fields on related resource	covered	suite::relationships::posts::strict_loads::on_write_actions
+test/actions/load_test.exs	2688	test strict?: true on write actions bulk_create only loads specified fields on related resource	covered	suite::relationships::posts::strict_loads::on_bulk_actions
+test/actions/load_test.exs	2700	test strict?: true on write actions bulk_update with the atomic strategy only loads specified fields on related resource	covered	suite::relationships::posts::strict_loads::on_bulk_actions
+test/actions/load_test.exs	2700	test strict?: true on write actions bulk_update with the stream strategy only loads specified fields on related resource	covered	suite::relationships::posts::strict_loads::on_bulk_actions
+test/actions/load_test.exs	2715	test strict?: true on write actions bulk_destroy with the atomic strategy only loads specified fields on related resource	covered	suite::relationships::posts::strict_loads::on_bulk_actions
+test/actions/load_test.exs	2715	test strict?: true on write actions bulk_destroy with the stream strategy only loads specified fields on related resource	covered	suite::relationships::posts::strict_loads::on_bulk_actions
+test/actions/load_test.exs	2732	test read action loads are ignored with `Ash.load`	covered	read_config::loading_can_ignore_what_the_action_loads
+test/actions/load_test.exs	2750	test read action loads of nested relationships are respected with `Ash.load`	covered	suite::relationships::posts::loads_of_the_action
+test/actions/load_test.exs	2770	test calculation arguments should be respected for root loads	covered	suite::relationships::posts::arguments_replace_the_ones_of_the_action
+test/actions/load_test.exs	2780	test calculation arguments should be respected for nested loads	covered	suite::relationships::posts::arguments_replace_the_ones_of_the_action
+test/actions/load_test.exs	2791	test you can load data on create with no default read action	covered	suite::relationships::posts::creating_without_a_read_action
+test/actions/load_test.exs	2802	test many_to_many with join_relationship many_to_many inherits sort and limit from join_relationship	covered	suite::relationships::posts::many_to_many::sort_and_limit_of_the_join_relationship
+test/actions/load_test.exs	2845	test many_to_many with join_relationship a smaller limit on the related query applies to a relationship with a limit	covered	suite::relationships::posts::many_to_many::the_smaller_limit_applies
+test/actions/load_test.exs	2880	test through relationship filters has_many and has_one	covered	suite::relationships::posts::many_to_many::filters_of_through_relationships

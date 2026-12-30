@@ -1,0 +1,22 @@
+test/resource/unrelated_exists_test.exs	203	test basic unrelated exists expressions can use unrelated exists in filter	covered	suite::unrelated_exists::filters
+test/resource/unrelated_exists_test.exs	215	test basic unrelated exists expressions can use unrelated exists with complex conditions	covered	suite::unrelated_exists::filters
+test/resource/unrelated_exists_test.exs	227	test basic unrelated exists expressions can use unrelated exists with no parent reference	covered	suite::unrelated_exists::filters
+test/resource/unrelated_exists_test.exs	236	test basic unrelated exists expressions can combine unrelated exists with other filters	covered	suite::unrelated_exists::filters
+test/resource/unrelated_exists_test.exs	246	test basic unrelated exists expressions can use multiple unrelated exists in same filter	covered	suite::unrelated_exists::filters
+test/resource/unrelated_exists_test.exs	263	test basic unrelated exists expressions can negate unrelated exists	covered	suite::unrelated_exists::filters
+test/resource/unrelated_exists_test.exs	275	test basic unrelated exists expressions unrelated exists with OR conditions	covered	suite::unrelated_exists::filters
+test/resource/unrelated_exists_test.exs	327	test unrelated exists with filter_input filter_input with unrelated exists respects authorization	covered	suite::unrelated_exists::input_respects_the_policies_of_the_resource
+test/resource/unrelated_exists_test.exs	350	test unrelated exists with filter_input filter_input with complex unrelated exists respects authorization	covered	suite::unrelated_exists::input_respects_the_policies_of_the_resource
+test/resource/unrelated_exists_test.exs	374	test unrelated exists with filter_input filter_input applies primary read action authorization	covered	suite::unrelated_exists::input_respects_the_policies_of_the_resource
+test/resource/unrelated_exists_test.exs	404	test unrelated exists with filter_input nested unrelated exists with authorization	covered	suite::unrelated_exists::input_respects_the_policies_of_the_resource
+test/resource/unrelated_exists_test.exs	430	test unrelated exists with filter_input filter_input with unrelated exists respects field level authorization	covered	suite::unrelated_exists::input_respects_the_policies_of_the_resource
+test/resource/unrelated_exists_test.exs	449	test unrelated exists with filter_input filter_input with nested unrelated exists respects field level authorization	covered	suite::unrelated_exists::input_respects_the_policies_of_the_resource
+test/resource/unrelated_exists_test.exs	501	test unrelated exists in calculations can use unrelated exists in inline calculations	covered	suite::unrelated_exists::calculations
+test/resource/unrelated_exists_test.exs	581	test edge cases and error handling unrelated exists with empty result sets	covered	suite::unrelated_exists::filters
+test/resource/unrelated_exists_test.exs	590	test edge cases and error handling unrelated exists when no matching records exist	covered	suite::unrelated_exists::filters
+test/resource/unrelated_exists_test.exs	601	test edge cases and error handling combining related and unrelated exists	covered	suite::unrelated_exists::filters
+test/resource/unrelated_exists_test.exs	615	test edge cases and error handling nested unrelated exists expressions	covered	suite::unrelated_exists::nested_ones_know_their_resources
+test/resource/unrelated_exists_test.exs	635	test edge cases and error handling unrelated exists with aggregate comparisons	covered	suite::unrelated_exists::filters
+test/resource/unrelated_exists_test.exs	736	test unrelated exists with multitenancy the unrelated resource is read in the tenant of the query (context strategy)	covered	suite::unrelated_exists::tenants::the_other_resource_is_read_in_the_same_tenant
+test/resource/unrelated_exists_test.exs	749	test unrelated exists with multitenancy the unrelated resource is read in the tenant of the query (attribute strategy)	covered	suite::unrelated_exists::tenants::the_other_resource_is_read_in_the_same_tenant
+test/resource/unrelated_exists_test.exs	766	test data layer capability checking ETS data layer should support unrelated exists	covered	suite::unrelated_exists::the_data_layer_supports_it

@@ -1,0 +1,8 @@
+test/policy/rbac_test.exs	20	test if the actor has no permissions, they can't see anything	covered	suite::policy::roles::only_files_with_a_role
+test/policy/rbac_test.exs	31	test if the actor has permission to read a file, they can only read that file	covered	suite::policy::roles::only_files_with_a_role
+test/policy/rbac_test.exs	43	test query params on relation are passed correctly to the policy	covered	suite::policy::roles::selections_of_loaded_files policy_config::static_decisions_filter_related_records	upstream's tests turn reads that are forbidden without looking at records into empty ones; they are errors by default, so both are tested
+test/policy/rbac_test.exs	80	test unauthorized if no policy is defined	covered	suite::policy::roles::only_files_with_a_role
+test/policy/rbac_test.exs	86	test if the action can be performed, the can utility should return true	covered	suite::policy::roles::asking
+test/policy/rbac_test.exs	112	test if the query can be performed, the can utility should return true	covered	suite::policy::roles::asking
+test/policy/rbac_test.exs	126	test if the changeset can be performed, the can utility should return true	covered	suite::policy::roles::asking
+test/policy/rbac_test.exs	138	test if the update can be performed with a filter, the can utility should return true	covered	suite::policy::roles::asking

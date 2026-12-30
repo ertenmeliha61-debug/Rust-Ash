@@ -1,0 +1,122 @@
+test/actions/read_test.exs	260	test Ash.get/3 it returns a matching record	covered	suite::read::get_finds_by_primary_key_and_identity
+test/actions/read_test.exs	266	test Ash.get/3 it returns an error when there is no matching record	covered	suite::read::get_finds_by_primary_key_and_identity
+test/actions/read_test.exs	271	test Ash.get/3 it uses identities if they exist	covered	suite::read::get_finds_by_primary_key_and_identity
+test/actions/read_test.exs	277	test Ash.get/3 raises an error when the first argument is not a module	none	impossible	the resource or query has a type of its own: only a `Resource`, a marker type of one, or a `Query` compiles
+test/actions/read_test.exs	283	test Ash.get/3 raises an error when the first argument is a module that is not an ash resource	none	impossible	the resource or query has a type of its own: only a `Resource`, a marker type of one, or a `Query` compiles
+test/actions/read_test.exs	289	test Ash.get/3 raises an error when the third argument is not a list	none	impossible	options are an `Opts`: a number or a list of numbers does not compile
+test/actions/read_test.exs	295	test Ash.get/3 raises an error when the third argument is not a valid keyword list	none	impossible	options are an `Opts`: a number or a list of numbers does not compile
+test/actions/read_test.exs	303	test around_transaction/2 it runs around the action	covered	suite::read::hooks::around_the_transaction
+test/actions/read_test.exs	327	test around_transaction/2 its callback returns a page when paginating and the query when asked for	covered	suite::read::hooks::around_the_transaction suite::read::the_query_that_ran	the query is returned by `ash::read_returning_query`, and hooks get the results only
+test/actions/read_test.exs	366	test Ash.get! with action it uses the action provided	covered	suite::read::get_uses_actions
+test/actions/read_test.exs	371	test Ash.get! with action before_action cannot add load statements and logs a warning	covered	suite::read::get_uses_actions read_config::hooks_that_load_something_too_late_are_warned_about
+test/actions/read_test.exs	392	test Ash.get!/3 it returns a matching record	covered	suite::read::get_finds_by_primary_key_and_identity
+test/actions/read_test.exs	396	test Ash.get!/3 it gives an invalid primary key error when invalid input is provided	covered	suite::read::get_finds_by_primary_key_and_identity
+test/actions/read_test.exs	402	test Ash.get!/3 it raises when there is no matching record	covered	suite::read::get_finds_by_primary_key_and_identity
+test/actions/read_test.exs	411	test Ash.get!/3 raises an error when the first argument is not a module	none	impossible	the resource or query has a type of its own: only a `Resource`, a marker type of one, or a `Query` compiles
+test/actions/read_test.exs	417	test Ash.get!/3 raises an error when the first argument is a module that is not an ash resource	none	impossible	the resource or query has a type of its own: only a `Resource`, a marker type of one, or a `Query` compiles
+test/actions/read_test.exs	427	test Ash.get!/3 raises an error when the third argument is not a list	none	impossible	options are an `Opts`: a number or a list of numbers does not compile
+test/actions/read_test.exs	433	test Ash.get!/3 raises an error when the third argument is not a valid keyword list	none	impossible	options are an `Opts`: a number or a list of numbers does not compile
+test/actions/read_test.exs	441	test Ash.read/2 with no records returns an empty result	covered	suite::read::read_filters_sorts_and_limits
+test/actions/read_test.exs	445	test Ash.read/2 with no records raises an error when the first argument is not a module	none	impossible	the resource or query has a type of its own: only a `Resource`, a marker type of one, or a `Query` compiles
+test/actions/read_test.exs	451	test Ash.read/2 with no records raises an error when the first argument is a module that is not an ash resource	none	impossible	the resource or query has a type of its own: only a `Resource`, a marker type of one, or a `Query` compiles
+test/actions/read_test.exs	457	test Ash.read/2 with no records raises an error when the second argument is not a list	none	impossible	options are an `Opts`: a number or a list of numbers does not compile
+test/actions/read_test.exs	464	test Ash.read/2 with no records raises an error when the second argument is not a valid keyword list	none	impossible	options are an `Opts`: a number or a list of numbers does not compile
+test/actions/read_test.exs	472	test transaction true with no records, returns an empty set	covered	suite::read::hooks::everything_in_order
+test/actions/read_test.exs	478	test data_layer_query/2 returns the data layer query and can be run	covered	suite::pages::data_layer_queries::without_pages
+test/actions/read_test.exs	489	test data_layer_query/2 an unpaginated query stays a list through run and load	covered	suite::pages::data_layer_queries::without_pages
+test/actions/read_test.exs	503	test Ash.read!/2 with no records returns an empty result	covered	suite::read::read_filters_sorts_and_limits
+test/actions/read_test.exs	507	test Ash.read!/2 with no records raises an error when the first argument is not a module	none	impossible	the resource or query has a type of its own: only a `Resource`, a marker type of one, or a `Query` compiles
+test/actions/read_test.exs	513	test Ash.read!/2 with no records raises an error when the first argument is a module that is not an ash resource	none	impossible	the resource or query has a type of its own: only a `Resource`, a marker type of one, or a `Query` compiles
+test/actions/read_test.exs	519	test Ash.read!/2 with no records raises an error when the second argument is not a list	none	impossible	options are an `Opts`: a number or a list of numbers does not compile
+test/actions/read_test.exs	526	test Ash.read!/2 with no records raises an error when the second argument is not a valid keyword list	none	impossible	options are an `Opts`: a number or a list of numbers does not compile
+test/actions/read_test.exs	532	test Ash.read!/2 with no records raises an error when page is sent but pagination is not enabled on a resource	covered	suite::read::unsupported_options
+test/actions/read_test.exs	558	test Ash.read/2 with a limit of 1, returns only 1 record	covered	suite::read::read_filters_sorts_and_limits
+test/actions/read_test.exs	565	test Ash.read/2 return_query returns the query	covered	suite::read::the_query_that_ran	only `ash::read_returning_query` returns it, whose query can have a limit for a single record
+test/actions/read_test.exs	581	test Ash.read/2 after action hooks are run	covered	suite::read::after_action_hooks_change_the_records
+test/actions/read_test.exs	586	test Ash.read/2 with a limit size of 2, returns 2 records	covered	suite::read::read_filters_sorts_and_limits
+test/actions/read_test.exs	593	test Ash.read/2 with a limit of 1 and an offset of 1, it returns 1 record	covered	suite::read::read_filters_sorts_and_limits
+test/actions/read_test.exs	617	test Ash.read!/2 it returns the records not in a tuple	covered	suite::read::read_filters_sorts_and_limits
+test/actions/read_test.exs	623	test Ash.read_one/2 raises an error when the first argument is not a module	none	impossible	the resource or query has a type of its own: only a `Resource`, a marker type of one, or a `Query` compiles
+test/actions/read_test.exs	629	test Ash.read_one/2 raises an error when the first argument is a module that is not an ash resource	none	impossible	the resource or query has a type of its own: only a `Resource`, a marker type of one, or a `Query` compiles
+test/actions/read_test.exs	635	test Ash.read_one/2 raises an error when the second argument is not a list	none	impossible	options are an `Opts`: a number or a list of numbers does not compile
+test/actions/read_test.exs	642	test Ash.read_one/2 raises an error when the second argument is not a valid keyword list	none	impossible	options are an `Opts`: a number or a list of numbers does not compile
+test/actions/read_test.exs	648	test Ash.read_one/2 it applies a limit	covered	suite::read::read_one_and_first
+test/actions/read_test.exs	655	test Ash.read_one/2 it applies the lock option	covered	suite::read::unsupported_options
+test/actions/read_test.exs	669	test Ash.read_first/2 it applies the lock option	covered	suite::read::unsupported_options
+test/actions/read_test.exs	683	test Ash.read_one!/2 raises an error when the first argument is not a module	none	impossible	the resource or query has a type of its own: only a `Resource`, a marker type of one, or a `Query` compiles
+test/actions/read_test.exs	689	test Ash.read_one!/2 raises an error when the first argument is a module that is not an ash resource	none	impossible	the resource or query has a type of its own: only a `Resource`, a marker type of one, or a `Query` compiles
+test/actions/read_test.exs	695	test Ash.read_one!/2 raises an error when the second argument is not a list	none	impossible	options are an `Opts`: a number or a list of numbers does not compile
+test/actions/read_test.exs	702	test Ash.read_one!/2 raises an error when the second argument is not a valid keyword list	none	impossible	options are an `Opts`: a number or a list of numbers does not compile
+test/actions/read_test.exs	726	test filters a filter that matches nothing returns no results	covered	suite::read::read_filters_sorts_and_limits
+test/actions/read_test.exs	733	test filters a filter returns only matching records	covered	suite::read::read_filters_sorts_and_limits
+test/actions/read_test.exs	741	test filters a filter returns multiple records if they match	covered	suite::read::read_filters_sorts_and_limits
+test/actions/read_test.exs	754	test select it automatically selects all fields	covered	suite::create::stores_and_returns_the_record
+test/actions/read_test.exs	764	test select you can deselect a field	covered	suite::read::selections
+test/actions/read_test.exs	774	test select deselected fields don't return nil	covered	suite::read::selections
+test/actions/read_test.exs	785	test select you can select fields, but the primary key is always present	covered	suite::read::selections
+test/actions/read_test.exs	796	test validations passing validations produce no errors	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	803	test validations failing validations produce errors	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	834	test relationship filters you can filter on a related value	covered	suite::read::related_values_in_filters
+test/actions/read_test.exs	841	test relationship filters you can filter on multiple related values	covered	suite::read::related_values_in_filters
+test/actions/read_test.exs	866	test sort a sort will sort the rows accordingly when ascending	covered	suite::read::read_filters_sorts_and_limits
+test/actions/read_test.exs	877	test sort a sort will sort rows accordingly when descending	covered	suite::read::read_filters_sorts_and_limits
+test/actions/read_test.exs	888	test sort a nested sort sorts accordingly	covered	suite::read::read_filters_sorts_and_limits
+test/actions/read_test.exs	902	test sort a sort can use an expression	covered	suite::read::sorts_on_expressions
+test/actions/read_test.exs	925	test get_by with only a single field it succeeds when the record exists	covered	suite::read::get_by_actions
+test/actions/read_test.exs	930	test get_by with only a single field it composes with existing filters	covered	suite::read::get_by_actions
+test/actions/read_test.exs	944	test get_by with only a single field it fails when the record does not exist	covered	suite::read::get_by_actions
+test/actions/read_test.exs	966	test get_by with multiple fields it succeeds when the record exists	covered	suite::read::get_by_actions
+test/actions/read_test.exs	973	test get_by with multiple fields it fails when the record does not exist	covered	suite::read::get_by_actions
+test/actions/read_test.exs	985	test skip_unknown_inputs with opts from action	covered	suite::read::unknown_inputs
+test/actions/read_test.exs	992	test skip_unknown_inputs with opts from query	covered	suite::read::unknown_inputs
+test/actions/read_test.exs	1065	test tenant metadata in before_action hooks tenant modified in before_action hook appears in record metadata	covered	suite::read::hooks::tenants::are_remembered
+test/actions/read_test.exs	1079	test tenant metadata in before_action hooks tenant set in before_action hook with bypass works correctly	covered	suite::read::hooks::tenants::are_remembered
+test/actions/read_test.exs	1092	test tenant metadata in before_action hooks after_transaction hook runs when multitenancy check fails	covered	suite::read::hooks::tenants::hooks_see_that_one_is_missing
+test/actions/read_test.exs	1109	test query validations action_is validation passes when action matches	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1116	test query validations argument_does_not_equal validation passes when argument is different	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1123	test query validations argument_does_not_equal validation fails when argument equals forbidden value	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1131	test query validations argument_equals validation passes when argument matches	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1138	test query validations argument_equals validation fails when argument doesn't match	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1146	test query validations argument_in validation passes when argument is in list	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1153	test query validations argument_in validation fails when argument is not in list	covered	suite::read::validations::arguments_are_validated	the message is "must be in", as docs/porting.md explains
+test/actions/read_test.exs	1161	test query validations compare validation passes when comparison is satisfied	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1168	test query validations compare validation fails when comparison is not satisfied	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1176	test query validations confirm validation passes when fields match	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1186	test query validations confirm validation fails when fields don't match	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1197	test query validations match validation passes when argument matches regex	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1204	test query validations match validation fails when argument doesn't match regex	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1212	test query validations negate validation passes when negated validation fails	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1219	test query validations negate validation fails when negated validation passes	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1227	test query validations one_of validation passes when argument is in allowed values	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1234	test query validations one_of validation fails when argument is not in allowed values	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1242	test query validations present validation passes when required field is present	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1249	test query validations present validation fails when required field is missing	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1257	test query validations string_length validation passes when string is within bounds	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1264	test query validations string_length validation fails when string is too short	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1272	test query validations string_length validation fails when string is too long	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1282	test query validations byte_size validation passes when string is within bounds	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1289	test query validations byte_size validation fails when string is too short	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1297	test query validations byte_size validation fails when string is too long	covered	suite::read::validations::arguments_are_validated
+test/actions/read_test.exs	1307	test preparations with where clauses preparation runs when where clause is satisfied	covered	suite::read::validations::conditions
+test/actions/read_test.exs	1318	test preparations with where clauses preparation does not run when where clause is not satisfied	covered	suite::read::validations::conditions
+test/actions/read_test.exs	1331	test validations with where clauses validation runs when where clause is satisfied	covered	suite::read::validations::conditions
+test/actions/read_test.exs	1352	test validations with where clauses validation does not run when where clause is not satisfied	covered	suite::read::validations::conditions
+test/actions/read_test.exs	1365	test only_when_valid? option preparation with only_when_valid? runs when query is valid	covered	suite::read::validations::only_when_valid
+test/actions/read_test.exs	1375	test only_when_valid? option preparation with only_when_valid? does not run when query is invalid	covered	suite::read::validations::only_when_valid
+test/actions/read_test.exs	1384	test only_when_valid? option validation with only_when_valid? runs when earlier validations pass	covered	suite::read::validations::only_when_valid
+test/actions/read_test.exs	1394	test only_when_valid? option validation with only_when_valid? does not run when earlier validations fail	covered	suite::read::validations::only_when_valid
+test/actions/read_test.exs	1441	test global validations on read actions global validations run on read actions by default	covered	suite::read::validations::validations_of_the_resource
+test/actions/read_test.exs	1455	test global validations on read actions global validations can be skipped on read actions	covered	suite::read::validations::validations_of_the_resource
+test/actions/read_test.exs	1465	test transaction hooks after_transaction hook error overrides success result	covered	suite::read::hooks::after_the_transaction_results_and_errors_can_be_changed
+test/actions/read_test.exs	1480	test transaction hooks after_transaction hook error overrides forbidden error	covered	suite::read::hooks::after_the_transaction_results_and_errors_can_be_changed
+test/actions/read_test.exs	1498	test transaction hooks before_transaction hook can modify query	covered	suite::read::hooks::before_the_transaction_queries_can_be_changed
+test/actions/read_test.exs	1514	test transaction hooks before_transaction hook can return an error	covered	suite::read::hooks::everything_in_order
+test/actions/read_test.exs	1526	test transaction hooks multiple before_transaction hooks run in order	covered	suite::read::hooks::everything_in_order
+test/actions/read_test.exs	1545	test transaction hooks after_transaction hook receives query and result	covered	suite::read::hooks::everything_in_order
+test/actions/read_test.exs	1566	test transaction hooks after_transaction hook can modify the result	covered	suite::read::hooks::after_the_transaction_results_and_errors_can_be_changed
+test/actions/read_test.exs	1581	test transaction hooks after_transaction hook runs on error	covered	suite::read::hooks::everything_in_order
+test/actions/read_test.exs	1602	test transaction hooks after_transaction hook gets correct result with after_action error	covered	suite::read::hooks::after_the_transaction_results_and_errors_can_be_changed
+test/actions/read_test.exs	1623	test transaction hooks multiple after_transaction hooks run in order	covered	suite::read::hooks::everything_in_order
+test/actions/read_test.exs	1644	test transaction hooks hooks run in correct order: around(start) -> before -> action -> after -> around(end)	covered	suite::read::hooks::everything_in_order
+test/actions/read_test.exs	1671	test transaction hooks error in before_transaction still runs after_transaction and around_transaction end	covered	suite::read::hooks::everything_in_order
+test/actions/read_test.exs	1698	test transaction hooks before_transaction hook must return valid value	none	impossible	the hook has to return a `Result` of a `Query`, or it does not compile

@@ -1,0 +1,21 @@
+test/type/hmac_test.exs	89	test is registered as :hmac	covered	suite::types_scalar::crypto::hmac::storage suite::types_scalar::api::every_built_in_type_is_found_by_both_names
+test/type/hmac_test.exs	94	test requires the key constraint	covered	suite::types_scalar::crypto::hmac::storage
+test/type/hmac_test.exs	98	test hashes plain values on dump	covered	suite::types_scalar::crypto::hmac::storage suite::types_scalar::crypto::hmac::hashes_of_ecto
+test/type/hmac_test.exs	103	test loads the hash as an Ash.HMAC struct	covered	suite::types_scalar::crypto::hmac::storage
+test/type/hmac_test.exs	108	test does not hash Ash.HMAC structs again	covered	suite::types_scalar::crypto::hmac::storage suite::types_scalar::crypto::hmac::inner_types
+test/type/hmac_test.exs	117	test compares loaded hashes by hash only	covered	suite::types_scalar::crypto::hmac::comparison
+test/type/hmac_test.exs	132	test compares loaded hashes with plain binaries by hashing them	covered	suite::types_scalar::crypto::hmac::comparison suite::types_scalar::resources::hashes::filters_cast_values_with_the_inner_type
+test/type/hmac_test.exs	144	test refuses Ash.HMAC structs of attributes that hash differently	covered	suite::types_scalar::crypto::hmac::comparison
+test/type/hmac_test.exs	150	test compares loaded hashes with plain values as equal	covered	suite::types_scalar::crypto::hmac::comparison
+test/type/hmac_test.exs	159	test does not inspect the constraints	covered	suite::types_scalar::crypto::hmac::storage
+test/type/hmac_test.exs	168	test handles nil	covered	suite::types_scalar::crypto::hmac::storage
+test/type/hmac_test.exs	176	test stores Base64 encoded hashes in embedded values	covered	suite::types_scalar::crypto::hmac::storage
+test/type/hmac_test.exs	188	test inner types can normalize values	covered	suite::types_scalar::resources::hashes::filters_cast_values_with_the_inner_type
+test/type/hmac_test.exs	196	test hashes the JSON of the embedded value of the inner type	covered	suite::types_scalar::crypto::hmac::inner_types
+test/type/hmac_test.exs	228	test in a resource holds the hash after create	covered	suite::types_scalar::resources::values_are_the_same_after_a_read
+test/type/hmac_test.exs	233	test in a resource keeps the hash when other attributes change	covered	suite::types_scalar::resources::hashes::filters_cast_values_with_the_inner_type
+test/type/hmac_test.exs	242	test in a resource filters by plain values	covered	suite::types_scalar::resources::hashes_can_be_filtered_by_plain_values
+test/type/hmac_test.exs	249	test in a resource filters values of other inner types	covered	suite::types_scalar::resources::hashes::filters_cast_values_with_the_inner_type
+test/type/hmac_test.exs	257	test in a resource filters normalized values	covered	suite::types_scalar::resources::hashes::filters_cast_values_with_the_inner_type
+test/type/hmac_test.exs	267	test in a resource filters by loaded values	covered	suite::types_scalar::resources::hashes_can_be_filtered_by_plain_values
+test/type/hmac_test.exs	272	test in a resource does not hash the hash when copied to another record	covered	suite::types_scalar::resources::values_are_the_same_after_a_read

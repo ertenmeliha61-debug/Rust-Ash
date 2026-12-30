@@ -1,0 +1,5 @@
+test/authorizer/authorizer_test.exs	56	test authorization options authorize :always authorizes automatically	covered	suite::can::authorizers_are_asked
+test/authorizer/authorizer_test.exs	72	test authorization options authorize :by_default authorizes if actor is set	covered	suite::can::authorizers_are_asked
+test/authorizer/authorizer_test.exs	89	test authorization options require_actor? requires an actor for all requests	covered	suite::can::actors_can_be_required
+test/authorizer/authorizer_test.exs	120	test strict check can filter results a simple filter is applied	covered	suite::can::filters
+test/authorizer/authorizer_test.exs	137	test strict check can filter results a filter cannot be applied to creates	covered	suite::can::filters

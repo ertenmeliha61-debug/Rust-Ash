@@ -1,0 +1,7 @@
+test/type/atom_test.exs	48	test it rejects invalid atom option	covered	suite::types_scalar::resources::errors_name_the_attribute suite::types_scalar::strings::atoms::one_of
+test/type/atom_test.exs	56	test it rejects non existing atom	covered	suite::types_scalar::resources::errors_name_the_attribute suite::types_scalar::strings::atoms::input_does_not_create_atoms
+test/type/atom_test.exs	66	test it accepts non existing atom when unsafe_to_atom constraint is set	covered	suite::types_scalar::resources::only_input_creates_atoms_that_are_not_known
+test/type/atom_test.exs	78	test it should cast non-existing atoms when unsafe_to_atom constraint is set	covered	suite::types_scalar::strings::atoms::input_does_not_create_atoms
+test/type/atom_test.exs	108	test filtering an unsafe_to_atom? attribute by a string does not create atoms	covered	suite::types_scalar::resources::only_input_creates_atoms_that_are_not_known
+test/type/atom_test.exs	122	test filtering a one_of atom attribute by a string matches without interning	covered	suite::types_scalar::resources::filtering_atoms_by_strings_does_not_create_atoms
+test/type/atom_test.exs	136	test filtering an atom attribute by a string still matches the stored value	covered	suite::types_scalar::resources::only_input_creates_atoms_that_are_not_known

@@ -1,0 +1,8 @@
+test/ash/info/manifest/argument_signature_test.exs	11	test from_ash_signature/1 normalizes a short-name signature to its canonical module	covered	suite::manifest::capabilities::signatures
+test/ash/info/manifest/argument_signature_test.exs	20	test from_ash_signature/1 normalizes :same and :any sentinels	covered	suite::manifest::capabilities::signatures
+test/ash/info/manifest/argument_signature_test.exs	29	test from_ash_signature/1 normalizes module-only entries	covered	suite::manifest::capabilities::signatures
+test/ash/info/manifest/argument_signature_test.exs	37	test from_ash_signature/1 normalizes {module, constraints} tuples	covered	suite::manifest::capabilities::signatures
+test/ash/info/manifest/argument_signature_test.exs	49	test from_ash_signature/1 normalizes {:array, builtin} tuples as :array kind carrying the inner spec	covered	suite::manifest::capabilities::signatures
+test/ash/info/manifest/argument_signature_test.exs	62	test from_ash_signature/1 normalizes {:array, :same} tuples as :array kind carrying :same	covered	suite::manifest::capabilities::signatures
+test/ash/info/manifest/argument_signature_test.exs	73	test from_ash_signature/1 normalizes nested {:array, {:array, t}} tuples recursively	covered	suite::manifest::capabilities::signatures
+test/ash/info/manifest/argument_signature_test.exs	84	test from_ash_signature/1 wraps a shorthand atom signature into a one-arg signature	covered	suite::manifest::capabilities::signatures

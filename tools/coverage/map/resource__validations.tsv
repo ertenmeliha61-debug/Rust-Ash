@@ -1,0 +1,2 @@
+test/resource/validations_test.exs	37	test representation validations are persisted on the resource properly	covered	suite::definitions::entities::identities_and_validations
+test/resource/validations_test.exs	53	test representation Validation descriptions are allowed	covered	suite::definitions::entities::identities_and_validations

@@ -1,0 +1,2 @@
+test/resource/validate_accept_test.exs	12	test Accepting an attribute that does not exist raises an error	covered	suite::resource_dsl::actions::accept_is_resolved_and_checked
+test/resource/validate_accept_test.exs	23	test accept :* is stored properly in action inputs along with arguments	covered	suite::resource_dsl::actions::accept_is_resolved_and_checked

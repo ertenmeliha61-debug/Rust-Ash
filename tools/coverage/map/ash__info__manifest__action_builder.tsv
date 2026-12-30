@@ -1,0 +1,18 @@
+test/ash/info/manifest/action_builder_test.exs	16	test build/2 builds read action	covered	suite::manifest::actions::kinds_of_actions
+test/ash/info/manifest/action_builder_test.exs	26	test build/2 builds create action with accepted attribute inputs	covered	suite::manifest::actions::inputs_are_accepted_attributes_and_then_arguments
+test/ash/info/manifest/action_builder_test.exs	35	test build/2 builds action with public arguments only	covered	suite::manifest::actions::private_arguments_are_left_out suite::manifest::actions::inputs_are_accepted_attributes_and_then_arguments
+test/ash/info/manifest/action_builder_test.exs	43	test build/2 inputs merge accepted attributes and arguments	covered	suite::manifest::actions::inputs_are_accepted_attributes_and_then_arguments
+test/ash/info/manifest/action_builder_test.exs	53	test build/2 builds argument with type resolution	covered	suite::manifest::actions::inputs_are_accepted_attributes_and_then_arguments
+test/ash/info/manifest/action_builder_test.exs	66	test build/2 builds read action with pagination	covered	suite::manifest::actions::pagination
+test/ash/info/manifest/action_builder_test.exs	79	test build/2 builds read action without pagination	covered	suite::manifest::actions::pagination
+test/ash/info/manifest/action_builder_test.exs	86	test build/2 builds generic action with returns type	covered	suite::manifest::actions::kinds_of_actions
+test/ash/info/manifest/action_builder_test.exs	96	test build/2 builds generic action with map return type	covered	suite::manifest::actions::kinds_of_actions
+test/ash/info/manifest/action_builder_test.exs	106	test build/2 builds destroy action	covered	suite::manifest::actions::kinds_of_actions
+test/ash/info/manifest/action_builder_test.exs	113	test build/2 builds action with metadata	covered	suite::manifest::actions::metadata
+test/ash/info/manifest/action_builder_test.exs	122	test build/2 get? action has get? set to true	covered	suite::manifest::actions::kinds_of_actions
+test/ash/info/manifest/action_builder_test.exs	131	test input required? semantics create action: non-null attribute without default is required	covered	suite::manifest::actions::required_and_nullable_inputs
+test/ash/info/manifest/action_builder_test.exs	140	test input required? semantics create action: allow_nil_input makes attribute optional and nullable	covered	suite::manifest::actions::required_and_nullable_inputs
+test/ash/info/manifest/action_builder_test.exs	153	test input required? semantics update action: accepted attribute not in require_attributes is optional	covered	suite::manifest::actions::required_and_nullable_inputs
+test/ash/info/manifest/action_builder_test.exs	164	test input required? semantics update action: require_attributes marks attribute as required	covered	suite::manifest::actions::required_and_nullable_inputs
+test/ash/info/manifest/action_builder_test.exs	181	test input required? semantics action argument: allow_nil? false with no default is required	covered	suite::manifest::actions::inputs_are_accepted_attributes_and_then_arguments
+test/ash/info/manifest/action_builder_test.exs	192	test input required? semantics action argument: with default is optional	covered	suite::manifest::actions::inputs_are_accepted_attributes_and_then_arguments

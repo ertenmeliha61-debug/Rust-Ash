@@ -1,0 +1,5 @@
+test/reactor/bulk_update_test.exs	95	test it can update a bunch of records all at once	covered	suite::reactors::bulk::updates_many_records
+test/reactor/bulk_update_test.exs	118	test it can update a query all at once	covered	suite::reactors::bulk::updates_many_records
+test/reactor/bulk_update_test.exs	144	test the bulk update can be forbidden by policies	covered	suite::reactors::bulk::updates_many_records
+test/reactor/bulk_update_test.exs	164	test it can provide notification metadata with a static value	covered	suite::reactors::bulk::updates_many_records
+test/reactor/bulk_update_test.exs	209	test it can provide notification metadata from a template	covered	suite::reactors::bulk::updates_many_records

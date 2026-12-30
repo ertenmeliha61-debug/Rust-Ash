@@ -1,0 +1,6 @@
+test/actions/bulk/batch_callback_phase_test.exs	73	test bulk create	covered	suite::bulk_callbacks::of_creates
+test/actions/bulk/batch_callback_phase_test.exs	81	test bulk update	covered	suite::bulk_callbacks::of_updates_and_destroys
+test/actions/bulk/batch_callback_phase_test.exs	91	test bulk destroy	covered	suite::bulk_callbacks::of_updates_and_destroys
+test/actions/bulk/batch_callback_phase_test.exs	102	test atomic bulk update	covered	suite::bulk_callbacks::of_updates_and_destroys
+test/actions/bulk/batch_callback_phase_test.exs	111	test atomic bulk destroy	covered	suite::bulk_callbacks::of_updates_and_destroys
+test/actions/bulk/batch_callback_phase_test.exs	120	test a single create running batch callbacks	covered	suite::bulk_callbacks::of_creates

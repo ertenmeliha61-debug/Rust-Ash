@@ -1,0 +1,15 @@
+test/tracer_test.exs	178	test a simple read calls the tracer with the action	covered	suite::tracer::reads_have_a_span
+test/tracer_test.exs	193	test a read with async loads calls the tracer for each	covered	suite::tracer::building_and_running_a_changeset_have_spans suite::tracer::loads_have_events suite::tracer::loads_are_nested_in_the_read
+test/tracer_test.exs	258	test relationships loaded in a task nest their spans under the read that loads them	covered	suite::tracer::loads_are_nested_in_the_read
+test/tracer_test.exs	277	test a read with calculation loads calls the tracer	covered	suite::tracer::calculations_have_a_span
+test/tracer_test.exs	409	test bulk_create produces a :bulk_create span	covered	suite::tracer::bulk_creates_have_spans_and_events
+test/tracer_test.exs	428	test bulk_create produces telemetry events	covered	suite::tracer::bulk_creates_have_spans_and_events
+test/tracer_test.exs	440	test bulk_create produces :bulk_batch spans	covered	suite::tracer::bulk_creates_have_spans_and_events
+test/tracer_test.exs	455	test bulk_update produces a :bulk_update span	covered	suite::tracer::bulk_updates_have_spans_and_events
+test/tracer_test.exs	478	test bulk_update produces telemetry events	covered	suite::tracer::bulk_updates_have_spans_and_events
+test/tracer_test.exs	496	test bulk_update with stream strategy produces :bulk_batch spans	covered	suite::tracer::bulk_updates_have_spans_and_events
+test/tracer_test.exs	515	test bulk_destroy produces a :bulk_destroy span	covered	suite::tracer::bulk_destroys_have_spans_and_events
+test/tracer_test.exs	538	test bulk_destroy produces telemetry events	covered	suite::tracer::bulk_destroys_have_spans_and_events
+test/tracer_test.exs	556	test bulk_destroy with stream strategy produces :bulk_batch spans	covered	suite::tracer::bulk_destroys_have_spans_and_events
+test/tracer_test.exs	575	test atomic upgraded update produces an :action span, not a :bulk_update span	covered	suite::tracer::single_updates_have_the_span_of_a_single_action
+test/tracer_test.exs	598	test non-atomic update produces :action span and no :bulk_update span	covered	suite::tracer::single_updates_have_the_span_of_a_single_action

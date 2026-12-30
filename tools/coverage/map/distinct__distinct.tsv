@@ -1,0 +1,3 @@
+test/distinct/distinct_test.exs	59	test distinct by attribute works	covered	suite::sort_reads::distinct::by_attributes_and_calculations
+test/distinct/distinct_test.exs	63	test distinct by calculation works	covered	suite::sort_reads::distinct::by_attributes_and_calculations
+test/distinct/distinct_test.exs	70	test distinct_sort calculation works	covered	suite::sort_reads::distinct::by_attributes_and_calculations

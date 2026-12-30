@@ -1,0 +1,1 @@
+test/policy/strict_condition_test.exs	40	test condition in filter policy is evaluated	covered	suite::policy::conditions::filters_as_conditions::filter_unless_the_policy_is_strict

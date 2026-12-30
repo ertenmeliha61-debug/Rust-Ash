@@ -1,0 +1,11 @@
+test/ash/info/manifest/reachability_test.exs	11	test find_reachable/1 finds directly referenced resources	covered	suite::manifest::reachability::resources_and_types_of_fields
+test/ash/info/manifest/reachability_test.exs	21	test find_reachable/1 finds transitively referenced resources	covered	suite::manifest::reachability::resources_and_types_of_fields
+test/ash/info/manifest/reachability_test.exs	30	test find_reachable/1 handles cycles without infinite recursion	covered	suite::manifest::reachability::resources_and_types_of_fields
+test/ash/info/manifest/reachability_test.exs	37	test find_reachable/1 finds standalone enum types	covered	suite::manifest::reachability::resources_and_types_of_fields
+test/ash/info/manifest/reachability_test.exs	45	test find_reachable/1 finds named types used only as calculation arguments	covered	suite::manifest::reachability::resources_and_types_of_fields
+test/ash/info/manifest/reachability_test.exs	51	test find_reachable/1 multiple root resources are all included	covered	suite::manifest::reachability::several_roots_or_none
+test/ash/info/manifest/reachability_test.exs	63	test find_reachable/1 empty input returns empty results	covered	suite::manifest::reachability::several_roots_or_none
+test/ash/info/manifest/reachability_test.exs	69	test find_reachable/1 finds embedded resources referenced by attributes	covered	suite::manifest::reachability::resources_and_types_of_fields
+test/ash/info/manifest/reachability_test.exs	77	test find_reachable/1 finds embedded resources reachable only through a first aggregate	covered	suite::manifest::reachability::embedded_resources_behind_aggregates
+test/ash/info/manifest/reachability_test.exs	83	test find_reachable/1 finds embedded resources reachable only through a list aggregate	covered	suite::manifest::reachability::embedded_resources_behind_aggregates
+test/ash/info/manifest/reachability_test.exs	89	test find_reachable/1 traverses explicit action roots for already structurally visited resources	covered	suite::manifest::reachability::actions_of_resources_that_were_found_before

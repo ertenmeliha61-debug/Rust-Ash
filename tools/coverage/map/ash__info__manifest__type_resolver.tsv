@@ -1,0 +1,46 @@
+test/ash/info/manifest/type_resolver_test.exs	12	test resolve/2 primitives resolves Ash.Type.String	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	17	test resolve/2 primitives resolves Ash.Type.Integer	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	22	test resolve/2 primitives resolves Ash.Type.Boolean	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	27	test resolve/2 primitives resolves Ash.Type.UUID	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	32	test resolve/2 primitives resolves Ash.Type.Date	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	37	test resolve/2 primitives resolves Ash.Type.UtcDatetime	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	42	test resolve/2 primitives resolves Ash.Type.Decimal	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	47	test resolve/2 primitives resolves Ash.Type.Float	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	54	test resolve/2 atom shorthands resolves :string	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	58	test resolve/2 atom shorthands resolves :integer	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	62	test resolve/2 atom shorthands resolves :boolean	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	66	test resolve/2 atom shorthands resolves :uuid	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	74	test resolve/2 atom shorthands resolves every atom shorthand Ash exposes	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	87	test resolve/2 atom shorthands atom shorthand and module form resolve to the same kind/name	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	112	test resolve/2 arrays resolves {:array, :string}	covered	suite::manifest::types::arrays
+test/ash/info/manifest/type_resolver_test.exs	117	test resolve/2 arrays resolves {:array, Ash.Type.Integer}	covered	suite::manifest::types::arrays
+test/ash/info/manifest/type_resolver_test.exs	122	test resolve/2 arrays passes items constraints to inner type	covered	suite::manifest::types::arrays
+test/ash/info/manifest/type_resolver_test.exs	132	test resolve/2 enums resolves named enum type as type_ref	covered	suite::manifest::types::enums
+test/ash/info/manifest/type_resolver_test.exs	137	test resolve/2 enums resolves atom with one_of constraint as inline enum	covered	suite::manifest::types::enums
+test/ash/info/manifest/type_resolver_test.exs	144	test resolve/2 unions resolves union type	covered	suite::manifest::types::unions
+test/ash/info/manifest/type_resolver_test.exs	160	test resolve/2 unions preserves member descriptions	covered	suite::manifest::types::unions
+test/ash/info/manifest/type_resolver_test.exs	177	test resolve/2 maps resolves map with fields	covered	suite::manifest::types::composite_types
+test/ash/info/manifest/type_resolver_test.exs	194	test resolve/2 maps preserves field descriptions	covered	suite::manifest::types::composite_types
+test/ash/info/manifest/type_resolver_test.exs	209	test resolve/2 maps resolves map without fields	covered	suite::manifest::types::composite_types
+test/ash/info/manifest/type_resolver_test.exs	216	test resolve/2 keyword resolves keyword with fields	covered	suite::manifest::types::composite_types
+test/ash/info/manifest/type_resolver_test.exs	231	test resolve/2 tuple resolves tuple with fields	covered	suite::manifest::types::composite_types
+test/ash/info/manifest/type_resolver_test.exs	246	test resolve/2 struct resolves struct with resource instance_of	covered	suite::manifest::types::resources_and_structs
+test/ash/info/manifest/type_resolver_test.exs	252	test resolve/2 struct resolves struct with embedded resource instance_of	covered	suite::manifest::types::resources_and_structs
+test/ash/info/manifest/type_resolver_test.exs	261	test resolve/2 embedded resources resolves embedded resource directly	covered	suite::manifest::types::resources_and_structs
+test/ash/info/manifest/type_resolver_test.exs	268	test resolve/2 additional primitives resolves Ash.Type.UrlEncodedBinary as binary	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	273	test resolve/2 additional primitives resolves Ash.Type.Module as atom	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	278	test resolve/2 additional primitives resolves Ash.Type.File as term	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	283	test resolve/2 additional primitives resolves Ash.Type.Function as term	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	288	test resolve/2 additional primitives resolves Ash.Type.Vector as term	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	293	test resolve/2 additional primitives resolves Ash.Type.DurationName as type_ref	covered	suite::manifest::types::built_in_types
+test/ash/info/manifest/type_resolver_test.exs	300	test resolve/2 nil and unknown resolves nil as unknown	covered	suite::manifest::resources::types_of_aggregates	Only aggregates can have no type
+test/ash/info/manifest/type_resolver_test.exs	307	test unwrap_new_type/2 unwraps NewType to subtype	covered	suite::manifest::types::new_types_are_unwrapped
+test/ash/info/manifest/type_resolver_test.exs	316	test unwrap_new_type/2 non-NewType returns unchanged	covered	suite::manifest::types::new_types_are_unwrapped
+test/ash/info/manifest/type_resolver_test.exs	324	test resolve_definition/1 resolves enum to full definition with values	covered	suite::manifest::types::definitions_of_named_types
+test/ash/info/manifest/type_resolver_test.exs	331	test resolve_definition/1 resolves Ash.Type.DurationName to full enum definition	covered	suite::manifest::types::definitions_of_named_types
+test/ash/info/manifest/type_resolver_test.exs	339	test named_type_module?/1 returns true for enum types	covered	suite::manifest::types::named_types
+test/ash/info/manifest/type_resolver_test.exs	343	test named_type_module?/1 returns true for Ash.Type.DurationName	covered	suite::manifest::types::named_types
+test/ash/info/manifest/type_resolver_test.exs	347	test named_type_module?/1 returns false for primitives	covered	suite::manifest::types::named_types
+test/ash/info/manifest/type_resolver_test.exs	352	test named_type_module?/1 returns false for resources	covered	suite::manifest::types::named_types
+test/ash/info/manifest/type_resolver_test.exs	356	test named_type_module?/1 returns false for non-atoms	covered	suite::manifest::types::named_types
+test/ash/info/manifest/type_resolver_test.exs	360	test named_type_module?/1 waits for a type module that is still being compiled	none	elixir	About types that are compiled at the same time as the manifest. Types are complete before a program runs

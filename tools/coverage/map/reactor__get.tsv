@@ -1,0 +1,16 @@
+test/reactor/get_test.exs	88	test it automatically filters the records by the supplied keys	covered	suite::reactors::reads::gets_records_by_fields
+test/reactor/get_test.exs	147	test uses the primary read action and accepts a keyword lookup template	covered	suite::reactors::reads::gets_records_by_fields
+test/reactor/get_test.exs	156	test passes action inputs separately from lookup fields	covered	suite::reactors::reads::gets_records_by_fields
+test/reactor/get_test.exs	172	test filters by all supplied lookup fields	covered	suite::reactors::reads::gets_records_by_fields
+test/reactor/get_test.exs	188	test returns nil when no record matches	covered	suite::reactors::reads::gets_records_by_fields
+test/reactor/get_test.exs	193	test can fail when no record matches	covered	suite::reactors::reads::gets_records_by_fields
+test/reactor/get_test.exs	207	test returns an error when multiple records match	covered	suite::reactors::reads::gets_records_by_fields
+test/reactor/get_test.exs	234	test loads related records	covered	suite::reactors::reads::lookups_are_cast_and_not_filters
+test/reactor/get_test.exs	244	test requires at least one lookup field	covered	ash-macros/lib::tests::reactor_steps_are_checked suite::ash_reactor::definitions_are_checked
+test/reactor/get_test.exs	270	test lookup fields and action arguments can have the same name with different values	covered	suite::reactors::reads::gets_records_by_fields
+test/reactor/get_test.exs	304	test lookup values can depend on step results and literal values	covered	suite::reactors::reads::lookups_are_cast_and_not_filters
+test/reactor/get_test.exs	319	test casts lookup values to the field type	covered	suite::reactors::reads::lookups_are_cast_and_not_filters
+test/reactor/get_test.exs	325	test rejects invalid and nil lookup values	covered	suite::reactors::reads::lookups_are_cast_and_not_filters
+test/reactor/get_test.exs	345	test supports private lookup fields like get_by code interfaces	covered	suite::reactors::reads::lookups_are_cast_and_not_filters
+test/reactor/get_test.exs	362	test treats map lookup values as data rather than filter operators	covered	suite::reactors::reads::lookups_are_cast_and_not_filters
+test/reactor/get_test.exs	373	test requires the by option	covered	ash-macros/lib::tests::reactor_steps_are_checked

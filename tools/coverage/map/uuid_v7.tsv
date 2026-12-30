@@ -1,0 +1,11 @@
+test/uuid_v7_test.exs	9	test generate/1 is working	covered	lib::uuid::tests::version_7_is_strictly_increasing
+test/uuid_v7_test.exs	15	test generate/1 is ordered	covered	lib::uuid::tests::version_7_is_strictly_increasing
+test/uuid_v7_test.exs	28	test bingenerate/1 is ordered	covered	lib::uuid::tests::version_7_is_strictly_increasing
+test/uuid_v7_test.exs	41	test generate/0 is strictly monotonic without sleeping between calls	covered	lib::uuid::tests::version_7_is_strictly_increasing
+test/uuid_v7_test.exs	50	test bingenerate/0 is strictly monotonic without sleeping between calls	covered	lib::uuid::tests::version_7_is_strictly_increasing
+test/uuid_v7_test.exs	57	test encode/1 is working	covered	lib::uuid::tests::encoding_and_decoding	`encode` takes 16 bytes, so it can not fail
+test/uuid_v7_test.exs	73	test generate/1 with a DateTime embeds the correct timestamp	covered	lib::uuid::tests::version_7_at_a_time
+test/uuid_v7_test.exs	81	test generate/1 with different DateTimes produces correctly ordered UUIDs	covered	lib::uuid::tests::version_7_at_a_time
+test/uuid_v7_test.exs	90	test bingenerate/1 with a DateTime embeds the correct timestamp	covered	lib::uuid::tests::version_7_at_a_time	both forms hold the same bytes
+test/uuid_v7_test.exs	98	test generate/0 falls back gracefully when Ecto is not started	none	impossible	the generator is a function without any state that an application would have to start first
+test/uuid_v7_test.exs	118	test decode/1 is working	covered	lib::uuid::tests::encoding_and_decoding

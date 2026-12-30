@@ -1,0 +1,3 @@
+test/actions/manual_read_test.exs	119	test reading works	covered	suite::read::manual::relationships_can_be_loaded_manually
+test/actions/manual_read_test.exs	138	test Ash.Query.apply_to/2 can be used	covered	suite::read::manual::queries_can_be_applied
+test/actions/manual_read_test.exs	155	test the action can return the full conut for pagination	covered	suite::read::manual::counts_are_up_to_the_action

@@ -1,0 +1,5 @@
+test/type/module_test.exs	108	test module attribute with no constraints	covered	suite::types_scalar::strings::modules
+test/type/module_test.exs	114	test module attribute with behaviour constraint when the module complies	covered	suite::types_scalar::strings::modules
+test/type/module_test.exs	120	test module attribute with behaviour constraint when the module is not compliant	covered	suite::types_scalar::strings::modules
+test/type/module_test.exs	128	test module attribute with protocol constraint when the module complies	covered	suite::types_scalar::strings::modules
+test/type/module_test.exs	134	test module attribute with protocol constraint when the module is not compliant	covered	suite::types_scalar::strings::modules

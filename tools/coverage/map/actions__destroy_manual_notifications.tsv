@@ -1,0 +1,2 @@
+test/actions/destroy_manual_notifications_test.exs	75	test notifications returned as a bare list by a manual destroy are not dropped	covered	suite::destroy::notifications_of_manual_destroys_are_kept
+test/actions/destroy_manual_notifications_test.exs	88	test the destroyed record's own notification is not dropped either	covered	suite::destroy::notifications_of_manual_destroys_are_kept

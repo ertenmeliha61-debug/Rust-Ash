@@ -1,0 +1,29 @@
+test/error_test.exs	48	test to_error_class returns exception if it is a map/struct with class: :special	covered	suite::errors::special_errors_are_not_grouped
+test/error_test.exs	53	test to_error_class returns exception if it is a map/struct with class: :special wrapped in a list	covered	suite::errors::special_errors_are_not_grouped
+test/error_test.exs	58	test to_error_class returns exception if it is a map/struct with class: :special wrapped in an Invalid error	covered	suite::errors::special_errors_are_not_grouped
+test/error_test.exs	64	test to_error_class returns chosen error if the value argument is a list of values	covered	suite::errors::a_list_of_values_becomes_unknown_errors
+test/error_test.exs	84	test to_error_class returns chosen error if the value argument is a list of errors	covered	suite::errors::the_most_severe_class_wins
+test/error_test.exs	97	test to_error_class has a context field populated when there is a single error	covered	suite::errors::bread_crumbs_accumulate_in_the_grouped_errors
+test/error_test.exs	105	test to_error_class has a context field populated when there is a list of errors	covered	suite::errors::bread_crumbs_accumulate_in_the_grouped_errors
+test/error_test.exs	114	test to_error_class accumulates bread_crumbs field in child errors	covered	suite::errors::bread_crumbs_accumulate_in_the_grouped_errors
+test/error_test.exs	128	test to_error_class accumulates bread_crumbs field in child errors who have no bread_crumbs of their own	covered	suite::errors::bread_crumbs_accumulate_in_the_grouped_errors
+test/error_test.exs	142	test to_error_class leaves child error contexts unchanged if no bread_crumbs field provided	covered	suite::errors::bread_crumbs_accumulate_in_the_grouped_errors
+test/error_test.exs	155	test to_error_class error message contains error context breadcrumbs	covered	suite::errors::bread_crumbs_accumulate_in_the_grouped_errors
+test/error_test.exs	169	test to_error_class error message still renders when there's no error context	covered	suite::errors::class_messages_list_errors_with_their_paths
+test/error_test.exs	180	test to_error_class has a context field populated in changeset	covered	suite::errors::errors_know_what_they_are_about
+test/error_test.exs	193	test to_error_class a changeset can be passed in directly	covered	suite::errors::errors_know_what_they_are_about
+test/error_test.exs	211	test to_error_class accumulates bread_crumbs field in changeset's copy of error hierarchy	covered	suite::errors::errors_know_what_they_are_about
+test/error_test.exs	236	test to_error_class keeps one Required error per field when every Required error is duplicated	covered	suite::errors::one_required_error_per_field_is_kept
+test/error_test.exs	275	test to_error_class preserves non-Required errors alongside duplicated Required errors	covered	suite::errors::one_required_error_per_field_is_kept
+test/error_test.exs	329	test to_ash_error populates bread_crumbs field	covered	suite::errors::bread_crumbs_accumulate_in_the_grouped_errors
+test/error_test.exs	337	test assert_has_error raises if the value is :ok	covered	suite::seed_generator::helpers::without_errors suite::seed_generator::helpers::errors_are_found
+test/error_test.exs	343	test assert_has_error raises if the value is an :ok tuple	covered	suite::seed_generator::helpers::without_errors suite::seed_generator::helpers::errors_are_found
+test/error_test.exs	353	test assert_has_error raises if the value doesn't have any errors of the expected type	covered	suite::seed_generator::helpers::failures_say_what_was_expected
+test/error_test.exs	370	test assert_has_error raises if the value has an error of the expected type but doesn't pass the callback	covered	suite::seed_generator::helpers::failures_say_what_was_expected
+test/error_test.exs	387	test assert_has_error raises if the value doesn't pass the callback	covered	suite::seed_generator::helpers::failures_say_what_was_expected
+test/error_test.exs	400	test assert_has_error passes if the value matches the type and passes the callback	covered	suite::seed_generator::helpers::errors_are_found
+test/error_test.exs	408	test assert_has_error passes if the value passes the callback	covered	suite::seed_generator::helpers::errors_are_found
+test/error_test.exs	418	test refute_has_error passes if the value is :ok	covered	suite::seed_generator::helpers::errors_are_found
+test/error_test.exs	422	test refute_has_error passes if the value is an :ok tuple	covered	suite::seed_generator::helpers::errors_are_found
+test/error_test.exs	426	test refute_has_error passes if the value doesn't pass the callback	covered	suite::seed_generator::helpers::errors_are_found
+test/error_test.exs	434	test refute_has_error raises if the value passes the callback	covered	suite::seed_generator::helpers::failures_say_what_was_expected

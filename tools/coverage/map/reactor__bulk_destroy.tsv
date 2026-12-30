@@ -1,0 +1,3 @@
+test/reactor/bulk_destroy_test.exs	91	test it can destroy a bunch of records all at once	covered	suite::reactors::bulk::destroys_many_records
+test/reactor/bulk_destroy_test.exs	112	test it can destroy a query all at once	covered	suite::reactors::bulk::destroys_many_records
+test/reactor/bulk_destroy_test.exs	136	test the bulk destroy can be forbidden by policies	covered	suite::reactors::bulk::destroys_many_records

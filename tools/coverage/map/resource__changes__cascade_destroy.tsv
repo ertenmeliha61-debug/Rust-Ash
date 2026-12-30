@@ -1,0 +1,17 @@
+test/resource/changes/cascade_destroy_test.exs	291	test when destroying an author, all their posts area also destroyed	covered	suite::changes::cascades::destroying
+test/resource/changes/cascade_destroy_test.exs	323	test when a related record can't be destroyed the destroy returns the error	covered	suite::changes::cascades::errors_of_related_records
+test/resource/changes/cascade_destroy_test.exs	328	test when a related record can't be destroyed a bulk destroy returns the error	covered	suite::changes::cascades::destroying_in_bulk
+test/resource/changes/cascade_destroy_test.exs	335	test when a related record can't be destroyed the destroy returns the error when destroying related records first	covered	suite::changes::cascades::errors_of_related_records
+test/resource/changes/cascade_destroy_test.exs	348	test destroyed records are notified	covered	suite::changes::cascades::destroying
+test/resource/changes/cascade_destroy_test.exs	363	test does not error when notifications are requested but none are returned - bulk	covered	suite::changes::cascades_through_several_levels::notifications_that_do_not_exist_can_be_asked_for
+test/resource/changes/cascade_destroy_test.exs	375	test does not error when notifications are requested but none are returned - single	covered	suite::changes::cascades_through_several_levels::notifications_that_do_not_exist_can_be_asked_for
+test/resource/changes/cascade_destroy_test.exs	387	test does not error when there is nothing to cascade destroy - resource provided	covered	suite::changes::cascades::destroying
+test/resource/changes/cascade_destroy_test.exs	393	test does not error when there is nothing to cascade destroy - ID provided	covered	suite::changes::cascades_through_several_levels::records_can_be_destroyed_by_their_id
+test/resource/changes/cascade_destroy_test.exs	399	test uses atomic_upgrade_with action when specified	covered	suite::changes::cascades::read_actions
+test/resource/changes/cascade_destroy_test.exs	418	test uses read_action option in fallback path for many_to_many relationships	covered	suite::changes::cascades::read_actions
+test/resource/changes/cascade_destroy_test.exs	480	test on a temporal resource with as_of given as option, the child is destroyed from the parent's as_of	covered	suite::changes::cascades_in_time::related_records_end_with_the_parent
+test/resource/changes/cascade_destroy_test.exs	480	test on a temporal resource with as_of given as set_after, the child is destroyed from the parent's as_of	covered	suite::changes::cascades_in_time::related_records_end_with_the_parent
+test/resource/changes/cascade_destroy_test.exs	487	test on a temporal resource with as_of given as option, a range carves the child over the same span	covered	suite::changes::cascades_in_time::ranges_are_taken_out_of_both
+test/resource/changes/cascade_destroy_test.exs	487	test on a temporal resource with as_of given as set_after, a range carves the child over the same span	covered	suite::changes::cascades_in_time::ranges_are_taken_out_of_both
+test/resource/changes/cascade_destroy_test.exs	497	test on a temporal resource with as_of given as option, a child that has ended by now is still destroyed	covered	suite::changes::cascades_in_time::records_that_have_ended_by_now_are_destroyed_too
+test/resource/changes/cascade_destroy_test.exs	497	test on a temporal resource with as_of given as set_after, a child that has ended by now is still destroyed	covered	suite::changes::cascades_in_time::records_that_have_ended_by_now_are_destroyed_too

@@ -1,0 +1,1 @@
+test/actions/stream_return_query_test.exs	41	test `return_query?` is rejected, because a stream runs one read per batch	none	impossible	`Opts` has no such option: the query of a read comes from the function `ash::read_returning_query`, and there is none for streams

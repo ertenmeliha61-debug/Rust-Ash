@@ -1,0 +1,1 @@
+test/authorizer/multiple_authorizers_test.exs	102	test every authorizer alters the base query a changeset is authorized against	covered	suite::can::every_authorizer_alters_the_query

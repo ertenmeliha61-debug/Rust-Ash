@@ -1,0 +1,8 @@
+test/resource/require_valid_arguments_in_code_interface_test.exs	11	test fails if one of the code_interface arguments is not a valid attribute or argument	covered	suite::verifiers::code_interfaces::args_are_inputs_of_the_action
+test/resource/require_valid_arguments_in_code_interface_test.exs	35	test fails if one of the arguments is not an accepted attribute	covered	suite::verifiers::code_interfaces::args_are_inputs_of_the_action
+test/resource/require_valid_arguments_in_code_interface_test.exs	61	test passes if the arguments are valid	covered	suite::verifiers::code_interfaces::args_are_inputs_of_the_action
+test/resource/require_valid_arguments_in_code_interface_test.exs	85	test define_calculation fails if an arg is not a calculation argument or a field	covered	suite::verifiers::code_interfaces::args_of_calculations
+test/resource/require_valid_arguments_in_code_interface_test.exs	103	test define_calculation fails if an {:arg, _} is not a calculation argument	covered	suite::verifiers::code_interfaces::args_of_calculations
+test/resource/require_valid_arguments_in_code_interface_test.exs	125	test define_calculation fails if a {:ref, _} is not a field on the resource	covered	suite::verifiers::code_interfaces::args_of_calculations
+test/resource/require_valid_arguments_in_code_interface_test.exs	149	test define_calculation passes if the args are valid	covered	suite::verifiers::code_interfaces::args_of_calculations
+test/resource/require_valid_arguments_in_code_interface_test.exs	185	test define_calculation fails if a domain calculation interface arg is invalid	covered	suite::domain::code_interfaces_are_checked

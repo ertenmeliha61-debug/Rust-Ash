@@ -1,0 +1,6 @@
+test/actions/atomic_hooks_test.exs	89	test a change that adds a before_action hook in atomic/3 can't be done atomically	covered	suite::update::actions_that_require_atomicity_fail_without_it
+test/actions/atomic_hooks_test.exs	95	test an action requiring atomicity refuses it rather than skipping the hook	covered	suite::update::actions_that_require_atomicity_fail_without_it
+test/actions/atomic_hooks_test.exs	105	test an update that may be non-atomic runs the hook	covered	suite::update::actions_that_require_atomicity_fail_without_it
+test/actions/atomic_hooks_test.exs	114	test a bulk update falls back from the atomic strategy and runs the hook	covered	suite::bulk_update::going_through_the_records
+test/actions/atomic_hooks_test.exs	123	test a bulk destroy falls back from the atomic strategy and runs the hook	covered	suite::bulk_destroy::going_through_the_records
+test/actions/atomic_hooks_test.exs	133	test an after_action hook added in atomic/3 still runs atomically	covered	suite::update::hooks_run_in_the_order_they_were_added

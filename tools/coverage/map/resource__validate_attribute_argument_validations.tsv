@@ -1,0 +1,14 @@
+test/resource/validate_attribute_argument_validations_test.exs	12	test attribute_equals with a missing attribute is a compile-time error	covered	suite::verifiers::validations::attributes_exist
+test/resource/validate_attribute_argument_validations_test.exs	26	test attribute_equals suggests argument_equals when the name is an argument	covered	suite::verifiers::validations::the_other_kind_is_suggested
+test/resource/validate_attribute_argument_validations_test.exs	47	test argument_equals suggests attribute_equals when the name is an attribute	covered	suite::verifiers::validations::the_other_kind_is_suggested
+test/resource/validate_attribute_argument_validations_test.exs	70	test argument_does_not_equal suggests attribute_does_not_equal when mixed up	covered	suite::verifiers::validations::the_other_kind_is_suggested
+test/resource/validate_attribute_argument_validations_test.exs	92	test attribute_does_not_equal suggests argument_does_not_equal when mixed up	covered	suite::verifiers::validations::the_other_kind_is_suggested
+test/resource/validate_attribute_argument_validations_test.exs	112	test action-level attribute_equals suggests argument_equals for action arguments	covered	suite::verifiers::validations::validations_of_actions_are_checked
+test/resource/validate_attribute_argument_validations_test.exs	128	test action-level argument_equals suggests attribute_equals for attributes	covered	suite::verifiers::validations::validations_of_actions_are_checked
+test/resource/validate_attribute_argument_validations_test.exs	148	test nested where validations are checked	covered	suite::verifiers::validations::nested_validations_are_checked
+test/resource/validate_attribute_argument_validations_test.exs	170	test nested all/any/negate validations are checked	covered	suite::verifiers::validations::nested_validations_are_checked
+test/resource/validate_attribute_argument_validations_test.exs	189	test argument_in suggests one_of when the name is an attribute	covered	suite::verifiers::validations::the_other_kind_is_suggested
+test/resource/validate_attribute_argument_validations_test.exs	211	test one_of, match, and string_length are not flagged when the name is an argument	covered	suite::verifiers::validations::valid_references_pass
+test/resource/validate_attribute_argument_validations_test.exs	228	test valid attribute and argument validations compile	covered	suite::verifiers::validations::valid_references_pass
+test/resource/validate_attribute_argument_validations_test.exs	251	test present and compare are not flagged when the name is an argument	covered	suite::verifiers::validations::valid_references_pass
+test/resource/validate_attribute_argument_validations_test.exs	265	test pipeline validations are checked	covered	suite::verifiers::validations::nested_validations_are_checked

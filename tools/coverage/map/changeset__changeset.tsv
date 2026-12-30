@@ -1,0 +1,82 @@
+test/changeset/changeset_test.exs	581	test before transaction hooks can set values	covered	suite::changeset::before_transaction_hooks_can_set_values
+test/changeset/changeset_test.exs	590	test new it wraps a new resource in a `create` changeset	covered	suite::changeset::new::wraps_a_resource_in_a_create_changeset
+test/changeset/changeset_test.exs	602	test new it wraps a resource's record in an `update` changeset	covered	suite::changeset::new::wraps_a_record_in_an_update_changeset
+test/changeset/changeset_test.exs	619	test new it raises an error for a non-resource record	none	impossible	`Changeset::new` takes `impl Into<Initial>`, which only resources, records and changesets implement; any other struct is a compiler error
+test/changeset/changeset_test.exs	630	test with_hooks/2 it applies a before_transaction function on a changeset	covered	suite::changeset::hooks::before_transaction
+test/changeset/changeset_test.exs	649	test with_hooks/2 it applies a before_action function on a changeset	covered	suite::changeset::hooks::before_action
+test/changeset/changeset_test.exs	668	test with_hooks/2 it applies a after_action function on a changeset	covered	suite::changeset::hooks::after_action
+test/changeset/changeset_test.exs	685	test with_hooks/2 it applies an around_transaction function on a changeset	covered	suite::changeset::hooks::around_transaction
+test/changeset/changeset_test.exs	713	test after_action hooks every hook sees the after_action phase, not only the first	covered	suite::changeset::hooks::hooks_run_in_order_and_know_their_phase
+test/changeset/changeset_test.exs	743	test get_attribute/2 it get an attribute of the changeset	covered	suite::changeset::values::attributes_fall_back_to_the_data
+test/changeset/changeset_test.exs	751	test get_attribute/2 it falls back to the original value of the attribute	covered	suite::changeset::values::attributes_fall_back_to_the_data
+test/changeset/changeset_test.exs	759	test get_attribute/2 it returns nil if the attribute not found	covered	suite::changeset::values::attributes_fall_back_to_the_data
+test/changeset/changeset_test.exs	771	test fetch_change/2 it get a changed attribute of the changeset	covered	suite::changeset::values::attributes_fall_back_to_the_data
+test/changeset/changeset_test.exs	784	test fetch_change/2 it returns :error if the attribute not found	covered	suite::changeset::values::attributes_fall_back_to_the_data
+test/changeset/changeset_test.exs	796	test set_context/2 it sets context to a given map	covered	suite::changeset::values::context
+test/changeset/changeset_test.exs	807	test put_context/2 it puts a value in a context key	covered	suite::changeset::values::context
+test/changeset/changeset_test.exs	818	test manage_relationship/3 it works for belongs_to relationships	covered	suite::changeset::relationships::belongs_to
+test/changeset/changeset_test.exs	832	test manage_relationship/3 it removes belongs_to entities on replace	covered	suite::changeset::relationships::belongs_to
+test/changeset/changeset_test.exs	857	test manage_relationship/3 upsert with many_to_many relationships creates and relates records, and returns the created/related records	covered	suite::changeset::relationships::lookups_use_every_identity_by_default
+test/changeset/changeset_test.exs	874	test manage_relationship/3 value_is_key option determines what single values are keyed as	covered	suite::changeset::relationships::plain_values_are_keys
+test/changeset/changeset_test.exs	901	test manage_relationship/3 upsert with many_to_many relationships can eager validate	covered	suite::changeset::relationships::eager_validation
+test/changeset/changeset_test.exs	925	test manage_relationship/3 upsert with many_to_many relationships can eager validate with eager_validate?	covered	suite::changeset::relationships::eager_validation
+test/changeset/changeset_test.exs	949	test manage_relationship/3 it creates related entities	covered	suite::changeset::relationships::has_many
+test/changeset/changeset_test.exs	964	test manage_relationship/3 it ignores creates if configured	covered	suite::changeset::relationships::has_many
+test/changeset/changeset_test.exs	979	test manage_relationship/3 it errors on creates if configured	covered	suite::changeset::relationships::has_many
+test/changeset/changeset_test.exs	995	test manage_relationship/3 it destroys related records if not present	covered	suite::changeset::relationships::has_many
+test/changeset/changeset_test.exs	1015	test manage_relationship/3 it unrelates records if specified	covered	suite::changeset::relationships::unrelating_by_identity
+test/changeset/changeset_test.exs	1046	test manage_relationship/3 it properly assumes the destination field of the relationship matches records when not provided	covered	suite::changeset::relationships::has_many
+test/changeset/changeset_test.exs	1069	test manage_relationship/3 it updates records	covered	suite::changeset::relationships::has_many
+test/changeset/changeset_test.exs	1092	test manage_relationship/3 it updates only join records in many_to_many relationships with on_match: :update_join	covered	suite::changeset::relationships::many_to_many
+test/changeset/changeset_test.exs	1130	test manage_relationship/3 type: :append_and_remove it replaces entities to a resource's relationship	covered	suite::changeset::relationships::append_and_remove
+test/changeset/changeset_test.exs	1167	test manage_relationship/3 type: :append_and_remove it accepts a map %{att1: value1, att2: value2} representing primary key as a second param	covered	suite::changeset::relationships::append_and_remove
+test/changeset/changeset_test.exs	1192	test manage_relationship/3 type: :append_and_remove it accepts a list of maps representing primary_keys as a second param	covered	suite::changeset::relationships::append_and_remove
+test/changeset/changeset_test.exs	1225	test manage_relationship/3 type: :append_and_remove it accepts mix of entities and maps representing primary_keys as a second param	covered	suite::changeset::relationships::append_and_remove
+test/changeset/changeset_test.exs	1259	test manage_relationship/3 type: :append_and_remove it returns error if one of relationship entities is invalid	covered	suite::changeset::relationships::mistakes
+test/changeset/changeset_test.exs	1292	test manage_relationship/3 type: :append_and_remove it returns error if relationship does not exists	covered	suite::changeset::relationships::mistakes
+test/changeset/changeset_test.exs	1306	test changing_attribute?/2 it returns true if the attribute is being changed by the current changeset	covered	suite::changeset::values::changing
+test/changeset/changeset_test.exs	1311	test changing_attribute?/2 it returns false if the attribute is NOT being changed by the current changeset	covered	suite::changeset::values::changing
+test/changeset/changeset_test.exs	1318	test changing_relationship?/2 it returns true if the attribute is being changed by the current changeset	covered	suite::changeset::values::changing
+test/changeset/changeset_test.exs	1329	test changing_relationship?/2 it returns false if the attribute is NOT being changed by the current changeset	covered	suite::changeset::values::changing
+test/changeset/changeset_test.exs	1336	test change_new_attribute/3 it changes attribute if it's not currently being changed	covered	suite::changeset::values::changing_new_attributes
+test/changeset/changeset_test.exs	1346	test change_new_attribute/3 it keeps the current value of attribute if it's currently being changed	covered	suite::changeset::values::changing_new_attributes
+test/changeset/changeset_test.exs	1362	test arguments arguments can be used in valid changes	covered	suite::changeset::arguments::can_be_set_before_the_action_is_known
+test/changeset/changeset_test.exs	1370	test arguments arguments can be provided as strings	covered	suite::changeset::arguments::can_be_set_before_the_action_is_known	names of arguments are atoms in Rust, so a text as name is the same call; the input has text and atoms as keys
+test/changeset/changeset_test.exs	1378	test arguments arguments can be used in invalid changes	covered	suite::changeset::arguments::used_in_invalid_changes
+test/changeset/changeset_test.exs	1388	test arguments required arguments can't be nil	covered	suite::changeset::arguments::required
+test/changeset/changeset_test.exs	1396	test arguments optional arguments should use the default	covered	suite::changeset::arguments::defaults
+test/changeset/changeset_test.exs	1405	test arguments arguments not defined on the action add an error	covered	suite::changeset::arguments::unknown_ones_are_errors
+test/changeset/changeset_test.exs	1419	test arguments arguments set before choosing an action are checked against its declarations	covered	suite::changeset::arguments::unknown_ones_are_errors
+test/changeset/changeset_test.exs	1437	test validation keyword errors keyword list errors on action arguments use InvalidArgument	covered	suite::changeset::arguments::keyword_errors_of_validations_find_out_what_they_are_about
+test/changeset/changeset_test.exs	1451	test validation keyword errors keyword list errors on attributes use InvalidAttribute	covered	suite::changeset::arguments::keyword_errors_of_validations_find_out_what_they_are_about
+test/changeset/changeset_test.exs	1467	test private argument boundary (public?: false) create: a private argument cannot be set from string-keyed params	covered	suite::changeset::arguments::private_ones_are_not_input
+test/changeset/changeset_test.exs	1477	test private argument boundary (public?: false) atomic update: a private argument cannot be set from string-keyed params	covered	suite::changeset::arguments::private_ones_are_not_input_of_atomic_updates
+test/changeset/changeset_test.exs	1495	test private argument boundary (public?: false) atomic update: a private argument cannot be set from atom-keyed params	covered	suite::changeset::arguments::private_ones_are_not_input_of_atomic_updates
+test/changeset/changeset_test.exs	1513	test private argument boundary (public?: false) atomic update: a public argument is still accepted from params	covered	suite::changeset::arguments::private_ones_are_not_input_of_atomic_updates
+test/changeset/changeset_test.exs	1532	test for_<action> arguments are validated	covered	suite::changeset::arguments::used_in_invalid_changes
+test/changeset/changeset_test.exs	1547	test for_<action> private_arguments are validated	covered	suite::changeset::arguments::public_ones_are_not_private
+test/changeset/changeset_test.exs	1583	test for_<action> for_action works the same as calling for_<action>	covered	suite::changeset::for_action::the_action_decides_the_type
+test/changeset/changeset_test.exs	1595	test for_<action> a message can be specified as part of a `present` validation	covered	suite::changeset::for_action::messages_of_validations
+test/changeset/changeset_test.exs	1607	test for_<action> a `present` validation is dropped for a field that already failed to cast	covered	suite::changeset::for_action::messages_of_validations
+test/changeset/changeset_test.exs	1617	test for_<action> a `present` validation still reports a field that is merely absent	covered	suite::changeset::for_action::messages_of_validations
+test/changeset/changeset_test.exs	1631	test for_<action> it fails when the requested create action doesn't exist on the resource	covered	suite::changeset::for_action::mistakes_are_errors	an error of the changeset, not a panic, as docs/porting.md explains
+test/changeset/changeset_test.exs	1637	test for_<action> it fails when the requested update action doesn't exist on the resource	covered	suite::changeset::for_action::mistakes_are_errors	an error of the changeset, not a panic, as docs/porting.md explains
+test/changeset/changeset_test.exs	1645	test for_<action> it fails when the requested destroy action doesn't exist on the resource	covered	suite::changeset::for_action::mistakes_are_errors	an error of the changeset, not a panic, as docs/porting.md explains
+test/changeset/changeset_test.exs	1653	test for_<action> it fails when the action type doesn't match the changeset function	covered	suite::changeset::for_action::mistakes_are_errors	an error of the changeset, not a panic, as docs/porting.md explains
+test/changeset/changeset_test.exs	1670	test for_<action> it provides helpful suggestion in action type mismatch error	covered	suite::changeset::for_action::mistakes_are_errors
+test/changeset/changeset_test.exs	1688	test for_<action> it provides helpful error when passing module to for_update	covered	suite::changeset::for_action::mistakes_are_errors
+test/changeset/changeset_test.exs	1703	test for_<action> it provides helpful error when passing ID to for_update	none	impossible	`for_update` takes `impl Into<Initial>`, which an id does not implement, so the compiler refuses it; the message for a resource is checked in `mistakes_are_errors`
+test/changeset/changeset_test.exs	1718	test for_<action> it provides helpful error when passing record to for_create	covered	suite::changeset::for_action::mistakes_are_errors
+test/changeset/changeset_test.exs	1739	test update_change/3 updates the attribute if it exists	covered	suite::changeset::values::update_change
+test/changeset/changeset_test.exs	1750	test update_change/3 does not call the update function if the attribute is not set	covered	suite::changeset::values::update_change
+test/changeset/changeset_test.exs	1757	test update_change/3 does not call the update function on attributes that failed initial validation	covered	suite::changeset::values::update_change
+test/changeset/changeset_test.exs	1765	test update_change/3 gets called with casted attributes	covered	suite::changeset::values::update_change
+test/changeset/changeset_test.exs	1778	test present? for non-relationship attribute	covered	suite::changeset::values::presence
+test/changeset/changeset_test.exs	1788	test present? for belongs_to relationship and its source attribute	covered	suite::changeset::values::presence
+test/changeset/changeset_test.exs	1815	test some test	covered	suite::changeset::for_action::global_changes_with_conditions
+test/changeset/changeset_test.exs	1830	test force_change_attribute it changes the attribute to a value	covered	suite::changeset::values::nil_is_a_change_when_the_original_value_is_not_known
+test/changeset/changeset_test.exs	1841	test force_change_attribute it sets the attribute to `nil` when the original value isn't available	covered	suite::changeset::values::nil_is_a_change_when_the_original_value_is_not_known
+test/changeset/changeset_test.exs	1854	test batch_change and change callback ordering changes are applied in the correct order on create when mixing batch_change and change callbacks	covered	suite::changeset::for_action::batch_changes_and_changes_run_in_order
+test/changeset/changeset_test.exs	1868	test batch_change and change callback ordering changes are applied in the correct order on update when mixing batch_change and change callbacks	covered	suite::changeset::for_action::batch_changes_and_changes_run_in_order
+test/changeset/changeset_test.exs	1889	test get_data/2 it returns the value from the changeset data	covered	suite::changeset::values::attributes_fall_back_to_the_data
+test/changeset/changeset_test.exs	1899	test get_data/2 it raises when original data is not available	covered	suite::changeset::values::original_data_that_is_needed

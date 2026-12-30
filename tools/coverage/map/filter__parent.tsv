@@ -1,0 +1,10 @@
+test/filter/parent_test.exs	203	test Ash.Filter.has_parent_expr?/1 finds `parent/1` in the expression's own scope	covered	suite::filter::names::has_parent_expr
+test/filter/parent_test.exs	207	test Ash.Filter.has_parent_expr?/1 ignores `parent/1` that refers to the scope of an `exists`	covered	suite::filter::names::has_parent_expr
+test/filter/parent_test.exs	211	test Ash.Filter.has_parent_expr?/1 finds `parent/1` that escapes an `exists`	covered	suite::filter::names::has_parent_expr
+test/filter/parent_test.exs	215	test Ash.Filter.has_parent_expr?/1 ignores `parent/1` that refers to the scope of a referenced aggregate	covered	suite::filter_parents::aggregates_are_scopes_of_their_own
+test/filter/parent_test.exs	223	test exists/2 can use `parent` to refer to the root record	covered	suite::filter_reads::parents
+test/filter/parent_test.exs	245	test in/2 can use `parent` to refer to the root record	covered	suite::filter_reads::parents
+test/filter/parent_test.exs	262	test parent can refer belongs_to relationship in query filter	covered	suite::filter_reads::parents
+test/filter/parent_test.exs	285	test parent can refer belongs_to relationship in has_one filter	covered	suite::filter_parents::filters_of_relationships_can_use_other_relationships_of_the_parent
+test/filter/parent_test.exs	307	test a failed parent() evaluation errors instead of activating the unrestricted branch	covered	suite::filter_parents::fields_that_are_not_selected_are_not_nil
+test/filter/parent_test.exs	328	test a relationship using `parent` loads on a record its source's read action no longer returns	covered	suite::filter_parents::records_that_can_not_be_read_anymore_have_relationships

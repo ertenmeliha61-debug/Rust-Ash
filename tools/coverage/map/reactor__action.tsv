@@ -1,0 +1,3 @@
+test/reactor/action_test.exs	50	test it runs the generic action	covered	suite::reactors::generic_actions::runs_a_generic_action
+test/reactor/action_test.exs	71	test when the guard succeeds it runs the generic action	covered	suite::reactors::generic_actions::runs_a_generic_action
+test/reactor/action_test.exs	75	test when the guard fails it doesn't run the action	covered	suite::reactors::generic_actions::runs_a_generic_action

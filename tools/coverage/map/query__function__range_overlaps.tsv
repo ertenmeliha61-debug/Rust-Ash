@@ -1,0 +1,11 @@
+test/query/function/range_overlaps_test.exs	15	test nil argument is unknown/nil	covered	suite::expr::functions::range_functions suite::expr::functions::ranges_that_overlap
+test/query/function/range_overlaps_test.exs	20	test interiors that overlap	covered	suite::expr::functions::range_functions suite::expr::functions::ranges_that_overlap
+test/query/function/range_overlaps_test.exs	26	test disjoint with a gap do not overlap	covered	suite::expr::functions::range_functions suite::expr::functions::ranges_that_overlap
+test/query/function/range_overlaps_test.exs	31	test touching at a boundary depends on inclusivity half-open adjacent ranges do NOT overlap ([)+[) — the temporal case)	covered	suite::expr::functions::range_functions suite::expr::functions::ranges_that_overlap
+test/query/function/range_overlaps_test.exs	35	test touching at a boundary depends on inclusivity inclusive upper meeting inclusive lower DO overlap (share the value)	covered	suite::expr::functions::range_functions suite::expr::functions::ranges_that_overlap
+test/query/function/range_overlaps_test.exs	40	test touching at a boundary depends on inclusivity an exclusive bound on either side where they meet means no shared value	covered	suite::expr::functions::range_functions suite::expr::functions::ranges_that_overlap
+test/query/function/range_overlaps_test.exs	47	test unbounded (nil) ends are ±∞ overlap through open ends	covered	suite::expr::functions::range_functions suite::expr::functions::ranges_that_overlap
+test/query/function/range_overlaps_test.exs	52	test unbounded (nil) ends are ±∞ still disjoint when the bounded ends don't meet	covered	suite::expr::functions::range_functions suite::expr::functions::ranges_that_overlap
+test/query/function/range_overlaps_test.exs	58	test empty ranges overlap nothing [5,5) is empty	covered	suite::expr::functions::range_functions suite::expr::functions::ranges_that_overlap
+test/query/function/range_overlaps_test.exs	63	test empty ranges overlap nothing [5,5] is the single value 5 (not empty), so it can overlap	covered	suite::expr::functions::range_functions suite::expr::functions::ranges_that_overlap
+test/query/function/range_overlaps_test.exs	68	test empty ranges overlap nothing lower > upper is empty	covered	suite::expr::functions::range_functions suite::expr::functions::ranges_that_overlap

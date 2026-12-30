@@ -1,0 +1,62 @@
+test/type/map_test.exs	145	test cast_stored honors string keys	covered	suite::types_composite::maps::stored_nil_values_are_dropped_unless_preserved suite::types_composite::containers::stored_fields_have_the_embedded_format
+test/type/map_test.exs	152	test cast_stored does not cast keys with nil values by default	covered	suite::types_composite::maps::stored_nil_values_are_dropped_unless_preserved
+test/type/map_test.exs	158	test cast_input casts keys with nil values by default	covered	suite::types_composite::maps::casts_fields_and_drops_the_others
+test/type/map_test.exs	165	test cast_stored casts keys with nil values when preserve_nil_values? is true	covered	suite::types_composite::maps::stored_nil_values_are_dropped_unless_preserved
+test/type/map_test.exs	172	test it handles valid maps	covered	suite::types_composite::attributes::fields_are_cast
+test/type/map_test.exs	185	test it handles missing maps	covered	suite::types_composite::attributes::fields_are_cast
+test/type/map_test.exs	193	test it handles nil maps	covered	suite::types_composite::attributes::fields_are_cast
+test/type/map_test.exs	203	test allow_nil? is true by default	covered	suite::types_composite::attributes::fields_are_cast suite::types_composite::maps::casts_fields_and_drops_the_others
+test/type/map_test.exs	220	test cast result has only atom keys	covered	suite::types_composite::maps::casts_fields_and_drops_the_others suite::types_composite::attributes::fields_are_cast
+test/type/map_test.exs	237	test keys that can be nil don't need to be there	covered	suite::types_composite::attributes::fields_are_cast
+test/type/map_test.exs	249	test keys that can not be nil need to be there	covered	suite::types_composite::maps::reports_missing_and_nil_fields suite::types_composite::attributes::errors_name_the_field_and_the_attribute
+test/type/map_test.exs	271	test constraints of field types are checked	covered	suite::types_composite::attributes::errors_name_the_field_and_the_attribute
+test/type/map_test.exs	293	test extra fields are removed	covered	suite::types_composite::maps::casts_fields_and_drops_the_others suite::types_composite::attributes::fields_are_cast
+test/type/map_test.exs	313	test values are casted before checked	covered	suite::types_composite::attributes::errors_name_the_field_and_the_attribute suite::types_composite::maps::reports_missing_and_nil_fields
+test/type/map_test.exs	341	test maps without constraints are left as is	covered	suite::types_composite::attributes::fields_are_cast suite::types_composite::maps::maps_without_fields_are_left_as_they_are
+test/type/map_test.exs	360	test multiple values with constraint errors	covered	suite::types_composite::containers::every_error_is_reported
+test/type/map_test.exs	387	test returns multiple field errors simultaneously for maps	covered	suite::types_composite::maps::reports_the_errors_of_every_field suite::types_composite::containers::every_error_is_reported
+test/type/map_test.exs	423	test returns all constraint violations across multiple fields in maps	covered	suite::types_composite::maps::reports_the_errors_of_every_field
+test/type/map_test.exs	469	test direct map type casting returns multiple errors	covered	suite::types_composite::containers::every_error_is_reported
+test/type/map_test.exs	500	test string_min_3 validates length	covered	suite::types_composite::maps::reports_the_errors_of_every_field suite::types_composite::attributes::errors_name_the_field_and_the_attribute
+test/type/map_test.exs	525	test string_max_3 validates length	covered	suite::types_composite::maps::reports_the_errors_of_every_field suite::types_composite::attributes::errors_name_the_field_and_the_attribute
+test/type/map_test.exs	551	test dump_to_native recursively dumps field types	covered	suite::types_composite::maps::dumps_and_loads_fields_in_the_embedded_format
+test/type/map_test.exs	564	test dump_to_native drops extra keys not in field definitions	covered	suite::types_composite::maps::dumps_and_loads_fields_in_the_embedded_format
+test/type/map_test.exs	580	test dump_to_native without fields returns map as-is	covered	suite::types_composite::maps::without_fields_everything_is_stored
+test/type/map_test.exs	585	test dump_to_native handles nil	covered	suite::types_composite::maps::without_fields_everything_is_stored
+test/type/map_test.exs	589	test dump_to_native handles missing fields gracefully	covered	suite::types_composite::maps::dumps_and_loads_fields_in_the_embedded_format suite::types_composite::containers::only_the_given_fields_of_maps_are_stored
+test/type/map_test.exs	602	test dump_to_native respects preserve_nil_values? true	covered	suite::types_composite::maps::stored_nil_values_are_dropped_unless_preserved
+test/type/map_test.exs	613	test dump_to_native respects preserve_nil_values? false	covered	suite::types_composite::maps::stored_nil_values_are_dropped_unless_preserved
+test/type/map_test.exs	624	test dump_to_native honors string keys in field lookup	covered	suite::types_composite::maps::dumps_and_loads_fields_in_the_embedded_format
+test/type/map_test.exs	636	test dump_to_native returns error for non-map values	covered	suite::types_composite::maps::dumps_and_loads_fields_in_the_embedded_format
+test/type/map_test.exs	643	test dump_to_embedded recursively calls dump_to_embedded on field types	covered	suite::types_composite::maps::dumps_and_loads_fields_in_the_embedded_format
+test/type/map_test.exs	656	test dump_to_embedded dump_to_native also dumps fields with dump_to_embedded, for JSON safety	covered	suite::types_composite::maps::dumps_and_loads_fields_in_the_embedded_format
+test/type/map_test.exs	674	test dump_to_embedded without fields returns map as-is	covered	suite::types_composite::maps::without_fields_everything_is_stored
+test/type/map_test.exs	679	test dump_to_embedded handles nil	covered	suite::types_composite::maps::without_fields_everything_is_stored
+test/type/map_test.exs	683	test dump_to_embedded drops extra keys not in field definitions	covered	suite::types_composite::maps::dumps_and_loads_fields_in_the_embedded_format
+test/type/map_test.exs	697	test dump_to_embedded respects preserve_nil_values?	covered	suite::types_composite::maps::stored_nil_values_are_dropped_unless_preserved
+test/type/map_test.exs	717	test dump_to_embedded honors string keys in field lookup	covered	suite::types_composite::maps::dumps_and_loads_fields_in_the_embedded_format
+test/type/map_test.exs	727	test dump_to_embedded returns error for non-map values	covered	suite::types_composite::maps::dumps_and_loads_fields_in_the_embedded_format
+test/type/map_test.exs	733	test JSON safety of dump_to_native (#2747) dumped map with binary-native field types stays JSON-encodable	covered	suite::types_composite::maps::dumped_maps_can_be_encoded_as_json
+test/type/map_test.exs	764	test cast_from_embedded recursively calls cast_from_embedded on field types	covered	suite::types_composite::maps::dumps_and_loads_fields_in_the_embedded_format
+test/type/map_test.exs	781	test cast_from_embedded cast_stored also loads fields with cast_from_embedded, since they are dumped with dump_to_embedded	covered	suite::types_composite::maps::dumps_and_loads_fields_in_the_embedded_format
+test/type/map_test.exs	801	test cast_from_embedded without fields returns map as-is	covered	suite::types_composite::maps::without_fields_everything_is_stored
+test/type/map_test.exs	806	test cast_from_embedded handles nil	covered	suite::types_composite::maps::without_fields_everything_is_stored
+test/type/map_test.exs	810	test cast_from_embedded respects preserve_nil_values?	covered	suite::types_composite::maps::stored_nil_values_are_dropped_unless_preserved
+test/type/map_test.exs	830	test cast_from_embedded honors string keys in field lookup	covered	suite::types_composite::maps::dumps_and_loads_fields_in_the_embedded_format
+test/type/map_test.exs	844	test cast_from_embedded returns error for non-map values	covered	suite::types_composite::maps::dumps_and_loads_fields_in_the_embedded_format
+test/type/map_test.exs	850	test dump/cast round-trip dump_to_native then cast_stored preserves data	covered	suite::types_composite::maps::round_trips
+test/type/map_test.exs	866	test dump/cast round-trip dump_to_native then cast_stored with string keys round-trips	covered	suite::types_composite::maps::round_trips
+test/type/map_test.exs	886	test dump/cast round-trip dump_to_embedded then cast_from_embedded preserves data	covered	suite::types_composite::maps::round_trips
+test/type/map_test.exs	902	test dump/cast round-trip dump_to_embedded then cast_from_embedded with string keys round-trips	covered	suite::types_composite::maps::round_trips
+test/type/map_test.exs	924	test string_match validates against regex pattern	covered	suite::types_composite::maps::reports_the_errors_of_every_field suite::types_composite::attributes::errors_name_the_field_and_the_attribute
+test/type/map_test.exs	950	test field constraint errors name the field on exceptions instead of crashing	covered	suite::types_composite::maps::complete_errors_get_the_field_or_a_path
+test/type/map_test.exs	958	test field constraint errors name the field and item index on exceptions in arrays of maps	covered	suite::types_composite::maps::complete_errors_get_the_field_or_a_path
+test/type/map_test.exs	969	test field constraint errors turn other error terms into messages that name the field	covered	suite::types_composite::maps::cast_errors_name_the_field	with a text: an error of a type can not be any other term
+test/type/map_test.exs	977	test field constraint errors keep the inner fields of nested errors that use :fields	covered	suite::types_composite::maps::nested_errors_keep_their_field_and_get_a_path
+test/type/map_test.exs	989	test field constraint errors keep the inner field of nested errors and prefix the path	covered	suite::types_composite::maps::nested_errors_keep_their_field_and_get_a_path
+test/type/map_test.exs	1010	test field cast errors reach the changeset with the nested field and the attribute path	covered	suite::types_composite::attributes::errors_name_the_field_and_the_attribute
+test/type/map_test.exs	1018	test field cast errors name the failing field	covered	suite::types_composite::maps::cast_errors_name_the_field
+test/type/map_test.exs	1025	test field cast errors convert exceptions to Ash errors that name the field	covered	suite::types_composite::maps::complete_errors_get_the_field_or_a_path
+test/type/map_test.exs	1035	test field cast errors name the field on array item errors and stay flat	covered	suite::types_composite::maps::cast_errors_name_the_field
+test/type/map_test.exs	1047	test init returns an error when fields is not a list	covered	suite::types_composite::maps::invalid_field_declarations
+test/type/map_test.exs	1053	test load returns an error for load keys that are not declared fields	covered	suite::types_composite::containers::only_declared_fields_can_be_loaded suite::types_composite::loading::unknown_fields_can_not_be_loaded

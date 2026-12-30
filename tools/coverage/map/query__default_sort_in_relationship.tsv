@@ -1,0 +1,2 @@
+test/query/default_sort_in_relationship_test.exs	112	test default_sort in relationship applies default sort when loading relationship	covered	suite::query::running::default_sorts
+test/query/default_sort_in_relationship_test.exs	153	test default_sort in relationship explicit sort overrides default_sort	covered	suite::query::running::default_sorts

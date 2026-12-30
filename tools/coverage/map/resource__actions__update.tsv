@@ -1,0 +1,5 @@
+test/resource/actions/update_test.exs	32	test representation it creates an action	covered	suite::definitions::entities::plain_actions
+test/resource/actions/update_test.exs	51	test validation it fails if `name` is not an atom	none	difference	names in definitions can also be texts, as docs/porting.md says, so there is no error; `ash-macros/lib::tests::names_can_be_texts` checks that it is the same name
+test/resource/actions/update_test.exs	66	test validation it fails if `primary?` is not a boolean	covered	ash-macros/lib::tests::values_of_the_wrong_kind	an error of the macro, with its own text
+test/resource/actions/update_test.exs	83	test updates with argument-based changes atomic_update should work with argument expressions without requiring attribute in accept list	covered	suite::definitions::changes_with_arguments::do_not_need_to_be_accepted
+test/resource/actions/update_test.exs	117	test updates with argument-based changes set_attribute should work with argument expressions without requiring attribute in accept list	covered	suite::definitions::changes_with_arguments::do_not_need_to_be_accepted

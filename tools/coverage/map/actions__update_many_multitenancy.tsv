@@ -1,0 +1,2 @@
+test/actions/update_many_multitenancy_test.exs	72	test an atomic update_many without a tenant is rejected on a multitenant resource	covered	suite::update_many::tenants_only_reach_their_own_records
+test/actions/update_many_multitenancy_test.exs	98	test an atomic update_many with a tenant scopes the write with a tenant filter	covered	suite::update_many::tenants_only_reach_their_own_records

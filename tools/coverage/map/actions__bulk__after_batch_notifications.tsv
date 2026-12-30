@@ -1,0 +1,2 @@
+test/actions/bulk/after_batch_notifications_test.exs	82	test a notification returned after a batch's results is sent, and the results are kept	covered	suite::bulk_update::a_batch_can_have_a_notification
+test/actions/bulk/after_batch_notifications_test.exs	96	test a notification from a change scoped by `where` is sent for the records it applied to	covered	suite::bulk_update::a_batch_can_have_a_notification

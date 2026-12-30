@@ -1,0 +1,2 @@
+test/actions/update_many_return_records_test.exs	64	test update_many passes the timeout to the data layer	covered	suite::update_many::literals_share_a_statement	the timeout that the data layer gets
+test/actions/update_many_return_records_test.exs	73	test update_many works without return_records?	covered	suite::update_many::returns_what_was_asked_for

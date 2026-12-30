@@ -1,0 +1,47 @@
+test/actions/validation_test.exs	130	test expression validations fails on update when the expression is true	covered	suite::validations_of_input::expressions::see_the_new_values
+test/actions/validation_test.exs	143	test expression validations passes on update when the expression is false	covered	suite::validations_of_input::expressions::see_the_new_values
+test/actions/validation_test.exs	158	test validations run on create	covered	suite::validations_of_input::of_resources::depend_on_the_type_of_the_action
+test/actions/validation_test.exs	166	test validations only run when their when conditions validate properly	covered	suite::validations_of_input::of_resources::depend_on_conditions
+test/actions/validation_test.exs	188	test validations run on update	covered	suite::validations_of_input::of_resources::depend_on_the_type_of_the_action
+test/actions/validation_test.exs	201	test validations run on destroy	covered	suite::validations_of_input::of_resources::depend_on_the_type_of_the_action
+test/actions/validation_test.exs	216	test validations run for embedded resources they can return exceptions inside of embedded resources	covered	suite::validations_of_input::of_resources::run_for_embedded_resources
+test/actions/validation_test.exs	224	test validations run for embedded resources they can return exceptions inside of embedded lists	covered	suite::validations_of_input::of_resources::run_for_embedded_resources
+test/actions/validation_test.exs	234	test one_of it succeeds if the value is in the list	covered	suite::validations_of_input::of_resources::depend_on_conditions
+test/actions/validation_test.exs	240	test one_of it fails if the value is not in the list	covered	suite::validations_of_input::of_resources::show_the_values
+test/actions/validation_test.exs	278	test attribute_in it succeeds if the value is in the list	covered	suite::validations::equality::with_lists
+test/actions/validation_test.exs	284	test attribute_in it fails if the value is not in the list	covered	suite::validations::equality::with_lists
+test/actions/validation_test.exs	335	test data_one_of non-atomic: succeeds when original value is in the allowed list	covered	suite::validations_of_input::of_the_original_data::ignore_the_new_value
+test/actions/validation_test.exs	346	test data_one_of non-atomic: fails when original value is not in the allowed list	covered	suite::validations_of_input::of_the_original_data::ignore_the_new_value
+test/actions/validation_test.exs	359	test data_one_of atomic: succeeds when original value is in the allowed list	covered	suite::validations_of_input::of_the_original_data::ignore_the_new_value
+test/actions/validation_test.exs	371	test data_one_of atomic: fails when original value is not in the allowed list	covered	suite::validations_of_input::of_the_original_data::ignore_the_new_value
+test/actions/validation_test.exs	424	test attributes_present, attributes_absent it checks an attribute but not an argument	covered	suite::validations_of_input::presence::validations_and_changes_run_in_order
+test/actions/validation_test.exs	475	test present with at_least/at_most on atomic updates at_least passes with valid input	covered	suite::validations_of_input::presence::some_of_several_fields
+test/actions/validation_test.exs	482	test present with at_least/at_most on atomic updates at_least fails when too few are present	covered	suite::validations_of_input::presence::some_of_several_fields
+test/actions/validation_test.exs	490	test present with at_least/at_most on atomic updates at_least works with an atomic bulk update	covered	suite::validations_of_input::presence::some_of_several_fields
+test/actions/validation_test.exs	497	test present with at_least/at_most on atomic updates at_most passes with valid input	covered	suite::validations_of_input::presence::some_of_several_fields
+test/actions/validation_test.exs	504	test present with at_least/at_most on atomic updates at_most fails when too many are present	covered	suite::validations_of_input::presence::some_of_several_fields
+test/actions/validation_test.exs	512	test present with at_least/at_most on atomic updates at_least fails in an atomic bulk update	covered	suite::validations_of_input::presence::some_of_several_fields
+test/actions/validation_test.exs	524	test present with at_least/at_most on atomic updates at_most fails in an atomic bulk update	covered	suite::validations_of_input::presence::some_of_several_fields
+test/actions/validation_test.exs	536	test present with at_least/at_most on atomic updates a custom message is used in an atomic bulk update	covered	suite::validations_of_input::presence::some_of_several_fields
+test/actions/validation_test.exs	600	test required returns an error only for the fields that are missing	covered	suite::validations_of_input::required::reports_each_missing_field
+test/actions/validation_test.exs	609	test required returns one error per missing field	covered	suite::validations_of_input::required::reports_each_missing_field
+test/actions/validation_test.exs	619	test required passes when every field is present	covered	suite::validations_of_input::required::reports_each_missing_field
+test/actions/validation_test.exs	626	test required does not add a required error to a field that failed to cast	covered	suite::validations_of_input::required::reports_each_missing_field
+test/actions/validation_test.exs	635	test required returns an error on the missing field in an atomic update	covered	suite::validations_of_input::required::works_atomically_and_for_generic_actions
+test/actions/validation_test.exs	649	test required returns an error in an atomic bulk update	covered	suite::validations_of_input::required::works_atomically_and_for_generic_actions
+test/actions/validation_test.exs	666	test required a custom message is used for each missing field	covered	suite::validations_of_input::required::reports_each_missing_field
+test/actions/validation_test.exs	676	test required a custom message is used in an atomic update	covered	suite::validations_of_input::required::works_atomically_and_for_generic_actions
+test/actions/validation_test.exs	694	test required returns an error for a missing argument of a generic action	covered	suite::validations_of_input::required::works_atomically_and_for_generic_actions
+test/actions/validation_test.exs	776	test sensitive value redaction in validation errors confirm: redacts value when field is sensitive	covered	redaction::sensitive_values_are_left_out_of_the_errors_of_validations
+test/actions/validation_test.exs	788	test sensitive value redaction in validation errors one_of: redacts value when attribute is sensitive	covered	redaction::sensitive_values_are_left_out_of_the_errors_of_validations
+test/actions/validation_test.exs	797	test sensitive value redaction in validation errors argument_equals: redacts value when argument is sensitive	covered	redaction::sensitive_values_are_left_out_of_the_errors_of_validations
+test/actions/validation_test.exs	806	test sensitive value redaction in validation errors argument_does_not_equal: redacts value when argument is sensitive	covered	redaction::sensitive_values_are_left_out_of_the_errors_of_validations
+test/actions/validation_test.exs	817	test sensitive value redaction in validation errors argument_in: redacts value when argument is sensitive	covered	redaction::sensitive_values_are_left_out_of_the_errors_of_validations
+test/actions/validation_test.exs	826	test sensitive value redaction in validation errors compare: redacts value when attribute is sensitive	covered	redaction::sensitive_values_are_left_out_of_the_errors_of_validations
+test/actions/validation_test.exs	835	test sensitive value redaction in validation errors string_length: redacts value when attribute is sensitive	covered	redaction::sensitive_values_are_left_out_of_the_errors_of_validations
+test/actions/validation_test.exs	844	test sensitive value redaction in validation errors atomic: redacts value when attribute is sensitive	covered	redaction::sensitive_values_are_left_out_of_atomic_errors
+test/actions/validation_test.exs	856	test sensitive value redaction in validation errors non-sensitive fields still show value	covered	redaction::sensitive_values_are_left_out_of_the_errors_of_validations
+test/actions/validation_test.exs	890	test sensitive value redaction in validation errors atomic confirm mismatch does not render the stored field value	covered	redaction::sensitive_values_are_left_out_of_atomic_errors
+test/actions/validation_test.exs	948	test conditional present validation with where clause validation does not trigger error when full_name is present	covered	suite::validations_of_input::presence::unknown_options
+test/actions/validation_test.exs	1014	test validations returning multiple errors a validation returning a list of errors produces one error per item	covered	suite::validations_of_input::several_errors::of_one_validation
+test/actions/validation_test.exs	1026	test validations returning multiple errors `only_when_valid?` skips validations after a previous one returned multiple errors	covered	suite::validations_of_input::several_errors::of_one_validation

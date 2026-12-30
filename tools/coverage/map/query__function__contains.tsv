@@ -1,0 +1,9 @@
+test/query/function/contains_test.exs	12	test returns true when string contains the substring	covered	suite::expr::functions::string_tests
+test/query/function/contains_test.exs	16	test returns false when string does not contain the substring	covered	suite::expr::functions::string_tests
+test/query/function/contains_test.exs	20	test case-insensitive on the left	covered	suite::expr::functions::string_tests
+test/query/function/contains_test.exs	24	test case-insensitive on the right	covered	suite::expr::functions::string_tests
+test/query/function/contains_test.exs	28	test false on nil	covered	suite::expr::functions::string_tests
+test/query/function/contains_test.exs	35	test contains of Ash.Type.CiString and Ash.Type.CiString returns a boolean	covered	suite::expr_types::functions::strings
+test/query/function/contains_test.exs	35	test contains of Ash.Type.CiString and Ash.Type.String returns a boolean	covered	suite::expr_types::functions::strings
+test/query/function/contains_test.exs	35	test contains of Ash.Type.String and Ash.Type.CiString returns a boolean	covered	suite::expr_types::functions::strings
+test/query/function/contains_test.exs	35	test contains of Ash.Type.String and Ash.Type.String returns a boolean	covered	suite::expr_types::functions::strings

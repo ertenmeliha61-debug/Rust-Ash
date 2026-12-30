@@ -1,0 +1,1 @@
+test/actions/belongs_to_test.exs	90	test change on update clears attribute and relationship	covered	suite::managed_relationships::relationships_can_be_cleared_in_hooks

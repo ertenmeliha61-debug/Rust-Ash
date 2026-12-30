@@ -1,0 +1,4 @@
+test/query/aggregate_test.exs	153	test aggregates use explicit actions or the action of the final relationship	covered	suite::query::running::aggregates_use_read_actions_and_their_arguments
+test/query/aggregate_test.exs	181	test single-hop and multi-hop aggregates pass the final relationship's read action arguments	covered	suite::query::running::aggregates_use_read_actions_and_their_arguments
+test/query/aggregate_test.exs	201	test Ash.Query.aggregate uses its read_action	covered	suite::query::running::aggregates_use_read_actions_and_their_arguments
+test/query/aggregate_test.exs	219	test Ash.Query.aggregate uses its read_action when the destination has no primary read action	covered	suite::query_reads::aggregates::of_resources_without_a_primary_read_action

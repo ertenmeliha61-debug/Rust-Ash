@@ -1,0 +1,3 @@
+test/simple_data_layer_test.exs	91	test set_data can be used in a before_action callback	covered	suite::simple_data_layer::reads_run_over_the_data_that_was_set
+test/simple_data_layer_test.exs	95	test pagination works	covered	suite::simple_data_layer::data_can_be_paginated
+test/simple_data_layer_test.exs	100	test can reselect attributes as necessary	covered	suite::simple_data_layer::writes_return_the_record

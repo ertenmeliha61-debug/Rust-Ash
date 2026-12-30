@@ -1,0 +1,3 @@
+test/actions/many_to_many_test.exs	96	test in separate domains it allows managing without raising an error	covered	suite::managed_relationships::keys_can_have_different_types_and_resources_different_domains
+test/actions/many_to_many_test.exs	107	test error paths errors from managed relationship creates include relationship path	covered	suite::managed_relationships::errors_have_the_path_of_their_input
+test/actions/many_to_many_test.exs	121	test error paths errors from managed relationship creates include correct index	covered	suite::managed_relationships::errors_have_the_path_of_their_input

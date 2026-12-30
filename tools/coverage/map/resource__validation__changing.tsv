@@ -1,0 +1,14 @@
+test/resource/validation/changing_test.exs	136	test Ash.Resource.Validation.Changing fails if attribute is not changing	covered	suite::validations::changing_values::attributes
+test/resource/validation/changing_test.exs	142	test Ash.Resource.Validation.Changing fails if attribute is being set to the same value	covered	suite::validations::changing_values::attributes
+test/resource/validation/changing_test.exs	148	test Ash.Resource.Validation.Changing succeeds if attribute changing to another value	covered	suite::validations::changing_values::attributes
+test/resource/validation/changing_test.exs	154	test Ash.Resource.Validation.Changing fails if relationship is not changing	covered	suite::validations::changing_values::relationships
+test/resource/validation/changing_test.exs	162	test Ash.Resource.Validation.Changing fails if relationship is being set to the same value	covered	suite::validations::changing_values::relationships
+test/resource/validation/changing_test.exs	174	test Ash.Resource.Validation.Changing succeeds if relationship is being set to another value	covered	suite::validations::changing_values::relationships
+test/resource/validation/changing_test.exs	183	test Ash.Resource.Validation.Changing returns :not_atomic on has_many relationships	covered	suite::validations::changing_values::relationships
+test/resource/validation/changing_test.exs	193	test Ash.Resource.Validation.Changing succeeds when changing from nil to a value	covered	suite::validations::changing_values::attributes
+test/resource/validation/changing_test.exs	203	test Ash.Resource.Validation.Changing respects to option	covered	suite::validations::changing_values::from_and_to
+test/resource/validation/changing_test.exs	211	test Ash.Resource.Validation.Changing respects from option on update	covered	suite::validations::changing_values::from_and_to
+test/resource/validation/changing_test.exs	224	test Ash.Resource.Validation.Changing respects from option on create	covered	suite::validations::changing_values::from_and_to
+test/resource/validation/changing_test.exs	232	test Ash.Resource.Validation.Changing respects from and to options together	covered	suite::validations::changing_values::from_and_to
+test/resource/validation/changing_test.exs	240	test Ash.Resource.Validation.Changing handles nil values in from/to options	covered	suite::validations::changing_values::from_and_to
+test/resource/validation/changing_test.exs	250	test Ash.Resource.Validation.Changing absent validation with changing condition fails when setting nil field	covered	suite::validations::changing_values::as_a_condition

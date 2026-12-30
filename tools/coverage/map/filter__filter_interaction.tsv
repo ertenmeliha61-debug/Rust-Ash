@@ -1,0 +1,8 @@
+test/filter/filter_interaction_test.exs	242	test mnesia data layer sanity test	covered	suite::mnesia_data_layer::creating_updating_and_destroying suite::mnesia::create
+test/filter/filter_interaction_test.exs	263	test cross data layer filtering authorization across data layers with relates_to_actor_via	covered	suite::filter_interaction::policies_through_relationships
+test/filter/filter_interaction_test.exs	310	test cross data layer filtering it properly filters with a simple filter	covered	suite::filter_interaction::related_records_in_another_data_layer
+test/filter/filter_interaction_test.exs	335	test cross data layer filtering it properly filters with a simple filter and multiple matches	covered	suite::filter_interaction::related_records_in_another_data_layer
+test/filter/filter_interaction_test.exs	376	test cross data layer filtering parallelizable filtering of related resources with a data layer that cannot join	covered	suite::filter_interaction::related_records_in_the_same_data_layer
+test/filter/filter_interaction_test.exs	401	test cross data layer filtering parallelizable filter with filtered loads	covered	suite::filter_interaction::related_records_in_the_same_data_layer
+test/filter/filter_interaction_test.exs	440	test cross data layer filtering exists/2 in the same data layer	covered	suite::filter_interaction::related_records_in_the_same_data_layer
+test/filter/filter_interaction_test.exs	473	test cross data layer filtering exists/2 across data layers	covered	suite::filter_interaction::related_records_in_another_data_layer

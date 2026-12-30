@@ -1,0 +1,3 @@
+test/resource/actions/create_test.exs	33	test representation it creates an action	covered	suite::definitions::entities::plain_actions
+test/resource/actions/create_test.exs	52	test validation it fails if `name` is not an atom	none	difference	names in definitions can also be texts, as docs/porting.md says, so there is no error; `ash-macros/lib::tests::names_can_be_texts` checks that it is the same name
+test/resource/actions/create_test.exs	67	test validation it fails if `primary?` is not a boolean	covered	ash-macros/lib::tests::values_of_the_wrong_kind	an error of the macro, with its own text

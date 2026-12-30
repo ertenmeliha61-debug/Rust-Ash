@@ -1,0 +1,76 @@
+test/actions/bulk/bulk_destroy_test.exs	490	test does not fall back when the action requires atomic bulk destroys	covered	suite::bulk_destroy::actions_can_require_a_strategy
+test/actions/bulk/bulk_destroy_test.exs	504	test does not fall back when the action requires atomic batches destroys	covered	suite::bulk_destroy::actions_can_require_a_strategy
+test/actions/bulk/bulk_destroy_test.exs	518	test allows falling back to stream when minimum_bulk_strategy is :stream	covered	suite::bulk_destroy::actions_can_require_a_strategy
+test/actions/bulk/bulk_destroy_test.exs	535	test raises when caller requests :stream on an action requiring :atomic	covered	suite::bulk_destroy::actions_can_require_a_strategy
+test/actions/bulk/bulk_destroy_test.exs	641	test an atomic bulk destroy does not report a notification for no notifiers as missed	covered	bulk_logs::missed_notifications
+test/actions/bulk/bulk_destroy_test.exs	666	test returns destroyed records	covered	suite::bulk_destroy::removes_the_records
+test/actions/bulk/bulk_destroy_test.exs	685	test atomic destroys that return records leave nothing in the process dictionary	covered	suite::bulk_update::a_finished_action_leaves_nothing_to_the_next_one	There is no process dictionary with keys to look for. The test proves that nothing of a finished action reaches the next ones.
+test/actions/bulk/bulk_destroy_test.exs	706	test passes batch_change/3 a list with the stream strategy	covered	suite::bulk_destroy::batch_callbacks_depend_on_the_strategy	`batch_change` always gets a `Vec`.
+test/actions/bulk/bulk_destroy_test.exs	719	test the `filter` option skips records that no longer match it with the stream strategy	covered	suite::bulk_destroy::removes_the_records
+test/actions/bulk/bulk_destroy_test.exs	744	test the `filter` option applies to a query input with the atomic strategy	covered	suite::bulk_destroy::removes_the_records
+test/actions/bulk/bulk_destroy_test.exs	744	test the `filter` option applies to a query input with the atomic_batches strategy	covered	suite::bulk_destroy::removes_the_records
+test/actions/bulk/bulk_destroy_test.exs	744	test the `filter` option applies to a query input with the stream strategy	covered	suite::bulk_destroy::removes_the_records
+test/actions/bulk/bulk_destroy_test.exs	756	test the `filter` option applies to a list input with the atomic strategy	covered	suite::bulk_destroy::removes_the_records
+test/actions/bulk/bulk_destroy_test.exs	756	test the `filter` option applies to a list input with the atomic_batches strategy	covered	suite::bulk_destroy::removes_the_records
+test/actions/bulk/bulk_destroy_test.exs	756	test the `filter` option applies to a list input with the stream strategy	covered	suite::bulk_destroy::removes_the_records
+test/actions/bulk/bulk_destroy_test.exs	775	test returns private attributes selected by default with the atomic strategy	covered	suite::bulk_destroy::removes_the_records
+test/actions/bulk/bulk_destroy_test.exs	775	test returns private attributes selected by default with the stream strategy	covered	suite::bulk_destroy::removes_the_records
+test/actions/bulk/bulk_destroy_test.exs	787	test sends notifications	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_test.exs	808	test sends notifications with stream strategy in transactions	covered	suite::bulk_destroy::transactions
+test/actions/bulk/bulk_destroy_test.exs	838	test doesn't send notifications if not asked to	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_test.exs	857	test notifications can be returned	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_test.exs	875	test runs changes	covered	suite::bulk_destroy::changes_run_for_each_record
+test/actions/bulk/bulk_destroy_test.exs	902	test context provided in opts is set on changesets, query context is not	covered	suite::bulk_destroy::only_the_context_of_the_options_is_used
+test/actions/bulk/bulk_destroy_test.exs	920	test accepts arguments	covered	suite::bulk_destroy::changes_run_for_each_record
+test/actions/bulk/bulk_destroy_test.exs	947	test runs validations	covered	suite::bulk_destroy::validations_run
+test/actions/bulk/bulk_destroy_test.exs	970	test runs after batch hooks	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_test.exs	997	test runs after batch hooks with legacy data layers (no refs)	covered	lib::actions::bulk::results::tests::records_belong_to_changesets
+test/actions/bulk/bulk_destroy_test.exs	1030	test will return errors on request	covered	suite::bulk_destroy::changes_run_for_each_record
+test/actions/bulk/bulk_destroy_test.exs	1051	test runs after action hooks	covered	suite::bulk_destroy::changes_run_for_each_record
+test/actions/bulk/bulk_destroy_test.exs	1078	test runs after transaction hooks on success	covered	suite::bulk_destroy::hooks_replace_results
+test/actions/bulk/bulk_destroy_test.exs	1105	test runs after transaction hooks on failure	covered	suite::bulk_destroy::validations_run
+test/actions/bulk/bulk_destroy_test.exs	1126	test soft destroys	covered	suite::bulk_destroy::soft_destroys_update
+test/actions/bulk/bulk_destroy_test.exs	1151	test works with empty list without the need to define a domain	covered	suite::bulk_destroy::removes_the_records
+test/actions/bulk/bulk_destroy_test.exs	1157	test authorization a policy requiring the original data is checked against each record given	covered	suite::bulk_destroy::policies_can_need_the_original_data
+test/actions/bulk/bulk_destroy_test.exs	1179	test authorization a soft destroy with a policy requiring the original data streams the query	covered	suite::bulk_destroy::policies_can_need_the_original_data
+test/actions/bulk/bulk_destroy_test.exs	1193	test authorization a soft destroy with a policy requiring the original data does not skip the read policies of a query	covered	suite::bulk_destroy::policies_can_need_the_original_data
+test/actions/bulk/bulk_destroy_test.exs	1210	test authorization policy success results in successes	covered	suite::bulk_destroy::destroys_are_authorized
+test/actions/bulk/bulk_destroy_test.exs	1230	test authorization policy success results in successes with query	covered	suite::bulk_destroy::destroys_are_authorized
+test/actions/bulk/bulk_destroy_test.exs	1247	test authorization policy failure results in failures	covered	suite::bulk_destroy::destroys_are_authorized
+test/actions/bulk/bulk_destroy_test.exs	1289	test authorization policy failure results in failures when using code interface	covered	suite::bulk_destroy::destroys_are_authorized
+test/actions/bulk/bulk_destroy_test.exs	1302	test respects filter with atomics	covered	suite::bulk_destroy::removes_the_records
+test/actions/bulk/bulk_destroy_test.exs	1321	test respects filter with stream	covered	suite::bulk_destroy::removes_the_records
+test/actions/bulk/bulk_destroy_test.exs	1340	test validates the passed-in action	covered	suite::bulk_destroy::removes_the_records
+test/actions/bulk/bulk_destroy_test.exs	1353	test skipping authorization checks is honoured	covered	suite::bulk_destroy::destroys_are_authorized
+test/actions/bulk/bulk_destroy_test.exs	1369	test load reloads the destroyed records with the action's context with the :atomic strategy	covered	suite::bulk_destroy::reloads_see_the_context_of_the_action	The values under `private` are checked on the query, where the port keeps them.
+test/actions/bulk/bulk_destroy_test.exs	1369	test load reloads the destroyed records with the action's context with the :stream strategy	covered	suite::bulk_destroy::reloads_see_the_context_of_the_action	The values under `private` are checked on the query, where the port keeps them.
+test/actions/bulk/bulk_destroy_test.exs	1390	test load allows loading has_many relationship	covered	suite::bulk_destroy::relationships_can_be_loaded
+test/actions/bulk/bulk_destroy_test.exs	1416	test load allows loading many_to_many relationship	covered	suite::bulk_destroy::relationships_can_be_loaded
+test/actions/bulk/bulk_destroy_test.exs	1444	test load loads aggregates and calculations before destroying when streaming	covered	suite::bulk_destroy::streams_load_aggregates_while_the_record_exists
+test/actions/bulk/bulk_destroy_test.exs	1465	test load warns when loading aggregates with an atomic strategy	covered	bulk_logs::aggregates_of_destroyed_records
+test/actions/bulk/bulk_destroy_test.exs	1499	test nested bulk operations supports bulk_create in after_action callbacks	covered	suite::bulk_destroy::bulk_actions_can_be_nested
+test/actions/bulk/bulk_destroy_test.exs	1511	test nested bulk operations supports bulk_update in after_action callbacks	covered	suite::bulk_destroy::bulk_actions_can_be_nested
+test/actions/bulk/bulk_destroy_test.exs	1523	test nested bulk operations supports bulk_destroy in after_action callbacks	covered	suite::bulk_destroy::bulk_actions_can_be_nested
+test/actions/bulk/bulk_destroy_test.exs	1567	test notifications contain loaded data strategy [:stream], transaction: :batch, notify?: true	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_test.exs	1587	test notifications contain loaded data strategy [:stream], transaction: :batch, return_notifications?: true	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_test.exs	1608	test notifications contain loaded data strategy [:atomic], transaction: :batch, notify?: true	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_test.exs	1631	test notifications contain loaded data strategy [:atomic], transaction: :batch, return_notifications?: true	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_test.exs	1657	test notifications contain loaded data strategy [:atomic_batches], transaction: :batch, notify?: true	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_test.exs	1677	test notifications contain loaded data strategy [:atomic_batches], transaction: :batch, return_notifications?: true	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_test.exs	1702	test notifications contain loaded data return_records?: false with notify?: true still loads notification data	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_test.exs	1723	test notifications contain loaded data return_records?: false with return_notifications?: true still loads notification data	covered	suite::bulk_destroy::hooks_loads_and_notifications
+test/actions/bulk/bulk_destroy_test.exs	1745	test notifications contain loaded data notification data preserves all attributes regardless of select option	covered	suite::bulk_destroy::a_selection_only_applies_to_the_returned_records
+test/actions/bulk/bulk_destroy_test.exs	1791	test notifications contain loaded data partial success with after_action failure and notify?: true	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_test.exs	1815	test notifications contain loaded data partial success with after_action failure and return_notifications?: true	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_test.exs	1839	test notifications contain loaded data partial success with strategy [:atomic] and notify?: true	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_test.exs	1861	test notifications contain loaded data partial success with strategy [:atomic] and return_notifications?: true	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_test.exs	1885	test notifications contain loaded data partial success with strategy [:atomic_batches] and notify?: true	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_test.exs	1909	test notifications contain loaded data partial success with strategy [:atomic_batches] and return_notifications?: true	covered	suite::bulk_destroy::failures
+test/actions/bulk/bulk_destroy_test.exs	1936	test bulk_destroy global validation ordering succeeds when global change sets status that passes validation	covered	suite::bulk_destroy::global_validations_see_the_changes
+test/actions/bulk/bulk_destroy_test.exs	1954	test bulk_destroy global validation ordering global validation rejects with correct error	covered	suite::bulk_destroy::global_validations_see_the_changes
+test/actions/bulk/bulk_destroy_test.exs	1981	test bulk_destroy global validation ordering keyword errors on arguments become InvalidArgument	covered	suite::bulk_destroy::global_validations_see_the_changes
+test/actions/bulk/bulk_destroy_test.exs	2007	test read_action option bulk_destroy respects read_action option when query is not pre-validated	covered	suite::bulk_destroy::the_read_action_is_authorized
+test/actions/bulk/bulk_destroy_test.exs	2025	test read_action option streams instead of using atomic batches when the read action adds hooks	covered	suite::bulk_destroy::actions_can_require_a_strategy
+test/actions/bulk/bulk_destroy_test.exs	2050	test read_action option bulk_destroy fails when read_action is not specified and primary read is forbidden	covered	suite::bulk_destroy::the_read_action_is_authorized
+test/actions/bulk/bulk_destroy_test.exs	2093	test private action arguments are not settable from a user parameter map	covered	suite::bulk_destroy::changes_run_for_each_record
+test/actions/bulk/bulk_destroy_test.exs	2109	test private action arguments can still be set server-side via :private_arguments	covered	suite::bulk_destroy::changes_run_for_each_record

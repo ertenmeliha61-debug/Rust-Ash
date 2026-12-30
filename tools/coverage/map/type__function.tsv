@@ -1,0 +1,24 @@
+test/type/function_test.exs	35	test without the mfa constraint accepts an anonymous function	covered	suite::types_scalar::strings::functions::any_function_by_default
+test/type/function_test.exs	40	test without the mfa constraint accepts an external capture	covered	suite::types_scalar::strings::functions::any_function_by_default
+test/type/function_test.exs	45	test without the mfa constraint rejects a non-function	covered	suite::types_scalar::strings::functions::any_function_by_default
+test/type/function_test.exs	51	test with mfa: true accepts an external capture	covered	suite::types_scalar::strings::functions::registered_functions_are_stored_by_name
+test/type/function_test.exs	56	test with mfa: true accepts an external capture of an Erlang function	covered	suite::types_scalar::strings::functions::registered_functions_are_stored_by_name	functions have one kind of name, whatever language they come from
+test/type/function_test.exs	61	test with mfa: true refuses an anonymous function	covered	suite::types_scalar::strings::functions::registered_functions_are_stored_by_name
+test/type/function_test.exs	66	test with mfa: true refuses a closure that captures its environment	covered	suite::types_scalar::strings::functions::registered_functions_are_stored_by_name
+test/type/function_test.exs	71	test with mfa: true refuses a partial application, which is a closure	covered	suite::types_scalar::strings::functions::registered_functions_are_stored_by_name	a partial application is a closure in Rust, too
+test/type/function_test.exs	75	test with mfa: true the cast value stays a directly callable function	covered	suite::types_scalar::strings::functions::registered_functions_are_stored_by_name
+test/type/function_test.exs	82	test mfa combined with arity accepts an external capture of the declared arity	covered	suite::types_scalar::strings::functions::registered_functions_are_stored_by_name
+test/type/function_test.exs	86	test mfa combined with arity refuses an external capture of the wrong arity	covered	suite::types_scalar::strings::functions::registered_functions_are_stored_by_name
+test/type/function_test.exs	93	test storage_type/1 is :binary without the constraint	covered	suite::types_scalar::strings::functions::registered_functions_are_stored_by_name	the native form is the function itself, a term, and not bytes
+test/type/function_test.exs	98	test storage_type/1 is :string with mfa: true	covered	suite::types_scalar::strings::functions::registered_functions_are_stored_by_name
+test/type/function_test.exs	104	test persistence with mfa: true dumps an external capture to its capture string	covered	suite::types_scalar::strings::functions::registered_functions_are_stored_by_name
+test/type/function_test.exs	109	test persistence with mfa: true dumps an external capture of an Erlang function	covered	suite::types_scalar::strings::functions::registered_functions_are_stored_by_name	functions have one kind of name, whatever language they come from
+test/type/function_test.exs	114	test persistence with mfa: true loads a capture string back into the same function	covered	suite::types_scalar::strings::functions::registered_functions_are_stored_by_name
+test/type/function_test.exs	123	test persistence with mfa: true a capture string naming an unknown module does not load	covered	suite::types_scalar::strings::functions::registered_functions_are_stored_by_name
+test/type/function_test.exs	130	test persistence with mfa: true a malformed capture string does not load	covered	suite::types_scalar::strings::functions::registered_functions_are_stored_by_name
+test/type/function_test.exs	135	test persistence with mfa: true captures are late-bound: a known module/function loads, arity resolved at call	none	difference	names are looked up among the functions given to register_function, with their arity; a name with an arity that nothing has does not load
+test/type/function_test.exs	145	test persistence without the constraint round-trips a function through the binary form	covered	suite::types_scalar::strings::functions::any_function_by_default
+test/type/function_test.exs	154	test reading a legacy binary row after mfa: true is added an old term_to_binary row still loads under the constraint	covered	suite::types_scalar::strings::functions::any_function_by_default
+test/type/function_test.exs	166	test reconstructing a capture whose module is not loaded reconstructs from the atom alone, but invocation needs the code at call time	none	elixir	about a module whose code was deleted at runtime; the code of a Rust program is always there
+test/type/function_test.exs	192	test through a resource with constraints: [mfa: true] stores an external capture and reads it back callable	covered	suite::types_scalar::resources::values_are_the_same_after_a_read
+test/type/function_test.exs	203	test through a resource with constraints: [mfa: true] refuses a closure at create	covered	suite::types_scalar::resources::errors_name_the_attribute

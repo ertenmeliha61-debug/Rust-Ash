@@ -1,0 +1,27 @@
+test/test_test.exs	10	test strip_metadata/1 strips map with all metadata fields	covered	suite::seed_generator::helpers::metadata_is_ignored suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is
+test/test_test.exs	33	test strip_metadata/1 strips map with only __metadata__ field	covered	suite::seed_generator::helpers::metadata_is_ignored suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is
+test/test_test.exs	50	test strip_metadata/1 strips map with only __meta__ field	covered	suite::seed_generator::helpers::metadata_is_ignored suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is
+test/test_test.exs	67	test strip_metadata/1 strips map with only __lateral_join_source__ field	covered	suite::seed_generator::helpers::metadata_is_ignored suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is	what a lateral join adds to a record is a part of its metadata
+test/test_test.exs	84	test strip_metadata/1 strips map with only __order__ field	covered	suite::seed_generator::helpers::metadata_is_ignored suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is	what a lateral join adds to a record is a part of its metadata
+test/test_test.exs	101	test strip_metadata/1 strips a list of maps	covered	suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is
+test/test_test.exs	144	test strip_metadata/1 strips a tuple of maps	covered	suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is
+test/test_test.exs	187	test strip_metadata/1 strips a map of maps	covered	suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is
+test/test_test.exs	230	test strip_metadata/1 strips Ash.Page.Offset with results	covered	suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is suite::seed_generator::helpers::pages_only_lose_the_metadata_of_their_records
+test/test_test.exs	285	test strip_metadata/1 strips Ash.Page.Keyset with results	covered	suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is suite::seed_generator::helpers::pages_only_lose_the_metadata_of_their_records
+test/test_test.exs	342	test strip_metadata/1 strips nested lists	covered	suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is
+test/test_test.exs	403	test strip_metadata/1 strips nested tuples	covered	suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is
+test/test_test.exs	464	test strip_metadata/1 strips nested maps	covered	suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is
+test/test_test.exs	513	test strip_metadata/1 handles maps without metadata	covered	suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is
+test/test_test.exs	522	test strip_metadata/1 handles Ash.Page.Offset without results	covered	suite::seed_generator::helpers::pages_only_lose_the_metadata_of_their_records
+test/test_test.exs	534	test strip_metadata/1 handles Ash.Page.Keyset without results	covered	suite::seed_generator::helpers::pages_only_lose_the_metadata_of_their_records
+test/test_test.exs	547	test strip_metadata/1 handles an empty list	covered	suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is
+test/test_test.exs	551	test strip_metadata/1 handles an empty tuple	covered	suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is
+test/test_test.exs	555	test strip_metadata/1 handles basic types	covered	suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is
+test/test_test.exs	567	test assert_stripped/1 compares single resources with ==	covered	suite::seed_generator::helpers::metadata_is_ignored	`==` on values is `===`
+test/test_test.exs	589	test assert_stripped/1 compares single resources with ===	covered	suite::seed_generator::helpers::metadata_is_ignored	`==` on values is `===`
+test/test_test.exs	611	test assert_stripped/1 compares single resources with !=	covered	suite::seed_generator::helpers::metadata_is_ignored	`==` on values is `===`
+test/test_test.exs	629	test assert_stripped/1 compares single resources with !==	covered	suite::seed_generator::helpers::metadata_is_ignored	`==` on values is `===`
+test/test_test.exs	647	test assert_stripped/1 compares lists of resources	covered	suite::seed_generator::helpers::pages_only_lose_the_metadata_of_their_records suite::seed_generator::helpers::metadata_is_ignored_wherever_it_is
+test/test_test.exs	685	test assert_stripped/1 checks if resource is in a list	covered	suite::seed_generator::helpers::metadata_is_ignored
+test/test_test.exs	715	test assert_stripped/1 checks if resource is not in a list	covered	suite::seed_generator::helpers::metadata_is_ignored
+test/test_test.exs	741	test assert_stripped/1 raises error for unsupported operators	none	impossible	there is a macro for each operator, `assert_stripped_eq!` and so on, so the compiler reports any other one

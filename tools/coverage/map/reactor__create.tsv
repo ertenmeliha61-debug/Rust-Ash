@@ -1,0 +1,9 @@
+test/reactor/create_test.exs	91	test it can create a post	covered	suite::reactors::writes::creates_a_post
+test/reactor/create_test.exs	116	test it defaults to the primary action when the action is not supplied	covered	suite::reactors::writes::creates_a_post
+test/reactor/create_test.exs	140	test it merges multiple `inputs` entities together	covered	suite::reactors::writes::creates_a_post
+test/reactor/create_test.exs	168	test `inputs` entities can be transformed separately	covered	suite::reactors::writes::inputs_can_be_transformed
+test/reactor/create_test.exs	196	test it can provide an actor	covered	suite::reactors::writes::steps_have_an_actor_and_a_tenant
+test/reactor/create_test.exs	230	test it can provide a tenant	covered	suite::reactors::writes::steps_have_an_actor_and_a_tenant
+test/reactor/create_test.exs	258	test it can undo the creation on error	covered	suite::reactors::writes::creates_are_undone_after_an_error
+test/reactor/create_test.exs	300	test it can undo the creation with an update action on error	covered	suite::reactors::writes::creates_are_undone_after_an_error
+test/reactor/create_test.exs	347	test it can be provided a changeset as the initial value	covered	suite::reactors::writes::a_changeset_can_be_the_start

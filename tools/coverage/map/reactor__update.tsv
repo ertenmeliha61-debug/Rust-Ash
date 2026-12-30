@@ -1,0 +1,4 @@
+test/reactor/update_test.exs	55	test it can update a post	covered	suite::reactors::writes::updates_a_post
+test/reactor/update_test.exs	81	test it defaults to the primary action when the action is not supplied	covered	suite::reactors::writes::updates_a_post
+test/reactor/update_test.exs	113	test it merges multiple `inputs` entities together	covered	suite::reactors::writes::updates_a_post
+test/reactor/update_test.exs	148	test it can undo the update on error	covered	suite::reactors::writes::updates_a_post

@@ -1,0 +1,3 @@
+test/uuid_test.exs	9	test generate/0 returns a version 4 UUID (backwards compatible)	covered	lib::uuid::tests::version_4
+test/uuid_test.exs	15	test generate/1 accepts opts and can produce a monotonic version 7 UUID	covered	lib::uuid::tests::version_7_is_strictly_increasing
+test/uuid_test.exs	21	test &Ash.UUID.generate/0 still resolves as a 0-arity capture	covered	lib::uuid::tests::defaults_have_the_name_of_their_function

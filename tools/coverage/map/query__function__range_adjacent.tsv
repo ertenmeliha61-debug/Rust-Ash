@@ -1,0 +1,4 @@
+test/query/function/range_adjacent_test.exs	15	test a nil argument is nil	covered	suite::expr::functions::ranges_next_to_each_other
+test/query/function/range_adjacent_test.exs	20	test one ends where the other begins, that value belonging to exactly one	covered	suite::expr::functions::range_functions suite::expr::functions::ranges_next_to_each_other
+test/query/function/range_adjacent_test.exs	26	test sharing the value or leaving a gap is not adjacency	covered	suite::expr::functions::range_functions suite::expr::functions::ranges_next_to_each_other
+test/query/function/range_adjacent_test.exs	32	test an empty range is adjacent to nothing	covered	suite::expr::functions::ranges_next_to_each_other

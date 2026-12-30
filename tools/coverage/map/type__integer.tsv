@@ -1,0 +1,4 @@
+test/type/integer_test.exs	10	test atomic validation valid value	covered	suite::types_scalar::numbers::atomic_integers
+test/type/integer_test.exs	16	test atomic validation invalid values	covered	suite::types_scalar::numbers::atomic_constraints_are_checked_when_evaluated
+test/type/integer_test.exs	30	test validation valid value	covered	suite::types_scalar::numbers::integers
+test/type/integer_test.exs	34	test validation invalid values	covered	suite::types_scalar::numbers::integers

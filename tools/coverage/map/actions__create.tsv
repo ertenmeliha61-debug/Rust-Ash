@@ -1,0 +1,64 @@
+test/actions/create_test.exs	595	test simple creates allows creating a record with valid attributes	covered	suite::create::stores_and_returns_the_record suite::create::values_keep_their_type
+test/actions/create_test.exs	616	test simple creates create with set_attribute(new?: true) uses tag override value	covered	suite::create::new_attributes_do_not_override_input
+test/actions/create_test.exs	626	test simple creates allows setting private arguments	covered	suite::create::private_arguments_come_from_options
+test/actions/create_test.exs	635	test simple creates allows upserting a record	covered	suite::create::upserts_of_changesets_without_an_action
+test/actions/create_test.exs	663	test simple creates allows upserting a record (without using a changeset)	covered	suite::create::upserts_update_the_given_fields
+test/actions/create_test.exs	691	test simple creates an upsert_condition passed when creating is applied	covered	suite::create::a_condition_given_when_running_the_action_is_applied
+test/actions/create_test.exs	710	test simple creates skips upsert when condition doesn't match	covered	suite::create::upsert_conditions_skip_the_update
+test/actions/create_test.exs	741	test simple creates skips upsert when condition doesn't match, returning error unless asked for	covered	suite::create::upsert_conditions_skip_the_update
+test/actions/create_test.exs	768	test simple creates timestamps will match each other	covered	suite::create::defaults_are_applied_unless_a_value_was_given
+test/actions/create_test.exs	777	test simple creates allow_nil validation	covered	suite::create::missing_values_are_errors
+test/actions/create_test.exs	786	test simple creates nested array arguments are accepted	covered	suite::create::values_keep_their_type
+test/actions/create_test.exs	795	test simple creates allow_nil validation when attribute provided	covered	suite::create::missing_values_are_errors
+test/actions/create_test.exs	804	test simple creates return missing required attribute	covered	suite::create::missing_values_are_errors
+test/actions/create_test.exs	825	test simple creates required errors are omitted when there are other errors	covered	suite::create::required_errors_are_left_out_when_the_field_has_another_error
+test/actions/create_test.exs	842	test simple creates generated fields are not required	covered	suite::create::stores_and_returns_the_record	the id is generated, and not given
+test/actions/create_test.exs	849	test simple creates constant default values are set properly	covered	suite::create::defaults_are_applied_unless_a_value_was_given
+test/actions/create_test.exs	857	test simple creates nil will override defaults	covered	suite::create::defaults_are_applied_unless_a_value_was_given
+test/actions/create_test.exs	868	test simple creates a default being set will be annotated as a default	covered	suite::create::defaults_are_remembered_until_they_are_overridden
+test/actions/create_test.exs	878	test simple creates a default being set and then overridden will no longer be annotated as a default	covered	suite::create::defaults_are_remembered_until_they_are_overridden
+test/actions/create_test.exs	891	test simple creates nil will error on required attribute with default	covered	suite::create::missing_values_are_errors
+test/actions/create_test.exs	902	test simple creates constant functions values are set properly	covered	suite::create::defaults_are_applied_unless_a_value_was_given
+test/actions/create_test.exs	910	test simple creates constant module/function values are set properly	covered	suite::create::defaults_are_applied_unless_a_value_was_given	a path of a function is the counterpart of {module, function, args}
+test/actions/create_test.exs	918	test simple creates binary values are set properly	covered	suite::create::values_keep_their_type
+test/actions/create_test.exs	929	test manual creates the manual action succeeds	covered	suite::create::manual_creates_replace_the_data_layer
+test/actions/create_test.exs	937	test manual creates the manual action does not require values that aren't accepted	covered	suite::create::manual_creates_replace_the_data_layer
+test/actions/create_test.exs	947	test require_attributes it requires attributes that have a default	covered	suite::create::require_attributes_ignores_defaults
+test/actions/create_test.exs	955	test require_attributes it does not raise an error when those attributes have been set	covered	suite::create::require_attributes_ignores_defaults
+test/actions/create_test.exs	963	test accept allows using attributes in the list	covered	suite::create::only_accepted_attributes_can_be_set
+test/actions/create_test.exs	970	test accept it prevents using attributes not in the list	covered	suite::create::only_accepted_attributes_can_be_set
+test/actions/create_test.exs	981	test changeset changes are run properly	covered	suite::create::changes_run
+test/actions/create_test.exs	992	test select allows selecting fields on the changeset	covered	suite::create::unselected_attributes_are_not_loaded
+test/actions/create_test.exs	1004	test load allows loading has_many relationship on the changeset	covered	suite::write_results::relationships_can_be_loaded suite::create::relationships_can_be_loaded_on_the_result
+test/actions/create_test.exs	1024	test load allows loading has_many relationship on the action options	covered	suite::write_results::relationships_can_be_loaded suite::create::relationships_can_be_loaded_on_the_result
+test/actions/create_test.exs	1043	test load allows loading paginated has_many relationship on the changeset	covered	suite::write_results::relationships_can_be_loaded_in_pages	upstream's tests run with default_page_type :keyset, so its first page is a keyset page
+test/actions/create_test.exs	1092	test load allows loading paginated has_many relationship on the action options	covered	suite::write_results::relationships_can_be_loaded_in_pages	upstream's tests run with default_page_type :keyset, so its first page is a keyset page
+test/actions/create_test.exs	1139	test load allows loading many_to_many relationship on the changeset	covered	suite::write_results::relationships_can_be_loaded suite::create::relationships_can_be_loaded_on_the_result
+test/actions/create_test.exs	1160	test load allows loading many_to_many relationship on the action options	covered	suite::write_results::relationships_can_be_loaded suite::create::relationships_can_be_loaded_on_the_result
+test/actions/create_test.exs	1180	test load allows loading paginated many_to_many relationship on the changeset	covered	suite::write_results::relationships_can_be_loaded_in_pages suite::write_results::upserts_can_load_pages	upstream's tests run with default_page_type :keyset, so its first page is a keyset page
+test/actions/create_test.exs	1231	test load allows loading paginated many_to_many relationship on the action options	covered	suite::write_results::relationships_can_be_loaded_in_pages suite::write_results::upserts_can_load_pages	upstream's tests run with default_page_type :keyset, so its first page is a keyset page
+test/actions/create_test.exs	1285	test load allows loading paginated many_to_many relationship for multitenant resources	covered	suite::write_results::pages_of_a_tenant	upstream's tests run with default_page_type :keyset, so its first page is a keyset page
+test/actions/create_test.exs	1334	test creating many to many relationships allows creating with a many_to_many relationship	covered	suite::create::many_to_many_creates_join_records
+test/actions/create_test.exs	1355	test creating many to many relationships it updates the join resource properly	covered	suite::create::many_to_many_creates_join_records
+test/actions/create_test.exs	1382	test creating many to many relationships it responds with the relationship filled in	covered	suite::create::many_to_many_creates_join_records
+test/actions/create_test.exs	1417	test creating with has_one relationships allows creating with has_one relationship	covered	suite::create::has_one_and_has_many_set_the_foreign_key_of_the_related_records
+test/actions/create_test.exs	1430	test creating with has_one relationships it sets the relationship on the destination record accordingly	covered	suite::create::has_one_and_has_many_set_the_foreign_key_of_the_related_records
+test/actions/create_test.exs	1447	test creating with has_one relationships it responds with the relationship filled in	covered	suite::create::has_one_and_has_many_set_the_foreign_key_of_the_related_records
+test/actions/create_test.exs	1466	test creating with a has_many relationship allows creating with a has_many relationship	covered	suite::create::has_one_and_has_many_set_the_foreign_key_of_the_related_records
+test/actions/create_test.exs	1482	test creating with belongs_to relationships allows creating with belongs_to relationship	covered	suite::create::belongs_to_sets_the_foreign_key_and_the_related_record
+test/actions/create_test.exs	1496	test creating with belongs_to relationships when creating with belongs_to relationship specified as an attribute, the attribute is in the error	covered	suite::create::required_belongs_to_relationships
+test/actions/create_test.exs	1505	test creating with belongs_to relationships it sets the relationship on the destination record accordingly	covered	suite::create::belongs_to_sets_the_foreign_key_and_the_related_record
+test/actions/create_test.exs	1522	test creating with belongs_to relationships it responds with the relationship field filled in	covered	suite::create::belongs_to_sets_the_foreign_key_and_the_related_record
+test/actions/create_test.exs	1539	test creating with belongs_to relationships it responds with the relationship filled in	covered	suite::create::belongs_to_sets_the_foreign_key_and_the_related_record
+test/actions/create_test.exs	1556	test creating with belongs_to relationships it clears the relationship if replaced with nil	covered	suite::update::belongs_to_relationships_are_replaced_and_cleared
+test/actions/create_test.exs	1583	test creating with required belongs_to relationships does not allow creating without the required belongs_to relationship	covered	suite::create::required_belongs_to_relationships
+test/actions/create_test.exs	1591	test creating with required belongs_to relationships allows creating with the required belongs_to relationship	covered	suite::create::required_belongs_to_relationships
+test/actions/create_test.exs	1604	test creating with required belongs_to relationships allows creating with the required belongs_to relationship with an on_no_match :create	covered	suite::create::required_belongs_to_relationships
+test/actions/create_test.exs	1623	test list type it can store a list	covered	suite::create::list_constraints_are_checked
+test/actions/create_test.exs	1633	test list type constraints it honors min_length	covered	suite::create::list_constraints_are_checked
+test/actions/create_test.exs	1642	test list type constraints it honors max_length	covered	suite::create::list_constraints_are_checked
+test/actions/create_test.exs	1653	test list type constraints it honors item constraints	covered	suite::create::list_constraints_are_checked
+test/actions/create_test.exs	1666	test unauthorized create it does not create the record	covered	suite::create::creates_are_authorized
+test/actions/create_test.exs	1681	test global validations they can be skipped	covered	suite::create::global_validations_can_be_skipped
+test/actions/create_test.exs	1692	test after action hooks are run even on invalid input changesets	covered	suite::create::after_transaction_hooks_run_for_invalid_input
+test/actions/create_test.exs	1701	test shows an error if an atomic only validation is used in a create	covered	suite::create::atomic_only_validations_do_not_work_in_creates

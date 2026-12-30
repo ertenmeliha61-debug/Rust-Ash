@@ -1,0 +1,2 @@
+test/actions/accessing_from_test.exs	74	test reading comments directly returns spam comments too	covered	suite::guides::actions::context::accessing_from
+test/actions/accessing_from_test.exs	82	test loading a post's comments hides spam comments	covered	suite::guides::actions::context::accessing_from

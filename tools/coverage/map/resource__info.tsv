@@ -1,0 +1,8 @@
+test/resource/info_test.exs	159	test resource info get only public fields	covered	suite::resource_dsl::info::fields suite::definitions::entities::all_fields
+test/resource/info_test.exs	176	test resource info get any fields	covered	suite::resource_dsl::info::fields suite::definitions::entities::all_fields
+test/resource/info_test.exs	196	test resource info determine if field is sortable	covered	suite::resource_dsl::info::sortable_fields suite::definitions::entities::sortable_fields
+test/resource/info_test.exs	215	test resource info get datalayer from resource	covered	suite::definitions::entities::settings
+test/resource/info_test.exs	219	test resource info get relationship fields	covered	suite::definitions::entities::relationships
+test/resource/info_test.exs	232	test resource info atomic validation default target attribute returns nil when unset	covered	suite::definitions::entities::settings
+test/resource/info_test.exs	236	test resource info atomic validation default target attribute returns configured value	covered	suite::definitions::entities::settings
+test/resource/info_test.exs	242	test extensions/1 returns extensions in use by the resource	covered	suite::tasks::extensions_of_notifiers_are_extensions_of_the_resource	a data layer in Rust is only an extension when it has tasks, or sections of its own for others

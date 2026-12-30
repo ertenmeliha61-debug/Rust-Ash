@@ -1,0 +1,9 @@
+test/query/function/range_contains_test.exs	15	test a nil argument is nil	covered	suite::expr::functions::range_functions suite::expr::functions::what_ranges_contain
+test/query/function/range_contains_test.exs	20	test holds a value between its bounds	covered	suite::expr::functions::range_functions suite::expr::functions::what_ranges_contain
+test/query/function/range_contains_test.exs	25	test a bound holds its own value only when inclusive	covered	suite::expr::functions::range_functions suite::expr::functions::what_ranges_contain
+test/query/function/range_contains_test.exs	32	test holds a range that lies within it	covered	suite::expr::functions::range_functions suite::expr::functions::what_ranges_contain
+test/query/function/range_contains_test.exs	38	test an unbounded end holds everything beyond it	covered	suite::expr::functions::range_functions suite::expr::functions::what_ranges_contain
+test/query/function/range_contains_test.exs	43	test an empty range holds nothing but the empty range	covered	suite::expr::functions::range_functions suite::expr::functions::what_ranges_contain
+test/query/function/range_contains_test.exs	66	test type resolution a point resolves to the inner type, not to a range	covered	suite::expr_types::ranges::a_point_in_a_range_has_the_type_of_its_bounds
+test/query/function/range_contains_test.exs	83	test type resolution an expression of the inner type resolves as a point	covered	suite::expr_types::ranges::a_point_in_a_range_has_the_type_of_its_bounds
+test/query/function/range_contains_test.exs	91	test type resolution a range resolves to the range type	covered	suite::expr_types::ranges::a_point_in_a_range_has_the_type_of_its_bounds

@@ -1,0 +1,5 @@
+test/type/uuid_test.exs	9	test it casts binary UUIDs to string	covered	suite::types_scalar::strings::uuids::raw_bytes
+test/type/uuid_test.exs	16	test cast_input/3 accepts valid uuid strings 16 bytes	covered	suite::types_scalar::strings::uuids::text
+test/type/uuid_test.exs	21	test it returns an error when casting strings with length of 16 bytes	covered	suite::types_scalar::strings::uuids::text
+test/type/uuid_test.exs	25	test coerce/2 accepts any 128-bit binary and encodes it	covered	suite::types_scalar::strings::uuids::text
+test/type/uuid_test.exs	42	test coerce/2 accepts valid UUID binary	covered	suite::types_scalar::strings::uuids::raw_bytes

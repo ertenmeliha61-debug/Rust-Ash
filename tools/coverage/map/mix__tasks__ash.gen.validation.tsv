@@ -1,0 +1,1 @@
+test/mix/tasks/ash.gen.validation_test.exs	11	test generates a basic custom validation module	covered	cargo-ash/suite::others::changes_validations_and_preparations

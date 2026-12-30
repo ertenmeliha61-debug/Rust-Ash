@@ -1,0 +1,1 @@
+test/type/time_test.exs	35	test it handles non-empty values	covered	suite::types_scalar::dates::times

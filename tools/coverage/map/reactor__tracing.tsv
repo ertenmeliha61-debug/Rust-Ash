@@ -1,0 +1,2 @@
+test/reactor/tracing_test.exs	72	test tracing configured with application environment actions in synchronous reactors can be traced	covered	suite::reactors::engine::actions_are_traced_in_all_threads reactor_config::a_configured_tracer_and_logger_are_used
+test/reactor/tracing_test.exs	87	test tracing configured with application environment actions in asynchronous reactors can be traced	covered	suite::reactors::engine::actions_are_traced_in_all_threads reactor_config::a_configured_tracer_and_logger_are_used

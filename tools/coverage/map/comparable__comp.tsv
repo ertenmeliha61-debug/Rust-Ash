@@ -1,0 +1,5 @@
+test/comparable/comp_test.exs	41	test dispatch a pair with its own comparator reaches that comparator	covered	lib::comparable::tests::strings_and_atoms lib::comparable::tests::numbers_compare_by_value
+test/comparable/comp_test.exs	48	test dispatch a pair with no comparator falls back to generic term order	covered	lib::comparable::tests::strings_and_atoms
+test/comparable/comp_test.exs	52	test dispatch a comparator with Any compares with types that have no comparator of their own	covered	lib::comparable::tests::custom_comparators
+test/comparable/comp_test.exs	59	test dispatch a comparator for the exact pair wins over a comparator with Any	covered	lib::comparable::tests::custom_comparators
+test/comparable/comp_test.exs	63	test dispatch a pair falls back whether or not its module name has been named elsewhere	covered	lib::comparable::tests::containers_compare_their_items	structs without a comparator; Rust has no modules that naming one could create

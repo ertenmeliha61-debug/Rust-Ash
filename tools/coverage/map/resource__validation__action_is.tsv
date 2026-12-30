@@ -1,0 +1,4 @@
+test/resource/validation/action_is_test.exs	28	test passes when action is equal to the one provided action	covered	suite::validations::action_is
+test/resource/validation/action_is_test.exs	35	test fails when action is equal to the one provided action	covered	suite::validations::action_is	`init` turns the name into a list, so that every definition reports "action must be one of create"; the test upstream skips `init`
+test/resource/validation/action_is_test.exs	42	test passes when action is in list of provided actions	covered	suite::validations::action_is
+test/resource/validation/action_is_test.exs	53	test fails when action is not in list of provided actions	covered	suite::validations::action_is

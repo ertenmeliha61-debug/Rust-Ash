@@ -1,0 +1,124 @@
+test/type/range_test.exs	58	test the :range short name resolves to Ash.Type.Range	covered	suite::types_scalar::api::every_built_in_type_is_found_by_both_names
+test/type/range_test.exs	62	test a NewType of a supported inner type may be the inner type, and keeps its constraints	covered	suite::types_scalar::ranges::inner_types
+test/type/range_test.exs	72	test an inner type that is not a supported type, or a NewType of one, is refused	covered	suite::types_scalar::ranges::inner_types
+test/type/range_test.exs	76	test storage_type is the logical :range (data layer chooses the concrete type)	covered	suite::types_scalar::ranges::inner_types
+test/type/range_test.exs	81	test generator/1 produces ordered ranges of the inner type	covered	suite::types_scalar::ranges::generator
+test/type/range_test.exs	95	test cast_input from an Ash.Range struct casts the bounds via the inner type	covered	suite::types_scalar::ranges::input_formats
+test/type/range_test.exs	104	test cast_input from a {lower, upper} tuple defaults bounds to [)	covered	suite::types_scalar::ranges::input_formats
+test/type/range_test.exs	109	test cast_input from a bounds string resolves it to the atom	covered	suite::types_scalar::ranges::input_formats
+test/type/range_test.exs	118	test cast_input refuses a bounds that is not a bounds specifier	covered	suite::types_scalar::ranges::input_formats
+test/type/range_test.exs	130	test an unrecognized bounds is refused rather than read as exclusive at both ends	none	impossible	the bounds of a Range are the enum Bounds, which has no other variants
+test/type/range_test.exs	139	test cast_input refuses a value that is not a range	covered	suite::types_scalar::ranges::input_formats
+test/type/range_test.exs	146	test cast_stored refuses a value that is not a range	covered	suite::types_scalar::ranges::input_formats
+test/type/range_test.exs	151	test apply_constraints refuses a value that is not a range	covered	suite::types_scalar::ranges::input_formats
+test/type/range_test.exs	159	test cast_stored refuses a bounds that is not a bounds specifier	covered	suite::types_scalar::ranges::input_formats
+test/type/range_test.exs	168	test dump_to_native refuses a bounds that is not a bounds specifier	covered	suite::types_scalar::ranges::storage	that valid bounds are dumped as they are; Bounds is an enum, so there are no invalid ones
+test/type/range_test.exs	184	test apply_constraints refuses a bounds that is not a bounds specifier	none	impossible	the bounds of a Range are the enum Bounds, which has no other variants
+test/type/range_test.exs	193	test a nil bound is an unbounded end	covered	suite::types_scalar::ranges::inner_types
+test/type/range_test.exs	198	test round-trips through dump_to_native and cast_stored	covered	suite::types_scalar::ranges::storage
+test/type/range_test.exs	208	test apply_constraints rejects a lower bound greater than the upper	covered	suite::types_scalar::ranges::bounds::order
+test/type/range_test.exs	221	test bound constraints a changeset error fills in the message's vars	covered	suite::types_scalar::resources::ranges::errors_name_the_bound
+test/type/range_test.exs	241	test bound constraints a required bound must be there	covered	suite::types_scalar::ranges::bounds::required
+test/type/range_test.exs	248	test bound constraints each end is required independently	covered	suite::types_scalar::ranges::bounds::required
+test/type/range_test.exs	255	test bound constraints a bound must carry the inclusivity asked for	covered	suite::types_scalar::ranges::bounds::inclusivity
+test/type/range_test.exs	264	test bound constraints inclusivity is not checked on an end that is not there	covered	suite::types_scalar::ranges::bounds::inclusivity
+test/type/range_test.exs	270	test bound constraints a discrete exclusive lower, cast to an inclusive one, satisfies inclusive?	covered	suite::types_scalar::ranges::bounds::inclusivity
+test/type/range_test.exs	284	test bound constraints a discrete range refuses inclusivity its `[)` form can never have	covered	suite::types_scalar::ranges::bounds::inclusivity_that_is_impossible
+test/type/range_test.exs	304	test bound constraints a continuous range accepts either inclusivity	covered	suite::types_scalar::ranges::bounds::inclusivity_that_is_impossible
+test/type/range_test.exs	313	test bound constraints a lower bound must be at or above its limit, whatever its inclusivity	covered	suite::types_scalar::ranges::bounds::limits
+test/type/range_test.exs	326	test bound constraints an upper limit is excluded: an exclusive bound may meet it, an inclusive one may not	covered	suite::types_scalar::ranges::bounds::limits
+test/type/range_test.exs	347	test bound constraints a limited end must be there, since an unbounded end runs past any limit	covered	suite::types_scalar::ranges::bounds::limits
+test/type/range_test.exs	355	test bound constraints a discrete inclusive upper at the limit is cast past it	covered	suite::types_scalar::ranges::bounds::limits
+test/type/range_test.exs	376	test bound constraints a limit is cast by the inner type	covered	suite::types_scalar::ranges::bounds::limits_are_cast
+test/type/range_test.exs	385	test bound constraints a limit the inner type cannot cast is refused	covered	suite::types_scalar::ranges::bounds::limits_are_cast
+test/type/range_test.exs	390	test bound constraints :start and :end are the limits	covered	suite::types_scalar::ranges::bounds::names_of_the_limits
+test/type/range_test.exs	401	test bound constraints :start and :end are unbounded where there is no limit	covered	suite::types_scalar::ranges::bounds::names_of_the_limits
+test/type/range_test.exs	415	test bound constraints :start and :end name one end each	covered	suite::types_scalar::ranges::bounds::names_of_the_limits
+test/type/range_test.exs	425	test bound constraints unconstrained by default	covered	suite::types_scalar::ranges::bounds::order
+test/type/range_test.exs	431	test bound constraints a period is the three constraints together	covered	suite::types_scalar::ranges::bounds::all_of_them
+test/type/range_test.exs	472	test Allen relations each of the thirteen	covered	lib::value::range::tests::allen_relations
+test/type/range_test.exs	478	test Allen relations the pairs cover every relation, in Allen's order	covered	lib::value::range::tests::allen_relations
+test/type/range_test.exs	482	test Allen relations converses mirror: swapping the operands walks the order inward	covered	lib::value::range::tests::allen_relations
+test/type/range_test.exs	491	test Allen relations meets needs exactly one side to include the value	covered	lib::value::range::tests::allen_relations
+test/type/range_test.exs	497	test Allen relations an unbounded end reaches past every bound	covered	lib::value::range::tests::allen_relations
+test/type/range_test.exs	503	test Allen relations an empty range has no relation	covered	lib::value::range::tests::allen_relations
+test/type/range_test.exs	515	test adjacent?/2 one ends where the other begins, with exactly one side including that value	covered	lib::value::range::tests::intersection_and_adjacency
+test/type/range_test.exs	521	test adjacent?/2 sharing the value is overlap, and excluding it from both leaves a gap	covered	lib::value::range::tests::intersection_and_adjacency
+test/type/range_test.exs	527	test adjacent?/2 is symmetric, where Allen's meets is directional	covered	lib::value::range::tests::intersection_and_adjacency lib::value::range::tests::allen_relations
+test/type/range_test.exs	537	test adjacent?/2 an empty range is adjacent to nothing, not even itself	covered	lib::value::range::tests::intersection_and_adjacency
+test/type/range_test.exs	543	test adjacent?/2 a discrete inner type answers on the [) form	covered	suite::types_scalar::ranges::discrete::ranges_without_a_gap
+test/type/range_test.exs	553	test adjacent?/2 consecutive ranges hold every value between them once	covered	suite::types_scalar::ranges::discrete::ranges_without_a_gap
+test/type/range_test.exs	569	test ordering orders by lower bound first	covered	lib::value::range::tests::sort_order
+test/type/range_test.exs	574	test ordering orders by upper bound where lowers are equal	covered	lib::value::range::tests::sort_order
+test/type/range_test.exs	578	test ordering identical ranges are equal	covered	lib::value::range::tests::sort_order
+test/type/range_test.exs	582	test ordering an inclusive lower starts before an exclusive one at the same value	covered	lib::value::range::tests::sort_order
+test/type/range_test.exs	586	test ordering an exclusive upper ends before an inclusive one at the same value	covered	lib::value::range::tests::sort_order
+test/type/range_test.exs	590	test ordering an unbounded lower is minus infinity	covered	lib::value::range::tests::sort_order
+test/type/range_test.exs	594	test ordering an unbounded upper is plus infinity	covered	lib::value::range::tests::sort_order
+test/type/range_test.exs	598	test ordering the empty range sorts first	covered	lib::value::range::tests::sort_order
+test/type/range_test.exs	603	test ordering Comp uses the comparator rather than term order	covered	lib::value::range::tests::sort_order
+test/type/range_test.exs	607	test ordering sorting agrees with Postgres	covered	lib::value::range::tests::sort_order
+test/type/range_test.exs	636	test discrete ranges an inclusive upper moves on to the next value	covered	suite::types_scalar::ranges::discrete::integers_and_dates_are_half_open
+test/type/range_test.exs	641	test discrete ranges an exclusive lower moves on to the next value	covered	suite::types_scalar::ranges::discrete::integers_and_dates_are_half_open
+test/type/range_test.exs	646	test discrete ranges both bounds move where neither is [)	covered	suite::types_scalar::ranges::discrete::integers_and_dates_are_half_open
+test/type/range_test.exs	651	test discrete ranges a range already [) is unchanged	covered	suite::types_scalar::ranges::discrete::integers_and_dates_are_half_open
+test/type/range_test.exs	656	test discrete ranges spellings of the same set cast to one value	covered	suite::types_scalar::ranges::discrete::integers_and_dates_are_half_open
+test/type/range_test.exs	661	test discrete ranges a range of a single value keeps its value	covered	suite::types_scalar::ranges::discrete::integers_and_dates_are_half_open
+test/type/range_test.exs	666	test discrete ranges bounds with no value between them are empty	covered	suite::types_scalar::ranges::discrete::integers_and_dates_are_half_open
+test/type/range_test.exs	670	test discrete ranges an unbounded end is exclusive	covered	suite::types_scalar::ranges::discrete::integers_and_dates_are_half_open
+test/type/range_test.exs	678	test discrete ranges dates are cast to [) by the day	covered	suite::types_scalar::ranges::discrete::integers_and_dates_are_half_open
+test/type/range_test.exs	683	test discrete ranges a lower bound above its upper is left for apply_constraints to reject	covered	suite::types_scalar::ranges::discrete::integers_and_dates_are_half_open suite::types_scalar::ranges::bounds::order
+test/type/range_test.exs	690	test discrete ranges a continuous inner type is left as written	covered	suite::types_scalar::ranges::discrete::integers_and_dates_are_half_open
+test/type/range_test.exs	695	test discrete ranges canonicalisation applies on the way out of storage too	covered	suite::types_scalar::ranges::discrete::integers_and_dates_are_half_open
+test/type/range_test.exs	704	test discrete ranges apply_constraints casts to [) a value that skipped casting	covered	suite::types_scalar::ranges::discrete::integers_and_dates_are_half_open
+test/type/range_test.exs	717	test resolution without one, a range's resolution is its inner type's precision	covered	suite::types_scalar::ranges::grid::the_default_resolution_is_the_precision
+test/type/range_test.exs	728	test resolution is cast through Ash.Type.Duration, into its canonical units	covered	suite::types_scalar::ranges::grid::resolutions_are_normalized suite::types_scalar::ranges::grid::invalid_grids
+test/type/range_test.exs	747	test resolution a range on its grid casts to its one [) form, a resolution on	covered	suite::types_scalar::ranges::grid::bounds_must_be_on_the_grid
+test/type/range_test.exs	777	test resolution a bound off the grid is refused	covered	suite::types_scalar::ranges::grid::bounds_must_be_on_the_grid
+test/type/range_test.exs	802	test resolution the period of a value starts on the grid, at or before it	covered	suite::types_scalar::ranges::grid::periods
+test/type/range_test.exs	838	test resolution a month grid counts whole months from the anchor, by its day	covered	suite::types_scalar::ranges::grid::periods
+test/type/range_test.exs	849	test resolution without an anchor, minutes follow the UTC clock and weeks start on Monday	covered	suite::types_scalar::ranges::grid::periods
+test/type/range_test.exs	863	test resolution a resolution or anchor that cannot make a grid is refused	covered	suite::types_scalar::ranges::grid::invalid_grids
+test/type/range_test.exs	887	test resolution an anchor the inner type would change is refused	covered	suite::types_scalar::ranges::grid::invalid_grids
+test/type/range_test.exs	900	test resolution an anchor in a time zone aligns periods of a day or longer to its time of day	covered	suite::types_scalar::ranges::grid::anchors_in_a_timezone_follow_its_clocks
+test/type/range_test.exs	927	test resolution below a day, an anchor in a time zone gives periods of fixed elapsed time	covered	suite::types_scalar::ranges::grid::anchors_in_a_timezone_follow_its_clocks
+test/type/range_test.exs	937	test resolution an anchor in a time zone is refused where a day of its grid would be skipped, repeated or split	covered	suite::types_scalar::ranges::grid::anchors_that_a_timezone_skips_or_splits
+test/type/range_test.exs	967	test resolution an anchor the inner type holds as given is accepted, whatever its declared precision	covered	suite::types_scalar::ranges::grid::invalid_grids
+test/type/range_test.exs	978	test resolution a finer precision admits a finer resolution	covered	suite::types_scalar::ranges::grid::invalid_grids
+test/type/range_test.exs	988	test period/2 is the range from a value to the next value of its inner type	covered	suite::types_scalar::ranges::grid::periods
+test/type/range_test.exs	996	test period/2 a datetime's next value is one unit of its precision on, after the value is cast	covered	suite::types_scalar::ranges::grid::periods
+test/type/range_test.exs	1013	test period/2 a value the inner type cannot cast is refused	covered	suite::types_scalar::ranges::grid::periods
+test/type/range_test.exs	1020	test empty ranges a discrete range on one value is empty unless both bounds include it	covered	suite::types_scalar::ranges::discrete::empty_ranges suite::types_scalar::ranges::discrete::integers_and_dates_are_half_open
+test/type/range_test.exs	1045	test empty ranges an inverted range is still refused, as Postgres refuses it	covered	suite::types_scalar::ranges::bounds::order
+test/type/range_test.exs	1058	test empty ranges a range holding no values casts to the empty range	covered	suite::types_scalar::ranges::discrete::empty_ranges
+test/type/range_test.exs	1067	test empty ranges every empty range casts to the same value	covered	suite::types_scalar::ranges::discrete::empty_ranges
+test/type/range_test.exs	1078	test empty ranges a range with both bounds inclusive is the single value, not empty	covered	suite::types_scalar::ranges::discrete::empty_ranges
+test/type/range_test.exs	1087	test empty ranges an unbounded range is not empty	covered	suite::types_scalar::ranges::discrete::empty_ranges
+test/type/range_test.exs	1092	test empty ranges the empty range survives a round trip through a data layer	covered	suite::types_scalar::ranges::storage
+test/type/range_test.exs	1102	test empty ranges a lower bound above the upper is rejected, not emptied	covered	suite::types_scalar::ranges::bounds::order
+test/type/range_test.exs	1110	test empty ranges an empty range is refused unless the attribute allows it	covered	suite::types_scalar::ranges::discrete::empty_ranges
+test/type/range_test.exs	1115	test empty ranges allow_empty? keeps the empty range	covered	suite::types_scalar::ranges::discrete::empty_ranges
+test/type/range_test.exs	1123	test empty ranges empty?/1 reports emptiness whether empty/0 or implied by the bounds	covered	lib::value::range::tests::emptiness
+test/type/range_test.exs	1134	test contains?/2 a bounded range holds values between its bounds	covered	lib::value::range::tests::containment_of_values
+test/type/range_test.exs	1143	test contains?/2 a bound holds its own value only when inclusive	covered	lib::value::range::tests::containment_of_values
+test/type/range_test.exs	1150	test contains?/2 an unbounded end holds everything beyond it	covered	lib::value::range::tests::containment_of_values
+test/type/range_test.exs	1156	test contains?/2 an empty range holds nothing	covered	lib::value::range::tests::containment_of_values
+test/type/range_test.exs	1161	test contains?/2 holds datetimes by Comp, not by term order	covered	lib::value::range::tests::containment_of_values
+test/type/range_test.exs	1175	test contains?/2 with a range a range holds one that lies within it, sharing an endpoint or equal included	covered	lib::value::range::tests::containment
+test/type/range_test.exs	1185	test contains?/2 with a range every range holds the empty range, and the empty range holds nothing else	covered	lib::value::range::tests::containment
+test/type/range_test.exs	1195	test contains?/2 with a range an unbounded end holds everything beyond it	covered	lib::value::range::tests::containment
+test/type/range_test.exs	1209	test intersects?/2 two ranges sharing values intersect, in either order	covered	lib::value::range::tests::intersection_and_adjacency
+test/type/range_test.exs	1217	test intersects?/2 a range contained in another intersects it	covered	lib::value::range::tests::intersection_and_adjacency
+test/type/range_test.exs	1224	test intersects?/2 adjacent ranges do not intersect	covered	lib::value::range::tests::intersection_and_adjacency
+test/type/range_test.exs	1231	test intersects?/2 bounds on the same value share it only when both include it	covered	lib::value::range::tests::intersection_and_adjacency
+test/type/range_test.exs	1243	test intersects?/2 an unbounded end intersects everything beyond it	covered	lib::value::range::tests::intersection_and_adjacency
+test/type/range_test.exs	1255	test intersects?/2 an empty range intersects nothing, not even itself	covered	lib::value::range::tests::intersection_and_adjacency
+test/type/range_test.exs	1262	test intersects?/2 compares datetimes by Comp, not by term order	covered	lib::value::range::tests::intersection_and_adjacency
+test/type/range_test.exs	1276	test embedded a range is dumped to a JSON-safe map and cast back	covered	suite::types_scalar::ranges::embedded::round_trip
+test/type/range_test.exs	1292	test embedded an unbounded end is dumped as nil	covered	suite::types_scalar::ranges::embedded::round_trip
+test/type/range_test.exs	1306	test embedded an empty range is dumped as an empty marker	covered	suite::types_scalar::ranges::embedded::round_trip
+test/type/range_test.exs	1318	test embedded a cast from embedded canonicalizes a discrete range	covered	suite::types_scalar::ranges::embedded::round_trip
+test/type/range_test.exs	1327	test embedded an array of ranges round-trips	covered	suite::types_scalar::ranges::embedded::round_trip
+test/type/range_test.exs	1341	test embedded an untrusted value is cast when it is a valid range	covered	suite::types_scalar::ranges::embedded::untrusted_values
+test/type/range_test.exs	1350	test embedded an untrusted value that is not the embedded format is refused	covered	suite::types_scalar::ranges::embedded::untrusted_values
+test/type/range_test.exs	1368	test embedded an untrusted value must satisfy the constraints	covered	suite::types_scalar::ranges::embedded::untrusted_values

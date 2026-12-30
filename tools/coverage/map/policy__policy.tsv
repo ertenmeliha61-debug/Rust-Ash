@@ -1,0 +1,39 @@
+test/policy/policy_test.exs	36	test &Ash.Policy.Policy.expression/1 yields valid expression	covered	suite::policy::solving::formulas
+test/policy/policy_test.exs	58	test &Ash.Policy.Policy.solve/1 returns directly for runtime expandable policies	covered	suite::policy::solving::decided_policies suite::policy::solving::only_checks_what_matters
+test/policy/policy_test.exs	88	test &Ash.Policy.Policy.solve/1 multiple non-bypass policies - all conditions match	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	122	test &Ash.Policy.Policy.solve/1 multiple non-bypass policies - some conditions match	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	156	test &Ash.Policy.Policy.solve/1 multiple non-bypass policies - no conditions match	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	190	test &Ash.Policy.Policy.solve/1 bypass policy alone - when it passes	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	214	test &Ash.Policy.Policy.solve/1 bypass policy after passing policy	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	249	test &Ash.Policy.Policy.solve/1 bypass policy alone - when condition fails	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	273	test &Ash.Policy.Policy.solve/1 mix of bypass and regular policies - bypass succeeds and short-circuits	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	308	test &Ash.Policy.Policy.solve/1 mix of bypass and regular policies - bypass fails, continues to regular	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	343	test &Ash.Policy.Policy.solve/1 mutually exclusive conditions in same policy	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	369	test &Ash.Policy.Policy.solve/1 forbid_if with true check forbids	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	392	test &Ash.Policy.Policy.solve/1 forbid_if with false check does not forbid	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	415	test &Ash.Policy.Policy.solve/1 authorize_unless with true check does not authorize	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	438	test &Ash.Policy.Policy.solve/1 authorize_unless with false check authorizes	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	461	test &Ash.Policy.Policy.solve/1 forbid_unless with true check does not forbid	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	484	test &Ash.Policy.Policy.solve/1 forbid_unless with false check forbids	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	507	test &Ash.Policy.Policy.solve/1 bypass with only forbid_if has no effect	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	542	test &Ash.Policy.Policy.solve/1 multiple bypass policies - first succeeds	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	578	test &Ash.Policy.Policy.solve/1 bypass policy after failing normal policy still fails	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	613	test &Ash.Policy.Policy.solve/1 mixed check types in single policy	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	642	test &Ash.Policy.Policy.solve/1 bypass with only forbid_unless has no effect	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	677	test &Ash.Policy.Policy.solve/1 empty policies list	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	688	test &Ash.Policy.Policy.solve/1 authorize_if with false check	covered	suite::policy::solving::decided_policies
+test/policy/policy_test.exs	711	test &Ash.Policy.Policy.solve/1 only checks conditions that are required	covered	suite::policy::solving::only_checks_what_matters
+test/policy/policy_test.exs	792	test &Ash.Policy.Policy.solve/1 declares scenarios and their requirements for uncertain output	covered	suite::policy::solving::scenarios_for_what_is_unknown
+test/policy/policy_test.exs	851	test &Ash.Policy.Policy.solve/1 returns error if check failed	covered	suite::policy::solving::errors_of_checks
+test/policy/policy_test.exs	882	test &Ash.Policy.Policy.transform/1 keeps good policy untouched	covered	suite::policy::solving::definitions
+test/policy/policy_test.exs	917	test &Ash.Policy.Policy.transform/1 errors with no checks	covered	suite::policy::solving::definitions
+test/policy/policy_test.exs	922	test &Ash.Policy.Policy.transform/1 does not allow bypass with only forbid	covered	suite::policy::solving::definitions
+test/policy/policy_test.exs	943	test &Ash.Policy.Policy.transform/1 adds empty condition if none given	covered	suite::policy::solving::resolving
+test/policy/policy_test.exs	959	test &Ash.Policy.Policy.fetch_or_strict_check_fact/2 calculates and stores new check content	covered	suite::policy::solving::facts
+test/policy/policy_test.exs	973	test &Ash.Policy.Policy.fetch_or_strict_check_fact/2 calculates and does not store static content	covered	suite::policy::solving::facts
+test/policy/policy_test.exs	987	test &Ash.Policy.Policy.fetch_or_strict_check_fact/2 gives stored fact	covered	suite::policy::solving::facts
+test/policy/policy_test.exs	1002	test &Ash.Policy.Policy.fetch_fact/2 gives stored fact	covered	suite::policy::solving::facts
+test/policy/policy_test.exs	1007	test &Ash.Policy.Policy.fetch_fact/2 ignores access_type field	covered	suite::policy::solving::facts
+test/policy/policy_test.exs	1015	test &Ash.Policy.Policy.fetch_fact/2 gives error if missing	covered	suite::policy::solving::facts
+test/policy/policy_test.exs	1021	test &Ash.Policy.Policy.debug_expr/2 generates readable expression	covered	suite::policy::solving::debugging
+test/policy/policy_test.exs	1033	test bypass policy with always-true condition denies when bypass condition is true but bypass policies fail	covered	suite::policy::solving::bypass_with_a_condition_that_is_always_true

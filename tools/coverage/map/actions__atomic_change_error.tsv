@@ -1,0 +1,8 @@
+test/actions/atomic_change_error_test.exs	76	test fully_atomic_changeset returns an invalid changeset carrying the error	covered	suite::atomic::errors_of_changes::make_a_fully_atomic_changeset_invalid
+test/actions/atomic_change_error_test.exs	83	test a bulk update by query fails with the error	covered	suite::atomic::errors_of_changes::fail_updates
+test/actions/atomic_change_error_test.exs	93	test a bulk update with the stream strategy fails with the error	covered	suite::atomic::errors_of_changes::fail_updates
+test/actions/atomic_change_error_test.exs	103	test a single atomic update of a loaded record fails with the error	covered	suite::atomic::errors_of_changes::fail_updates
+test/actions/atomic_change_error_test.exs	112	test a bulk destroy by query fails with the error	covered	suite::atomic::errors_of_changes::fail_destroys_and_creates
+test/actions/atomic_change_error_test.exs	122	test a bulk create fails with the error	covered	suite::atomic::errors_of_changes::fail_destroys_and_creates
+test/actions/atomic_change_error_test.exs	140	test an atomic value that fails to cast fails a bulk update by query with an invalid attribute error	covered	suite::atomic::errors_of_changes::fail_updates
+test/actions/atomic_change_error_test.exs	153	test an atomic value that fails to cast fails a single update with an invalid attribute error	covered	suite::atomic::errors_of_changes::fail_updates

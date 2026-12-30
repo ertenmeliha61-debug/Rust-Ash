@@ -1,0 +1,12 @@
+test/type/string_test.exs	49	test it handles non-empty values	covered	suite::types_scalar::strings::string::trimming_and_empty_values
+test/type/string_test.exs	66	test it handles empty values	covered	suite::types_scalar::strings::string::trimming_and_empty_values
+test/type/string_test.exs	83	test it handles values with length constraints	covered	suite::types_scalar::strings::string::length
+test/type/string_test.exs	96	test it handles too short values with length constraints	covered	suite::types_scalar::strings::string::length suite::types_scalar::resources::errors_name_the_attribute
+test/type/string_test.exs	110	test it handles too long values with length constraints	covered	suite::types_scalar::strings::string::length suite::types_scalar::resources::errors_name_the_attribute
+test/type/string_test.exs	124	test does not run the match regex once a length constraint is violated	covered	suite::types_scalar::strings::string::patterns
+test/type/string_test.exs	137	test length_count constraint defaults to the configured unit (codepoints in the test config)	covered	suite::types_scalar::strings::string::units_of_length
+test/type/string_test.exs	148	test length_count constraint counts codepoints when configured	covered	suite::types_scalar::strings::string::units_of_length
+test/type/string_test.exs	170	test length_count constraint counts bytes when configured	covered	suite::types_scalar::strings::string::units_of_length
+test/type/string_test.exs	182	test length_count constraint is not atomic for expressions when explicitly counting graphemes	covered	suite::types_scalar::strings::string::atomics
+test/type/string_test.exs	216	test length_count constraint applies to atomic constraints	covered	suite::types_scalar::numbers::atomic_constraints_are_checked_when_evaluated
+test/type/string_test.exs	238	test length_count constraint the generator respects the configured count	covered	suite::types_scalar::strings::string::generators_respect_the_constraints

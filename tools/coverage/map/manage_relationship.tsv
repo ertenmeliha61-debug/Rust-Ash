@@ -1,0 +1,47 @@
+test/manage_relationship_test.exs	422	test debug_error_return_from_manage_relationship returns the error	covered	suite::managed_relationships::errors_have_the_path_of_their_input
+test/manage_relationship_test.exs	455	test errors have the proper path set on them	covered	suite::managed_relationships::errors_have_the_path_of_their_input
+test/manage_relationship_test.exs	473	test order_is_key sets the order accordingly	covered	suite::managed_relationships::the_order_can_be_stored
+test/manage_relationship_test.exs	490	test can create a belongs_to relationship, and observe the attribute change	covered	suite::managed_relationships::belongs_to_relationships_are_managed_first
+test/manage_relationship_test.exs	505	test relates and updates existing parent	covered	suite::managed_relationships::belongs_to_relationships_are_managed_first
+test/manage_relationship_test.exs	533	test passes shared context down	covered	suite::managed_relationships::shared_context_is_passed_on
+test/manage_relationship_test.exs	563	test can create and update a related resource	covered	suite::managed_relationships::has_one_relationships_are_created_and_updated
+test/manage_relationship_test.exs	591	test can create and destroy arrays	covered	suite::managed_relationships::direct_control_creates_updates_and_destroys
+test/manage_relationship_test.exs	632	test can hard-delete many-to-many relationships	covered	suite::managed_relationships::missing_records_are_destroyed_with_their_link
+test/manage_relationship_test.exs	670	test can soft-delete many-to-many relationships	covered	suite::managed_relationships::missing_records_are_destroyed_with_their_link
+test/manage_relationship_test.exs	711	test on_match :destroy shorthand destroys both join and destination for many_to_many	covered	suite::managed_relationships::matches_are_destroyed_with_or_without_their_link
+test/manage_relationship_test.exs	743	test on_match {:destroy, action} 2-tuple only destroys join for many_to_many (backward compat)	covered	suite::managed_relationships::matches_are_destroyed_with_or_without_their_link
+test/manage_relationship_test.exs	777	test on_match {:destroy, dest_action, join_action} 3-tuple destroys both for many_to_many	covered	suite::managed_relationships::matches_are_destroyed_with_or_without_their_link
+test/manage_relationship_test.exs	809	test on_match {:destroy, action} 2-tuple destroys both when config enabled	covered	config::matches_can_be_destroyed_with_their_link_by_default
+test/manage_relationship_test.exs	847	test removing non-existent relationship returns NotFound error	covered	suite::managed_relationships::input_that_can_not_be_found
+test/manage_relationship_test.exs	868	test removing non-existent relationship with on_no_match: :ignore succeeds	covered	suite::managed_relationships::input_that_can_not_be_found
+test/manage_relationship_test.exs	886	test append operation with non-existent relationship returns NotFound error	covered	suite::managed_relationships::input_that_can_not_be_found
+test/manage_relationship_test.exs	907	test unrelate with action tuple returns NotFound error	covered	suite::managed_relationships::input_that_can_not_be_found
+test/manage_relationship_test.exs	928	test destroy with action tuple returns NotFound error	covered	suite::managed_relationships::input_that_can_not_be_found
+test/manage_relationship_test.exs	949	test create operation with on_lookup ignore shows create error message	covered	suite::managed_relationships::input_that_can_not_be_found
+test/manage_relationship_test.exs	971	test update operation with missing relationship returns NotFound error	covered	suite::managed_relationships::input_that_can_not_be_found
+test/manage_relationship_test.exs	992	test update with action tuple returns NotFound error	covered	suite::managed_relationships::input_that_can_not_be_found
+test/manage_relationship_test.exs	1094	test manage_relationship with actor-templated relationship filter sort_and_filter resolves ^actor() templates in relationship filters	covered	suite::managed_relationships::filters_of_relationships_can_refer_to_the_actor
+test/manage_relationship_test.exs	1122	test manage_relationship with actor-templated relationship filter sort_and_filter correctly applies ^actor() filter to exclude non-matching records	covered	suite::managed_relationships::filters_of_relationships_can_refer_to_the_actor
+test/manage_relationship_test.exs	1147	test hard destroy with manage_relationship can create related records during hard destroy	covered	suite::managed_relationships::relationships_can_be_managed_while_destroying
+test/manage_relationship_test.exs	1170	test hard destroy with manage_relationship can update related records during hard destroy	covered	suite::managed_relationships::relationships_can_be_managed_while_destroying
+test/manage_relationship_test.exs	1208	test hard destroy with manage_relationship can destroy related records during hard destroy (direct_control with empty list)	covered	suite::managed_relationships::relationships_can_be_managed_while_destroying
+test/manage_relationship_test.exs	1243	test hard destroy with manage_relationship can hard-destroy related records during hard destroy	covered	suite::managed_relationships::relationships_can_be_managed_while_destroying
+test/manage_relationship_test.exs	1277	test hard destroy with manage_relationship returns error when manage_relationship fails during hard destroy	covered	suite::managed_relationships::relationships_can_be_managed_while_destroying
+test/manage_relationship_test.exs	1294	test soft destroy with manage_relationship can create related records during soft destroy	covered	suite::managed_relationships::relationships_can_be_managed_while_destroying
+test/manage_relationship_test.exs	1316	test soft destroy with manage_relationship can manage related records during soft destroy (direct_control)	covered	suite::managed_relationships::relationships_can_be_managed_while_destroying
+test/manage_relationship_test.exs	1354	test soft destroy with manage_relationship returns error when manage_relationship fails during soft destroy	covered	suite::managed_relationships::relationships_can_be_managed_while_destroying
+test/manage_relationship_test.exs	1370	test bulk hard destroy with manage_relationship can create related records during bulk hard destroy	covered	suite::managed_relationships::every_destroyed_record_gets_its_own_related_records
+test/manage_relationship_test.exs	1411	test bulk hard destroy with manage_relationship can manage related records during bulk hard destroy (direct_control)	covered	suite::managed_relationships::relationships_can_be_managed_while_destroying
+test/manage_relationship_test.exs	1441	test bulk hard destroy with manage_relationship returns errors when manage_relationship fails during bulk hard destroy	covered	suite::managed_relationships::relationships_can_be_managed_while_destroying
+test/manage_relationship_test.exs	1460	test bulk soft destroy with manage_relationship can manage related records during bulk soft destroy	covered	suite::managed_relationships::relationships_can_be_managed_while_destroying
+test/manage_relationship_test.exs	1492	test bulk manage_relationship input ordering preserves input order when creates and updates are interleaved	covered	suite::managed_relationships::results_are_in_the_order_of_the_input
+test/manage_relationship_test.exs	1526	test manage_relationship called from before_transaction hook on update creates related record via belongs_to when manage_relationship is called in before_transaction	covered	suite::managed_relationships::belongs_to_relationships_are_managed_first
+test/manage_relationship_test.exs	1605	test belongs_to on_lookup input sanitization (GHSA-vvp6-3wv6-833j) legitimate scalar id lookup still relates the record	covered	suite::managed_relationships::lookups_only_accept_plain_values
+test/manage_relationship_test.exs	1619	test belongs_to on_lookup input sanitization (GHSA-vvp6-3wv6-833j) predicate map in on_lookup value is not interpreted as a filter predicate	covered	suite::managed_relationships::lookups_only_accept_plain_values
+test/manage_relationship_test.exs	1646	test belongs_to on_lookup input sanitization (GHSA-vvp6-3wv6-833j) predicate map does not leak a match-count oracle across multiple records	covered	suite::managed_relationships::lookups_only_accept_plain_values
+test/manage_relationship_test.exs	1720	test on_lookup filters on_lookup accepts a filter for belongs_to relationships	covered	suite::managed_relationships::lookups_can_have_a_filter
+test/manage_relationship_test.exs	1737	test on_lookup filters on_lookup accepts a filter for has_many relationships	covered	suite::managed_relationships::lookups_can_have_a_filter
+test/manage_relationship_test.exs	1756	test on_lookup filters on_lookup filter rejects a nonmatching belongs_to record	covered	suite::managed_relationships::lookups_can_have_a_filter
+test/manage_relationship_test.exs	1771	test on_lookup filters on_lookup filter rejects an unpublished has_many record	covered	suite::managed_relationships::lookups_can_have_a_filter
+test/manage_relationship_test.exs	1790	test on_lookup filters on_lookup accepts a filter for the four-element many_to_many form	covered	suite::managed_relationships::lookups_can_have_a_filter
+test/manage_relationship_test.exs	1810	test on_lookup_update_action returns the update action for on_lookup: :relate	covered	suite::managed_relationships::options_can_be_introspected

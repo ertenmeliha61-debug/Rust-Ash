@@ -1,0 +1,97 @@
+test/actions/multitenancy_test.exs	522	test ToTenant and parse_attribute are applied in the correct order with tenant on changeset and query	covered	suite::multitenancy::tenants_are_converted_before_they_become_attributes
+test/actions/multitenancy_test.exs	540	test ToTenant and parse_attribute are applied in the correct order with tenant in options	covered	suite::multitenancy::tenants_are_converted_before_they_become_attributes
+test/actions/multitenancy_test.exs	563	test attribute multitenancy a simple write works when a tenant is specified	covered	suite::multitenancy::records_belong_to_one_tenant
+test/actions/multitenancy_test.exs	569	test attribute multitenancy an error is produced when a tenant is not specified	covered	suite::multitenancy::everything_requires_a_tenant
+test/actions/multitenancy_test.exs	577	test attribute multitenancy a record written to one tenant cannot be read from another	covered	suite::multitenancy::records_belong_to_one_tenant
+test/actions/multitenancy_test.exs	588	test attribute multitenancy prior filters are not affected by the addition of a multitenancy attribute	covered	suite::multitenancy::other_filters_still_apply
+test/actions/multitenancy_test.exs	601	test attribute multitenancy :bypass and :bypass_all does not alter the initial query	covered	suite::multitenancy::modes::reads
+test/actions/multitenancy_test.exs	611	test attribute multitenancy supports :allow_global multitenancy on the read action	covered	suite::multitenancy::modes::reads
+test/actions/multitenancy_test.exs	641	test attribute multitenancy supports :bypass multitenancy on the read action	covered	suite::multitenancy::modes::reads
+test/actions/multitenancy_test.exs	664	test attribute multitenancy a record written to one tenant cannot be read from another with aggregate queries	covered	suite::multitenancy::records_belong_to_one_tenant
+test/actions/multitenancy_test.exs	676	test attribute multitenancy a record can be updated in a tenant	covered	suite::multitenancy::records_are_changed_in_their_tenant
+test/actions/multitenancy_test.exs	686	test attribute multitenancy updates require a tenant as well	covered	suite::multitenancy::everything_requires_a_tenant
+test/actions/multitenancy_test.exs	697	test attribute multitenancy a record for a different tenant cant be updated from the other one	covered	suite::multitenancy::records_are_changed_in_their_tenant
+test/actions/multitenancy_test.exs	710	test attribute multitenancy a record can be destroyed in a tenant	covered	suite::multitenancy::records_are_changed_in_their_tenant
+test/actions/multitenancy_test.exs	718	test attribute multitenancy tenant is set on data in calculations	covered	suite::multitenancy::calculations_know_the_tenant_of_the_records
+test/actions/multitenancy_test.exs	743	test attribute multitenancy supports :bypass_all multitenancy on a read action	covered	suite::multitenancy::modes::bypass_all_includes_what_is_loaded
+test/actions/multitenancy_test.exs	780	test changesets without a tenant a create returns a TenantRequired error	covered	suite::multitenancy::everything_requires_a_tenant
+test/actions/multitenancy_test.exs	789	test changesets without a tenant an update returns a TenantRequired error	covered	suite::multitenancy::everything_requires_a_tenant
+test/actions/multitenancy_test.exs	798	test changesets without a tenant a destroy returns a TenantRequired error	covered	suite::multitenancy::everything_requires_a_tenant
+test/actions/multitenancy_test.exs	809	test Ash.Query.apply_to/3 sorts and loads in the tenant it is given	covered	suite::multitenancy::queries_are_applied_in_a_tenant
+test/actions/multitenancy_test.exs	836	test contextual multitenancy a simple write works when a tenant is specified	covered	suite::multitenancy::records_belong_to_one_tenant
+test/actions/multitenancy_test.exs	842	test contextual multitenancy a record written to one tenant cannot be read from another	covered	suite::multitenancy::records_belong_to_one_tenant
+test/actions/multitenancy_test.exs	853	test contextual multitenancy a record can be updated in a tenant	covered	suite::multitenancy::records_are_changed_in_their_tenant
+test/actions/multitenancy_test.exs	864	test contextual multitenancy a filtered update that changes nothing reads the record from its tenant	covered	suite::multitenancy::filtered_updates_without_changes_read_in_the_tenant
+test/actions/multitenancy_test.exs	885	test contextual multitenancy a record can be destroyed in a tenant	covered	suite::multitenancy::records_are_changed_in_their_tenant
+test/actions/multitenancy_test.exs	893	test contextual multitenancy a record cannot be read without tenant specified	covered	suite::multitenancy::records_belong_to_one_tenant
+test/actions/multitenancy_test.exs	904	test contextual multitenancy an aggregate can be used with a tenant specified	covered	suite::multitenancy::records_belong_to_one_tenant
+test/actions/multitenancy_test.exs	910	test contextual multitenancy an aggregate can be used with a scope that provides a tenant	covered	suite::multitenancy::scopes_provide_tenants
+test/actions/multitenancy_test.exs	917	test contextual multitenancy an aggregate cannot be used without tenant specified	covered	suite::multitenancy::records_belong_to_one_tenant
+test/actions/multitenancy_test.exs	929	test contextual multitenancy supports :allow_global multitenancy on the read action	covered	suite::multitenancy::modes::reads
+test/actions/multitenancy_test.exs	959	test contextual multitenancy supports :bypass multitenancy on the read action	covered	suite::multitenancy::modes::reads
+test/actions/multitenancy_test.exs	1008	test tenant_from_attribute option tenant_from_attribute option can be configured	covered	suite::multitenancy::attributes_are_converted_back_to_tenants
+test/actions/multitenancy_test.exs	1013	test tenant_from_attribute option default is identity function when not specified	covered	suite::multitenancy::attributes_are_converted_back_to_tenants
+test/actions/multitenancy_test.exs	1018	test tenant_from_attribute option round-trip conversion works with parse_attribute and tenant_from_attribute	covered	suite::multitenancy::attributes_are_converted_back_to_tenants
+test/actions/multitenancy_test.exs	1032	test tenant_from_attribute option works with create and read operations	covered	suite::multitenancy::attributes_are_converted_back_to_tenants
+test/actions/multitenancy_test.exs	1062	test destroy multitenancy bypass destroy with :bypass multitenancy can delete records without tenant	covered	suite::multitenancy::modes::destroys
+test/actions/multitenancy_test.exs	1087	test destroy multitenancy bypass destroy with :bypass multitenancy ignores tenant even if set	covered	suite::multitenancy::modes::destroys
+test/actions/multitenancy_test.exs	1105	test destroy multitenancy bypass destroy with :allow_global works with tenant	covered	suite::multitenancy::modes::destroys
+test/actions/multitenancy_test.exs	1120	test destroy multitenancy bypass destroy with :allow_global works without tenant (uses record metadata)	covered	suite::multitenancy::modes::destroys
+test/actions/multitenancy_test.exs	1137	test destroy multitenancy bypass destroy with :enforce (default) requires tenant	covered	suite::multitenancy::everything_requires_a_tenant
+test/actions/multitenancy_test.exs	1153	test destroy multitenancy bypass destroy with :bypass works for context multitenancy strategy	covered	suite::multitenancy::modes::destroys
+test/actions/multitenancy_test.exs	1170	test destroy multitenancy bypass destroy with :allow_global works for context multitenancy	covered	suite::multitenancy::modes::destroys
+test/actions/multitenancy_test.exs	1185	test destroy multitenancy bypass destroy with :bypass on attribute strategy deletes from any tenant	covered	suite::multitenancy::modes::destroys
+test/actions/multitenancy_test.exs	1238	test update multitenancy bypass update with :bypass multitenancy can update records without tenant	covered	suite::multitenancy::modes::updates
+test/actions/multitenancy_test.exs	1265	test update multitenancy bypass update with :bypass multitenancy ignores tenant even if set	covered	suite::multitenancy::modes::updates
+test/actions/multitenancy_test.exs	1286	test update multitenancy bypass update with :allow_global works with tenant	covered	suite::multitenancy::modes::updates
+test/actions/multitenancy_test.exs	1302	test update multitenancy bypass update with :allow_global works without tenant (uses record metadata)	covered	suite::multitenancy::modes::updates
+test/actions/multitenancy_test.exs	1320	test update multitenancy bypass update with :enforce (default) requires tenant	covered	suite::multitenancy::everything_requires_a_tenant
+test/actions/multitenancy_test.exs	1336	test update multitenancy bypass update with :bypass works for context multitenancy strategy	covered	suite::multitenancy::modes::updates
+test/actions/multitenancy_test.exs	1354	test update multitenancy bypass update with :allow_global works for context multitenancy	covered	suite::multitenancy::modes::updates
+test/actions/multitenancy_test.exs	1370	test update multitenancy bypass update with :bypass on attribute strategy updates from any tenant	covered	suite::multitenancy::modes::updates
+test/actions/multitenancy_test.exs	1420	test create multitenancy bypass create with :bypass multitenancy can create records without tenant	covered	suite::multitenancy::modes::creates
+test/actions/multitenancy_test.exs	1430	test create multitenancy bypass create with :bypass multitenancy ignores tenant even if set	covered	suite::multitenancy::modes::creates
+test/actions/multitenancy_test.exs	1453	test create multitenancy bypass create with :allow_global works with tenant	covered	suite::multitenancy::modes::creates
+test/actions/multitenancy_test.exs	1466	test create multitenancy bypass create with :allow_global works without tenant	covered	suite::multitenancy::modes::creates
+test/actions/multitenancy_test.exs	1476	test create multitenancy bypass create with :enforce (default) requires tenant	covered	suite::multitenancy::everything_requires_a_tenant
+test/actions/multitenancy_test.exs	1484	test create multitenancy bypass create with :bypass works for context multitenancy strategy	covered	suite::multitenancy::modes::creates
+test/actions/multitenancy_test.exs	1493	test create multitenancy bypass create with :allow_global works for context multitenancy	covered	suite::multitenancy::modes::creates
+test/actions/multitenancy_test.exs	1505	test create multitenancy bypass create with :allow_global works without tenant for context multitenancy	covered	suite::multitenancy::modes::creates
+test/actions/multitenancy_test.exs	1520	test bulk create multitenancy bypass bulk_create with :bypass multitenancy can create records without tenant	covered	suite::multitenancy::modes::bulk::creates
+test/actions/multitenancy_test.exs	1535	test bulk create multitenancy bypass bulk_create with :bypass multitenancy ignores tenant even if set	covered	suite::multitenancy::modes::bulk::creates
+test/actions/multitenancy_test.exs	1557	test bulk create multitenancy bypass bulk_create with :allow_global works with tenant	covered	suite::multitenancy::modes::bulk::creates
+test/actions/multitenancy_test.exs	1573	test bulk create multitenancy bypass bulk_create with :allow_global works without tenant	covered	suite::multitenancy::modes::bulk::creates
+test/actions/multitenancy_test.exs	1588	test bulk create multitenancy bypass bulk_create with :enforce (default) requires tenant	covered	suite::multitenancy::modes::bulk::creates
+test/actions/multitenancy_test.exs	1602	test bulk create multitenancy bypass bulk_create with :bypass works for context multitenancy strategy	covered	suite::multitenancy::modes::bulk::creates
+test/actions/multitenancy_test.exs	1635	test bulk update multitenancy bypass bulk_update with :bypass can update records across tenants without tenant	covered	suite::multitenancy::modes::bulk::updates
+test/actions/multitenancy_test.exs	1654	test bulk update multitenancy bypass bulk_update with :bypass ignores tenant even if set	covered	suite::multitenancy::modes::bulk::updates
+test/actions/multitenancy_test.exs	1674	test bulk update multitenancy bypass bulk_update with :allow_global works with tenant	covered	suite::multitenancy::modes::bulk::updates
+test/actions/multitenancy_test.exs	1691	test bulk update multitenancy bypass bulk_update with :allow_global works without tenant using bypass read	covered	suite::multitenancy::modes::bulk::updates
+test/actions/multitenancy_test.exs	1728	test bulk destroy multitenancy bypass bulk_destroy with :bypass can delete records across tenants without tenant	covered	suite::multitenancy::modes::bulk::destroys
+test/actions/multitenancy_test.exs	1747	test bulk destroy multitenancy bypass bulk_destroy with :bypass ignores tenant even if set	covered	suite::multitenancy::modes::bulk::destroys
+test/actions/multitenancy_test.exs	1768	test bulk destroy multitenancy bypass bulk_destroy with :allow_global works with tenant	covered	suite::multitenancy::modes::bulk::destroys
+test/actions/multitenancy_test.exs	1787	test bulk destroy multitenancy bypass bulk_destroy with :allow_global works without tenant using bypass read	covered	suite::multitenancy::modes::bulk::destroys
+test/actions/multitenancy_test.exs	1829	test calculation multitenancy bypass bypass calculation returns 2 records, no-bypass returns 1 for same data	covered	suite::multitenancy::modes::calculations
+test/actions/multitenancy_test.exs	1853	test calculation multitenancy bypass bypass module calculation loads across tenants, no-bypass only loads within tenant	covered	suite::multitenancy::modes::calculations
+test/actions/multitenancy_test.exs	1879	test calculation multitenancy bypass allow_global with tenant returns 1, without tenant returns 2	covered	suite::multitenancy::modes::calculations
+test/actions/multitenancy_test.exs	1903	test calculation multitenancy bypass bypass and no-bypass calculations on same query return different visibility	covered	suite::multitenancy::modes::calculations
+test/actions/multitenancy_test.exs	1933	test calculation multitenancy bypass context strategy allows bypass calculation (unlike aggregates)	covered	suite::multitenancy::modes::calculations
+test/actions/multitenancy_test.exs	1972	test tenant metadata on manual and set_result results manual create returning notifications	covered	suite::multitenancy::manual::creates
+test/actions/multitenancy_test.exs	1988	test tenant metadata on manual and set_result results create result set with notifications	covered	suite::multitenancy::manual::creates
+test/actions/multitenancy_test.exs	1999	test tenant metadata on manual and set_result results manual update	covered	suite::multitenancy::manual::updates
+test/actions/multitenancy_test.exs	2009	test tenant metadata on manual and set_result results manual update result set in a hook	covered	suite::multitenancy::manual::updates
+test/actions/multitenancy_test.exs	2019	test tenant metadata on manual and set_result results update result set with notifications	covered	suite::multitenancy::manual::updates
+test/actions/multitenancy_test.exs	2031	test tenant metadata on manual and set_result results bulk create with a non-bulk manual create	covered	suite::multitenancy::manual::bulk_creates
+test/actions/multitenancy_test.exs	2042	test tenant metadata on manual and set_result results bulk create with a bulk manual create	covered	suite::multitenancy::manual::bulk_creates
+test/actions/multitenancy_test.exs	2137	test upserts with attribute multitenancy an upsert on the primary key doesn't update or return a record in another tenant	covered	suite::multitenancy::upserts::records_of_other_tenants_are_stale
+test/actions/multitenancy_test.exs	2151	test upserts with attribute multitenancy an upsert on the primary key doesn't return a skipped record in another tenant	covered	suite::multitenancy::upserts::records_of_other_tenants_are_stale
+test/actions/multitenancy_test.exs	2166	test upserts with attribute multitenancy an upsert on the primary key with the default upsert fields doesn't move a record from another tenant	covered	suite::multitenancy::upserts::records_of_other_tenants_are_stale
+test/actions/multitenancy_test.exs	2177	test upserts with attribute multitenancy an upsert on the primary key still updates a record in the same tenant	covered	suite::multitenancy::upserts::records_of_the_same_tenant_are_updated
+test/actions/multitenancy_test.exs	2189	test upserts with attribute multitenancy the tenant is combined with the action's upsert condition	covered	suite::multitenancy::upserts::records_of_other_tenants_are_stale suite::multitenancy::upserts::records_of_the_same_tenant_are_updated
+test/actions/multitenancy_test.exs	2206	test upserts with attribute multitenancy an upsert that bypasses multitenancy is not scoped to the tenant	covered	suite::multitenancy::upserts::bypassing_multitenancy
+test/actions/multitenancy_test.exs	2214	test upserts with attribute multitenancy a bulk upsert on the primary key doesn't update or return a record in another tenant	covered	suite::multitenancy::upserts::bulk_upserts
+test/actions/multitenancy_test.exs	2228	test upserts with attribute multitenancy a bulk upsert on the primary key doesn't return a skipped record in another tenant	covered	suite::multitenancy::upserts::bulk_upserts
+test/actions/multitenancy_test.exs	2243	test upserts with attribute multitenancy a bulk upsert on the primary key still updates a record in the same tenant	covered	suite::multitenancy::upserts::bulk_upserts
+test/actions/multitenancy_test.exs	2253	test upserts with attribute multitenancy an upsert on an all_tenants? identity doesn't update or return a record in another tenant	covered	suite::multitenancy::upserts::records_of_other_tenants_are_stale
+test/actions/multitenancy_test.exs	2265	test upserts with attribute multitenancy a bulk upsert on an all_tenants? identity doesn't update or return a record in another tenant	covered	suite::multitenancy::upserts::bulk_upserts
+test/actions/multitenancy_test.exs	2279	test upserts with attribute multitenancy an upsert on an all_tenants? identity still updates a record in the same tenant	covered	suite::multitenancy::upserts::records_of_the_same_tenant_are_updated

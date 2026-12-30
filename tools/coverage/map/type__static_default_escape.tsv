@@ -1,0 +1,1 @@
+test/type/static_default_escape_test.exs	27	test compiling a resource whose static default casts to a non-literal value does not crash	covered	suite::types_scalar::api::custom::defaults_can_be_any_value	the default is cast to an opaque value; nothing has to be written as code

@@ -1,0 +1,74 @@
+test/ash/data_layer/ets_test.exs	114	test won't compile with identities that don't precheck	covered	suite::ets::identities_need_a_pre_check
+test/ash/data_layer/ets_test.exs	136	test debug logging formats structs without Enumerable in atomics (e.g. Decimal)	covered	suite::ets::writes_are_logged_for_debugging
+test/ash/data_layer/ets_test.exs	157	test resource_to_query	covered	suite::ets_data_layer::queries	The query of the data layer is private. The test proves that a new one is about all records of the resource.
+test/ash/data_layer/ets_test.exs	161	test limit, offset, filter, sort	covered	suite::ets_data_layer::queries
+test/ash/data_layer/ets_test.exs	169	test create	covered	suite::ets::create
+test/ash/data_layer/ets_test.exs	175	test create rejects a duplicate primary key instead of overwriting	covered	suite::ets::create
+test/ash/data_layer/ets_test.exs	190	test create allows duplicate rows for a resource without a primary key	covered	suite::ets::keyless_resources_allow_duplicates
+test/ash/data_layer/ets_test.exs	202	test update	covered	suite::ets::update_and_destroy
+test/ash/data_layer/ets_test.exs	214	test upsert	covered	suite::ets::upsert::by_primary_key
+test/ash/data_layer/ets_test.exs	224	test upsert with nil key value	covered	suite::ets::upsert::with_a_nil_key
+test/ash/data_layer/ets_test.exs	239	test upsert with empty upsert_fields does not update update_timestamp	covered	suite::ets::upsert::update_defaults
+test/ash/data_layer/ets_test.exs	255	test upsert does not update update_timestamp when touch_update_defaults? is false	covered	suite::ets::upsert::update_defaults
+test/ash/data_layer/ets_test.exs	271	test upsert preserves explicitly set update_default fields when touch_update_defaults? is false	covered	suite::ets::upsert::update_defaults
+test/ash/data_layer/ets_test.exs	288	test bulk_create with upsert updates update_timestamp	covered	suite::ets::upsert::update_defaults_in_bulk
+test/ash/data_layer/ets_test.exs	312	test bulk_create with empty upsert does not update update_timestamp	covered	suite::ets::upsert::update_defaults_in_bulk
+test/ash/data_layer/ets_test.exs	331	test bulk_create with upsert does not update update_timestamp when touch_update_defaults? is false	covered	suite::ets::upsert::update_defaults_in_bulk
+test/ash/data_layer/ets_test.exs	356	test bulk_create with upsert preserves explicitly set update_default fields when touch_update_defaults? is false	covered	suite::ets::upsert::update_defaults_in_bulk
+test/ash/data_layer/ets_test.exs	379	test destroy	covered	suite::ets::update_and_destroy
+test/ash/data_layer/ets_test.exs	390	test stop deletes a private table, and the next write makes a new one	covered	suite::ets::stop_deletes_a_private_table
+test/ash/data_layer/ets_test.exs	401	test get	covered	suite::ets::reading
+test/ash/data_layer/ets_test.exs	410	test sort	covered	suite::ets::reading
+test/ash/data_layer/ets_test.exs	424	test limit	covered	suite::ets::reading
+test/ash/data_layer/ets_test.exs	439	test offset	covered	suite::ets::reading
+test/ash/data_layer/ets_test.exs	463	test filter values	covered	suite::ets::filters
+test/ash/data_layer/ets_test.exs	469	test filter has	covered	suite::ets::filters
+test/ash/data_layer/ets_test.exs	477	test filter intersects	covered	suite::ets::filters
+test/ash/data_layer/ets_test.exs	485	test filter or, in, eq	covered	suite::ets::filters
+test/ash/data_layer/ets_test.exs	497	test filter and, in, eq	covered	suite::ets::filters
+test/ash/data_layer/ets_test.exs	509	test filter and, in, not	covered	suite::ets::filters
+test/ash/data_layer/ets_test.exs	521	test filter gt	covered	suite::ets::filters
+test/ash/data_layer/ets_test.exs	525	test filter lt	covered	suite::ets::filters
+test/ash/data_layer/ets_test.exs	529	test filter boolean	covered	suite::ets::filters
+test/ash/data_layer/ets_test.exs	533	test filter is_nil	covered	suite::ets::filters
+test/ash/data_layer/ets_test.exs	539	test integer primary key create	covered	suite::ets::integer_primary_keys
+test/ash/data_layer/ets_test.exs	550	test integer primary key create id key not supplied	covered	suite::ets::integer_primary_keys
+test/ash/data_layer/ets_test.exs	558	test integer primary key bulk create	covered	suite::ets::integer_primary_keys
+test/ash/data_layer/ets_test.exs	579	test integer primary key bulk create id key not supplied	covered	suite::ets::integer_primary_keys
+test/ash/data_layer/ets_test.exs	614	test context multitenancy does not allocate for unknown tenants reading an unknown tenant allocates nothing and returns no records	covered	suite::ets::unknown_tenants_allocate_nothing
+test/ash/data_layer/ets_test.exs	628	test context multitenancy does not allocate for unknown tenants writing a tenant still creates its table, and reads then see the data	covered	suite::ets::unknown_tenants_allocate_nothing
+test/ash/data_layer/ets_test.exs	646	test context multitenancy does not allocate for unknown tenants updating a record in a tenant that was never written is a stale record	covered	suite::ets::unknown_tenants_allocate_nothing
+test/ash/data_layer/ets_test.exs	679	test processes making the first create on a shared table at once all succeed	covered	suite::ets::threads_that_create_a_shared_table_at_once
+test/ash/data_layer/ets_test.exs	1029	test transactions on a shared table a resource that names a transaction group has them, private or not	covered	suite::ets::transactions::resources_that_name_a_group_have_them suite::ets::transactions::a_rollback_only_undoes_writes_to_tables_with_transactions
+test/ash/data_layer/ets_test.exs	1035	test transactions on a shared table another process reads only what a transaction has committed, without waiting for it, in a transaction or not	covered	suite::ets::transactions::others_read_what_was_committed
+test/ash/data_layer/ets_test.exs	1061	test transactions on a shared table a transaction reads what it wrote before it commits	covered	suite::ets::transactions::others_read_what_was_committed
+test/ash/data_layer/ets_test.exs	1069	test transactions on a shared table a private table's transaction leaves nothing behind when it rolls back	covered	suite::ets::transactions::a_rollback_only_undoes_writes_to_tables_with_transactions
+test/ash/data_layer/ets_test.exs	1079	test transactions on a shared table a transaction and a destroy wait, in turn, for another transaction holding the record they write	covered	suite::ets::transactions::writes_to_one_record_wait_in_turn
+test/ash/data_layer/ets_test.exs	1116	test transactions on a shared table transactions writing different records of one table do not wait for each other	covered	suite::ets::transactions::writes_to_one_record_wait_in_turn suite::ets_data_layer::writes_to_a_record_wait_for_each_other
+test/ash/data_layer/ets_test.exs	1147	test transactions on a shared table of two transactions waiting for each other, one fails with a deadlock and the other completes	covered	suite::ets::transactions::a_deadlock_fails_one_of_the_transactions
+test/ash/data_layer/ets_test.exs	1193	test transactions on a shared table of two processes nesting two groups' transactions in opposite orders, one fails with a deadlock and the other completes	covered	suite::ets_data_layer::deadlocks_between_transactions_of_nested_groups
+test/ash/data_layer/ets_test.exs	1241	test transactions on a shared table a bulk create stores no two records of one identity from its own batch	covered	suite::ets::transactions::bulk_creates_check_identities_within_the_batch
+test/ash/data_layer/ets_test.exs	1254	test transactions on a shared table an action that runs past its timeout leaves none of its writes	covered	suite::ets::transactions::an_action_past_its_timeout_leaves_nothing
+test/ash/data_layer/ets_test.exs	1264	test transactions on a shared table simultaneous creates of one identity value keep one record	covered	suite::ets::transactions::simultaneous_creates_of_one_value
+test/ash/data_layer/ets_test.exs	1273	test transactions on a shared table a rollback leaves none of the transaction's writes	covered	suite::ets::transactions::failures_after_the_write_leave_nothing
+test/ash/data_layer/ets_test.exs	1283	test transactions on a shared table an action that raises after its write leaves no record	covered	suite::ets::transactions::failures_after_the_write_leave_nothing
+test/ash/data_layer/ets_test.exs	1297	test transactions on a shared table a rollback through one resource of a group leaves none of the group's writes	covered	suite::ets::transactions::groups_commit_together_and_others_on_their_own
+test/ash/data_layer/ets_test.exs	1309	test transactions on a shared table another group's transaction inside one keeps what it committed when the outer rolls back	covered	suite::ets::transactions::groups_commit_together_and_others_on_their_own
+test/ash/data_layer/ets_test.exs	1321	test transactions on a shared table a rollback leaves what was written to a table outside any transaction	covered	suite::ets::transactions::a_rollback_only_undoes_writes_to_tables_with_transactions
+test/ash/data_layer/ets_test.exs	1333	test transactions on a shared table a tenant that Ash.ToTenant converts transacts	covered	suite::ets::transactions::records_are_converted_to_tenants
+test/ash/data_layer/ets_test.exs	1342	test transactions on a shared table callers naming one tenant differently wait for one identity value	covered	suite::ets::transactions::records_are_converted_to_tenants
+test/ash/data_layer/ets_test.exs	1375	test transactions on a shared table a write outside any transaction waits for the transaction holding its record	covered	suite::ets::transactions::a_write_outside_of_transactions_waits_too
+test/ash/data_layer/ets_test.exs	1408	test transactions on a shared table a create nested in a transaction is refused an identity another transaction stored first	covered	suite::ets::transactions::a_value_can_be_taken_after_the_pre_check
+test/ash/data_layer/ets_test.exs	1443	test transactions on a shared table an action past its timeout stops at the next table it reads	covered	suite::ets::transactions::an_action_past_its_timeout_leaves_nothing
+test/ash/data_layer/ets_test.exs	1457	test transactions on a shared table a transaction past its timeout while waiting for a record returns a timeout	covered	suite::ets_data_layer::a_timeout_ends_the_wait_for_a_lock
+test/ash/data_layer/ets_test.exs	1484	test transactions on a shared table a transaction whose table its own process stops commits none of its writes	covered	suite::ets_data_layer::a_transaction_that_stops_its_own_table_can_not_commit
+test/ash/data_layer/ets_test.exs	1495	test transactions on a shared table a stop waits for the transaction holding its table, and a write asking for the table meanwhile runs once it is gone	covered	suite::ets_data_layer::a_stop_waits_for_the_transactions_that_hold_the_table
+test/ash/data_layer/ets_test.exs	1527	test transactions on a shared table a stop past its timeout raises naming the transaction that holds the table, and leaves nothing waiting behind it	covered	suite::ets_data_layer::a_stop_waits_for_the_transactions_that_hold_the_table
+test/ash/data_layer/ets_test.exs	1560	test transactions on a shared table a stop raises when a transaction holding its table waits for the caller's own transaction	covered	suite::ets_data_layer::a_stop_that_would_wait_forever_fails
+test/ash/data_layer/ets_test.exs	1597	test transactions on a shared table a stop raises when a transaction holding its table waits for one the caller has open in another group	covered	suite::ets_data_layer::a_stop_that_would_wait_forever_fails
+test/ash/data_layer/ets_test.exs	1633	test transactions on a shared table writers of one identity value wait for each other, and writers of other values do not	covered	suite::ets::transactions::identity_values_are_locked
+test/ash/data_layer/ets_test.exs	1667	test transactions on a shared table an identity holds without a pre-check, comparing values as their type does	covered	suite::ets::transactions::identity_values_are_locked
+test/ash/data_layer/ets_test.exs	1698	test transactions on a shared table a create is refused a value until the destroy that frees it commits	covered	suite::ets_data_layer::a_destroyed_value_is_free_after_the_commit
+test/ash/data_layer/ets_test.exs	1727	test transactions on a shared table an identity of an attribute-multitenant resource holds one value per tenant	covered	suite::ets_data_layer::identities_with_conditions_and_tenants
+test/ash/data_layer/ets_test.exs	1735	test transactions on a shared table an identity with a where holds one value among the records it admits	covered	suite::ets_data_layer::identities_with_conditions_and_tenants
+test/ash/data_layer/ets_test.exs	1744	test transactions on a shared table a bulk update leaves out a record that stopped matching while it waited	covered	suite::ets::transactions::a_bulk_update_leaves_out_what_stopped_matching

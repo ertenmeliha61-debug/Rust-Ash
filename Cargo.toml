@@ -1,0 +1,48 @@
+[workspace]
+resolver = "3"
+members = ["crates/ash", "crates/ash-macros", "crates/ash-sat", "crates/reactor", "crates/cargo-ash"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.90"
+description = "A Rust port of the Ash Framework: declarative, extensible resource modelling"
+
+[workspace.dependencies]
+ash-macros = { path = "crates/ash-macros", version = "0.1.0" }
+ash-sat = { path = "crates/ash-sat", version = "0.1.0" }
+reactor = { path = "crates/reactor", version = "0.1.0", package = "ash-reactor" }
+chrono = { version = "0.4", features = ["serde"] }
+chrono-tz = "0.10"
+bigdecimal = { version = "0.4", features = ["serde"] }
+indexmap = { version = "2", features = ["serde"] }
+regex = "1"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+uuid = { version = "1", features = ["v4", "v7", "serde"] }
+rand = "0.9"
+base64 = "0.22"
+sha2 = "0.10"
+hmac = "0.12"
+aes-gcm = { version = "0.10", features = ["aes"] }
+ccm = "0.5"
+chacha20poly1305 = "0.10"
+unicode-segmentation = "1"
+stacker = "0.1"
+parking_lot = "0.12"
+syn = { version = "2", features = ["full", "extra-traits"] }
+quote = "1"
+proc-macro2 = { version = "1", features = ["span-locations"] }
+http = "1"
+clap = { version = "4", features = ["derive", "wrap_help"] }
+toml_edit = "0.25"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.test]
+debug = "line-tables-only"

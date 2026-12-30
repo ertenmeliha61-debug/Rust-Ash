@@ -1,0 +1,8 @@
+test/filter/simplification_test.exs	48	test date less than or equal to	covered	suite::filter::reasoning::comparisons_are_expressed_as_less_than
+test/filter/simplification_test.exs	57	test date less than	covered	suite::filter::reasoning::comparisons_are_expressed_as_less_than
+test/filter/simplification_test.exs	66	test date greater than or equal to	covered	suite::filter::reasoning::comparisons_are_expressed_as_less_than
+test/filter/simplification_test.exs	76	test date greater than	covered	suite::filter::reasoning::comparisons_are_expressed_as_less_than
+test/filter/simplification_test.exs	88	test integer less than or equal to	covered	suite::filter::reasoning::comparisons_are_expressed_as_less_than
+test/filter/simplification_test.exs	97	test integer less than	covered	suite::filter::reasoning::comparisons_are_expressed_as_less_than
+test/filter/simplification_test.exs	106	test integer greater than or equal to	covered	suite::filter::reasoning::comparisons_are_expressed_as_less_than
+test/filter/simplification_test.exs	116	test integer greater than	covered	suite::filter::reasoning::comparisons_are_expressed_as_less_than

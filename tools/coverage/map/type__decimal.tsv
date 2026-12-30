@@ -1,0 +1,40 @@
+test/type/decimal_test.exs	72	test pass with valid attrs	covered	suite::types_scalar::numbers::decimals::exclusive_limits suite::types_scalar::numbers::decimals::casting suite::types_scalar::numbers::decimals::precision_and_scale
+test/type/decimal_test.exs	78	test fail with invalid positive_amount	covered	suite::types_scalar::numbers::decimals::exclusive_limits
+test/type/decimal_test.exs	89	test fail with invalid negative_amount	covered	suite::types_scalar::numbers::decimals::exclusive_limits
+test/type/decimal_test.exs	100	test rejects non-finite values in cast_input/cast_stored	covered	suite::types_scalar::numbers::decimals::casting
+test/type/decimal_test.exs	107	test rejects a non-finite amount submitted through an action	covered	suite::types_scalar::resources::errors_name_the_attribute
+test/type/decimal_test.exs	118	test treat two decimals same when value is same	covered	suite::types_scalar::numbers::decimals::casting
+test/type/decimal_test.exs	123	test comparability a decimal compares equal to an integer, string and float of the same value	covered	lib::comparable::tests::numbers_compare_by_value
+test/type/decimal_test.exs	129	test comparability a decimal compares equal to a float in either operand order	covered	lib::comparable::tests::numbers_compare_by_value
+test/type/decimal_test.exs	134	test comparability a decimal orders against a float	covered	lib::comparable::tests::numbers_compare_by_value
+test/type/decimal_test.exs	140	test comparability a decimal compares equal to a fractional float	covered	lib::comparable::tests::numbers_compare_by_value
+test/type/decimal_test.exs	146	test arithmetic a decimal multiplies by an integer in either operand order	covered	suite::types_scalar::numbers::decimals::arithmetic_with_other_numbers
+test/type/decimal_test.exs	158	test arithmetic a decimal adds, subtracts and divides an integer	covered	suite::types_scalar::numbers::decimals::arithmetic_with_other_numbers
+test/type/decimal_test.exs	175	test arithmetic a decimal divides by a decimal	covered	suite::types_scalar::resources::decimals_can_be_divided
+test/type/decimal_test.exs	196	test arithmetic a decimal multiplies by a float	covered	suite::types_scalar::numbers::decimals::arithmetic_with_other_numbers
+test/type/decimal_test.exs	203	test arithmetic a decimal multiplies by a decimal	covered	suite::types_scalar::numbers::decimals::arithmetic_with_other_numbers
+test/type/decimal_test.exs	211	test pass with valid precision constraint	covered	suite::types_scalar::numbers::decimals::precision_and_scale
+test/type/decimal_test.exs	219	test fail with invalid precision constraint	covered	suite::types_scalar::numbers::decimals::precision_and_scale
+test/type/decimal_test.exs	229	test allow arbitrary precision when set to :arbitrary	covered	suite::types_scalar::numbers::decimals::precision_and_scale
+test/type/decimal_test.exs	238	test precision validation with different decimal formats	covered	suite::types_scalar::numbers::decimals::precision_and_scale
+test/type/decimal_test.exs	261	test precision validation with string input	covered	suite::types_scalar::numbers::decimals::precision_and_scale
+test/type/decimal_test.exs	275	test precision constraint defaults to :arbitrary	covered	suite::types_scalar::numbers::decimals::precision_and_scale
+test/type/decimal_test.exs	282	test pass with valid scale constraint	covered	suite::types_scalar::numbers::decimals::precision_and_scale
+test/type/decimal_test.exs	290	test fail with invalid scale constraint	covered	suite::types_scalar::numbers::decimals::precision_and_scale
+test/type/decimal_test.exs	300	test allow arbitrary scale when set to :arbitrary	covered	suite::types_scalar::numbers::decimals::precision_and_scale
+test/type/decimal_test.exs	309	test scale validation with different decimal formats	covered	suite::types_scalar::numbers::decimals::precision_and_scale
+test/type/decimal_test.exs	332	test scale validation with string input	covered	suite::types_scalar::numbers::decimals::precision_and_scale
+test/type/decimal_test.exs	346	test scale constraint defaults to :arbitrary	covered	suite::types_scalar::numbers::decimals::precision_and_scale
+test/type/decimal_test.exs	354	test combining precision and scale constraints	covered	suite::types_scalar::numbers::decimals::precision_and_scale
+test/type/decimal_test.exs	370	test scale validation edge cases	covered	suite::types_scalar::numbers::decimals::precision_and_scale
+test/type/decimal_test.exs	383	test precision constraint prevents atomic usage	covered	suite::types_scalar::numbers::decimals::atomics
+test/type/decimal_test.exs	392	test scale constraint prevents atomic usage	covered	suite::types_scalar::numbers::decimals::atomics
+test/type/decimal_test.exs	401	test both precision and scale constraints prevent atomic usage	covered	suite::types_scalar::numbers::decimals::atomics
+test/type/decimal_test.exs	410	test atomic casting works when no precision or scale constraints	covered	suite::types_scalar::numbers::decimals::atomics
+test/type/decimal_test.exs	425	property generator/1 with a :min option	covered	suite::types_scalar::numbers::decimals::generator
+test/type/decimal_test.exs	436	property generator/1 with a :max option	covered	suite::types_scalar::numbers::decimals::generator
+test/type/decimal_test.exs	447	property generator/1 with a :greater_than option	covered	suite::types_scalar::numbers::decimals::generator
+test/type/decimal_test.exs	458	property generator/1 with a :less_than option	covered	suite::types_scalar::numbers::decimals::generator
+test/type/decimal_test.exs	469	property generator/1 with a :scale option	covered	suite::types_scalar::numbers::decimals::generator
+test/type/decimal_test.exs	478	property generator/1 with a :precision option	covered	suite::types_scalar::numbers::decimals::generator
+test/type/decimal_test.exs	487	property generator/1 with all options	covered	suite::types_scalar::numbers::decimals::generator

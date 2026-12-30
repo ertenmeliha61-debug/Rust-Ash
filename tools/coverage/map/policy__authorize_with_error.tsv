@@ -1,0 +1,4 @@
+test/policy/authorize_with_error_test.exs	54	test read returns a policy error	covered	suite::policy::conditions::authorize_with_error::of_every_kind_of_action
+test/policy/authorize_with_error_test.exs	59	test paginated read with count returns a policy error	covered	suite::policy::conditions::authorize_with_error::of_every_kind_of_action
+test/policy/authorize_with_error_test.exs	68	test atomic bulk destroy returns a policy error	covered	suite::policy::conditions::authorize_with_error::of_every_kind_of_action
+test/policy/authorize_with_error_test.exs	80	test atomic bulk update returns a policy error	covered	suite::policy::conditions::authorize_with_error::of_every_kind_of_action

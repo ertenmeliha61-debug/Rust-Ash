@@ -1,0 +1,60 @@
+test/mix/tasks/ash.gen.resource_test.exs	12	test basic resource generation generates a basic resource	covered	cargo-ash/suite::resource::creates_everything_that_belongs_to_a_resource
+test/mix/tasks/ash.gen.resource_test.exs	24	test basic resource generation generates a resource with custom domain	covered	cargo-ash/suite::resource::the_domain_can_be_given
+test/mix/tasks/ash.gen.resource_test.exs	38	test attribute generation generates simple attributes	covered	cargo-ash/suite::resource::attributes
+test/mix/tasks/ash.gen.resource_test.exs	59	test attribute generation generates attributes with modifiers	covered	cargo-ash/suite::resource::attributes
+test/mix/tasks/ash.gen.resource_test.exs	86	test attribute generation generates array attributes with modifiers	covered	cargo-ash/suite::resource::attributes
+test/mix/tasks/ash.gen.resource_test.exs	112	test attribute generation generates attributes with custom types	covered	cargo-ash/suite::resource::types_can_be_paths
+test/mix/tasks/ash.gen.resource_test.exs	135	test primary key generation generates uuid primary key	covered	cargo-ash/suite::resource::primary_keys
+test/mix/tasks/ash.gen.resource_test.exs	151	test primary key generation generates uuid primary key with modifiers	covered	cargo-ash/suite::resource::primary_keys
+test/mix/tasks/ash.gen.resource_test.exs	173	test primary key generation generates uuid v7 primary key	covered	cargo-ash/suite::resource::primary_keys
+test/mix/tasks/ash.gen.resource_test.exs	193	test primary key generation generates integer primary key	covered	cargo-ash/suite::resource::primary_keys
+test/mix/tasks/ash.gen.resource_test.exs	215	test relationship generation generates belongs_to relationship	covered	cargo-ash/suite::resource::relationships
+test/mix/tasks/ash.gen.resource_test.exs	235	test relationship generation generates belongs_to relationship with modifiers	covered	cargo-ash/suite::resource::relationships
+test/mix/tasks/ash.gen.resource_test.exs	258	test relationship generation generates has_many relationship	covered	cargo-ash/suite::resource::relationships
+test/mix/tasks/ash.gen.resource_test.exs	280	test relationship generation generates many_to_many relationship	covered	cargo-ash/suite::resource::relationships
+test/mix/tasks/ash.gen.resource_test.exs	303	test relationship generation many_to_many relationship raises error when invalid modifier is provided	covered	cargo-ash/suite::resource::invalid_options
+test/mix/tasks/ash.gen.resource_test.exs	316	test relationship generation generates multiple relationships	covered	cargo-ash/suite::resource::relationships
+test/mix/tasks/ash.gen.resource_test.exs	337	test relationship generation rejects invalid relationship type	covered	cargo-ash/suite::resource::invalid_options
+test/mix/tasks/ash.gen.resource_test.exs	352	test default actions generates default read action	covered	cargo-ash/suite::resource::default_actions
+test/mix/tasks/ash.gen.resource_test.exs	368	test default actions generates default create and update actions with public attributes	covered	cargo-ash/suite::resource::default_actions
+test/mix/tasks/ash.gen.resource_test.exs	403	test default actions generates all default actions	covered	cargo-ash/suite::resource::default_actions
+test/mix/tasks/ash.gen.resource_test.exs	425	test timestamps generates timestamps	covered	cargo-ash/suite::resource::adds_to_an_existing_resource
+test/mix/tasks/ash.gen.resource_test.exs	441	test timestamps generates timestamps with other attributes	covered	cargo-ash/suite::resource::everything_together
+test/mix/tasks/ash.gen.resource_test.exs	465	test base resources generates resource with custom base	covered	cargo-ash/suite::resource::base_resources
+test/mix/tasks/ash.gen.resource_test.exs	484	test base resources raises error when base resource not in config	covered	cargo-ash/suite::resource::base_resources
+test/mix/tasks/ash.gen.resource_test.exs	500	test domain handling creates domain if it doesn't exist	covered	cargo-ash/suite::resource::creates_everything_that_belongs_to_a_resource
+test/mix/tasks/ash.gen.resource_test.exs	516	test domain handling adds resource to existing domain	covered	cargo-ash/suite::resource::resources_are_added_to_an_existing_domain
+test/mix/tasks/ash.gen.resource_test.exs	536	test ignore-if-exists option does nothing if resource exists and ignore-if-exists is set	covered	cargo-ash/suite::resource::ignore_if_exists
+test/mix/tasks/ash.gen.resource_test.exs	543	test ignore-if-exists option creates resource if it doesn't exist even with ignore-if-exists	covered	cargo-ash/suite::resource::ignore_if_exists
+test/mix/tasks/ash.gen.resource_test.exs	551	test merging with existing resources merges new attributes with existing resource	covered	cargo-ash/suite::resource::adds_to_an_existing_resource
+test/mix/tasks/ash.gen.resource_test.exs	573	test merging with existing resources merges new relationships with existing resource	covered	cargo-ash/suite::resource::adds_to_an_existing_resource
+test/mix/tasks/ash.gen.resource_test.exs	599	test merging with existing resources does not duplicate existing attributes	covered	cargo-ash/suite::resource::adds_to_an_existing_resource
+test/mix/tasks/ash.gen.resource_test.exs	625	test merging with existing resources does not duplicate existing relationships	covered	cargo-ash/suite::resource::adds_to_an_existing_resource
+test/mix/tasks/ash.gen.resource_test.exs	651	test merging with existing resources merges primary keys with existing resource	covered	cargo-ash/suite::resource::adds_to_an_existing_resource
+test/mix/tasks/ash.gen.resource_test.exs	673	test merging with existing resources merges timestamps with existing resource	covered	cargo-ash/suite::resource::adds_to_an_existing_resource
+test/mix/tasks/ash.gen.resource_test.exs	695	test merging with existing resources does not duplicate timestamps when already present	covered	cargo-ash/suite::resource::adds_to_an_existing_resource
+test/mix/tasks/ash.gen.resource_test.exs	718	test merging with existing resources merges complex resource features incrementally	covered	cargo-ash/suite::resource::adds_to_an_existing_resource
+test/mix/tasks/ash.gen.resource_test.exs	767	test merging with existing resources merges attributes with different types and modifiers	covered	cargo-ash/suite::resource::adds_to_an_existing_resource
+test/mix/tasks/ash.gen.resource_test.exs	802	test merging with existing resources merges different primary key types but does not duplicate	covered	cargo-ash/suite::resource::adds_to_an_existing_resource
+test/mix/tasks/ash.gen.resource_test.exs	823	test merging with existing resources merges with existing hand-written resource	covered	cargo-ash/suite::resource::hand_written_resources
+test/mix/tasks/ash.gen.resource_test.exs	880	test merging with existing resources preserves existing resource configuration when merging	covered	cargo-ash/suite::resource::hand_written_resources
+test/mix/tasks/ash.gen.resource_test.exs	922	test complex resource generation generates resource with all options combined	covered	cargo-ash/suite::resource::everything_together
+test/mix/tasks/ash.gen.resource_test.exs	975	test error handling raises error for invalid attribute format	covered	cargo-ash/suite::resource::invalid_options
+test/mix/tasks/ash.gen.resource_test.exs	987	test error handling raises error for invalid attribute name	covered	cargo-ash/suite::resource::invalid_options
+test/mix/tasks/ash.gen.resource_test.exs	999	test error handling raises error for invalid relationship format	covered	cargo-ash/suite::resource::invalid_options
+test/mix/tasks/ash.gen.resource_test.exs	1011	test error handling raises error for invalid relationship name	covered	cargo-ash/suite::resource::invalid_options
+test/mix/tasks/ash.gen.resource_test.exs	1023	test error handling raises error for invalid default action type	covered	cargo-ash/suite::resource::invalid_options
+test/mix/tasks/ash.gen.resource_test.exs	1035	test error handling raises error for unknown attribute modifier	covered	cargo-ash/suite::resource::invalid_options
+test/mix/tasks/ash.gen.resource_test.exs	1047	test error handling raises error for primary_key modifier on non-belongs_to relationship	covered	cargo-ash/suite::resource::invalid_options
+test/mix/tasks/ash.gen.resource_test.exs	1059	test error handling raises error for required modifier on non-belongs_to relationship	covered	cargo-ash/suite::resource::invalid_options
+test/mix/tasks/ash.gen.resource_test.exs	1073	test alias usage supports short aliases	covered	cargo-ash/suite::resource::short_options
+test/mix/tasks/ash.gen.resource_test.exs	1108	test conflict resolution - ignore strategy (default) ignores existing attributes	covered	cargo-ash/suite::resource::conflicts_are_ignored_by_default
+test/mix/tasks/ash.gen.resource_test.exs	1137	test conflict resolution - ignore strategy (default) ignores existing relationships	covered	cargo-ash/suite::resource::conflicts_are_ignored_by_default
+test/mix/tasks/ash.gen.resource_test.exs	1166	test conflict resolution - ignore strategy (default) ignores existing actions	covered	cargo-ash/suite::resource::conflicts_are_ignored_by_default
+test/mix/tasks/ash.gen.resource_test.exs	1193	test conflict resolution - ignore strategy (default) ignores existing timestamps	covered	cargo-ash/suite::resource::conflicts_are_ignored_by_default
+test/mix/tasks/ash.gen.resource_test.exs	1220	test conflict resolution - replace strategy replaces existing attributes	covered	cargo-ash/suite::resource::conflicts_can_be_replaced
+test/mix/tasks/ash.gen.resource_test.exs	1249	test conflict resolution - replace strategy replaces existing relationships	covered	cargo-ash/suite::resource::conflicts_can_be_replaced
+test/mix/tasks/ash.gen.resource_test.exs	1278	test conflict resolution - replace strategy replaces existing actions	covered	cargo-ash/suite::resource::conflicts_can_be_replaced
+test/mix/tasks/ash.gen.resource_test.exs	1316	test conflict resolution - replace strategy replaces existing timestamps	covered	cargo-ash/suite::resource::conflicts_can_be_replaced
+test/mix/tasks/ash.gen.resource_test.exs	1343	test conflict resolution - complex scenarios handles multiple conflicts with replace strategy	covered	cargo-ash/suite::resource::conflicts_can_be_replaced
+test/mix/tasks/ash.gen.resource_test.exs	1406	test conflict resolution - complex scenarios validates invalid conflicts option	covered	cargo-ash/suite::resource::conflicts_can_be_replaced

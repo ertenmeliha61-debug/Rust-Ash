@@ -1,0 +1,23 @@
+test/ash/info/manifest/resource_builder_test.exs	12	test build/2 builds a resource from Todo	covered	suite::manifest::resources::a_resource
+test/ash/info/manifest/resource_builder_test.exs	21	test build/2 includes public attributes as fields	covered	suite::manifest::resources::attributes
+test/ash/info/manifest/resource_builder_test.exs	30	test build/2 marks attribute field properties correctly	covered	suite::manifest::resources::attributes
+test/ash/info/manifest/resource_builder_test.exs	40	test build/2 includes id as primary key field	covered	suite::manifest::resources::attributes
+test/ash/info/manifest/resource_builder_test.exs	49	test build/2 includes calculations as fields	covered	suite::manifest::resources::calculations
+test/ash/info/manifest/resource_builder_test.exs	58	test build/2 calculation fields include arguments	covered	suite::manifest::resources::calculations
+test/ash/info/manifest/resource_builder_test.exs	71	test build/2 includes aggregates as fields	covered	suite::manifest::resources::aggregates_are_nil_depending_on_their_kind
+test/ash/info/manifest/resource_builder_test.exs	80	test build/2 aggregate fields have aggregate_kind	covered	suite::manifest::resources::aggregates_are_nil_depending_on_their_kind
+test/ash/info/manifest/resource_builder_test.exs	87	test build/2 aggregate allow_nil? reflects result nullability, not include_nil?	covered	suite::manifest::resources::aggregates_are_nil_depending_on_their_kind
+test/ash/info/manifest/resource_builder_test.exs	108	test build/2 includes relationships	covered	suite::manifest::resources::relationships
+test/ash/info/manifest/resource_builder_test.exs	113	test build/2 relationship properties are correct	covered	suite::manifest::resources::relationships
+test/ash/info/manifest/resource_builder_test.exs	128	test build/2 builds embedded resource	covered	suite::manifest::resources::a_resource
+test/ash/info/manifest/resource_builder_test.exs	133	test build/2 builds resource with multitenancy	covered	suite::manifest::resources::tenants_and_identities
+test/ash/info/manifest/resource_builder_test.exs	152	test build/3 with filter capabilities — per-field operator resolution filterable attribute fields carry filter_operators and filter_functions lists	covered	suite::manifest::resources::filters
+test/ash/info/manifest/resource_builder_test.exs	160	test build/3 with filter capabilities — per-field operator resolution non-filterable fields carry nil filter_operators / filter_functions	covered	suite::manifest::resources::fields_with_limited_filters
+test/ash/info/manifest/resource_builder_test.exs	171	test build/3 with filter capabilities — per-field operator resolution filterable fields carry a list of filter_custom_expressions	covered	suite::manifest::resources::filters
+test/ash/info/manifest/resource_builder_test.exs	177	test build/3 with filter capabilities — per-field operator resolution calculation fields get operator lists from their declared type	covered	suite::manifest::resources::filters
+test/ash/info/manifest/resource_builder_test.exs	189	test build/3 with filter capabilities — per-field operator resolution aggregate fields get operator lists from their resolved type	covered	suite::manifest::resources::filters
+test/ash/info/manifest/resource_builder_test.exs	200	test build/3 with filter capabilities — per-field operator resolution filter_operators entries are %ApplicableOperator{} records with name + rhs	covered	suite::manifest::resources::filters
+test/ash/info/manifest/resource_builder_test.exs	216	test resolve_aggregate_type/2 falls back to the declared type when an inner aggregate cannot be resolved	covered	suite::manifest::resources::types_of_aggregates	The type of a custom aggregate is known here, so no other one has to stand in for it
+test/ash/info/manifest/resource_builder_test.exs	252	test build/2 with no capabilities passed (backwards compat) filter_operators and filter_functions remain nil	covered	suite::manifest::resources::filters_need_capabilities
+test/ash/info/manifest/resource_builder_test.exs	262	test build/2 relationship filterable?/sortable? carry source flags relationships default to filterable? and sortable? true	covered	suite::manifest::resources::relationships
+test/ash/info/manifest/resource_builder_test.exs	274	test build/2 relationship filterable?/sortable? carry source flags cardinality is exposed so consumers can derive filter/sort shape	covered	suite::manifest::resources::relationships

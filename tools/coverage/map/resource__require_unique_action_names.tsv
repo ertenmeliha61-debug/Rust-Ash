@@ -1,0 +1,3 @@
+test/resource/require_unique_action_names_test.exs	11	test fails if there are multiple read actions	covered	suite::resource_dsl::actions::names_are_unique
+test/resource/require_unique_action_names_test.exs	27	test passes if there is one default read action	covered	suite::resource_dsl::actions::default_actions_come_first_and_are_primary
+test/resource/require_unique_action_names_test.exs	36	test passes if there is only one defined action	covered	suite::definitions::entities::plain_actions

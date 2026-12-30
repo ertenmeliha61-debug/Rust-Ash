@@ -1,0 +1,11 @@
+test/type/binary_test.exs	11	test dump_to_embedded base64-encodes binary values	covered	suite::types_scalar::strings::binaries::embedded_values_are_base64
+test/type/binary_test.exs	16	test dump_to_embedded handles nil	covered	suite::types_scalar::strings::binaries::embedded_values_are_base64
+test/type/binary_test.exs	22	test cast_from_embedded base64-decodes encoded values	covered	suite::types_scalar::strings::binaries::embedded_values_are_base64
+test/type/binary_test.exs	28	test cast_from_embedded handles nil	covered	suite::types_scalar::strings::binaries::embedded_values_are_base64
+test/type/binary_test.exs	32	test cast_from_embedded returns ok with value for non-base64 strings	covered	suite::types_scalar::strings::binaries::embedded_values_are_base64
+test/type/binary_test.exs	38	test dump_to_embedded/cast_from_embedded round-trip preserves binary data	covered	suite::types_scalar::strings::binaries::embedded_values_are_base64
+test/type/binary_test.exs	44	test dump_to_embedded/cast_from_embedded round-trip preserves nil	covered	suite::types_scalar::strings::binaries::embedded_values_are_base64
+test/type/binary_test.exs	51	test array round-trip encodes and decodes each element through cast_from_embedded_array	covered	suite::types_scalar::strings::binaries::embedded_values_are_base64
+test/type/binary_test.exs	65	test array round-trip handles nil	covered	suite::types_scalar::strings::binaries::embedded_values_are_base64
+test/type/binary_test.exs	71	test dump_to_native/cast_stored are unchanged dump_to_native returns raw binary	covered	suite::types_scalar::strings::binaries::embedded_values_are_base64
+test/type/binary_test.exs	76	test dump_to_native/cast_stored are unchanged cast_stored returns raw binary	covered	suite::types_scalar::strings::binaries::embedded_values_are_base64

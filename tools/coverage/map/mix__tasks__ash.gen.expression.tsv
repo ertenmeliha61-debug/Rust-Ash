@@ -1,0 +1,2 @@
+test/mix/tasks/ash.gen.expression_test.exs	11	test generates a basic custom expression module	covered	cargo-ash/suite::others::custom_expressions
+test/mix/tasks/ash.gen.expression_test.exs	30	test generates a custom expression module with options given	covered	cargo-ash/suite::others::custom_expressions

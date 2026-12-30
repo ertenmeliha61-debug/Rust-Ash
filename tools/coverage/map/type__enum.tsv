@@ -1,0 +1,19 @@
+test/type/enum_test.exs	65	test it handles exact matches	covered	suite::types_composite::enums::matches_values_and_their_text_in_any_case
+test/type/enum_test.exs	71	test it handles string matches	covered	suite::types_composite::enums::matches_values_and_their_text_in_any_case
+test/type/enum_test.exs	77	test it handles mixed case string matches	covered	suite::types_composite::enums::matches_values_and_their_text_in_any_case
+test/type/enum_test.exs	83	test it handles mixed case string matches against mixed case atoms	covered	suite::types_composite::enums::matches_values_and_their_text_in_any_case
+test/type/enum_test.exs	89	test it allows overriding `match/1` and accepting custom input values	covered	suite::types_composite::enums::behaviour_can_be_customized
+test/type/enum_test.exs	95	test it fails on mismatches	covered	suite::types_composite::enums::matches_values_and_their_text_in_any_case suite::types_composite::attributes::errors_name_the_field_and_the_attribute
+test/type/enum_test.exs	104	test atomic updates copying a valid value	covered	suite::types_composite::attributes::enums_can_be_updated_atomically
+test/type/enum_test.exs	115	test atomic updates copying a nil value	covered	suite::types_composite::attributes::enums_can_be_updated_atomically
+test/type/enum_test.exs	126	test atomic updates copying a valid value with mixed case values	covered	suite::types_composite::attributes::enums_can_be_updated_atomically
+test/type/enum_test.exs	137	test atomic updates copying a nil value with mixed case values	covered	suite::types_composite::attributes::enums_can_be_updated_atomically
+test/type/enum_test.exs	148	test atomic updates copying an invalid value fails	covered	suite::types_composite::attributes::enums_can_be_updated_atomically
+test/type/enum_test.exs	162	test the values are returned in the introspection function	covered	suite::types_composite::enums::values_can_be_listed_and_matched
+test/type/enum_test.exs	168	test it handles descriptions	covered	suite::types_composite::enums::labels_and_descriptions
+test/type/enum_test.exs	184	test it handles labels and generates them when no label is provided	covered	suite::types_composite::enums::labels_and_descriptions
+test/type/enum_test.exs	194	test label and description can be overridden	covered	suite::types_composite::enums::behaviour_can_be_customized
+test/type/enum_test.exs	205	test types are correctly generated simple atoms	none	elixir	the typespec that the enum gets, read from the compiled module; Rust has no typespecs
+test/type/enum_test.exs	213	test types are correctly generated descriptive atoms	none	elixir	the typespec that the enum gets, read from the compiled module; Rust has no typespecs
+test/type/enum_test.exs	230	test types are correctly generated strings	none	elixir	the typespec String.t() of an enum of strings; that such enums work is tested by values_can_be_strings
+test/type/enum_test.exs	235	test types are correctly generated mixed values	none	elixir	the typespec of an enum of atoms and strings; that such enums work is tested by values_can_be_strings

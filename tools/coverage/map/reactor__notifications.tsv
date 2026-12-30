@@ -1,0 +1,9 @@
+test/reactor/notifications_test.exs	13	test init/1 it starts an agent	none	elixir	the agent is the process that holds the queue; Rust has it in the context of the run, and `suite::ash_reactor::notifications_are_sent_when_the_reactor_is_complete` covers that steps add to it
+test/reactor/notifications_test.exs	19	test init/1 when there are already notifications in the context it stores them in the agent	covered	suite::ash_reactor::notifications_survive_halting suite::reactors::engine::halted_reactors_go_on	what was queued before a halt is still queued when the reactor goes on
+test/reactor/notifications_test.exs	29	test init/1 when there are already notifications in the context it removes them	covered	suite::reactors::engine::halted_reactors_go_on	they are only sent once, by the run that completes
+test/reactor/notifications_test.exs	45	test halt/1 it stops the agent	none	elixir	about the life of the process that holds the queue; Rust has it in the context of the run
+test/reactor/notifications_test.exs	53	test halt/1 it moves any queued notifications into the context	covered	suite::ash_reactor::notifications_survive_halting suite::reactors::engine::halted_reactors_go_on
+test/reactor/notifications_test.exs	68	test complete/2 it publishes any queued notifications	covered	suite::ash_reactor::notifications_are_sent_when_the_reactor_is_complete
+test/reactor/notifications_test.exs	80	test complete/2 it logs a warning when there are unpublished notifications	covered	reactor_config::a_configured_tracer_and_logger_are_used
+test/reactor/notifications_test.exs	91	test complete/2 it stops the agent	none	elixir	about the life of the process that holds the queue; Rust has it in the context of the run
+test/reactor/notifications_test.exs	105	test error/2 it stops the agent	none	elixir	about the life of the process that holds the queue; that nothing is sent after an error is covered by `suite::reactors::writes::creates_are_undone_after_an_error`

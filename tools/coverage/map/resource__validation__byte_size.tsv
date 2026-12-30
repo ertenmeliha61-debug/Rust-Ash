@@ -1,0 +1,10 @@
+test/resource/validation/byte_size_test.exs	30	test min byte size validate success	covered	suite::validations::text::sizes
+test/resource/validation/byte_size_test.exs	37	test min byte size validate failure	covered	suite::validations::text::sizes
+test/resource/validation/byte_size_test.exs	46	test max byte size validate success	covered	suite::validations::text::sizes
+test/resource/validation/byte_size_test.exs	53	test max byte size validate failure	covered	suite::validations::text::sizes
+test/resource/validation/byte_size_test.exs	62	test exact byte size validate success	covered	suite::validations::text::sizes
+test/resource/validation/byte_size_test.exs	69	test exact byte size validate failure	covered	suite::validations::text::sizes
+test/resource/validation/byte_size_test.exs	81	test min and max byte size validate success	covered	suite::validations::text::sizes
+test/resource/validation/byte_size_test.exs	88	test min and max byte size validate failure	covered	suite::validations::text::sizes
+test/resource/validation/byte_size_test.exs	100	test atomic delegates to validate for non-atomic changes	covered	suite::validations::text::byte_sizes_of_expressions_are_unknown
+test/resource/validation/byte_size_test.exs	108	test atomic is not atomic when the attribute is changed atomically	covered	suite::validations::text::byte_sizes_of_expressions_are_unknown

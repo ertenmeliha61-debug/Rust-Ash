@@ -1,0 +1,16 @@
+test/type/file_test.exs	11	doctest Ash.Type.File.content_type/1 (3)	covered	lib::types::file::tests::paths_and_uploads
+test/type/file_test.exs	11	doctest Ash.Type.File.filename/1 (2)	covered	lib::types::file::tests::paths_and_uploads
+test/type/file_test.exs	11	doctest Ash.Type.File.from_io/1 (6)	covered	lib::types::file::tests::readers_and_bytes
+test/type/file_test.exs	11	doctest Ash.Type.File.from_path/1 (5)	covered	lib::types::file::tests::paths_and_uploads
+test/type/file_test.exs	11	doctest Ash.Type.File.open/2 (4)	covered	lib::types::file::tests::paths_and_uploads
+test/type/file_test.exs	11	doctest Ash.Type.File.path/1 (1)	covered	lib::types::file::tests::paths_and_uploads
+test/type/file_test.exs	64	test &Ash.Type.File.cast_input/2 can cast itself	covered	suite::types_scalar::resources::files::files_are_arguments_and_results
+test/type/file_test.exs	73	test &Ash.Type.File.cast_input/2 can cast protocol implementation	covered	suite::types_scalar::resources::files::files_are_arguments_and_results
+test/type/file_test.exs	82	test &Ash.Type.File.cast_input/2 can cast Plug.Upload	covered	suite::types_scalar::resources::files::files_are_arguments_and_results
+test/type/file_test.exs	91	test &Ash.Type.File.cast_input/2 can't cast any other value	covered	suite::types_scalar::resources::files::files_are_arguments_and_results
+test/type/file_test.exs	105	test &Ash.Type.File.open/2 can open path	covered	lib::types::file::tests::paths_and_uploads
+test/type/file_test.exs	113	test &Ash.Type.File.open/2 can open IO device	covered	lib::types::file::tests::readers_and_bytes
+test/type/file_test.exs	122	test &Ash.Type.File.open/2 can open Plug.Upload	covered	lib::types::file::tests::paths_and_uploads
+test/type/file_test.exs	135	test &Ash.Type.File.path/1 results in path if supported	covered	lib::types::file::tests::paths_and_uploads
+test/type/file_test.exs	141	test &Ash.Type.File.path/1 results in path for Plug.Upload	covered	lib::types::file::tests::paths_and_uploads
+test/type/file_test.exs	150	test &Ash.Type.File.path/1 errors if not supported	covered	lib::types::file::tests::readers_and_bytes

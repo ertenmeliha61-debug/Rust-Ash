@@ -1,0 +1,8 @@
+test/resource/changes/relate_actor_test.exs	294	test relate_actor change with defaults work	covered	suite::changes::relating_the_actor::as_a_whole
+test/resource/changes/relate_actor_test.exs	317	test relate_actor change works with streaming bulk create	covered	suite::changes::relating_the_actor::in_bulk
+test/resource/changes/relate_actor_test.exs	339	test relate_actor change with field	covered	suite::changes::relating_the_actor::by_a_field
+test/resource/changes/relate_actor_test.exs	358	test relate_actor change with field extracting a scalar value	covered	suite::changes::relating_the_actor::by_a_field
+test/resource/changes/relate_actor_test.exs	378	test relate_actor change with field when field is nil	covered	suite::changes::relating_the_actor::by_a_field
+test/resource/changes/relate_actor_test.exs	393	test relate_actor change with `allow_nil?: true` allows both nil and an actor	covered	suite::changes::relating_the_actor::optionally
+test/resource/changes/relate_actor_test.exs	416	test relate_actor propagates through manage_relationship into nested embedded union	covered	suite::changes::relating_the_actor_of_embedded_values::through_a_managed_relationship
+test/resource/changes/relate_actor_test.exs	450	test relate_actor propagates through direct create into nested embedded union	covered	suite::changes::relating_the_actor_of_embedded_values::directly

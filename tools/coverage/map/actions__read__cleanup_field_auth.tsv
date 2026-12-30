@@ -1,0 +1,2 @@
+test/actions/read/cleanup_field_auth_test.exs	91	test applies the field policies of embedded attributes to each record	covered	suite::relationships::field_policies::of_embedded_attributes
+test/actions/read/cleanup_field_auth_test.exs	106	test applies the field policies of related records and their embedded attributes	covered	suite::relationships::field_policies::of_related_records

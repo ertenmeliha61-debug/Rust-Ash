@@ -1,0 +1,103 @@
+test/code_interface_test.exs	395	test generated functions record the line of their `define`	none	elixir	about the line numbers in the debug information of generated functions; the compiler takes them from the tokens of the macro
+test/code_interface_test.exs	443	test exclude_inputs raises an error when used	covered	suite::code_interface::excluded_inputs_are_rejected
+test/code_interface_test.exs	457	test custom_input exclude inputs from required positional arguments	covered	suite::code_interface::excluded_inputs_are_rejected
+test/code_interface_test.exs	467	test custom_input are validated	covered	suite::code_interface::custom_inputs_are_validated_and_transformed
+test/code_interface_test.exs	485	test custom_input are suppled and transformed	covered	suite::code_interface::custom_inputs_are_validated_and_transformed
+test/code_interface_test.exs	492	test stacktraces include the generated function when its inputs are rejected	none	elixir	about the stack frames of exceptions; errors are values without a stack trace, and name the function (c.f. suite::code_interface::excluded_inputs_are_rejected)
+test/code_interface_test.exs	510	test stacktraces include the generated function when its subject cannot be built	none	elixir	about the stack frames of an exception for a query of the wrong type, which the compiler reports
+test/code_interface_test.exs	516	test stacktraces include the generated function when the action raises	none	elixir	about the stack frames of exceptions; errors are values without a stack trace, and have the action in their breadcrumbs
+test/code_interface_test.exs	531	test interfaces built without the DSL read interfaces whose `get?` is `nil` return lists	covered	suite::code_interface::interfaces_can_be_built_by_hand
+test/code_interface_test.exs	540	test interfaces built without the DSL update and destroy interfaces whose `get?` is `nil` take a record or an id	covered	suite::code_interface::interfaces_can_be_built_by_hand
+test/code_interface_test.exs	553	test interfaces built without the DSL option hints name the module that defines the interface	none	impossible	options are a struct, so the compiler reports an input that is given as an option
+test/code_interface_test.exs	564	test interfaces built without the DSL authorization helpers accept `exclude_inputs: nil`	none	impossible	the excluded inputs of an interface are a list, which can be empty but not missing
+test/code_interface_test.exs	568	test interfaces built without the DSL rejected inputs name the interface with its full arity	covered	suite::code_interface::excluded_inputs_are_rejected
+test/code_interface_test.exs	583	test generic actions can be invoked	covered	suite::code_interface::generic_actions
+test/code_interface_test.exs	588	test generic actions have a helper method to produce inputs	covered	suite::code_interface::generic_actions
+test/code_interface_test.exs	593	test generic actions have a helper to test authorization	covered	suite::code_interface::generic_actions
+test/code_interface_test.exs	600	test predicate code interfaces ?-suffixed interfaces return a bare boolean	covered	suite::code_interface::generic_actions	a `Result<bool>`, since no function raises
+test/code_interface_test.exs	607	test predicate code interfaces ?-suffixed interfaces do not return ok/error tuples	covered	suite::code_interface::generic_actions	a `Result<bool>`, since no function raises
+test/code_interface_test.exs	614	test predicate code interfaces ?-suffixed interfaces generate a tuple-returning function without ?	covered	suite::code_interface::generic_actions	a single function, without the question mark
+test/code_interface_test.exs	621	test predicate code interfaces ?-suffixed interfaces do not generate a ! variant	covered	suite::code_interface::generic_actions	a single function, without the question mark
+test/code_interface_test.exs	628	test predicate code interfaces option hints name the function that was called	none	impossible	options are a struct, so the compiler reports an input that is given as an option
+test/code_interface_test.exs	642	test predicate code interfaces authorization helpers do not double the question mark	covered	suite::code_interface::generic_actions	a single function, without the question mark
+test/code_interface_test.exs	652	test read actions have a helper methods to produce queries	covered	suite::code_interface::read_functions
+test/code_interface_test.exs	657	test read actions results can be sorted	covered	suite::code_interface::read_functions
+test/code_interface_test.exs	668	test read actions results can be streamed	covered	suite::code_interface::read_functions
+test/code_interface_test.exs	690	test read actions have a helper to test authorization	covered	suite::code_interface::read_functions
+test/code_interface_test.exs	699	test code interface get_by validation validates lookup values like action get_by before filtering	covered	suite::code_interface::get_by_casts_like_an_argument suite::query::for_read::invalid_arguments
+test/code_interface_test.exs	721	test read get actions raise on not found by default	covered	suite::code_interface::get_functions_fail_when_nothing_is_found
+test/code_interface_test.exs	731	test read get actions do not raise on not found if were defined with `not_found_error?: false`	covered	suite::code_interface::get_functions_fail_when_nothing_is_found
+test/code_interface_test.exs	735	test read get actions do not raise on not found if option `not_found_error?: false` is passed	covered	suite::code_interface::get_functions_fail_when_nothing_is_found	the generated function returns an `Option` when the interface says so; the option is for `code_interface::call`
+test/code_interface_test.exs	741	test read get actions raise on not found if option `not_found_error?: true` is passed	covered	suite::code_interface::get_functions_fail_when_nothing_is_found
+test/code_interface_test.exs	747	test read get actions can take a @context options	covered	suite::code_interface::get_functions_fail_when_nothing_is_found	the generated function returns an `Option` when the interface says so; the option is for `code_interface::call`
+test/code_interface_test.exs	757	test get_by casting invalid values for get_by error like action arguments do	covered	suite::code_interface::get_by_casts_like_an_argument
+test/code_interface_test.exs	767	test get_by casting invalid values for get_by return `InvalidArgument` errors, not `InvalidFilterValue`	covered	suite::code_interface::get_by_casts_like_an_argument
+test/code_interface_test.exs	775	test get_by casting valid values for get_by still match records	covered	suite::code_interface::get_by_casts_like_an_argument
+test/code_interface_test.exs	783	test get_by casting values castable to the field type still work	covered	suite::code_interface::get_by_casts_like_an_argument
+test/code_interface_test.exs	788	test get_by casting update interfaces with get_by cast values	covered	suite::code_interface::get_by_casts_like_an_argument
+test/code_interface_test.exs	800	test get_by casting destroy interfaces with get_by cast values	covered	suite::code_interface::get_by_casts_like_an_argument
+test/code_interface_test.exs	813	test create actions have a helper methods to produce changeset	covered	suite::code_interface::create_functions
+test/code_interface_test.exs	821	test create actions can handle when a map is provided as an argument value	covered	suite::code_interface::create_functions
+test/code_interface_test.exs	825	test create actions have a helper to test authorization	covered	suite::code_interface::create_functions
+test/code_interface_test.exs	832	test create actions can take a @context options	covered	suite::code_interface::create_functions
+test/code_interface_test.exs	837	test create actions bulk_create can take a @context options	covered	suite::code_interface::create_functions
+test/code_interface_test.exs	844	test create actions bulk_create can be take an empty list	covered	suite::code_interface::create_functions	bulk creates have a function of their own, so an empty list is not ambiguous
+test/code_interface_test.exs	855	test create actions create code interface adds a hint when params are passed as a lone keyword list	none	impossible	options are a struct, so the compiler reports an input that is given as an option
+test/code_interface_test.exs	870	test create actions bang create code interface hint uses the bang function name	none	impossible	options are a struct, so the compiler reports an input that is given as an option
+test/code_interface_test.exs	884	test create actions create code interface does not add a hint for non-input unknown options	none	impossible	options are a struct, so the compiler reports unknown ones
+test/code_interface_test.exs	898	test update actions have a helper methods to produce changeset	covered	suite::code_interface::update_functions_take_many_kinds_of_references
+test/code_interface_test.exs	905	test update actions can handle when a map is provided as an argument value	covered	suite::code_interface::update_functions_take_many_kinds_of_references
+test/code_interface_test.exs	910	test update actions can take a @context options	covered	suite::code_interface::update_functions_take_many_kinds_of_references
+test/code_interface_test.exs	917	test update actions update code interface hint includes the record argument	none	impossible	options are a struct, so the compiler reports an input that is given as an option
+test/code_interface_test.exs	936	test update actions can take a query	covered	suite::code_interface::update_functions_take_many_kinds_of_references
+test/code_interface_test.exs	945	test update actions non-streamable actions can be used when limit: 1	covered	suite::code_interface::update_functions_take_many_kinds_of_references
+test/code_interface_test.exs	954	test update actions can take an id	covered	suite::code_interface::update_functions_take_many_kinds_of_references
+test/code_interface_test.exs	968	test update actions bulk update can take a @context options	covered	suite::code_interface::update_functions_take_many_kinds_of_references
+test/code_interface_test.exs	984	test update actions bulk update can take an empty list	covered	suite::code_interface::update_functions_take_many_kinds_of_references
+test/code_interface_test.exs	988	test update actions bulk update can take an empty list and keyword params	covered	suite::code_interface::update_functions_take_many_kinds_of_references
+test/code_interface_test.exs	995	test destroy actions have a helper methods to produce changeset	covered	suite::code_interface::destroy_functions
+test/code_interface_test.exs	1001	test destroy actions can take a @context options	covered	suite::code_interface::destroy_functions
+test/code_interface_test.exs	1009	test destroy actions bulk destroy can take a @context options	covered	suite::code_interface::destroy_functions
+test/code_interface_test.exs	1021	test destroy actions bulk destroy can take an id	covered	suite::code_interface::destroy_functions
+test/code_interface_test.exs	1026	test destroy actions bulk destroy can take an empty list	covered	suite::code_interface::destroy_functions
+test/code_interface_test.exs	1032	test calculations calculation value can be fetched dynamically	covered	suite::code_interface::calculation_functions
+test/code_interface_test.exs	1037	test calculations the same calculation can be fetched with the calculation interface	covered	suite::code_interface::calculation_functions
+test/code_interface_test.exs	1042	test calculations the same calculation can be fetched with the calculation interface with optional	covered	suite::code_interface::calculation_functions
+test/code_interface_test.exs	1047	test calculations the calculation can accept a record	covered	suite::code_interface::calculation_functions
+test/code_interface_test.exs	1058	test get_by! adds the proper arguments and filters	covered	suite::code_interface::read_functions
+test/code_interface_test.exs	1070	test update/destroy returns error for get? true and missing filter	covered	suite::code_interface::get_functions_fail_for_several_records
+test/code_interface_test.exs	1089	test update/destroy with `get? true` work with `can_`	covered	suite::code_interface::get_functions_fail_for_several_records
+test/code_interface_test.exs	1103	test optional arguments are optional	covered	suite::code_interface::optional_arguments_have_a_default
+test/code_interface_test.exs	1108	test it handles keyword inputs properly	covered	suite::code_interface::optional_arguments_have_a_default
+test/code_interface_test.exs	1115	test default options	covered	suite::code_interface::default_options_are_merged
+test/code_interface_test.exs	1122	test default options with function	covered	suite::code_interface::default_options_are_merged
+test/code_interface_test.exs	1134	test default options with invalid load returns error	covered	suite::code_interface::default_options_are_merged
+test/code_interface_test.exs	1143	test default options with function are called each time	covered	suite::code_interface::default_options_are_merged
+test/code_interface_test.exs	1341	test uses scope options	covered	suite::code_interface::scopes_provide_options suite::code_interface::default_options_are_merged
+test/code_interface_test.exs	1356	test authorization helpers with scopes can create resolves scopes before preparing the subject	covered	suite::code_interface::checks_resolve_scopes	the scope is an option, not in place of the actor
+test/code_interface_test.exs	1356	test authorization helpers with scopes can destroy resolves scopes before preparing the subject	covered	suite::code_interface::checks_resolve_scopes	the scope is an option, not in place of the actor
+test/code_interface_test.exs	1356	test authorization helpers with scopes can hello resolves scopes before preparing the subject	covered	suite::code_interface::checks_resolve_scopes	the scope is an option, not in place of the actor
+test/code_interface_test.exs	1356	test authorization helpers with scopes can read resolves scopes before preparing the subject	covered	suite::code_interface::checks_resolve_scopes	the scope is an option, not in place of the actor
+test/code_interface_test.exs	1356	test authorization helpers with scopes can update resolves scopes before preparing the subject	covered	suite::code_interface::checks_resolve_scopes	the scope is an option, not in place of the actor
+test/code_interface_test.exs	1356	test authorization helpers with scopes can? create resolves scopes before preparing the subject	covered	suite::code_interface::checks_resolve_scopes	the scope is an option, not in place of the actor
+test/code_interface_test.exs	1356	test authorization helpers with scopes can? destroy resolves scopes before preparing the subject	covered	suite::code_interface::checks_resolve_scopes	the scope is an option, not in place of the actor
+test/code_interface_test.exs	1356	test authorization helpers with scopes can? hello resolves scopes before preparing the subject	covered	suite::code_interface::checks_resolve_scopes	the scope is an option, not in place of the actor
+test/code_interface_test.exs	1356	test authorization helpers with scopes can? read resolves scopes before preparing the subject	covered	suite::code_interface::checks_resolve_scopes	the scope is an option, not in place of the actor
+test/code_interface_test.exs	1356	test authorization helpers with scopes can? update resolves scopes before preparing the subject	covered	suite::code_interface::checks_resolve_scopes	the scope is an option, not in place of the actor
+test/code_interface_test.exs	1390	test authorization helpers with scopes an explicit actor and scope option still prepare the subject with that actor	covered	suite::code_interface::checks_resolve_scopes
+test/code_interface_test.exs	1403	test authorization helpers with scopes nil actors still override actors from scope options	none	difference	a `nil` actor of `can_*` stands for the actor of the scope, since the scope is only given as an option
+test/code_interface_test.exs	1414	test authorization helpers with scopes a positional scope takes precedence over a scope option	none	difference	a scope can not be given in place of the actor, only with the `scope` option
+test/code_interface_test.exs	1423	test authorization helpers with scopes atomic helpers resolve scopes for queries and changesets	covered	suite::code_interface::atomic_checks_resolve_scopes
+test/code_interface_test.exs	1446	test private arguments can be passed through code interface for create	covered	suite::code_interface::private_arguments_are_passed_on
+test/code_interface_test.exs	1455	test private arguments can be passed through code interface for bulk_create	covered	suite::code_interface::private_arguments_are_passed_on
+test/code_interface_test.exs	1469	test private arguments can be passed through code interface for update	covered	suite::code_interface::private_arguments_are_passed_on
+test/code_interface_test.exs	1478	test private arguments can be passed through code interface for bulk_update	covered	suite::code_interface::private_arguments_are_passed_on
+test/code_interface_test.exs	1497	test private arguments can be passed through code interface for atomic update	covered	suite::code_interface::private_arguments_are_passed_on
+test/code_interface_test.exs	1506	test private arguments survive the atomic upgrade on a `require_atomic?` update	covered	suite::code_interface::private_arguments_are_passed_on
+test/code_interface_test.exs	1520	test private arguments can be passed through code interface for atomic bulk_update	covered	suite::code_interface::private_arguments_are_passed_on
+test/code_interface_test.exs	1539	test private arguments can be passed through code interface for destroy	covered	suite::code_interface::private_arguments_are_passed_on
+test/code_interface_test.exs	1548	test private arguments can be passed through code interface for bulk destroy	covered	suite::code_interface::private_arguments_are_passed_on
+test/code_interface_test.exs	1566	test private arguments can be passed through code interface for soft destroy	covered	suite::code_interface::private_arguments_are_passed_on
+test/code_interface_test.exs	1577	test private arguments can be passed through code interface for bulk soft destroy	covered	suite::code_interface::private_arguments_are_passed_on
+test/code_interface_test.exs	1597	test scope and context are merged correctly	covered	suite::code_interface::scopes_and_contexts_are_merged
+test/code_interface_test.exs	1657	test keep generated frames at the VM default backtrace depth of 8	none	elixir	about the stack frames that the VM keeps at its default depth

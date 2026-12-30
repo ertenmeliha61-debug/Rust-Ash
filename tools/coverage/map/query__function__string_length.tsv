@@ -1,0 +1,3 @@
+test/query/function/string_length_test.exs	13	test counts using the configured default (codepoints in the test config)	covered	suite::expr::functions::string_length_units
+test/query/function/string_length_test.exs	18	test counts graphemes, codepoints or bytes when asked	covered	suite::expr::functions::string_length_units
+test/query/function/string_length_test.exs	27	test rejects unknown counts	covered	suite::expr::functions::string_length_units

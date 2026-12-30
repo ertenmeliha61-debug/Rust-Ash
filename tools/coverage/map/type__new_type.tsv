@@ -1,0 +1,44 @@
+test/type/new_type_test.exs	79	test constraints return the initialized constraints	covered	suite::types_composite::new_types::the_constraints_of_lazy_types_are_initialized_when_they_are_needed
+test/type/new_type_test.exs	84	test constraints return the initialized constraints for lazy initialization	covered	suite::types_composite::new_types::the_constraints_of_lazy_types_are_initialized_when_they_are_needed
+test/type/new_type_test.exs	91	test it handles simple types	covered	suite::types_composite::new_types::casting_applies_the_constraints
+test/type/new_type_test.exs	97	test it applies the provided constraints	covered	suite::types_composite::new_types::casting_applies_the_constraints
+test/type/new_type_test.exs	104	test it casts maps correctly	covered	suite::types_composite::new_types::casts_maps_and_arrays_of_them
+test/type/new_type_test.exs	109	test it casts array of maps correctly	covered	suite::types_composite::new_types::casts_maps_and_arrays_of_them
+test/type/new_type_test.exs	116	test it casts a nested array of maps correctly	covered	suite::types_composite::new_types::casts_maps_and_arrays_of_them
+test/type/new_type_test.exs	124	test it casts empty strings in arrays to nil like its subtype	covered	suite::types_composite::new_types::empty_strings_become_nil
+test/type/new_type_test.exs	129	test it casts empty strings that fail constraints to nil in arrays like scalars	covered	suite::types_composite::new_types::empty_strings_become_nil
+test/type/new_type_test.exs	134	test array nil_items? constraints still reject empty strings cast to nil	covered	suite::types_composite::new_types::empty_strings_become_nil
+test/type/new_type_test.exs	141	test returns error for invalid keys	covered	suite::types_composite::new_types::invalid_constraints_of_the_type_are_reported suite::types_composite::new_types::constraints_of_the_user_are_combined_with_the_ones_of_the_type
+test/type/new_type_test.exs	155	test warns about invalid constraints for the subtype	covered	suite::types_composite::new_types::invalid_constraints_of_the_type_are_reported
+test/type/new_type_test.exs	169	test does not warn about valid constraints for the subtype	covered	suite::types_composite::new_types::invalid_constraints_of_the_type_are_reported
+test/type/new_type_test.exs	273	test BoundedDuration (duration with min/max) exposes custom constraints not present on the base type	covered	suite::types_composite::new_types::custom_constraints
+test/type/new_type_test.exs	283	test BoundedDuration (duration with min/max) accepts a valid duration	covered	suite::types_composite::new_types::custom_constraints
+test/type/new_type_test.exs	294	test BoundedDuration (duration with min/max) rejects a duration below the minimum	covered	suite::types_composite::new_types::custom_constraints
+test/type/new_type_test.exs	305	test BoundedDuration (duration with min/max) rejects a duration above the maximum	covered	suite::types_composite::new_types::custom_constraints
+test/type/new_type_test.exs	316	test BoundedDuration (duration with min/max) accepts a valid duration array	covered	suite::types_composite::new_types::custom_constraints
+test/type/new_type_test.exs	328	test BoundedDuration (duration with min/max) rejects an invalid duration in array	covered	suite::types_composite::new_types::custom_constraints
+test/type/new_type_test.exs	340	test BoundedDuration (duration with min/max) rejects a duration above the maximum in array	covered	suite::types_composite::new_types::custom_constraints
+test/type/new_type_test.exs	351	test BoundedDuration (duration with min/max) array apply_constraints enforces custom constraints on each item	covered	suite::types_composite::new_types::custom_constraints
+test/type/new_type_test.exs	364	test BoundedDuration (duration with min/max) unknown constraint keys are rejected	covered	suite::types_composite::new_types::custom_constraints
+test/type/new_type_test.exs	439	test EmailAddress (string with domain restriction) accepts a valid email at an allowed domain	covered	suite::types_composite::new_types::constraints_of_the_subtype_are_still_checked
+test/type/new_type_test.exs	448	test EmailAddress (string with domain restriction) rejects a valid email at a disallowed domain	covered	suite::types_composite::new_types::constraints_of_the_subtype_are_still_checked
+test/type/new_type_test.exs	457	test EmailAddress (string with domain restriction) rejects strings that fail the baked-in regex	covered	suite::types_composite::new_types::constraints_of_the_subtype_are_still_checked
+test/type/new_type_test.exs	466	test EmailAddress (string with domain restriction) accepts a valid email array at allowed domains	covered	suite::types_composite::new_types::constraints_of_the_subtype_are_still_checked
+test/type/new_type_test.exs	477	test EmailAddress (string with domain restriction) rejects a disallowed domain in email array	covered	suite::types_composite::new_types::constraints_of_the_subtype_are_still_checked
+test/type/new_type_test.exs	488	test EmailAddress (string with domain restriction) rejects an invalid email format in array	covered	suite::types_composite::new_types::constraints_of_the_subtype_are_still_checked
+test/type/new_type_test.exs	497	test EmailAddress (string with domain restriction) array apply_constraints enforces subtype regex on each item	covered	suite::types_composite::new_types::constraints_of_the_subtype_are_still_checked
+test/type/new_type_test.exs	509	test EmailAddress (string with domain restriction) array apply_constraints accepts valid values	covered	suite::types_composite::new_types::constraints_of_the_subtype_are_still_checked
+test/type/new_type_test.exs	520	test EmailAddress (string with domain restriction) subtype string constraints still available alongside custom	covered	suite::types_composite::new_types::constraints_of_the_subtype_are_still_checked
+test/type/new_type_test.exs	577	test array callbacks respect single-item overrides cast_input_array calls overridden cast_input for each element	covered	suite::types_composite::new_types::arrays_use_the_overrides
+test/type/new_type_test.exs	582	test array callbacks respect single-item overrides cast_input_array handles nil	covered	suite::types_composite::new_types::arrays_use_the_overrides
+test/type/new_type_test.exs	586	test array callbacks respect single-item overrides cast_stored_array calls overridden cast_stored for each element	covered	suite::types_composite::new_types::arrays_use_the_overrides
+test/type/new_type_test.exs	591	test array callbacks respect single-item overrides cast_stored_array handles nil	covered	suite::types_composite::new_types::arrays_use_the_overrides
+test/type/new_type_test.exs	595	test array callbacks respect single-item overrides dump_to_native_array calls overridden dump_to_native for each element	covered	suite::types_composite::new_types::arrays_use_the_overrides
+test/type/new_type_test.exs	600	test array callbacks respect single-item overrides dump_to_native_array handles nil	covered	suite::types_composite::new_types::arrays_use_the_overrides
+test/type/new_type_test.exs	604	test array callbacks respect single-item overrides dump_to_embedded_array calls overridden dump_to_embedded for each element	covered	suite::types_composite::new_types::arrays_use_the_overrides
+test/type/new_type_test.exs	609	test array callbacks respect single-item overrides dump_to_embedded_array handles nil	covered	suite::types_composite::new_types::arrays_use_the_overrides
+test/type/new_type_test.exs	613	test array callbacks respect single-item overrides cast_from_embedded_array calls overridden cast_from_embedded for each element	covered	suite::types_composite::new_types::arrays_use_the_overrides
+test/type/new_type_test.exs	618	test array callbacks respect single-item overrides cast_from_embedded_array handles nil	covered	suite::types_composite::new_types::arrays_use_the_overrides
+test/type/new_type_test.exs	643	test change hooks a subtype without change hooks gives the new type none, so literals cast atomically	covered	suite::types_composite::new_types::change_hooks_come_from_the_subtype
+test/type/new_type_test.exs	653	test change hooks a subtype with change hooks passes them on	covered	suite::types_composite::new_types::change_hooks_come_from_the_subtype
+test/type/new_type_test.exs	658	test change hooks a new type that defines its own change hook keeps it	covered	suite::types_composite::new_types::arrays_use_the_overrides

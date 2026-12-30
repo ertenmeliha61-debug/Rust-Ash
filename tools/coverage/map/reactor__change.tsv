@@ -1,0 +1,8 @@
+test/reactor/change_test.exs	27	test it can create a post	covered	suite::reactors::changes::changesets_are_changed_before_an_action
+test/reactor/change_test.exs	49	test it honours the `fail_if_invalid?` option	covered	suite::reactors::changes::the_validity_of_the_changeset_matters
+test/reactor/change_test.exs	73	test it honours the `only_when_valid?` option	covered	suite::reactors::changes::the_validity_of_the_changeset_matters
+test/reactor/change_test.exs	102	test it honours the `where` option	covered	suite::reactors::changes::conditions_decide_whether_the_change_applies
+test/reactor/change_test.exs	138	test step arguments are available to the change but are not added to the action's arguments	covered	suite::reactors::changes::arguments_belong_to_the_step_only
+test/reactor/change_test.exs	161	test step arguments do not clobber existing arguments on the initial changeset	covered	suite::reactors::changes::arguments_belong_to_the_step_only
+test/reactor/change_test.exs	207	test a change step with arguments can be applied to a changeset that already has an action	covered	suite::reactors::changes::arguments_belong_to_the_step_only
+test/reactor/change_test.exs	241	test a `where` guard that raises fails the step closed instead of skipping the change	covered	suite::reactors::changes::conditions_decide_whether_the_change_applies

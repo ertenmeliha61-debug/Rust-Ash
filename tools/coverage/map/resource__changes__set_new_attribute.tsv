@@ -1,0 +1,2 @@
+test/resource/changes/set_new_attribute_test.exs	33	test set_new_attributes set attribute when it's not already changing	covered	suite::changes::attributes::setting
+test/resource/changes/set_new_attribute_test.exs	38	test set_new_attribute does not set attribute when it's already changing	covered	suite::changes::attributes::setting

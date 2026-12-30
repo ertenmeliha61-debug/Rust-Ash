@@ -1,0 +1,421 @@
+# Counterparts of the public modules and functions of the original, for `api_map.exs`.
+#
+# Module = what it is in Rust. Functions are looked up in the types and modules in backticks.
+#   function = where it is, when that is somewhere else or has another name
+#   function - why there is none
+# Module - why there is none
+# Several names can share an entry, and names can end in `*`.
+
+Ash = `ash`, the root of the crate
+  transact = `ash::transact`, `ash::transact_with`
+
+Ash.ActionInput = `ActionInput`
+  set_as_of = `ActionInput::as_of`
+
+Ash.Changeset = `Changeset`
+  atomic_defaults - part of `Changeset::fully_atomic`
+  attribute_present? = `Changeset::is_attribute_present`
+  fully_atomic_changeset = `Changeset::fully_atomic`
+  is_valid = the field `Changeset::valid`
+  prepare_changeset_for_action - part of `Changeset::for_action`
+  run_before_transaction_hooks - internal
+  with_hooks - the data layer functions run the hooks
+
+Ash.Query = `Query`
+  data_layer_query = `Query::data_layer_query`, `ash::data_layer_query`
+  merge_query_load = `Query::merge_load`
+  subset_of? = `Query::is_subset_of`
+  superset_of? = `Query::is_superset_of`
+
+Ash.Subject = `Subject`, `SubjectRef`
+Ash.Resource = `Record`, `resource!`
+  timestamps = «timestamps» in the attributes of `resource!`
+
+Ash.Error = `AshError`, `error`
+  ash_error? splode_error? - every error is an `AshError`
+  error_descriptions = `AshError::descriptions`
+  set_path = `AshError::at_path`
+  to_ash_error = `AshError::from`, `AshError::from_std`
+  traverse_errors = `AshError::leaves`, `AshError::find`
+  unwrap! - «?» or «unwrap»
+Ash.Error.Exception - use a kind of `ErrorKind`, or `AshError::from_std` for errors of your own
+Ash.Error.Forbidden Ash.Error.Framework Ash.Error.Invalid Ash.Error.Unknown = `ErrorClass`, which class errors have in `AshError::class`
+  message = `AshError` as text
+Ash.Error.Forbidden.Policy = `ErrorKind::Policy`, with the `PolicyBreakdown` in `AshError::source_as`
+  get_breakdown = `report::breakdown`
+  report = `report::report`
+Ash.Error.Stacktrace - «RUST_BACKTRACE» and the source of an error
+Ash.Error.* = `ErrorKind`, see below
+
+Ash.Domain = `domain!`, `Domain`
+Ash.Domain.Dsl.ResourceReference = `ResourceReference`
+Ash.Domain.Info = `Domain`, `info`
+  allow = the field `DomainDsl::allow`
+Ash.Domain.Info.Diagram = `diagram`
+Ash.Domain.Info.Livebook = `livebook`
+  action_* attr_* - parts of `livebook::resource_section`
+
+Ash.Resource.Info = `Resource`, `Field`
+  atomic_validation_default_target_attribute = in `Resource::def`
+  hide_inspect_fields show_inspect_fields inspect_private_fields? = `Resource::inspect_fields`, which combines the options
+  multitenancy_parse_attribute = `Resource::parse_tenant_attribute`
+  multitenancy_template = in `Resource::multitenancy`
+  multitenancy_tenant_from_attribute = `Resource::tenant_from_attribute`
+  primary_action! = `Resource::require_primary_action`
+  resource? - every `Resource` is one, and `Resource::lookup` finds one by name
+  simple_notifiers = part of `Resource::notifiers`
+  temporal_inner_constraints = part of `Resource::temporal_inner_type`
+  temporal_strategy = in the field `ResourceDsl::temporal`
+Ash.Resource.Builder = `ResourceDsl`, whose fields are changed in a `Transformer`
+  build_* = the structs of the entities, such as `Attribute` and `Action`
+  add_* prepend_action = pushing to the fields of `ResourceDsl`
+Ash.Resource.Interface = `Interface`
+  calculate_opts create_opts destroy_opts generic_action_opts get_opts read_opts update_opts - all options are in `Opts`
+
+Ash.Actions.BulkManualActionHelpers - `ManualBulkResult` is what these functions make
+Ash.Actions.Read.AsyncLimiter - loads run in threads, limited by the option «max_concurrency»
+Ash.Authorizer = `Authorizer`, `authorizer`
+Ash.BehaviourHelpers - results of callbacks are checked by the compiler
+Ash.BulkResult = `BulkResult`
+Ash.Can = `can`
+Ash.Changeset.ManagedRelationshipHelpers - internal
+Ash.Changeset.OriginalDataNotAvailable = `ChangesetData::NotAvailable`
+Ash.CiString = `CiString`
+  compare - «==» and «<»
+  sigil_i = «~i"text"» in expressions and definitions, `CiString::new`
+  value = `CiString::as_str`
+Ash.CodeInterface = «define» in «code_interface» of `resource!` and `domain!`
+  define_interface = «define» in «code_interface»
+  * - internal, see «code_interface»
+Ash.Context = `Context`
+Ash.CustomExpression = `CustomExpression`, registered in `Config::custom_expressions`
+Ash.DataLayer = `DataLayer`, `data_layer`
+  combination_acc - part of `data_layer::combination_of`
+  data_layer = `Resource::data_layer`
+  data_layer_can? = `data_layer::can`
+  data_layer_functions = `data_layer::functions`
+Ash.DataLayer.Ets = `Ets`
+  do_add_calculations - internal
+  ets = «ets» in `resource!`
+Ash.DataLayer.Ets.Info = `Ets`
+Ash.DataLayer.Mnesia = `Mnesia`
+  mnesia = «mnesia» in `resource!`
+Ash.DataLayer.Mnesia.Info = `Mnesia`
+Ash.DataLayer.Simple = `Simple`, `simple`
+Ash.Encrypted = `Encrypted`
+Ash.Expr = `expr!`, `Expr`, `expr`, `template`
+  arg actor = `Expr::arg`, `Expr::actor`
+  determine_* = `resolver::determine_type`, `resolver::determine_types`
+  template_references_argument? = `template::references_argument`
+  template_references_context? = `template::references_context`
+  to_sat_expression = `sat::to_sat_expression`
+  eval = `ash::eval`
+  expr = `expr!`
+  expr? - `Expr` is a type of its own
+  combinations = `Ref::combinations`
+  or_where = `Expr::or`
+  ref = `Expr::field`, `Expr::related_field`
+  tenant = «^tenant()» in `expr!`
+  where = `Expr::and`
+Ash.Expr.TypeTree = `TypeTree`
+Ash.Extension = `Extension`, whose methods are the tasks
+Ash.Filter = `Filter`, `filter`, `Expr`
+  add_to_filter add_to_filter! = `Filter::add`, `Filter::add_with`
+  builtin_functions builtins = `function::builtins`
+  builtin_operators builtin_predicate_operators get_operator = `Operator::from_symbol`
+  custom_expression = `Expr::Custom`
+  do_hydrate_refs = `filter::hydrate_refs`
+  find_simple_equality_predicate = `filter::fetch_simple_equality_predicate`
+  find_value flat_map reduce = `Expr::walk`
+  get_function get_predicate_function = `function::builtin`
+  map map_reduce = `Expr::map`
+  move_exprs_to_relationship_path = `filter::move_expr_to_relationship_path`
+  prefix_refs = `filter::move_expr_to_relationship_path`
+  references_unstable_storage? = `unstable::references_unstable_storage`
+  run_other_data_layer_filters = `other_data_layers::run_other_data_layer_filters`
+Ash.Filter.Predicate = `predicate`
+Ash.Filter.Runtime = `runtime`
+  old_get_related = `runtime::get_related`
+Ash.Filter.Simple Ash.Filter.Simple.Not = `SimpleFilter`
+Ash.ForbiddenField = `ForbiddenField`
+Ash.Generator = `generator`, `Gen`
+Ash.Gettext = `gettext`
+Ash.HMAC = `Hmac`
+Ash.Info = `info`
+  domains = `info::configured_domains`
+  mermaid_overview = `diagram::mermaid_overview`
+  defined_extensions = `Resource::extensions`, `Domain::extensions`
+Ash.Info.Manifest = `Manifest`, `manifest`
+  get_action get_resource get_resource! has_resource? resource_lookup generate_resource_lookup = `Manifest::resource_lookup`, `Manifest::action_lookup`
+  get_field get_field_or_relationship get_identity get_relationship primary_key = the methods of `manifest::Resource`
+  get_type get_type! = `Manifest::type_lookup`
+  schema_version = `manifest::SCHEMA_VERSION`
+Ash.Info.Manifest.ApplicableCustomExpression Ash.Info.Manifest.ApplicableFunction Ash.Info.Manifest.ApplicableOperator = `Applicable`
+Ash.Info.Manifest.ArgumentSignature = `ArgumentSignature`
+  from_ash_signature normalize_arg - parts of `Manifest::generate`
+Ash.Info.Manifest.Generator = `Manifest::generate`
+  generate = `Manifest::generate`
+Ash.Info.Manifest.Generator.* - internal, see `Manifest::generate`
+Ash.Info.Manifest.JsonSerializer = `Manifest`
+  to_map = `Manifest::to_json`
+  to_json = `Manifest::to_json_string`
+Ash.Info.Manifest.Action Ash.Info.Manifest.Argument Ash.Info.Manifest.CustomExpression Ash.Info.Manifest.Entrypoint Ash.Info.Manifest.Field Ash.Info.Manifest.FilterCapabilities Ash.Info.Manifest.Function Ash.Info.Manifest.Metadata Ash.Info.Manifest.Operator Ash.Info.Manifest.Pagination Ash.Info.Manifest.Relationship Ash.Info.Manifest.SortCapabilities = the struct of the same name in `manifest`
+Ash.Info.Manifest.Resource = `manifest::Resource`
+  field_names = the keys of the field `manifest::Resource::fields`
+  get_field get_identity get_relationship relationship_names = `manifest::Resource::field`, `manifest::Resource::identity`, `manifest::Resource::relationship`
+Ash.Info.Manifest.Type = `manifest::Type`
+  get_fields = the field `manifest::Type::fields`
+  resource_kind? = `manifest::Type::is_resource`
+Ash.Mix.Tasks.Helpers - tasks get the domains, see «docs/cli.md»
+Ash.NotLoaded = `NotLoaded`
+Ash.Notifier = `Notifier`, `notifier`
+  extract_notifier_data - internal
+Ash.Notifier.Notification = `Notification`
+  normalize - hooks return a «Vec<Notification>»
+Ash.Notifier.PubSub = `PubSub`, `Broker`
+  pub_sub = «pub_sub» in `resource!`
+  to_payload = `Payload`
+Ash.Notifier.PubSub.Info = `PubSubDsl`, `pub_sub::publications`
+Ash.Notifier.PubSub.Publication = `Publication`
+  publish_all_schema schema - internal
+Ash.OptionsHelpers - options are checked by the compiler
+Ash.Page = `Page`
+Ash.Page.Keyset = `Page`, `keyset`
+  new = `Page`
+  non_executable_binary_to_term - keysets are JSON
+Ash.Page.Offset = `Page`
+  new = `Page`
+Ash.PlugHelpers = `RequestExt`
+  get_actor = `RequestExt::actor`
+  get_tenant = `RequestExt::tenant`
+  get_context = `RequestExt::context`
+Ash.Policy.Authorizer = `PolicyAuthorizer`
+  alter_sort = `Authorizer::alter_sort`
+  policies field_policies = «policies» and «field_policies» in `resource!`
+  * - internal
+Ash.Policy.Chart.Mermaid = `chart`
+  chart = `chart::mermaid`
+Ash.Policy.Check = `Check`
+  defines_* - internal, the trait says what a check can do
+Ash.Policy.Check.Builtins = `checks`, usable in «policies» and «field_policies»
+Ash.Policy.Check.* = the functions of `checks` make them
+  * - callbacks, see `Check`
+Ash.Policy.FieldPolicy = `FieldPolicy`
+Ash.Policy.FilterCheck = `FilterCheck`
+  is_filter_check? = `Check::check_type`
+Ash.Policy.Info = `policy::info`
+  log_* show_policy_breakdowns? = settings of the same name in `Config`
+Ash.Policy.Policy = `Policy`, `PolicySet`
+  fetch_fact fetch_or_strict_check_fact scenario_options solve = `Facts`, `Solution`
+Ash.Policy.PolicyGroup = `PolicyGroup`
+Ash.Policy.SimpleCheck = `SimpleCheck`
+Ash.ProcessHelpers = `process`
+  async = `process::spawn`
+  get_context_for_transfer = `process::capture`
+  transfer_context = `process::spawn`, `ProcessContext`
+Ash.Query.Aggregate = `Aggregate`
+  min_supported_storage_stability = `AggregateKind::min_storage_stability`
+Ash.Query.BooleanExpression = `Expr::Bool`
+  new optimized_new = `Expr::and`, `Expr::or`
+Ash.Query.Calculation = `QueryCalculation`
+Ash.Query.Call = `Call`
+Ash.Query.Combination = `Combination`
+Ash.Query.Exists = `Exists`, `Expr::exists`
+  can_return_nil? - internal
+  new = `Expr::exists`
+Ash.Query.Function = `Function`
+  compatible_expr_type? = `resolver::is_compatible`
+  ordinal - internal
+  new = `Function::build`
+  try_cast_arguments = `function::try_cast_arguments`
+Ash.Query.Function.* = the struct of the same name in `functions`, with the name of the function in `expr!`
+  * - callbacks, see `Function`
+Ash.Query.Not = `Expr::Not`
+  new = `Expr::not`
+Ash.Query.Operator = `Operator`
+  find_overload = `resolver::find_overload`
+  new = `Operator::build`
+  operator_expression operator_overloads = `types::Type::operator_expression`, `types::Type::operator_overloads`
+  operators operator_symbols = the variants of `Operator`
+Ash.Query.Operator.* = the variants of `Operator`
+  * - callbacks, see `Operator`
+Ash.Query.Parent = `Expr::Parent`
+  new = `Expr::parent`
+Ash.Query.Ref = `Ref`
+Ash.Query.UpsertConflict = `Expr::UpsertConflict`
+  new = `Expr::upsert_conflict`
+Ash.Range = `Range`
+  compare - «<» and «cmp»
+  lower_inclusive? upper_inclusive? valid_bounds? = the field `Range::bounds`
+  relations = the variants of `RangeRelation`
+
+Ash.Reactor = `reactor!`
+  ash - built in
+Ash.Reactor.ActionStep Ash.Reactor.CreateStep Ash.Reactor.DestroyStep Ash.Reactor.UpdateStep = `GenericAction`, `Create`, `Update`, `Destroy`
+Ash.Reactor.AshStep Ash.Reactor.Step = `AshStep`
+Ash.Reactor.BulkCreateStep Ash.Reactor.BulkDestroyStep Ash.Reactor.BulkUpdateStep = `BulkCreate`, `BulkDestroy`, `BulkUpdate`
+Ash.Reactor.ChangeStep = `ChangeStep`
+Ash.Reactor.GetStep Ash.Reactor.ReadOneStep Ash.Reactor.ReadStep = `Get`, `ReadOne`, `Read`
+Ash.Reactor.LoadStep = `LoadStep`
+Ash.Reactor.MergeInputsStep - part of the steps
+Ash.Reactor.Notifications = `Notifications`
+  publish - part of `Middleware`
+  enqueue_notifications = `notifications::enqueue_notifications`
+  * - callbacks, see `Middleware`
+Ash.Reactor.Tracer = `TraceThreads`
+Ash.Reactor.TransactionStep = `Transaction`
+Ash.Reactor.Dsl.ActionTransformer Ash.Reactor.Dsl.MiddlewareTransformer - internal
+Ash.Reactor.Dsl.* = the step of the same name in `reactor!`
+
+Ash.Resource.Actions Ash.Resource.Actions.Action Ash.Resource.Actions.Create Ash.Resource.Actions.Destroy Ash.Resource.Actions.Read Ash.Resource.Actions.Update = `resource::Action`
+  transform - internal
+Ash.Resource.Actions.Argument Ash.Resource.Calculation.Argument = `resource::Argument`
+Ash.Resource.Actions.Emit = `Emit`
+Ash.Resource.Actions.Implementation = `ActionImpl`
+Ash.Resource.Actions.Implementation.Builtins = `reactor`
+  reactor = `run_reactor::run_reactor`
+Ash.Resource.Actions.Metadata = `resource::Metadata`
+Ash.Resource.Actions.PipeThrough = `PipeThrough`
+Ash.Resource.Actions.Read.Pagination = `resource::Pagination`
+  transform - internal
+Ash.Resource.Aggregate = `AggregateDef`
+Ash.Resource.Aggregate.CustomAggregate = `CustomAggregate`
+Ash.Resource.Aggregate.JoinFilter = the field `AggregateDef::join_filters`
+Ash.Resource.Attribute = `Attribute`
+  create_timestamp_schema integer_primary_key_schema update_timestamp_schema uuid_* transform - internal
+Ash.Resource.Calculation = `Calculation`
+Ash.Resource.Calculation.Builtins = `calculation::builtins`
+Ash.Resource.Calculation.Context = `CalculationContext`
+Ash.Resource.Calculation.LoadAttribute = `LoadAttribute`
+Ash.Resource.Calculation.LoadRelationship = `LoadRelationship`
+Ash.Resource.CalculationInterface = `CalculationInterface`
+  transform - internal
+Ash.Resource.Change = `Change`, «#[callbacks]»
+Ash.Resource.Change.Builtins = `change::builtins`
+  previous = «prev» in `expr!`
+Ash.Resource.Change.Context Ash.Resource.Preparation.Context Ash.Resource.Validation.Context Ash.Resource.Actions.Implementation.Context = `Context`
+Ash.Resource.Change.AtomicSet Ash.Resource.Change.CascadeDestroy Ash.Resource.Change.CascadeUpdate Ash.Resource.Change.GetAndLock Ash.Resource.Change.GetAndLockForUpdate Ash.Resource.Change.Increment Ash.Resource.Change.OptimisticLock = made by the functions of `change::builtins`
+Ash.Resource.Dsl.Filter = `Action::filter`
+Ash.Resource.Identity = `Identity`
+Ash.Resource.Interface.CustomInput Ash.Resource.Interface.CustomInput.Transform = `CustomInput`
+Ash.Resource.ManualCreate = `ManualCreate`
+Ash.Resource.ManualDestroy = `ManualDestroy`
+Ash.Resource.ManualUpdate = `ManualUpdate`
+Ash.Resource.ManualRead = `ManualRead`
+Ash.Resource.ManualRelationship = `ManualRelationship`
+Ash.Resource.ManualRelationship.Context = `ManualRelationshipContext`
+Ash.Resource.Manual* = `ManualContext`
+Ash.Resource.Pipeline = `Pipeline`
+Ash.Resource.Preparation = `Preparation`
+Ash.Resource.Preparation.Builtins = `preparation::builtins`
+Ash.Resource.Record = `Record`
+Ash.Resource.Relationships Ash.Resource.Relationships.* = `Relationship`, `RelationshipType`
+  transform - internal
+Ash.Resource.SignalListener Ash.Resource.SignalSource = `SignalListener`
+Ash.Resource.Validation = `Validation`, «#[callbacks]»
+  action_schema opt_schema validation_type - internal
+Ash.Resource.Validation.Builtins = `validation::builtins`
+  match = `builtins::matches`
+Ash.Resource.Validation.ActionIs Ash.Resource.Validation.AttributeIn Ash.Resource.Validation.PreFlightAuthorization = made by the functions of `validation::builtins`
+
+Ash.SatSolver - deprecated upstream, see `ash_sat::Formula`
+Ash.Scope Ash.Scope.ToOpts = `Scope`
+  to_opts = `Opts::from_scope`
+  get_* = the fields of `Scope`
+Ash.Seed = `seed`
+  seed! = `seed::seed`, `seed::seed_many`, `seed::seed_record`, `seed::seed_with`
+Ash.Signals = `signals!`, `signals`
+Ash.Signals.Delivery = `Delivery`
+Ash.Signals.Delivery.Context = `DeliveryContext`
+Ash.Signals.Delivery.Inline = `Inline`
+Ash.Signals.Field Ash.Signals.Signal = `Signal`
+Ash.Signals.Graph = `graph`
+Ash.Signals.Info = `SignalsDef`
+Ash.Signals.Registry = `registry`
+  discover = `registry::listeners`
+Ash.Signals.Test = `testing`
+  assert_* = `testing::assert_emits`, `Captured`
+  refute_* = `testing::refute_emits`, `Captured`
+Ash.Sort = `sort`
+  expr_sort = an `Expr` with a `SortOrder` in the `SortInput`
+  parse_sort = `sort::parse`
+  runtime_sort = `sort::runtime::runtime_sort`
+Ash.Temporal = `temporal`
+  resolve_read_as_of resolve_write_as_of = `Query::resolve_as_of`, `Changeset::resolve_as_of`
+  temporal_safe? = `Change::temporal_safe`
+Ash.Test = `testing`
+  assert_stripped = `assert_stripped_eq!`, `assert_stripped_ne!`, `assert_stripped_in!`, `assert_stripped_not_in!`
+Ash.ToTenant = `tenant`
+Ash.Tracer = `Tracer`, `tracer`
+  get_span_context set_span_context = `Tracer`
+  telemetry_span = `telemetry::span`
+Ash.Tracer.Simple = `Simple`, `simple`, `Tracer`
+Ash.Tracer.Simple.Span = `tracer::simple::Span`
+Ash.Type = `types::Type`, `types`, `registry`
+  array_constraints = `constraints::array_constraints`
+  ash_type? - every `TypeRef` is a type
+  builtin? = `registry::is_builtin`
+  constraints = `types::validate_constraints`
+  constraints_schema = `types::Type::constraints`
+  ecto_type = `types::storage_type`
+  embedded_type? = `types::embedded`
+  equal? = `types::equal`
+  get_type! = `registry::get_type_or_panic`
+  handle_change_array? prepare_change_array? = `types::Type::handle_change_array_enabled`, `types::Type::prepare_change_array_enabled`
+  least_stable_storage = `StorageStability`, which is ordered
+  splicing_nil_values - internal
+Ash.Type.Enum = `enum_type!`, `EnumType`
+Ash.Type.NewType = `new_type!`, `NewType`, `NewTypeDef`
+  constraints = `NewType::type_constraints`
+  new_type? = `new_type::is_new_type`
+  subtype_of = `NewType::subtype_of`
+Ash.Type.Comparable = `comparable`
+  defcomparable = `comparable::register`
+Ash.Type.CompositeTypeHelpers - internal
+Ash.Type.Decimal = `DecimalType`
+  * - internal
+Ash.Type.Duration = `DurationType`, `value::Duration`
+  compare - `comparable::compare`
+  * - internal
+Ash.Type.Encrypted.ReadCompatibility = `encrypted::read_compatibility`
+Ash.Type.File = `file::File`, `FileType`
+  from_io = `file::File::from_reader`
+  * - internal
+Ash.Type.File.Implementation Ash.Type.File.Source = `FileSource`
+  implementation - a `FileSource` is a trait object
+Ash.Type.Range = `RangeType`
+  base_type - internal
+  period = `range::period`
+  resolution = `range::resolution`
+  * - internal
+Ash.Type.String = `StringType`
+  default_length_count = `Config::default_string_length_count`
+  * - internal
+Ash.Type.* = the type with the same name in `builtin`, «:string» or «:utc_datetime» for example
+  * - callbacks, see `types::Type`
+Ash.TypedStruct Ash.TypedStruct.Field = `typed_struct!`, `TypedStructDef`
+Ash.TypedStruct.Info = `TypedStructDef`
+  extensions - there are none
+  field field_names fields = `TypedStructDef::fields`
+Ash.UUID = `uuid`
+Ash.UUIDv7 = `uuid`
+  generate = `uuid::generate_v7`
+  bingenerate = `uuid::generate_v7` and `uuid::decode`
+Ash.Union = `value::Union`
+Ash.Vector = `value::Vector`
+  to_list = the field of `value::Vector`
+Comp = `comparable`
+  not_equal? eq = `comparable::equal`
+  gt lt = `comparable::greater_than`, `comparable::less_than`
+  defcomparable = `comparable::register`
+  memoize_dispatch reset_dispatch - only useful on the BEAM
+  type_of = `Value::kind`
+Comparable = `comparable`
+Comparable.Type.* - built into `comparable::compare`
+
+Ash.Igniter Ash.Domain.Igniter Ash.Resource.Igniter = the functions of «cargo-ash» that change source code, see «docs/cli.md»
+  * - see «docs/cli.md»
+Mix.Tasks.Compile.AshSignals - listeners are found at runtime
+Mix.Tasks.Ash* = the command of the same name of «cargo ash», see «docs/cli.md»
+Ash.Resource.Verifiers.* Ash.Domain.Verifiers.* Ash.Notifier.PubSub.Verifiers.* Ash.DataLayer.Verifiers.* Ash.DataLayer.Ets.Verifiers.* - built into `Resource::verify` and `Domain::verify`
+Ash.Resource.Transformers.* Ash.Notifier.PubSub.Persisters.* Ash.Policy.Authorizer.Transformers.* - built into «resource!»

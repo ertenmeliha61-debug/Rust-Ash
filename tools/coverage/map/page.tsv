@@ -1,0 +1,43 @@
+test/page_test.exs	192	test keyset pass	covered	suite::pages::both::every_record_is_on_a_page_even_after_the_end
+test/page_test.exs	215	test offset pass	covered	suite::pages::both::every_record_is_on_a_page_even_after_the_end suite::pages::hooks::see_the_records_of_the_page
+test/page_test.exs	248	test keyset cursor input validation (GHSA-j35q-v8h8-7mwq, GHSA-m5v6-3qwf-6w9r) accepts a normal, small cursor	covered	suite::pagination::values_have_the_json_form_of_their_type
+test/page_test.exs	252	test keyset cursor input validation (GHSA-j35q-v8h8-7mwq, GHSA-m5v6-3qwf-6w9r) rejects an oversized cursor	covered	lib::page::keyset::tests::forged_input_is_refused
+test/page_test.exs	259	test keyset cursor input validation (GHSA-j35q-v8h8-7mwq, GHSA-m5v6-3qwf-6w9r) rejects a JSON cursor that isn't a list	covered	lib::page::keyset::tests::forged_input_is_refused
+test/page_test.exs	266	test keyset cursor input validation (GHSA-j35q-v8h8-7mwq, GHSA-m5v6-3qwf-6w9r) rejects a term cursor without a signing secret	covered	lib::page::keyset::tests::signed_keysets_are_encrypted	the binary form without a signature
+test/page_test.exs	273	test keyset cursor input validation (GHSA-j35q-v8h8-7mwq, GHSA-m5v6-3qwf-6w9r) rejects a term cursor containing a gadget struct	covered	lib::page::keyset::tests::signed_keysets_are_encrypted	a struct in the binary form without a signature
+test/page_test.exs	287	test keyset cursor input validation (GHSA-j35q-v8h8-7mwq, GHSA-m5v6-3qwf-6w9r) a JSON cursor can't express a struct	covered	suite::pagination::input_must_be_valid_for_the_type
+test/page_test.exs	296	test keyset cursor input validation (GHSA-j35q-v8h8-7mwq, GHSA-m5v6-3qwf-6w9r) rejects a cursor whose value can't be cast to the sort field's type	covered	suite::pagination::input_must_be_valid_for_the_type
+test/page_test.exs	328	test keyset encoding values that survive a JSON round trip are encoded as JSON	covered	suite::pagination::values_have_the_json_form_of_their_type
+test/page_test.exs	337	test keyset encoding values with no JSON form have no keyset without a signing secret	covered	suite::pagination::types_without_a_public_form_have_no_keyset suite::pages::keysets::values_without_a_keyset
+test/page_test.exs	348	test keyset encoding values of builtin types that dump to binaries are loaded back from their embedded form	covered	suite::pagination::values_have_the_json_form_of_their_type
+test/page_test.exs	359	test keyset encoding atoms are encoded as strings and cast back without creating atoms	covered	suite::pagination::values_have_the_json_form_of_their_type suite::pagination::input_must_be_valid_for_the_type
+test/page_test.exs	376	test keyset encoding enum values are encoded as strings and only their values are cast back	covered	suite::pagination::values_have_the_json_form_of_their_type suite::pagination::input_must_be_valid_for_the_type
+test/page_test.exs	399	test keyset encoding pages sorted by hashes return every record	covered	suite::pagination::pages_sorted_by_hashes
+test/page_test.exs	417	test keyset encoding lists of values of builtin types are encoded like their items	covered	suite::pagination::values_have_the_json_form_of_their_type suite::pagination::input_must_be_valid_for_the_type
+test/page_test.exs	436	test keyset encoding sorts on expressions are encoded like the type of the expression	covered	suite::pagination::expressions_are_encoded_like_their_type
+test/page_test.exs	447	test keyset encoding sorts on expressions with no type have no keyset without a signing secret	covered	suite::pagination::expressions_are_encoded_like_their_type
+test/page_test.exs	463	test keyset encoding values of new types are encoded like the values of their subtype	covered	suite::pagination::values_have_the_json_form_of_their_type
+test/page_test.exs	474	test keyset encoding values of new types are loaded back with their own cast_from_untrusted_embedded/2	covered	suite::pagination::values_have_the_json_form_of_their_type suite::pagination::input_must_be_valid_for_the_type
+test/page_test.exs	493	test keyset encoding values of types that don't implement cast_from_untrusted_embedded/2 have no keyset without a signing secret	covered	suite::pagination::types_without_a_public_form_have_no_keyset suite::pagination::input_must_be_valid_for_the_type
+test/page_test.exs	536	test keyset filters and allow_nil? an allow_nil?: false attribute sort has no nil checks	covered	suite::pagination::nils_are_only_checked_for_where_they_can_be
+test/page_test.exs	540	test keyset filters and allow_nil? an allow_nil?: false calculation sort has no nil checks	covered	suite::pagination::nils_are_only_checked_for_where_they_can_be
+test/page_test.exs	547	test keyset filters and allow_nil? a nullable calculation sort keeps its nil checks	covered	suite::pagination::nils_are_only_checked_for_where_they_can_be
+test/page_test.exs	554	test keyset filters and allow_nil? an anonymous calculation can declare allow_nil?: false	covered	suite::pagination::nils_are_only_checked_for_where_they_can_be
+test/page_test.exs	563	test keyset filters and allow_nil? an aggregate that is never nil has no nil checks	covered	suite::pagination::nils_are_only_checked_for_where_they_can_be
+test/page_test.exs	570	test keyset filters and allow_nil? an aggregate with a default has no nil checks	covered	suite::pagination::nils_are_only_checked_for_where_they_can_be
+test/page_test.exs	577	test keyset filters and allow_nil? a nullable aggregate keeps its nil checks	covered	suite::pagination::nils_are_only_checked_for_where_they_can_be
+test/page_test.exs	584	test keyset filters and allow_nil? an anonymous calculation is nullable by default	covered	suite::pagination::nils_are_only_checked_for_where_they_can_be
+test/page_test.exs	599	test after_action hooks do not see the extra pagination row offset pagination	covered	suite::pages::hooks::see_the_records_of_the_page
+test/page_test.exs	607	test after_action hooks do not see the extra pagination row keyset pagination	covered	suite::pages::hooks::see_the_records_of_the_page
+test/page_test.exs	618	test after_action hooks do not see the extra pagination row keyset pagination going backwards	covered	suite::pages::hooks::see_the_records_of_the_page
+test/page_test.exs	639	test after_action hooks do not see the extra pagination row the last page sees only the records that exist	covered	suite::pages::hooks::see_the_records_of_the_page
+test/page_test.exs	647	test after_action hooks do not see the extra pagination row an exactly-full last page reports more?: false	covered	suite::pages::hooks::see_the_records_of_the_page
+test/page_test.exs	654	test after_action hooks do not see the extra pagination row read_one skips pagination entirely, so the hook sees every record	covered	suite::pages::hooks::see_everything_when_a_single_record_is_read
+test/page_test.exs	674	test data_layer_query/2 run returns an offset page without the extra row	covered	suite::pages::data_layer_queries::run_returns_pages
+test/page_test.exs	684	test data_layer_query/2 run resolves the count when it is requested	covered	suite::pages::data_layer_queries::run_returns_pages
+test/page_test.exs	690	test data_layer_query/2 run returns a keyset page that can be paged from	covered	suite::pages::data_layer_queries::run_returns_pages
+test/page_test.exs	701	test data_layer_query/2 run reports more?: false on the last pages	covered	suite::pages::data_layer_queries::run_returns_pages
+test/page_test.exs	712	test data_layer_query/2 load accepts the page run returned and gives back a page	covered	suite::pages::data_layer_queries::load_takes_pages_and_raw_records
+test/page_test.exs	724	test data_layer_query/2 load builds the page from raw rows that still contain the extra row	covered	suite::pages::data_layer_queries::load_takes_pages_and_raw_records
+test/page_test.exs	736	test data_layer_query/2 run caps the page at max_page_size and reports more?	covered	suite::pages::data_layer_queries::run_returns_pages
+test/page_test.exs	744	test data_layer_query/2 load caps raw rows at max_page_size and reports more?	covered	suite::pages::data_layer_queries::load_takes_pages_and_raw_records

@@ -1,0 +1,39 @@
+test/policy/field_policy_test.exs	64	test just_created_by_action allows reading fields	covered	suite::field_policy::results::just_created_records
+test/policy/field_policy_test.exs	84	test introspection introspection returns field policies	covered	suite::field_policy::results::introspection
+test/policy/field_policy_test.exs	99	test loadable array of an embedded type under field policies (#2764) an {:array, embedded} field forbidden by field policy returns ForbiddenField, not a crash	covered	suite::field_policy::results::embedded_resources
+test/policy/field_policy_test.exs	179	test loading a record whose embedded field is forbidden (#3109) an update that changes nothing	covered	suite::field_policy::results::lazy_secrets::actions_on_records_with_forbidden_fields
+test/policy/field_policy_test.exs	186	test loading a record whose embedded field is forbidden (#3109) a streamed bulk update	covered	suite::field_policy::results::lazy_secrets::actions_on_records_with_forbidden_fields
+test/policy/field_policy_test.exs	199	test loading a record whose embedded field is forbidden (#3109) a destroy returning the record	covered	suite::field_policy::results::lazy_secrets::actions_on_records_with_forbidden_fields
+test/policy/field_policy_test.exs	204	test loading a record whose embedded field is forbidden (#3109) loading onto the record	covered	suite::field_policy::results::lazy_secrets::actions_on_records_with_forbidden_fields
+test/policy/field_policy_test.exs	211	test rendering fields when creating as a user that cannot see the field, its value is not displayed	covered	suite::field_policy::results::writes
+test/policy/field_policy_test.exs	227	test rendering fields when destroying as a user that cannot see the field, its value is not displayed	covered	suite::field_policy::results::writes
+test/policy/field_policy_test.exs	244	test rendering fields when reading as a user that can see the field, its value is displayed	covered	suite::field_policy::results::reads
+test/policy/field_policy_test.exs	255	test rendering fields bypasses take priority over subsequent policies	covered	suite::field_policy::results::reads
+test/policy/field_policy_test.exs	267	test rendering fields field policies don't interfere with data loading	covered	suite::field_policy::results::loading_relationships_does_not_need_visible_attributes
+test/policy/field_policy_test.exs	277	test rendering fields can load a resource with a forbidden aggregate	covered	suite::field_policy::results::loads
+test/policy/field_policy_test.exs	289	test rendering fields when reading as a user that cant see the field, its value is not displayed	covered	suite::field_policy::results::reads
+test/policy/field_policy_test.exs	301	test rendering fields when loading as a user that cant see the field, its value is not displayed	covered	suite::field_policy::results::loads
+test/policy/field_policy_test.exs	315	test rendering fields when reading as a user that cant see the field with a `relates_to_actor_via` check, the value is not displayed	covered	suite::field_policy::results::reads
+test/policy/field_policy_test.exs	338	test rendering fields reading is allowed through a relationship	covered	suite::field_policy::results::fields_that_are_visible_through_a_relationship suite::field_policy::results::loads
+test/policy/field_policy_test.exs	368	test rendering fields reading is allowed through a multi level relationship	covered	suite::field_policy::results::fields_that_are_visible_through_a_relationship
+test/policy/field_policy_test.exs	388	test rendering fields conditional bypass is applied correctly	covered	suite::field_policy::results::reads
+test/policy/field_policy_test.exs	416	test private_fields when reading a private value and private_fields_policy is :hide, its value is not displayed	covered	suite::field_policy::results::private_fields
+test/policy/field_policy_test.exs	430	test private_fields when reading a private value and private_fields_policy is :show, its value is displayed	covered	suite::field_policy::results::private_fields
+test/policy/field_policy_test.exs	443	test private_fields when reading a private value, covered by field policy the user is not supposed to see, it's value is not displayed	covered	suite::field_policy::results::private_fields
+test/policy/field_policy_test.exs	457	test private_fields when reading a private value, covered by field policy the user is can see, its value is displayed	covered	suite::field_policy::results::private_fields
+test/policy/field_policy_test.exs	531	test private fields in records returned by bulk and atomic actions bulk update hides private fields that field policies hide	covered	suite::field_policy::results::lazy_secrets::bulk_and_atomic_actions
+test/policy/field_policy_test.exs	549	test private fields in records returned by bulk and atomic actions atomic update of a record hides private fields that field policies hide	covered	suite::field_policy::results::lazy_secrets::bulk_and_atomic_actions
+test/policy/field_policy_test.exs	558	test private fields in records returned by bulk and atomic actions bulk destroy hides private fields that field policies hide	covered	suite::field_policy::results::lazy_secrets::bulk_and_atomic_actions
+test/policy/field_policy_test.exs	576	test private fields in records returned by bulk and atomic actions bulk create hides private fields that field policies hide	covered	suite::field_policy::results::lazy_secrets::bulk_and_atomic_actions
+test/policy/field_policy_test.exs	597	test private fields in records returned by bulk and atomic actions an actor that field policies allow still sees the private fields	covered	suite::field_policy::results::lazy_secrets::bulk_and_atomic_actions
+test/policy/field_policy_test.exs	615	test filters filters are replaced with the appropriate field policies	covered	suite::field_policy::input::filters
+test/policy/field_policy_test.exs	634	test filters it's possible to filter on values that are only allowed to be accessed from a parent	covered	suite::field_policy::results::fields_that_are_visible_through_a_relationship
+test/policy/field_policy_test.exs	669	test filters a field policy expression on a related resource is evaluated against the related record	covered	suite::field_policy::input::filters
+test/policy/field_policy_test.exs	689	test filters filter input on a related field checks its field policies as a read through the relationship	covered	suite::field_policy::input::filters_through_relationships
+test/policy/field_policy_test.exs	723	test filters filter input in `parent/1` checks field policies against the outer frame	covered	suite::field_policy::input::filters_on_the_parent
+test/policy/field_policy_test.exs	743	test filters filter input through a relationship to the same resource checks field policies as a read through it	covered	suite::field_policy::input::filters_through_a_relationship_to_the_same_resource
+test/policy/field_policy_test.exs	768	test sorts sorts are replaced with the appropriate field policies	covered	suite::field_policy::input::sorts
+test/policy/field_policy_test.exs	825	test counting project tickets filtered by visible hours count project tickets using only hours the actor can filter	covered	suite::field_policy::input::counts_only_use_visible_fields
+test/policy/field_policy_test.exs	852	test counting project tickets filtered by visible hours count project tickets matched by public benchmarks using only visible hours	covered	suite::field_policy::input::counts_only_use_visible_fields
+test/policy/field_policy_test.exs	899	test counting project tickets filtered by visible hours count zero project tickets when only hidden hours match the filter	covered	suite::field_policy::input::counts_only_use_visible_fields
+test/policy/field_policy_test.exs	917	test counting project tickets filtered by visible hours count project tickets in an aggregate using only hours the actor can filter	covered	suite::field_policy::input::counts_only_use_visible_fields

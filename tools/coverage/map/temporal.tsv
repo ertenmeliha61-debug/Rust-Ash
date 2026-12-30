@@ -1,0 +1,57 @@
+test/temporal_test.exs	13	test Ash.Query.as_of/2 sets the field and stashes as_of in the shared context so it propagates	covered	suite::query::parts::time_travel_is_shared_with_related_reads
+test/temporal_test.exs	19	test Ash.Query.as_of/2 defaults to nil	covered	suite::query::parts::time_travel_is_shared_with_related_reads
+test/temporal_test.exs	23	test Ash.Query.as_of/2 nil leaves the shared context alone	covered	suite::query::parts::time_travel_is_shared_with_related_reads
+test/temporal_test.exs	30	test Ash.Query.as_of/2 set_context/2 picks up a propagated shared as_of onto the field	covered	suite::query::parts::time_travel_is_shared_with_related_reads
+test/temporal_test.exs	42	test Ash.Changeset temporal API as_of/2 sets the field and threads it into the private context	covered	suite::changeset_options::as_of::is_shared_with_nested_actions
+test/temporal_test.exs	52	test Ash.Changeset temporal API as_of/2 with nil leaves the context alone	covered	suite::changeset_options::as_of::is_shared_with_nested_actions
+test/temporal_test.exs	98	test as_of threaded through builder opts (like tenant) Ash.Query.for_read/4 reads :as_of from opts	covered	suite::query::parts::time_travel_is_shared_with_related_reads
+test/temporal_test.exs	104	test as_of threaded through builder opts (like tenant) Ash.Changeset.for_create/4 reads :as_of from opts	covered	suite::changeset_options::as_of::is_an_option
+test/temporal_test.exs	110	test as_of threaded through builder opts (like tenant) Ash.Changeset.for_update/4 reads :as_of from opts	covered	suite::changeset_options::as_of::can_not_be_changed_once_the_changeset_was_built
+test/temporal_test.exs	116	test as_of threaded through builder opts (like tenant) Ash.ActionInput.for_action/4 reads :as_of from opts	covered	suite::changeset_options::as_of::is_an_option
+test/temporal_test.exs	122	test as_of threaded through builder opts (like tenant) Ash.ActionInput.set_as_of/2 with nil leaves the context alone	covered	suite::changeset_options::as_of::is_an_option
+test/temporal_test.exs	130	test as_of threaded through builder opts (like tenant) :now is accepted and carried symbolically	covered	suite::query::parts::time_travel_is_shared_with_related_reads
+test/temporal_test.exs	135	test as_of threaded through builder opts (like tenant) absent as_of leaves the subject unset (no as_of context key)	covered	suite::query::parts::time_travel_is_shared_with_related_reads
+test/temporal_test.exs	143	test as_of threaded through Ash.* opts (like tenant) Ash.read/2 threads :as_of from opts onto the query	covered	suite::temporal::options::reads
+test/temporal_test.exs	149	test as_of threaded through Ash.* opts (like tenant) Ash.get/3 threads :as_of from opts onto the query	covered	suite::temporal::options::reads
+test/temporal_test.exs	155	test as_of threaded through Ash.* opts (like tenant) Ash.run_action/2 threads :as_of into the generic action context	covered	suite::temporal::options::generic_actions
+test/temporal_test.exs	162	test as_of threaded through Ash.* opts (like tenant) Ash.run_action/1 sees as_of set on the input itself	covered	suite::temporal::options::generic_actions
+test/temporal_test.exs	167	test as_of threaded through Ash.* opts (like tenant) Ash.create/2 refuses an :as_of different from the one a validated changeset holds	covered	suite::changeset_options::as_of::can_not_be_changed_once_the_changeset_was_built
+test/temporal_test.exs	177	test as_of threaded through Ash.* opts (like tenant) Ash.create/2 accepts the :as_of a validated changeset holds	covered	suite::changeset_options::as_of::can_not_be_changed_once_the_changeset_was_built
+test/temporal_test.exs	186	test as_of threaded through Ash.* opts (like tenant) Ash.update/2 refuses an :as_of different from the one a validated changeset holds	covered	suite::changeset_options::as_of::can_not_be_changed_once_the_changeset_was_built
+test/temporal_test.exs	198	test as_of threaded through Ash.* opts (like tenant) Ash.update/2 accepts the :as_of a validated changeset holds	covered	suite::changeset_options::as_of::can_not_be_changed_once_the_changeset_was_built
+test/temporal_test.exs	210	test as_of threaded through Ash.* opts (like tenant) Ash.update/2 given no :as_of runs a changeset for a record read at an instant	covered	suite::ets_temporal::instants::writes_are_made_now_whatever_record_they_are_given
+test/temporal_test.exs	221	test as_of threaded through Ash.* opts (like tenant) Ash.destroy/2 refuses an :as_of different from the one a validated changeset holds	covered	suite::changeset_options::as_of::can_not_be_changed_once_the_changeset_was_built
+test/temporal_test.exs	233	test as_of threaded through Ash.* opts (like tenant) Ash.destroy/2 accepts the :as_of a validated changeset holds	covered	suite::changeset_options::as_of::can_not_be_changed_once_the_changeset_was_built
+test/temporal_test.exs	247	test as_of threaded through code interfaces (like tenant) generic action interface forwards :as_of into the action context	covered	suite::temporal::options::generic_actions
+test/temporal_test.exs	251	test as_of threaded through code interfaces (like tenant) read interface forwards :as_of onto the query	covered	suite::temporal::options::reads
+test/temporal_test.exs	269	test as_of anchors now() in authorization (policies) read policy now() is evaluated at as_of, not the wall clock	covered	policy_config::now_is_the_instant_that_is_read suite::temporal::options::policies::are_evaluated_at_the_instant
+test/temporal_test.exs	284	test as_of anchors now() in authorization (policies) Ash.can threads as_of onto the subject it builds from the action	covered	suite::temporal::options::policies::are_evaluated_at_the_instant
+test/temporal_test.exs	294	test as_of anchors now() in authorization (policies) raises when the actor was fetched as of a different instant than the authorization	covered	suite::temporal::options::policies::actors_have_to_be_from_the_same_instant
+test/temporal_test.exs	302	test as_of anchors now() in authorization (policies) no raise when the actor's as_of matches the authorization as_of	covered	suite::temporal::options::policies::actors_have_to_be_from_the_same_instant
+test/temporal_test.exs	307	test as_of anchors now() in authorization (policies) no raise when the actor carries no as_of stamp (e.g. a non-temporal actor)	covered	suite::temporal::options::policies::actors_have_to_be_from_the_same_instant
+test/temporal_test.exs	323	test fill_template anchors relative time to as_of now() resolves to as_of	covered	suite::expr::templates::relative_time_is_anchored
+test/temporal_test.exs	327	test fill_template anchors relative time to as_of a range-valued as_of anchors to the point its portion begins at	covered	suite::expr::templates::relative_time_is_anchored
+test/temporal_test.exs	339	test fill_template anchors relative time to as_of ago(n, unit) resolves to as_of shifted into the past	covered	suite::expr::templates::relative_time_is_anchored
+test/temporal_test.exs	343	test fill_template anchors relative time to as_of from_now(n, unit) resolves to as_of shifted into the future	covered	suite::expr::templates::relative_time_is_anchored
+test/temporal_test.exs	347	test fill_template anchors relative time to as_of ago(duration) resolves to as_of shifted into the past	covered	suite::expr::templates::relative_time_is_anchored
+test/temporal_test.exs	354	test fill_template anchors relative time to as_of today() resolves to the date of as_of	covered	suite::expr::templates::relative_time_is_anchored
+test/temporal_test.exs	358	test fill_template anchors relative time to as_of with no as_of in context, relative time is left intact (wall-clock fallback)	covered	suite::expr::templates::relative_time_is_anchored
+test/temporal_test.exs	369	test &DateTime.utc_now/0 defaults use as_of a create_timestamp default resolves to the write's as_of, not the wall clock	covered	suite::changeset_options::as_of::timestamps_are_the_time_the_write_applies_to suite::temporal::options::defaults_of_timestamps
+test/temporal_test.exs	379	test &DateTime.utc_now/0 defaults use as_of without as_of the default is the wall clock	covered	suite::changeset_options::as_of::timestamps_are_the_time_the_write_applies_to suite::temporal::options::defaults_of_timestamps
+test/temporal_test.exs	396	test Ash.Filter.Runtime.as_of_matches/3 keeps a record whose period holds the instant	covered	suite::filter_runtime::as_of_keeps_records_whose_period_holds_the_instant
+test/temporal_test.exs	401	test Ash.Filter.Runtime.as_of_matches/3 holds the lower bound but not the upper	covered	suite::filter_runtime::as_of_keeps_records_whose_period_holds_the_instant
+test/temporal_test.exs	406	test Ash.Filter.Runtime.as_of_matches/3 drops a record carrying no period	covered	suite::filter_runtime::as_of_keeps_records_whose_period_holds_the_instant
+test/temporal_test.exs	411	test Ash.Filter.Runtime.as_of_matches/3 leaves a non-temporal resource untouched	covered	suite::filter_runtime::as_of_keeps_records_whose_period_holds_the_instant
+test/temporal_test.exs	418	test Ash.Filter.Runtime.as_of_matches/3 leaves a read with no instant untouched	covered	suite::filter_runtime::as_of_keeps_records_whose_period_holds_the_instant
+test/temporal_test.exs	426	test Ash.Temporal resolvers both answer the current instant for :now	covered	suite::temporal::writes::only_writes_take_ranges
+test/temporal_test.exs	437	test Ash.Temporal resolvers both pass an instant and an unset as_of through	covered	suite::temporal::writes::only_writes_take_ranges
+test/temporal_test.exs	444	test Ash.Temporal resolvers only the write resolver takes a range	covered	suite::temporal::writes::only_writes_take_ranges
+test/temporal_test.exs	460	test Ash.Temporal.write_instant/2 casts an instant through the resource's inner type	covered	suite::temporal::writes::instants_have_the_precision_of_the_period
+test/temporal_test.exs	467	test Ash.Temporal.write_instant/2 resolves :now in the resource's inner type	covered	suite::temporal::writes::instants_have_the_precision_of_the_period
+test/temporal_test.exs	472	test Ash.Temporal.write_instant/2 refuses an as_of that is not an instant, rather than guessing one	covered	suite::temporal::writes::instants_have_the_precision_of_the_period
+test/temporal_test.exs	479	test Ash.Temporal.cast_write_as_of/2 casts an instant to the precision of the resource's period	covered	suite::temporal::writes::casting
+test/temporal_test.exs	484	test Ash.Temporal.cast_write_as_of/2 resolves :now in the resource's inner type	covered	suite::temporal::writes::casting
+test/temporal_test.exs	489	test Ash.Temporal.cast_write_as_of/2 leaves the as_of of a resource that isn't temporal alone	covered	suite::temporal::writes::casting
+test/temporal_test.exs	493	test Ash.Temporal.cast_write_as_of/2 is applied to the as_of of a changeset	covered	suite::temporal::writes::casting
+test/temporal_test.exs	504	test Ash.Temporal.write_period/2 opens a period at the instant, unbounded above	covered	suite::temporal::writes::periods_start_at_the_instant_and_have_no_end
+test/temporal_test.exs	511	test Ash.Temporal.write_period/2 has no period when it has no instant	covered	suite::temporal::writes::periods_start_at_the_instant_and_have_no_end

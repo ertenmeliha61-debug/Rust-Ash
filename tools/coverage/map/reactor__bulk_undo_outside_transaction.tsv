@@ -1,0 +1,3 @@
+test/reactor/bulk_undo_outside_transaction_test.exs	44	test Ash.Reactor.BulkCreateStep disallows outside_transaction undo while in a transaction	covered	suite::reactors::transactions::bulk_steps_know_about_surrounding_transactions
+test/reactor/bulk_undo_outside_transaction_test.exs	44	test Ash.Reactor.BulkDestroyStep disallows outside_transaction undo while in a transaction	covered	suite::reactors::transactions::bulk_steps_know_about_surrounding_transactions
+test/reactor/bulk_undo_outside_transaction_test.exs	44	test Ash.Reactor.BulkUpdateStep disallows outside_transaction undo while in a transaction	covered	suite::reactors::transactions::bulk_steps_know_about_surrounding_transactions

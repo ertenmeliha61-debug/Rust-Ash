@@ -1,0 +1,4 @@
+test/resource/calculations_test.exs	43	test representation calculations are persisted on the resource properly	covered	suite::definitions::entities::calculations
+test/resource/calculations_test.exs	78	test representation Calculation descriptions are allowed	covered	suite::definitions::entities::calculations
+test/resource/calculations_test.exs	94	test relationships calculations can access attributes of parent	covered	suite::calculations::dependencies::of_the_parent::use_its_attributes
+test/resource/calculations_test.exs	184	test relationships calculations can access attributes of parent in multitenant context	covered	suite::calculations::dependencies::of_the_parent::use_its_attributes

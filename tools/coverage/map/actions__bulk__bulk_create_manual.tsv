@@ -1,0 +1,15 @@
+test/actions/bulk/bulk_create_manual_test.exs	336	test bulk_create works on manual action returning notifications as list	covered	suite::bulk_create::manual_actions_create_records
+test/actions/bulk/bulk_create_manual_test.exs	350	test bulk_create with return_notifications?: false works on manual action returning notifications as list	covered	suite::bulk_create::manual_actions_create_records
+test/actions/bulk/bulk_create_manual_test.exs	364	test bulk_create with return_errors?: false works on manual action returning notifications as list	covered	suite::bulk_create::manual_actions_create_records
+test/actions/bulk/bulk_create_manual_test.exs	379	test bulk_create with return_records?: false works on manual action returning notifications as list	covered	suite::bulk_create::manual_actions_create_records
+test/actions/bulk/bulk_create_manual_test.exs	393	test bulk_create works on manual action returning notifications in map	covered	suite::bulk_create::manual_actions_create_records	A list and a map of notifications are the same `ManualResult`.
+test/actions/bulk/bulk_create_manual_test.exs	407	test bulk_create with return_notifications?: false works on manual action returning notifications in map	covered	suite::bulk_create::manual_actions_create_records
+test/actions/bulk/bulk_create_manual_test.exs	421	test bulk_create with return_records?: false works on manual action returning notifications in map	covered	suite::bulk_create::manual_actions_create_records
+test/actions/bulk/bulk_create_manual_test.exs	435	test bulk_create works on manual action not returning notifications at all	covered	suite::bulk_create::manual_actions_create_records
+test/actions/bulk/bulk_create_manual_test.exs	449	test bulk_create with return_records?: false works on manual action not returning notifications at all	covered	suite::bulk_create::manual_actions_create_records
+test/actions/bulk/bulk_create_manual_test.exs	463	test bulk_create raises error when manual action returns only notifications and return_records?: true	covered	suite::bulk_create::manual_actions_create_records
+test/actions/bulk/bulk_create_manual_test.exs	474	test bulk_create with return_notifications?: false works on manual action returning notifications in tuple	covered	suite::bulk_create::manual_actions_create_records
+test/actions/bulk/bulk_create_manual_test.exs	488	test bulk_create works on manual action returning :ok	covered	suite::bulk_create::manual_actions_create_records
+test/actions/bulk/bulk_create_manual_test.exs	502	test bulk_create raises when manual action returns :ok and return_records?: true	covered	suite::bulk_create::manual_actions_create_records
+test/actions/bulk/bulk_create_manual_test.exs	513	test bulk_create on manual action with bulk_create/3 fails with invalid inputs	covered	suite::bulk_create::errors_of_manual_actions
+test/actions/bulk/bulk_create_manual_test.exs	527	test bulk_create manual action with nested bulk operation	covered	suite::bulk_create::manual_actions_create_records	The manual implementation starts another bulk create for every record.

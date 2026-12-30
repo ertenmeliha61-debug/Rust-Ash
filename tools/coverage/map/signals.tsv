@@ -1,0 +1,84 @@
+test/signals_test.exs	871	test signal modules define a struct for their arguments, and a signal_id	covered	suite::signals::signals_have_a_payload_struct
+test/signals_test.exs	885	test signal modules listeners are found without either side depending on the other	covered	suite::signals::listeners_are_found_by_signal
+test/signals_test.exs	897	test Ash.Signals.emit runs every listener	covered	suite::signals::emitting_runs_every_listener
+test/signals_test.exs	905	test Ash.Signals.emit listeners run as the emitter's actor by default	covered	suite::signals::listeners_run_as_the_actor_of_the_emitter
+test/signals_test.exs	910	test Ash.Signals.emit the emitter can choose the actor	covered	suite::signals::the_emitter_can_choose_the_actor
+test/signals_test.exs	923	test Ash.Signals.emit the emitter can pass a scope	covered	suite::signals::the_emitter_can_pass_a_scope
+test/signals_test.exs	936	test Ash.Signals.emit explicit options take precedence over the scope	covered	suite::signals::the_emitter_can_pass_a_scope
+test/signals_test.exs	952	test Ash.Signals.emit a listener error fails the emitting action	covered	suite::signals::errors_of_listeners_fail_the_action
+test/signals_test.exs	957	test Ash.Signals.emit signals can be emitted in before_action	covered	suite::signals::signals_can_be_emitted_before_the_action
+test/signals_test.exs	964	test Ash.Signals.emit generic actions can emit signals	covered	suite::signals::generic_actions_can_emit_signals
+test/signals_test.exs	985	test Ash.Signals.emit generic actions can only emit signals during the signal's phase	covered	suite::signals::signals_can_only_be_emitted_in_their_phase	returned, not raised
+test/signals_test.exs	997	test Ash.Signals.emit raises when emitted outside of the signal's phase	covered	suite::signals::signals_can_only_be_emitted_in_their_phase	returned, not raised
+test/signals_test.exs	1005	test Ash.Signals.emit raises when the action does not declare the signal	covered	suite::signals::actions_have_to_declare_what_they_emit	returned, not raised
+test/signals_test.exs	1015	test react_to_signal delivers a signal to its listeners as if it had been emitted, without emitting it	covered	suite::signals::react_to_signal_runs_listeners_without_emitting
+test/signals_test.exs	1033	test react_to_signal delivers only to the given listeners, and several signals together	covered	suite::signals::react_to_signal_can_choose_listeners
+test/signals_test.exs	1046	test react_to_signal raises when no listener matches only	covered	suite::signals::react_to_signal_can_choose_listeners
+test/signals_test.exs	1057	test react_to_signal delivers through each listener's delivery, unless inline?	covered	suite::signals::react_to_signal_uses_deliveries_unless_inline
+test/signals_test.exs	1079	test assert_emits_signal and refute_emits_signal assert the signals emitted by a function, and return its result	covered	suite::signals::assertions_find_signals
+test/signals_test.exs	1089	test assert_emits_signal and refute_emits_signal patterns can bind variables	covered	suite::signals::assertions_find_signals	the signal is returned, where a pattern would bind its fields
+test/signals_test.exs	1098	test assert_emits_signal and refute_emits_signal patterns can use pins	covered	suite::signals::assertions_find_signals	a pattern is a map of values, or a function
+test/signals_test.exs	1112	test assert_emits_signal and refute_emits_signal fail with the signals that were emitted	covered	suite::signals::assertions_find_signals
+test/signals_test.exs	1128	test assert_emits_signal and refute_emits_signal refute_emits_signal	covered	suite::signals::assertions_find_signals
+test/signals_test.exs	1140	test assert_emits_signal and refute_emits_signal do not leave messages behind	none	elixir	about messages that helpers leave in the mailbox of the test process; captured signals are in a value that is dropped
+test/signals_test.exs	1147	test assert_emits_signal and refute_emits_signal the retroactive helpers fail without capture_signals	none	impossible	the assertions about earlier signals are methods of the value that `capture_signals` returns
+test/signals_test.exs	1161	test Ash.Signals.Test assert_signal_emitted matches emitted signals and returns them	covered	suite::signals::captured_signals_can_be_asserted
+test/signals_test.exs	1170	test Ash.Signals.Test patterns can bind variables	covered	suite::signals::captured_signals_can_be_asserted	the signal is returned, where a pattern would bind its fields
+test/signals_test.exs	1178	test Ash.Signals.Test messages include who emitted the signal	covered	suite::signals::captured_signals_know_who_emitted_them
+test/signals_test.exs	1185	test Ash.Signals.Test refute_signal_emitted fails when a matching signal was emitted	covered	suite::signals::captured_signals_can_be_asserted
+test/signals_test.exs	1195	test Ash.Signals.Test assert_signal_emitted fails when no matching signal was emitted	covered	suite::signals::captured_signals_can_be_asserted
+test/signals_test.exs	1205	test Ash.Signals.Test signals emitted from processes started by the test are received	covered	suite::signals::only_related_threads_are_captured
+test/signals_test.exs	1211	test Ash.Signals.Test unrelated processes are not sent anything	covered	suite::signals::only_related_threads_are_captured
+test/signals_test.exs	1226	test emit_many a bulk action emits a signal for each record	covered	suite::signals::bulk_actions_can_emit_signals_together
+test/signals_test.exs	1248	test emit_many a single action can emit from batch callbacks too	covered	suite::signals::batch_callbacks_emit_for_single_actions
+test/signals_test.exs	1254	test emit_many each listener handles every signal before the next listener runs	covered	suite::signals::each_listener_handles_every_signal_first
+test/signals_test.exs	1269	test emit_many an invalid payload emits nothing	covered	suite::signals::an_invalid_payload_emits_nothing
+test/signals_test.exs	1290	test emit in actions adds the signal module to signals_out	covered	suite::signals::emits_are_listed
+test/signals_test.exs	1294	test emit in actions keeps the description, on the emit and on the change that emits the signal	covered	suite::signals::emits_are_listed
+test/signals_test.exs	1303	test emit in actions fills signal fields from the record, fields and values	covered	suite::signals::payloads_are_built_from_the_record_fields_and_values
+test/signals_test.exs	1317	test emit in actions previous/1 takes fields from the record before an update	covered	suite::signals::values_can_come_from_the_record_before_an_update
+test/signals_test.exs	1329	test emit in actions bulk actions emit once per record	covered	suite::signals::bulk_actions_emit_once_per_record
+test/signals_test.exs	1339	test emit in actions atomic bulk updates emit once per record	covered	suite::signals::bulk_actions_emit_once_per_record
+test/signals_test.exs	1350	test emit in actions previous/1 makes the change non-atomic	covered	suite::signals::previous_values_are_not_atomic
+test/signals_test.exs	1364	test emit in actions before_action signals read the changeset	covered	suite::signals::signals_before_the_action_read_the_changeset
+test/signals_test.exs	1370	test emit in actions after_transaction signals are emitted after the transaction	covered	suite::signals::signals_after_the_transaction
+test/signals_test.exs	1379	test emit in actions bulk actions emit after_transaction signals for every record	covered	suite::signals::signals_after_the_transaction
+test/signals_test.exs	1389	test emit in actions bulk destroys emit after_transaction signals for every record	covered	suite::signals::signals_after_the_transaction
+test/signals_test.exs	1401	test emit in actions after_transaction signals make the change non-atomic	covered	suite::signals::signals_after_the_transaction_are_not_atomic
+test/signals_test.exs	1415	test emit in actions generic actions emit with prepare, from their arguments	covered	suite::signals::generic_actions_emit_their_arguments
+test/signals_test.exs	1425	test consolidation compiles a dispatch module that emit uses instead of searching	none	not-ported	listeners are not consolidated by the compiler, but found once, at runtime
+test/signals_test.exs	1566	test verification emit checks the signal	covered	suite::verifiers::signals::emits	what is no signal module has the wrong type
+test/signals_test.exs	1580	test verification signals are emitted after the action by default	covered	suite::signals::signals_have_a_payload_struct
+test/signals_test.exs	1584	test verification emit requires the signal's phase	covered	suite::verifiers::signals::emits
+test/signals_test.exs	1600	test verification emit checks fields	covered	suite::verifiers::signals::emits
+test/signals_test.exs	1614	test verification a dynamic emit is built by your own code, so it can't set fields	covered	suite::verifiers::signals::emits
+test/signals_test.exs	1630	test verification emit requires every required signal field	covered	suite::verifiers::signals::emits
+test/signals_test.exs	1645	test verification previous is only for update and destroy	covered	suite::verifiers::signals::emits
+test/signals_test.exs	1653	test verification batch? is only for generic actions	covered	suite::verifiers::signals::listeners
+test/signals_test.exs	1660	test verification a batch listener's argument must be an array	covered	suite::verifiers::signals::listeners
+test/signals_test.exs	1672	test verification inputs must be inputs of the action, and fields of the signal	covered	suite::verifiers::signals::listeners
+test/signals_test.exs	1684	test verification update and destroy options are checked	covered	suite::verifiers::signals::listeners
+test/signals_test.exs	1701	test verification a listener's delivery must implement Ash.Signals.Delivery	none	impossible	the `delivery` of a listener has to implement the trait `Delivery`, which the compiler checks
+test/signals_test.exs	1708	test verification a listener's delivery can verify it	covered	suite::verifiers::signals::listeners
+test/signals_test.exs	1715	test verification listener names are unique within a resource	covered	suite::verifiers::signals::listeners
+test/signals_test.exs	1730	test verification the action defaults to the listener's name	covered	suite::verifiers::signals::listeners
+test/signals_test.exs	1738	test verification options for other action types are rejected	covered	suite::verifiers::signals::listeners
+test/signals_test.exs	1781	test create, update and destroy listeners run in bulk for every signal	covered	suite::signals::listeners_run_in_bulk
+test/signals_test.exs	1821	test create, update and destroy listeners signals that match no records are handled	covered	suite::signals::signals_may_match_no_records
+test/signals_test.exs	1830	test create, update and destroy listeners a failing bulk listener fails the emit	covered	suite::signals::a_failing_bulk_listener_fails_the_emit
+test/signals_test.exs	1852	test signal_id is generated for each signal when it is emitted	covered	suite::signals::every_signal_has_an_id
+test/signals_test.exs	1871	test signal_id can be given in the payload	covered	suite::signals::every_signal_has_an_id
+test/signals_test.exs	1886	test signal_id is only passed to listeners when mapped explicitly	covered	suite::signals::every_signal_has_an_id
+test/signals_test.exs	1901	test signal_id is reserved	covered	suite::signals::signal_id_is_reserved
+test/signals_test.exs	1940	test signal_path is in the context of listeners, starting with the signal they received	covered	suite::signals::listeners_know_what_led_to_them
+test/signals_test.exs	1952	test signal_path is in the context of update and destroy listeners, and the reads that select their records	covered	suite::signals::updates_and_their_reads_know_what_led_to_them
+test/signals_test.exs	1959	test signal_path starts without an emitting action when reacting to a signal in a test	covered	suite::signals::signals_that_nobody_emitted_have_a_path
+test/signals_test.exs	1977	test signal_path can be stored and loaded again	covered	suite::signals::signal_paths_can_be_stored
+test/signals_test.exs	1989	test signal_path signal_in only authorizes actions run by a listener of the signal	covered	suite::signals::signal_in_only_allows_listeners
+test/signals_test.exs	1998	test signal_path signal_in matches the signal the listener received, not the signals before it	covered	suite::signals::signal_in_only_allows_listeners
+test/signals_test.exs	2019	test delivery receives the signals, the listeners that use it and the emitting context	covered	suite::signals::deliveries_get_the_context_and_can_run_listeners_later
+test/signals_test.exs	2057	test delivery can run listeners later, the way the inline delivery does	covered	suite::signals::deliveries_get_the_context_and_can_run_listeners_later
+test/signals_test.exs	2073	test delivery loading ignores unknown fields and refuses missing required ones	covered	suite::signals::stored_signals_of_older_versions_can_be_loaded
+test/signals_test.exs	2088	test delivery can fail the emit	covered	suite::signals::a_delivery_can_fail_the_emit
+test/signals_test.exs	2096	test delivery listeners are found by name	covered	suite::signals::listeners_are_found_by_name
+test/signals_test.exs	2103	test delivery update and destroy listeners expose the queries they run	covered	suite::signals::queries_of_listeners

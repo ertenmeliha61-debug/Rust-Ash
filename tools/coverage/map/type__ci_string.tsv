@@ -1,0 +1,14 @@
+test/type/ci_string_test.exs	67	test validates length against the case-folded value	covered	suite::types_scalar::strings::ci_string::casing
+test/type/ci_string_test.exs	74	test it handles non-empty values	covered	suite::types_scalar::strings::ci_string::constraints_are_the_same_as_for_strings suite::types_scalar::strings::ci_string::values_keep_their_case_but_compare_without_it
+test/type/ci_string_test.exs	91	test it handles empty values	covered	suite::types_scalar::strings::ci_string::constraints_are_the_same_as_for_strings
+test/type/ci_string_test.exs	108	test it handles values with length constraints	covered	suite::types_scalar::strings::ci_string::constraints_are_the_same_as_for_strings
+test/type/ci_string_test.exs	121	test it handles too short values with length constraints	covered	suite::types_scalar::strings::ci_string::constraints_are_the_same_as_for_strings
+test/type/ci_string_test.exs	135	test it handles too long values with length constraints	covered	suite::types_scalar::strings::ci_string::constraints_are_the_same_as_for_strings
+test/type/ci_string_test.exs	149	test filters are case insensitive	covered	suite::filter_reads::attributes
+test/type/ci_string_test.exs	160	test match for :string_g succeeds on good regexes	covered	suite::types_scalar::strings::ci_string::patterns
+test/type/ci_string_test.exs	170	test match for :string_g rejects bad regexes	covered	suite::types_scalar::strings::ci_string::patterns
+test/type/ci_string_test.exs	182	test match for :string_h succeeds on good regexes	covered	suite::types_scalar::strings::ci_string::patterns
+test/type/ci_string_test.exs	192	test match for :string_h rejects bad regexes	covered	suite::types_scalar::strings::ci_string::patterns
+test/type/ci_string_test.exs	207	test length_count constraint defaults to the configured unit (codepoints in the test config)	covered	suite::types_scalar::strings::string::units_of_length suite::types_scalar::strings::ci_string::constraints_are_the_same_as_for_strings
+test/type/ci_string_test.exs	217	test length_count constraint counts codepoints or bytes when configured	covered	suite::types_scalar::strings::ci_string::constraints_are_the_same_as_for_strings
+test/type/ci_string_test.exs	243	test length_count constraint the generator respects the configured count	covered	suite::types_scalar::strings::string::generators_respect_the_constraints

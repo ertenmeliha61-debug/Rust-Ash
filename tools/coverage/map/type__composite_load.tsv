@@ -1,0 +1,13 @@
+test/type/composite_load_test.exs	93	test Ash.Type.Map can_load? returns true when a declared field is loadable	covered	suite::types_composite::loading::types_can_be_loaded_on_when_a_field_can
+test/type/composite_load_test.exs	104	test Ash.Type.Map can_load? returns false when no declared field is loadable	covered	suite::types_composite::loading::types_can_be_loaded_on_when_a_field_can
+test/type/composite_load_test.exs	115	test Ash.Type.Map load auto-recurses into struct field even with empty load and scrubs forbidden attributes for non-admin	covered	suite::types_composite::loading::forbidden_fields_are_hidden_in_maps
+test/type/composite_load_test.exs	131	test Ash.Type.Map load auto-recurses for admin actor and the field is visible	covered	suite::types_composite::loading::forbidden_fields_are_hidden_in_maps
+test/type/composite_load_test.exs	146	test Ash.Type.Map batches the slice — a single Ash.Type.load call services all N maps	covered	suite::types_composite::loading::forbidden_fields_are_hidden_in_maps
+test/type/composite_load_test.exs	165	test Ash.Type.Map preserves keys not declared in fields	covered	suite::types_composite::loading::forbidden_fields_are_hidden_in_maps
+test/type/composite_load_test.exs	180	test Ash.Type.Map leaves values without the loaded field unchanged	covered	suite::types_composite::loading::forbidden_fields_are_hidden_in_maps
+test/type/composite_load_test.exs	197	test Ash.Type.Keyword load auto-recurses through declared fields	covered	suite::types_composite::loading::forbidden_fields_are_hidden_in_keywords
+test/type/composite_load_test.exs	212	test Ash.Type.Keyword keeps the order of the keyword list	covered	suite::types_composite::loading::forbidden_fields_are_hidden_in_keywords
+test/type/composite_load_test.exs	227	test Ash.Type.Keyword leaves values without the loaded field unchanged	covered	suite::types_composite::loading::forbidden_fields_are_hidden_in_keywords
+test/type/composite_load_test.exs	254	test deeply nested type with explicit sub-load on inner resource loads requested calc on inner resource AND scrubs forbidden attrs	covered	suite::types_composite::loading::calculations_are_loaded_on_nested_records
+test/type/composite_load_test.exs	281	test deeply nested type with explicit sub-load on inner resource admin sees admin_note alongside the requested calc	covered	suite::types_composite::loading::calculations_are_loaded_on_nested_records
+test/type/composite_load_test.exs	305	test Ash.Type.Tuple load auto-recurses positionally through declared fields	covered	suite::types_composite::loading::forbidden_fields_are_hidden_in_tuples

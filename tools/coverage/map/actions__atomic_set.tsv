@@ -1,0 +1,24 @@
+test/actions/atomic_set_test.exs	210	test atomic_set/3 in actions atomic_set sets value during create	covered	suite::atomic::atomic_set::in_actions
+test/actions/atomic_set_test.exs	217	test atomic_set/3 in actions atomic_set with now() sets timestamp	covered	suite::atomic::atomic_set::in_actions
+test/actions/atomic_set_test.exs	230	test Ash.Changeset.atomic_set/3 can be called directly on changeset	covered	suite::atomic::atomic_set::on_a_changeset
+test/actions/atomic_set_test.exs	241	test Ash.Changeset.atomic_set/3 can set multiple values	covered	suite::atomic::atomic_set::on_a_changeset	a map of several values is one call for each of them
+test/actions/atomic_set_test.exs	256	test atomic_update validation on create atomic_update on create returns error	covered	suite::atomic::atomic_set::atomic_updates_are_not_possible
+test/actions/atomic_set_test.exs	268	test {:atomic_set, ...} return value from atomic/3 callback custom change can return {:atomic_set, atomics}	covered	suite::atomic::atomic_set::by_custom_changes
+test/actions/atomic_set_test.exs	275	test {:atomic_set, ...} return value from atomic/3 callback custom change can return list with both {:atomic, ...} and {:atomic_set, ...}	covered	suite::atomic::atomic_set::by_custom_changes
+test/actions/atomic_set_test.exs	282	test {:atomic_set, ...} return value from atomic/3 callback mixed atomics on update uses both atomic and atomic_set	covered	suite::atomic::atomic_set::by_custom_changes
+test/actions/atomic_set_test.exs	292	test atomic_ref in create actions atomic_ref resolves to nil when field has no value	covered	suite::atomic::atomic_set::atomic_refs_are_values_of_the_changeset
+test/actions/atomic_set_test.exs	307	test atomic_ref in create actions atomic_ref resolves to current attribute value	covered	suite::atomic::atomic_set::atomic_refs_are_values_of_the_changeset
+test/actions/atomic_set_test.exs	321	test bulk create with atomic_set bulk_create applies atomic_set to all records	covered	suite::atomic::atomic_set::in_bulk
+test/actions/atomic_set_test.exs	338	test bulk create with atomic_set bulk_create with custom change returning {:atomic_set, ...}	covered	suite::atomic::atomic_set::in_bulk
+test/actions/atomic_set_test.exs	360	test allow_nil? protection for create_atomics atomic_set with eagerly-evaluated nil expression raises error for required attribute	covered	suite::atomic::required_attributes::values_known_early
+test/actions/atomic_set_test.exs	373	test allow_nil? protection for create_atomics atomic_set with expression that cannot return nil succeeds for required attribute	covered	suite::atomic::required_attributes::values_known_early
+test/actions/atomic_set_test.exs	383	test allow_nil? protection for create_atomics atomic_set with eagerly-evaluated non-nil expression succeeds for required attribute	covered	suite::atomic::required_attributes::values_known_early
+test/actions/atomic_set_test.exs	396	test allow_nil? protection for create_atomics bulk_create with atomic_set nil expression raises error for required attribute	covered	suite::atomic::required_attributes::in_bulk
+test/actions/atomic_set_test.exs	411	test allow_nil? protection for create_atomics bulk_create with atomic_set non-nil expressions succeeds	covered	suite::atomic::required_attributes::in_bulk
+test/actions/atomic_set_test.exs	429	test allow_nil? protection for create_atomics atomic_set with runtime expression that evaluates to nil raises error	covered	suite::atomic::required_attributes::conditional_values
+test/actions/atomic_set_test.exs	441	test allow_nil? protection for create_atomics atomic_set with runtime expression that evaluates to non-nil succeeds	covered	suite::atomic::required_attributes::conditional_values
+test/actions/atomic_set_test.exs	453	test allow_nil? protection for create_atomics bulk_create with runtime conditional expression that evaluates to nil fails	covered	suite::atomic::required_attributes::in_bulk
+test/actions/atomic_set_test.exs	468	test allow_nil? protection for create_atomics bulk_create with runtime conditional expression that evaluates to non-nil succeeds	covered	suite::atomic::required_attributes::in_bulk
+test/actions/atomic_set_test.exs	490	test atomic_set validation for create actions atomic_set rejects refs with relationship_path	covered	suite::atomic::atomic_set::related_data_does_not_exist_yet
+test/actions/atomic_set_test.exs	501	test atomic_set validation for create actions atomic_set rejects exists with relationships	covered	suite::atomic::atomic_set::related_data_does_not_exist_yet
+test/actions/atomic_set_test.exs	521	test atomic_set validation for create actions atomic_set rejects related aggregates	covered	suite::atomic::atomic_set::related_data_does_not_exist_yet

@@ -1,0 +1,44 @@
+test/actions/update_test.exs	448	test simple updates allows updating a record with valid attributes	covered	suite::update::updates_the_stored_record
+test/actions/update_test.exs	462	test updating unavailable data can handle updating a not loaded field that has a custom equality check	covered	suite::update::fields_without_a_known_value_can_be_updated
+test/actions/update_test.exs	487	test updating forbidden data can handle updating a forbidden field that has a custom equality check	covered	suite::update::hidden_fields_can_be_updated
+test/actions/update_test.exs	512	test require_attributes it prevents setting the attribute to `nil`	covered	suite::update::values_that_must_not_be_nil
+test/actions/update_test.exs	533	test manual updates the update occurs properly	covered	suite::update::manual_updates_replace_the_data_layer
+test/actions/update_test.exs	561	test allow_nil? it does not allow updating a value to `nil` when `allow_nil?: false`	covered	suite::update::values_that_must_not_be_nil
+test/actions/update_test.exs	572	test allow_nil? it does not allow updating a private attribute's value to `nil` when `allow_nil?: false`	covered	suite::update::values_that_must_not_be_nil
+test/actions/update_test.exs	585	test allow_nil? it passes through an argument's value	covered	suite::update::values_that_must_not_be_nil
+test/actions/update_test.exs	601	test select allows selecting fields on the changeset	covered	suite::update::unselected_attributes_are_not_loaded
+test/actions/update_test.exs	617	test load reloads the record with the action's context in :update	covered	suite::update::loads_see_the_context_of_the_action suite::write_results::results_are_loaded_with_the_context_of_the_action	private context is in the field `private` of the query, see docs/porting.md
+test/actions/update_test.exs	617	test load reloads the record with the action's context in :update_atomic	covered	suite::update::loads_see_the_context_of_the_action suite::write_results::results_are_loaded_with_the_context_of_the_action	private context is in the field `private` of the query, see docs/porting.md
+test/actions/update_test.exs	634	test load should not unload already loaded relationships when load option is not provided	covered	suite::update::loaded_relationships_stay_loaded
+test/actions/update_test.exs	657	test load allows loading has_many relationship on the changeset	covered	suite::write_results::relationships_can_be_loaded
+test/actions/update_test.exs	684	test load allows loading has_many relationship on the action options	covered	suite::write_results::relationships_can_be_loaded
+test/actions/update_test.exs	707	test load allows loading paginated has_many relationship on the changeset	covered	suite::write_results::relationships_can_be_loaded_in_pages suite::write_results::a_page_that_is_loaded_already_is_replaced	upstream's tests run with default_page_type :keyset, so its first page is a keyset page
+test/actions/update_test.exs	761	test load allows loading paginated has_many relationship on the action options	covered	suite::write_results::relationships_can_be_loaded_in_pages suite::write_results::a_page_that_is_loaded_already_is_replaced	upstream's tests run with default_page_type :keyset, so its first page is a keyset page
+test/actions/update_test.exs	809	test load allows loading many_to_many relationship on the changeset	covered	suite::write_results::relationships_can_be_loaded
+test/actions/update_test.exs	835	test load allows loading many_to_many relationship on the action options	covered	suite::write_results::relationships_can_be_loaded
+test/actions/update_test.exs	857	test load allows loading paginated many_to_many relationship on the changeset	covered	suite::write_results::relationships_can_be_loaded_in_pages	upstream's tests run with default_page_type :keyset, so its first page is a keyset page
+test/actions/update_test.exs	910	test load allows loading paginated many_to_many relationship on the action options	covered	suite::write_results::relationships_can_be_loaded_in_pages	upstream's tests run with default_page_type :keyset, so its first page is a keyset page
+test/actions/update_test.exs	961	test load allows loading paginated many_to_many relationship for multitenant resources	covered	suite::write_results::pages_of_a_tenant	upstream's tests run with default_page_type :keyset, so its first page is a keyset page
+test/actions/update_test.exs	1009	test allow allows attributes in the list	covered	suite::update::only_accepted_attributes_can_be_set
+test/actions/update_test.exs	1020	test allow does not allow attributes in the list	covered	suite::update::only_accepted_attributes_can_be_set
+test/actions/update_test.exs	1090	test atomics an atomic update run internally on a domain that always authorizes	covered	suite::update::internal_updates_of_a_domain_that_always_authorizes
+test/actions/update_test.exs	1100	test atomics atomics can be added to a changeset	covered	suite::update::atomics_can_be_added_to_a_changeset
+test/actions/update_test.exs	1115	test atomics a changeset can be fully atomic	covered	suite::update::validations_are_checked_as_early_as_possible
+test/actions/update_test.exs	1124	test atomics where condition is considered before checking validation atomicity	covered	suite::update::validations_are_checked_as_early_as_possible
+test/actions/update_test.exs	1145	test atomics non-atomic `where` conditions warn at compile time and return MustBeAtomic at runtime	covered	suite::update::conditions_have_to_be_atomic_as_well
+test/actions/update_test.exs	1212	test changeset changes are run properly	covered	suite::update::changes_run
+test/actions/update_test.exs	1228	test updating many to many relationships allows updating with a many_to_many relationship	covered	suite::update::many_to_many_relationships
+test/actions/update_test.exs	1252	test updating many to many relationships allows directly managing a many_to_many relationship	covered	suite::update::direct_control_of_many_to_many_relationships
+test/actions/update_test.exs	1276	test updating many to many relationships it updates the join resource properly	covered	suite::update::many_to_many_relationships
+test/actions/update_test.exs	1302	test updating many to many relationships it responds with the relationship filled in	covered	suite::update::many_to_many_relationships
+test/actions/update_test.exs	1334	test updating many to many relationships it updates any join fields	covered	suite::update::join_records_get_their_own_input
+test/actions/update_test.exs	1391	test updating with has_one relationships allows updating with has_one relationship	covered	suite::update::has_one_relationships_are_replaced
+test/actions/update_test.exs	1414	test updating with has_one relationships it sets the relationship on the destination record accordingly	covered	suite::update::has_one_relationships_are_replaced
+test/actions/update_test.exs	1440	test updating with has_one relationships it responds with the relationship filled in	covered	suite::update::has_one_relationships_are_replaced
+test/actions/update_test.exs	1472	test updating with a has_many relationship allows updating with a has_many relationship	covered	suite::update::has_many_relationships_are_replaced
+test/actions/update_test.exs	1495	test updating with a has_many relationship it sets the relationship on the destination records accordingly	covered	suite::update::has_many_relationships_are_replaced
+test/actions/update_test.exs	1522	test updating with a has_many relationship it responds with the relationship field filled in	covered	suite::update::has_many_relationships_are_replaced
+test/actions/update_test.exs	1554	test updating with belongs_to relationships allows updating with belongs_to relationship	covered	suite::update::belongs_to_relationships_are_replaced_and_cleared
+test/actions/update_test.exs	1577	test updating with belongs_to relationships sets the relationship on the destination records accordingly	covered	suite::update::belongs_to_relationships_are_replaced_and_cleared
+test/actions/update_test.exs	1606	test updating with belongs_to relationships it responds with the relationship field filled in	covered	suite::update::belongs_to_relationships_are_replaced_and_cleared
+test/actions/update_test.exs	1635	test unauthorized update it does not update the record	covered	suite::update::updates_are_authorized

@@ -1,0 +1,29 @@
+test/resource/unrelated_aggregates_test.exs	264	test basic unrelated aggregate definitions aggregates are properly defined with related?: false	covered	suite::aggregates::unrelated::definitions
+test/resource/unrelated_aggregates_test.exs	289	test basic unrelated aggregate definitions unrelated aggregates support all aggregate kinds	covered	suite::aggregates::unrelated::every_kind_can_be_loaded
+test/resource/unrelated_aggregates_test.exs	312	test basic unrelated aggregate definitions can define aggregates without parent filters	covered	suite::aggregates::unrelated::every_kind_can_be_loaded
+test/resource/unrelated_aggregates_test.exs	358	test loading unrelated aggregates can load count unrelated aggregates	covered	suite::aggregates::unrelated::every_kind_can_be_loaded
+test/resource/unrelated_aggregates_test.exs	374	test loading unrelated aggregates unrelated aggregates on the same resource keep their own filters when authorized	covered	suite::aggregates::unrelated::every_kind_can_be_loaded
+test/resource/unrelated_aggregates_test.exs	388	test loading unrelated aggregates can load first unrelated aggregates	covered	suite::aggregates::unrelated::every_kind_can_be_loaded
+test/resource/unrelated_aggregates_test.exs	398	test loading unrelated aggregates can sort by first unrelated aggregates	covered	suite::aggregates::unrelated::records_can_be_sorted_by_them
+test/resource/unrelated_aggregates_test.exs	409	test loading unrelated aggregates can load first unrelated aggregates over a calculation	covered	suite::aggregates::unrelated::every_kind_can_be_loaded
+test/resource/unrelated_aggregates_test.exs	419	test loading unrelated aggregates can load first unrelated query aggregates over a calculation	covered	suite::aggregates::unrelated::queries_can_have_them
+test/resource/unrelated_aggregates_test.exs	432	test loading unrelated aggregates can load sum unrelated aggregates	covered	suite::aggregates::unrelated::every_kind_can_be_loaded
+test/resource/unrelated_aggregates_test.exs	445	test loading unrelated aggregates can load exists unrelated aggregates	covered	suite::aggregates::unrelated::every_kind_can_be_loaded
+test/resource/unrelated_aggregates_test.exs	455	test loading unrelated aggregates can load list unrelated aggregates	covered	suite::aggregates::unrelated::every_kind_can_be_loaded
+test/resource/unrelated_aggregates_test.exs	466	test loading unrelated aggregates can load min/max/avg unrelated aggregates	covered	suite::aggregates::unrelated::every_kind_can_be_loaded
+test/resource/unrelated_aggregates_test.exs	494	test unrelated aggregates in calculations calculations using named unrelated aggregates work	covered	suite::aggregates::unrelated::calculations_use_them
+test/resource/unrelated_aggregates_test.exs	504	test unrelated aggregates in calculations inline unrelated aggregates in calculations work	covered	suite::aggregates::unrelated::calculations_use_them
+test/resource/unrelated_aggregates_test.exs	520	test unrelated aggregates in calculations complex calculations with multiple inline unrelated aggregates work	covered	suite::aggregates::unrelated::calculations_use_them
+test/resource/unrelated_aggregates_test.exs	536	test unrelated aggregate targets that are not loaded yet are recognized as resources rather than relationship names	none	elixir	about modules that the virtual machine has not loaded yet, for which `function_exported?/3` is false; an aggregate in Rust names its resource by type
+test/resource/unrelated_aggregates_test.exs	557	test data layer capability checking ETS data layer should support unrelated aggregates	covered	suite::aggregates::unrelated::definitions
+test/resource/unrelated_aggregates_test.exs	563	test authorization with unrelated aggregates unrelated aggregates work without relationship path authorization errors	covered	suite::aggregates::unrelated::every_kind_can_be_loaded
+test/resource/unrelated_aggregates_test.exs	576	test authorization with unrelated aggregates unrelated aggregates in calculations don't cause authorization errors	covered	suite::aggregates::unrelated::calculations_use_them
+test/resource/unrelated_aggregates_test.exs	589	test authorization with unrelated aggregates multiple unrelated aggregates can be loaded together without authorization issues	covered	suite::aggregates::unrelated::every_kind_can_be_loaded
+test/resource/unrelated_aggregates_test.exs	617	test authorization with unrelated aggregates unrelated aggregates respect target resource authorization policies	covered	suite::aggregates::unrelated::policies_of_the_target_apply
+test/resource/unrelated_aggregates_test.exs	679	test authorization with unrelated aggregates unrelated aggregates in calculations respect authorization	covered	suite::aggregates::unrelated::policies_of_the_target_apply
+test/resource/unrelated_aggregates_test.exs	758	test authorization with unrelated aggregates unrelated aggregates filtering over a relationship path work with authorize?: true	covered	suite::aggregates::unrelated::filters_can_go_through_relationships_of_the_target
+test/resource/unrelated_aggregates_test.exs	811	test edge cases unrelated aggregates work with empty result sets	covered	suite::aggregates::unrelated::nothing_matches
+test/resource/unrelated_aggregates_test.exs	821	test edge cases unrelated aggregates work with filters that return no results	covered	suite::aggregates::unrelated::nothing_matches
+test/resource/unrelated_aggregates_test.exs	833	test edge cases unrelated aggregates work with complex filter expressions	covered	suite::aggregates::unrelated::queries_can_have_them
+test/resource/unrelated_aggregates_test.exs	871	test edge cases parent() works with nested conditional expressions	covered	suite::aggregates::unrelated::queries_can_have_them
+test/resource/unrelated_aggregates_test.exs	889	test edge cases parent() works with string functions	covered	suite::aggregates::unrelated::queries_can_have_them

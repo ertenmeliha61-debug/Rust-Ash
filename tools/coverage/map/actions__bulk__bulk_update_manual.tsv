@@ -1,0 +1,14 @@
+test/actions/bulk/bulk_update_manual_test.exs	325	test bulk_update works on manual action returning notifications as list	covered	suite::bulk_update::manual_actions
+test/actions/bulk/bulk_update_manual_test.exs	342	test bulk_update with return_notifications?: false works on manual action returning notifications as list	covered	suite::bulk_update::manual_actions
+test/actions/bulk/bulk_update_manual_test.exs	359	test bulk_update with return_records?: false works on manual action returning notifications as list	covered	suite::bulk_update::manual_actions
+test/actions/bulk/bulk_update_manual_test.exs	376	test bulk_update works on manual action returning notifications in map	covered	suite::bulk_update::manual_actions	A list and a map of notifications are the same `ManualResult`.
+test/actions/bulk/bulk_update_manual_test.exs	393	test bulk_update with return_notifications?: false works on manual action returning notifications in map	covered	suite::bulk_update::manual_actions
+test/actions/bulk/bulk_update_manual_test.exs	411	test bulk_update with return_records?: false works on manual action returning notifications in map	covered	suite::bulk_update::manual_actions
+test/actions/bulk/bulk_update_manual_test.exs	428	test bulk_update works on manual action not returning notifications at all	covered	suite::bulk_update::manual_actions
+test/actions/bulk/bulk_update_manual_test.exs	445	test bulk_update with return_notifications?: false works on manual action not returning notifications at all	covered	suite::bulk_update::manual_actions
+test/actions/bulk/bulk_update_manual_test.exs	462	test bulk_update with return_records?: false works on manual action not returning notifications at all	covered	suite::bulk_update::manual_actions
+test/actions/bulk/bulk_update_manual_test.exs	479	test bulk_update raises on manual action returning only notifications when return_records?: true	covered	suite::bulk_update::manual_actions
+test/actions/bulk/bulk_update_manual_test.exs	493	test bulk_update return_notifications?: false works on manual action returning notifications as tuple	covered	suite::bulk_update::manual_actions
+test/actions/bulk/bulk_update_manual_test.exs	511	test bulk_update return_records?: false works on manual action returning notifications as tuple	covered	suite::bulk_update::manual_actions
+test/actions/bulk/bulk_update_manual_test.exs	528	test bulk_update works on manual action returning :ok	covered	suite::bulk_update::manual_actions
+test/actions/bulk/bulk_update_manual_test.exs	545	test bulk_update raises when manual action returns :ok when return_records?: true	covered	suite::bulk_update::manual_actions

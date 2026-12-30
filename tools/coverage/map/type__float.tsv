@@ -1,0 +1,3 @@
+test/type/float_test.exs	45	test pass with valid attrs	covered	suite::types_scalar::numbers::floats
+test/type/float_test.exs	51	test fail with invalid positive_amount	covered	suite::types_scalar::numbers::floats
+test/type/float_test.exs	62	test fail with invalid negative_amount	covered	suite::types_scalar::numbers::floats

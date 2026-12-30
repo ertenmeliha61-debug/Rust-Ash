@@ -1,0 +1,259 @@
+diff -ru /private/tmp/claude-501/-Users-mac-Desktop-Rust-Ash/a9fae1a8-da9a-444b-ad58-76112dfcfa28/scratchpad/beam/diff-more/lib/ash/data_layer/ets/ets.ex lib/ash/data_layer/ets/ets.ex
+--- a/lib/ash/data_layer/ets/ets.ex
++++ b/lib/ash/data_layer/ets/ets.ex
+@@ -529,7 +529,7 @@
+   @impl true
+   def can?(_, :distinct_sort), do: true
+   def can?(resource, :async_engine), do: not Ash.DataLayer.Ets.Info.private?(resource)
+-  def can?(_, {:lateral_join, _}), do: true
++  def can?(_, {:lateral_join, resources}), do: Enum.all?(resources, &(Ash.DataLayer.data_layer(&1) == __MODULE__))
+   def can?(_, :bulk_create), do: true
+   def can?(_, :combine), do: true
+   def can?(_, {:combine, _type}), do: true
+@@ -1001,6 +1001,8 @@
+ 
+     case run_query(query, resource) do
+       {:ok, results} ->
++        results = stamp_as_of(results, as_of)
++
+         Enum.reduce_while(aggregates, {:ok, %{}}, fn
+           %{
+             kind: kind,
+@@ -1155,6 +1157,7 @@
+     with {:ok, records} when records != [] <-
+            get_records(resource, combination_of, parent, tenant),
+          records <- Ash.Filter.Runtime.as_of_matches(records, resource, query.as_of),
++         records <- stamp_as_of(records, query.context[:private][:as_of]),
+          %Query{
+            filter: filter,
+            offset: offset,
+@@ -1193,7 +1196,7 @@
+              calculations,
+              domain
+            ) do
+-      {:ok, records}
++      {:ok, stamp_as_of(records, nil)}
+     else
+       {:ok, records} ->
+         {:ok, records}
+@@ -1203,6 +1206,15 @@
+     end
+   end
+ 
++  defp instant_of(%{as_of: %DateTime{} = as_of}), do: as_of
++  defp instant_of(_), do: nil
++
++  defp stamp_as_of(records, nil),
++    do: Enum.map(records, &%{&1 | __metadata__: Map.delete(&1.__metadata__, :as_of)})
++
++  defp stamp_as_of(records, as_of),
++    do: Enum.map(records, &%{&1 | __metadata__: Map.put(&1.__metadata__, :as_of, as_of)})
++
+   defp distinct_and_sort(records, sort, distinct, distinct_sort, opts) do
+     opts = Keyword.put(opts, :rekey?, false)
+ 
+@@ -1708,7 +1720,9 @@
+                        join_filters,
+                        [record],
+                        domain
+-                     ),
++                     )
++                     |> List.wrap()
++                     |> stamp_as_of(record.__metadata__[:as_of]),
+                    {:ok, filtered} <-
+                      filter_matches(
+                        related,
+@@ -3184,13 +3198,13 @@
+          {:ok, stored} <- cast_record(stored, resource),
+          {:ok, matched} <-
+            filter_matches(
+-             [stored],
++             stamp_as_of([stored], instant_of(changeset)),
+              query.filter,
+              changeset.domain,
+              query.tenant,
+              changeset.context[:private][:actor]
+            ) do
+-      {:ok, List.first(matched)}
++      {:ok, List.first(stamp_as_of(matched, nil))}
+     else
+       nil -> {:ok, record}
+       {:error, error} -> {:error, error}
+@@ -3648,6 +3662,7 @@
+         case get_object(table, pkey) do
+           {:ok, {_key, record}} when is_map(record) ->
+             with {:ok, casted_record} <- cast_record(record, resource),
++                 [casted_record] <- stamp_as_of([casted_record], instant_of(changeset)),
+                  {:ok, [casted_record]} <-
+                    filter_matches([casted_record], changeset_filter, domain, tenant, actor),
+                  {:ok, dumped_atomics} <-
+diff -ru /private/tmp/claude-501/-Users-mac-Desktop-Rust-Ash/a9fae1a8-da9a-444b-ad58-76112dfcfa28/scratchpad/beam/diff-more/lib/ash/data_layer/mnesia/mnesia.ex lib/ash/data_layer/mnesia/mnesia.ex
+--- a/lib/ash/data_layer/mnesia/mnesia.ex
++++ b/lib/ash/data_layer/mnesia/mnesia.ex
+@@ -201,6 +201,8 @@
+   @doc false
+   @impl true
+   def run_aggregate_query(%{domain: domain} = query, aggregates, resource) do
++    own = query.context[:private][:tenant]
++
+     case run_query(query, resource) do
+       {:ok, results} ->
+         Enum.reduce_while(aggregates, {:ok, %{}}, fn
+@@ -219,7 +221,7 @@
+             |> filter_matches(
+               Map.get(query || %{}, :filter),
+               domain,
+-              query.tenant,
++              query.tenant || own,
+               query.context[:private][:actor]
+             )
+             |> case do
+@@ -287,6 +289,8 @@
+         },
+         _resource
+       ) do
++    tenant = tenant || context[:private][:tenant]
++
+     with {:atomic, records} <-
+            Mnesia.transaction(fn ->
+              Mnesia.select(Ash.DataLayer.Mnesia.Info.table(resource), [{:_, [], [:"$_"]}])
+@@ -433,6 +437,9 @@
+           else
+             :ok
+           end
++
++        {:atomic, {:error, error}} ->
++          {:error, error}
+ 
+         {:aborted, {:error, error}} ->
+           {:error, error}
+diff -ru /private/tmp/claude-501/-Users-mac-Desktop-Rust-Ash/a9fae1a8-da9a-444b-ad58-76112dfcfa28/scratchpad/beam/diff-more/lib/ash/query/operator/operator.ex lib/ash/query/operator/operator.ex
+--- a/lib/ash/query/operator/operator.ex
++++ b/lib/ash/query/operator/operator.ex
+@@ -164,7 +164,7 @@
+         {:ok, val} ->
+           case val do
+             %mod{__predicate__?: _} ->
+-              case mod.evaluate(val) do
++              case evaluate(val) do
+                 {:known, value} -> {:ok, value}
+                 {:error, error} -> {:error, error}
+                 :unknown -> {:ok, val}
+diff -ru /private/tmp/claude-501/-Users-mac-Desktop-Rust-Ash/a9fae1a8-da9a-444b-ad58-76112dfcfa28/scratchpad/beam/diff-more/lib/ash/query/query.ex lib/ash/query/query.ex
+--- a/lib/ash/query/query.ex
++++ b/lib/ash/query/query.ex
+@@ -4985,7 +4985,8 @@
+            calculations: left_calculations,
+            aggregates: left_aggregates,
+            tenant: left_tenant,
+-           select: left_select
++           select: left_select,
++           load_through: left_load_through
+          },
+          %__MODULE__{
+            load: right_loads,
+@@ -5021,6 +5022,11 @@
+         select: select
+     }
+     |> merge_load(right_loads, opts)
++    |> then(fn query ->
++      for {type, loads} <- left_load_through, {name, load} <- loads, reduce: query do
++        query -> load_through(query, type, name, load)
++      end
++    end)
+     |> set_tenant(query.tenant || left_tenant)
+   end
+ 
+diff -ru /private/tmp/claude-501/-Users-mac-Desktop-Rust-Ash/a9fae1a8-da9a-444b-ad58-76112dfcfa28/scratchpad/beam/diff-more/lib/ash/type/keyword.ex lib/ash/type/keyword.ex
+--- a/lib/ash/type/keyword.ex
++++ b/lib/ash/type/keyword.ex
+@@ -151,6 +151,23 @@
+     do: Ash.Type.CompositeTypeHelpers.storage_stability(constraints)
+ 
+   @impl true
++  def merge_load(left, right, constraints, context) do
++    to_pairs = fn load -> load |> List.wrap() |> Enum.map(&if(is_tuple(&1), do: &1, else: {&1, []})) end
++
++    Enum.reduce_while(to_pairs.(right), {:ok, to_pairs.(left)}, fn {name, load}, {:ok, merged} ->
++      field = constraints[:fields][name] || []
++
++      with true <- field != [] and Ash.Type.can_load?(field[:type], field[:constraints] || []),
++           {:ok, load} <- Ash.Type.merge_load(field[:type], merged[name] || [], load, field[:constraints] || [], context) do
++        {:cont, {:ok, Keyword.put(merged, name, load)}}
++      else
++        false -> {:cont, {:ok, Keyword.put(merged, name, load)}}
++        other -> {:halt, other}
++      end
++    end)
++  end
++
++  @impl true
+   def cast_input("", _), do: {:ok, nil}
+ 
+   def cast_input(nil, _), do: {:ok, nil}
+diff -ru /private/tmp/claude-501/-Users-mac-Desktop-Rust-Ash/a9fae1a8-da9a-444b-ad58-76112dfcfa28/scratchpad/beam/diff-more/lib/ash/type/map.ex lib/ash/type/map.ex
+--- a/lib/ash/type/map.ex
++++ b/lib/ash/type/map.ex
+@@ -136,6 +136,23 @@
+   end
+ 
+   @impl true
++  def merge_load(left, right, constraints, context) do
++    to_pairs = fn load -> load |> List.wrap() |> Enum.map(&if(is_tuple(&1), do: &1, else: {&1, []})) end
++
++    Enum.reduce_while(to_pairs.(right), {:ok, to_pairs.(left)}, fn {name, load}, {:ok, merged} ->
++      field = constraints[:fields][name] || []
++
++      with true <- field != [] and Ash.Type.can_load?(field[:type], field[:constraints] || []),
++           {:ok, load} <- Ash.Type.merge_load(field[:type], merged[name] || [], load, field[:constraints] || [], context) do
++        {:cont, {:ok, Keyword.put(merged, name, load)}}
++      else
++        false -> {:cont, {:ok, Keyword.put(merged, name, load)}}
++        other -> {:halt, other}
++      end
++    end)
++  end
++
++  @impl true
+   def cast_input("", _), do: {:ok, nil}
+ 
+   def cast_input(nil, _), do: {:ok, nil}
+diff -ru /private/tmp/claude-501/-Users-mac-Desktop-Rust-Ash/a9fae1a8-da9a-444b-ad58-76112dfcfa28/scratchpad/beam/diff-more/lib/ash/type/tuple.ex lib/ash/type/tuple.ex
+--- a/lib/ash/type/tuple.ex
++++ b/lib/ash/type/tuple.ex
+@@ -131,6 +131,23 @@
+   end
+ 
+   @impl true
++  def merge_load(left, right, constraints, context) do
++    to_pairs = fn load -> load |> List.wrap() |> Enum.map(&if(is_tuple(&1), do: &1, else: {&1, []})) end
++
++    Enum.reduce_while(to_pairs.(right), {:ok, to_pairs.(left)}, fn {name, load}, {:ok, merged} ->
++      field = constraints[:fields][name] || []
++
++      with true <- field != [] and Ash.Type.can_load?(field[:type], field[:constraints] || []),
++           {:ok, load} <- Ash.Type.merge_load(field[:type], merged[name] || [], load, field[:constraints] || [], context) do
++        {:cont, {:ok, Keyword.put(merged, name, load)}}
++      else
++        false -> {:cont, {:ok, Keyword.put(merged, name, load)}}
++        other -> {:halt, other}
++      end
++    end)
++  end
++
++  @impl true
+   def cast_input(nil, _), do: {:ok, nil}
+ 
+   def cast_input(value, constraints) when is_tuple(value), do: check_size(value, constraints)
+diff -ru /private/tmp/claude-501/-Users-mac-Desktop-Rust-Ash/a9fae1a8-da9a-444b-ad58-76112dfcfa28/scratchpad/beam/diff-more/lib/ash/type/type.ex lib/ash/type/type.ex
+--- a/lib/ash/type/type.ex
++++ b/lib/ash/type/type.ex
+@@ -1903,7 +1903,7 @@
+   def loaded?(type, values, load, constraints, opts \\ [])
+ 
+   def loaded?({:array, type}, values, loads, constraints, opts) do
+-    loaded?(type, values, loads, constraints, opts)
++    loaded?(type, values, loads, constraints[:items] || [], opts)
+   end
+ 
+   def loaded?(type, values, loads, constraints, opts) when is_list(values) do

@@ -1,0 +1,11 @@
+test/actions/update_many_authorization_test.exs	225	test an atomic update_many merges the policy filter into each changeset's filter	covered	suite::update_many::policies_filter_each_record
+test/actions/update_many_authorization_test.exs	245	test authorizes each changeset individually when rows share atomics but differ in arguments	covered	suite::update_many::policies_filter_each_record
+test/actions/update_many_authorization_test.exs	276	test a forbidden row is not updated even when a sibling row in the batch shares its atomics	covered	suite::update_many::policies_filter_each_record
+test/actions/update_many_authorization_test.exs	306	test a target that is given by its primary key is only updated when the actor can read it	covered	suite::update_many::identifiers_need_permission_to_read
+test/actions/update_many_authorization_test.exs	318	test a target that is given by its primary key is updated without the read policies when it is given as a record	covered	suite::update_many::identifiers_need_permission_to_read
+test/actions/update_many_authorization_test.exs	334	test when `authorize?` is not given a domain that authorizes by default applies the update policies	covered	suite::update_many::policies_filter_each_record
+test/actions/update_many_authorization_test.exs	348	test when `authorize?` is not given a domain that always authorizes applies the update policies	covered	suite::update_many::policies_filter_each_record
+test/actions/update_many_authorization_test.exs	378	test field policies on returned records hide forbidden fields from the actor with strategy [:atomic]	covered	suite::update_many::field_policies_apply_to_the_results
+test/actions/update_many_authorization_test.exs	378	test field policies on returned records hide forbidden fields from the actor with strategy [:atomic_batches]	covered	suite::update_many::field_policies_apply_to_the_results
+test/actions/update_many_authorization_test.exs	397	test field policies on returned records show fields the actor may see	covered	suite::update_many::field_policies_apply_to_the_results
+test/actions/update_many_authorization_test.exs	409	test field policies on returned records are not applied without authorization	covered	suite::update_many::field_policies_apply_to_the_results

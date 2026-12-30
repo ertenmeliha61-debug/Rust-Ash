@@ -1,0 +1,24 @@
+test/query/operator/in_test.exs	30	test compare/2 returns :mutually_inclusive for equal left and right values	covered	suite::filter::reasoning::comparison_of_values_of_different_kinds
+test/query/operator/in_test.exs	37	test compare/2 returns :mutually_exclusive for different right values	covered	suite::filter::reasoning::comparison_of_values_of_different_kinds
+test/query/operator/in_test.exs	44	test compare/2 returns :left_includes_right for Eq in In	covered	suite::filter::reasoning::comparison_of_values_of_different_kinds
+test/query/operator/in_test.exs	51	test compare/2 sets overlapping only semantically are not mutually exclusive	covered	suite::filter::reasoning::comparison_of_values_of_different_kinds
+test/query/operator/in_test.exs	68	test compare/2 sets with no semantic overlap are mutually exclusive	covered	suite::filter::reasoning::comparison_of_values_of_different_kinds
+test/query/operator/in_test.exs	75	test compare/2 an Eq value matching a set member only semantically is included, not excluded	covered	suite::filter::reasoning::comparison_of_values_of_different_kinds
+test/query/operator/in_test.exs	82	test compare/2 an Eq value with no semantic match in the set is mutually exclusive	covered	suite::filter::reasoning::comparison_of_values_of_different_kinds
+test/query/operator/in_test.exs	91	test evaluate/1 a member of the set matches	covered	suite::expr::operators::membership
+test/query/operator/in_test.exs	95	test evaluate/1 a value absent from the set does not match	covered	suite::expr::operators::membership
+test/query/operator/in_test.exs	99	test evaluate/1 an empty set matches nothing	covered	suite::expr::operators::membership
+test/query/operator/in_test.exs	103	test evaluate/1 a nil operand is unknown rather than false	covered	suite::expr::operators::nil_operands
+test/query/operator/in_test.exs	108	test evaluate/1 a list on the right is supported alongside a set	covered	suite::expr::operators::membership
+test/query/operator/in_test.exs	118	test evaluate/1 with semantically equal but structurally distinct members integers and floats	covered	suite::expr::operators::membership
+test/query/operator/in_test.exs	123	test evaluate/1 with semantically equal but structurally distinct members decimals against integers and strings	covered	suite::expr::operators::membership
+test/query/operator/in_test.exs	129	test evaluate/1 with semantically equal but structurally distinct members decimals differing only in trailing zeroes	covered	suite::expr::operators::membership
+test/query/operator/in_test.exs	134	test evaluate/1 with semantically equal but structurally distinct members case insensitive strings against binaries	covered	suite::expr::operators::membership
+test/query/operator/in_test.exs	142	test evaluate/1 with semantically equal but structurally distinct members atoms against binaries	covered	suite::expr::operators::membership
+test/query/operator/in_test.exs	150	test evaluate/1 with semantically equal but structurally distinct members signed zeroes, which a set holds apart but Comp does not	covered	suite::expr::operators::membership
+test/query/operator/in_test.exs	156	test evaluate/1 with semantically equal but structurally distinct members signed zero decimals, which are distinct terms but compare equal	covered	suite::expr::operators::membership
+test/query/operator/in_test.exs	168	test evaluate/1 with semantically equal but structurally distinct members types made comparable by the application	covered	suite::expr::operators::membership_of_custom_structs
+test/query/operator/in_test.exs	179	test evaluate/1 with semantically equal but structurally distinct members stays correct across interleaved and repeated type pairs	covered	suite::expr::operators::membership_of_custom_structs
+test/query/operator/in_test.exs	217	test filter_matches/3 selects exactly the records whose value is in the list	covered	suite::filter_runtime::attributes
+test/query/operator/in_test.exs	223	test filter_matches/3 selects nothing when no record's value is in the list	covered	suite::filter_runtime::attributes
+test/query/operator/in_test.exs	229	test filter_matches/3 selects records whose value is only semantically in the list	covered	suite::filter_posts::in_compares_the_meaning_of_values

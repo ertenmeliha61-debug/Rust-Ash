@@ -1,0 +1,4 @@
+test/type/vector_test.exs	9	test it casts list to Ash.Vector	covered	suite::types_scalar::strings::vectors
+test/type/vector_test.exs	17	test it casts nil to nil	covered	suite::types_scalar::strings::vectors
+test/type/vector_test.exs	23	test accepts a vector at the 65,535 dimension limit and round-trips it	covered	suite::types_scalar::strings::vectors
+test/type/vector_test.exs	29	test rejects a vector exceeding the 65,535 dimension limit instead of corrupting it	covered	suite::types_scalar::strings::vectors

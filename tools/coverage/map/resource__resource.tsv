@@ -1,0 +1,4 @@
+test/resource/resource_test.exs	76	test it returns the correct error when doing a read with no data layer setup	covered	suite::simple_data_layer::reads_without_data_fail
+test/resource/resource_test.exs	86	test fails if there are multiple fields that share the same name	covered	suite::resource_dsl::attributes::field_names_are_unique
+test/resource/resource_test.exs	118	test relationships can be loaded	covered	suite::domain::with_macros::resources_without_a_domain_use_the_one_of_the_request
+test/resource/resource_test.exs	190	test no attributes relationships can be loaded	covered	suite::resource_dsl::actions_on_definitions::relationships_without_attributes

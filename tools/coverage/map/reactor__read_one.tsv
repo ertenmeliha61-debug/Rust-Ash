@@ -1,0 +1,5 @@
+test/reactor/read_one_test.exs	77	test when more than one record is returned it returns an error	covered	suite::reactors::reads::reads_one_record
+test/reactor/read_one_test.exs	92	test when no records are returned it returns nil	covered	suite::reactors::reads::reads_one_record
+test/reactor/read_one_test.exs	96	test when no records are returned it can return an error	covered	suite::reactors::reads::reads_one_record
+test/reactor/read_one_test.exs	123	test when exactly one record is returned it returns it	covered	suite::reactors::reads::reads_one_record
+test/reactor/read_one_test.exs	130	test it can load related data when asked	covered	suite::reactors::reads::reads_one_record

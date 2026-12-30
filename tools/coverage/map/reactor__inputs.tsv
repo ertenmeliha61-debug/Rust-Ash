@@ -1,0 +1,3 @@
+test/reactor/inputs_test.exs	27	test when there is no input transform, the and valid keys are input, it works	covered	suite::reactors::writes::creates_a_post
+test/reactor/inputs_test.exs	45	test when there is no input transform, and invalid keys are input, it fails to compile	covered	suite::reactors::writes::unknown_inputs_are_an_error_of_the_definition
+test/reactor/inputs_test.exs	60	test when there is an input transform, keys are not validated	covered	suite::reactors::writes::inputs_can_be_transformed

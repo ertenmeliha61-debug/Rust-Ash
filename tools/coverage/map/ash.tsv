@@ -1,0 +1,48 @@
+test/ash_test.exs	71	test create/1 with a changeset as first argument	covered	suite::main_functions::creates
+test/ash_test.exs	78	test create/1 with a resource as first argument	covered	suite::main_functions::creates
+test/ash_test.exs	84	test create/2 with a changeset as first argument, with params as second argument	covered	suite::main_functions::creates
+test/ash_test.exs	98	test create/2 with a changeset as first argument, with opts as second argument	covered	suite::main_functions::creates
+test/ash_test.exs	105	test create/2 with a resource as first argument, with params as second argument	covered	suite::main_functions::creates
+test/ash_test.exs	109	test create/2 with a resource as first argument, with opts as second argument	covered	suite::main_functions::creates
+test/ash_test.exs	115	test create/3 with a changeset as first argument, then params and opts	covered	suite::main_functions::creates
+test/ash_test.exs	134	test create/3 with a changeset as first argument, with params and opts	covered	suite::main_functions::creates
+test/ash_test.exs	141	test create/3 with a record as first argument, then params and opts	covered	suite::main_functions::creates
+test/ash_test.exs	151	test create!/1 with a changeset as first argument	covered	suite::main_functions::creates	there are no variants with `!`
+test/ash_test.exs	158	test create!/1 with a resource as first argument	covered	suite::main_functions::creates	there are no variants with `!`
+test/ash_test.exs	164	test create!/2 with a changeset as first argument, with params as second argument	covered	suite::main_functions::creates	there are no variants with `!`
+test/ash_test.exs	178	test create!/2 with a changeset as first argument, with opts as second argument	covered	suite::main_functions::creates	there are no variants with `!`
+test/ash_test.exs	185	test create!/2 with a resource as first argument, with params as second argument	covered	suite::main_functions::creates	there are no variants with `!`
+test/ash_test.exs	189	test create!/2 with a resource as first argument, with opts as second argument	covered	suite::main_functions::creates	there are no variants with `!`
+test/ash_test.exs	195	test create!/3 with a changeset as first argument, then params and opts	covered	suite::main_functions::creates	there are no variants with `!`
+test/ash_test.exs	214	test create!/3 with a record as first argument, then params and opts	covered	suite::main_functions::creates	there are no variants with `!`
+test/ash_test.exs	224	test update/1 with a changeset as first argument	covered	suite::main_functions::updates
+test/ash_test.exs	233	test update/1 with a record as first argument	covered	suite::main_functions::updates
+test/ash_test.exs	241	test update/2 with a changeset as first argument, with params as second argument	covered	suite::main_functions::updates
+test/ash_test.exs	257	test update/2 with a changeset as first argument, with opts as second argument	covered	suite::main_functions::updates
+test/ash_test.exs	266	test update/2 with a record as first argument, with params as second argument	covered	suite::main_functions::updates
+test/ash_test.exs	272	test update/2 with a record as first argument, with opts as second argument	covered	suite::main_functions::updates
+test/ash_test.exs	280	test update/3 with a changeset as first argument, then params and opts	covered	suite::main_functions::updates
+test/ash_test.exs	301	test update/3 with a record as first argument, then params and opts	covered	suite::main_functions::updates
+test/ash_test.exs	313	test update!/1 with a changeset as first argument	covered	suite::main_functions::updates	there are no variants with `!`
+test/ash_test.exs	322	test update!/1 with a record as first argument	covered	suite::main_functions::updates	there are no variants with `!`
+test/ash_test.exs	330	test update!/2 with a changeset as first argument, with params as second argument	covered	suite::main_functions::updates	there are no variants with `!`
+test/ash_test.exs	346	test update!/2 with a record as first argument, with params as second argument	covered	suite::main_functions::updates	there are no variants with `!`
+test/ash_test.exs	352	test update!/2 with a record as first argument, with opts as second argument	covered	suite::main_functions::updates	there are no variants with `!`
+test/ash_test.exs	360	test update!/3 with a changeset as first argument, then params and opts	covered	suite::main_functions::updates	there are no variants with `!`
+test/ash_test.exs	381	test update!/3 with a record as first argument and explicit action	covered	suite::main_functions::updates	there are no variants with `!`
+test/ash_test.exs	393	test calculate/2 with opts	covered	suite::main_functions::contexts_are_options
+test/ash_test.exs	403	test calculate/2 takes `authorize?: nil` as the option not being given	covered	suite::main_functions::contexts_are_options
+test/ash_test.exs	411	test run_action/2 with opts	covered	suite::main_functions::contexts_are_options
+test/ash_test.exs	469	test transaction/3 returns ok tuple with last value from the transaction	covered	suite::notifier::notifications_are_sent_in_order
+test/ash_test.exs	475	test transaction/3 collects and sends notifications after the transaction is done	covered	suite::notifier::custom_transactions_notify_when_they_are_committed
+test/ash_test.exs	485	test transaction/3 does not send notifications if the transaction has failed	covered	suite::notifier::custom_transactions_notify_when_they_are_committed
+test/ash_test.exs	497	test transaction/3 returns notifications instead of sending them if `return_notifications?` is true	covered	suite::notifier::notifications_of_a_transaction_can_be_returned
+test/ash_test.exs	512	test transaction/3 notifications are delivered in the order they were produced	covered	suite::notifier::notifications_are_sent_in_order
+test/ash_test.exs	537	test get!/2 raises error when action does not exist	covered	suite::main_functions::getting_a_record
+test/ash_test.exs	547	test get/2 accepts error? and not_found_error? as options	covered	suite::main_functions::getting_a_record
+test/ash_test.exs	577	test transact/3 returns ok tuple with last value from the transaction	covered	suite::notifier::notifications_are_sent_in_order
+test/ash_test.exs	583	test transact/3 collects and sends notifications after the transaction is done	covered	suite::notifier::custom_transactions_notify_when_they_are_committed
+test/ash_test.exs	593	test transact/3 does not send notifications if the transaction has failed	covered	suite::notifier::custom_transactions_notify_when_they_are_committed
+test/ash_test.exs	605	test transact/3 returns notifications instead of sending them if `return_notifications?` is true	covered	suite::notifier::notifications_of_a_transaction_can_be_returned
+test/ash_test.exs	620	test transact/3 automatically rolls back when callback returns {:error, _}	covered	suite::notifier::custom_transactions_notify_when_they_are_committed
+test/ash_test.exs	631	test transact/3 can also use explicit Ash.DataLayer.rollback	covered	suite::notifier::custom_transactions_notify_when_they_are_committed

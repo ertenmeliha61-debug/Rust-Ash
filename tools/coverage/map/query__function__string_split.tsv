@@ -1,0 +1,4 @@
+test/query/function/string_split_test.exs	10	test strings are split on the separator	covered	suite::expr::functions::string_split
+test/query/function/string_split_test.exs	14	test strings are split on characters if a separator is not set	covered	suite::expr::functions::string_split
+test/query/function/string_split_test.exs	18	test splits are not trimmed by default	covered	suite::expr::functions::string_split
+test/query/function/string_split_test.exs	22	test splits can be trimmed on request	covered	suite::expr::functions::string_split

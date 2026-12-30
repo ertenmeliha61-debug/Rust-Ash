@@ -1,0 +1,75 @@
+test/calculations/calculation_test.exs	1335	test calculations can refer to `to_one` relationships in filters	covered	suite::calculations::users::filters_can_use_calculations_of_to_one_relationships
+test/calculations/calculation_test.exs	1341	test it uses default arguments	covered	suite::calculations::users::arguments_have_defaults_and_can_be_given
+test/calculations/calculation_test.exs	1352	test loads dependencies	covered	suite::calculations::users::dependencies_are_loaded
+test/calculations/calculation_test.exs	1357	test field?: false calculations do not add a key to the resource struct	covered	suite::calculations::users::calculations_that_are_no_fields::are_loaded_into_the_calculations
+test/calculations/calculation_test.exs	1361	test field?: false calculations can be loaded and appear in the calculations map	covered	suite::calculations::users::calculations_that_are_no_fields::are_loaded_into_the_calculations
+test/calculations/calculation_test.exs	1366	test field?: false calculations can be loaded via Ash.Query.load	covered	suite::calculations::users::calculations_that_are_no_fields::are_loaded_into_the_calculations
+test/calculations/calculation_test.exs	1377	test field?: false calculations Ash.Resource.loaded? returns false when not loaded	covered	suite::calculations::users::calculations_that_are_no_fields::are_loaded_into_the_calculations
+test/calculations/calculation_test.exs	1381	test field?: false calculations Ash.Resource.loaded? returns true when loaded	covered	suite::calculations::users::calculations_that_are_no_fields::are_loaded_into_the_calculations
+test/calculations/calculation_test.exs	1386	test field?: false calculations works with Ash.calculate	covered	suite::calculations::users::calculations_that_are_no_fields::can_be_calculated
+test/calculations/calculation_test.exs	1391	test field?: false calculations works with Ash.calculate on resource (no record)	covered	suite::calculations::users::calculations_that_are_no_fields::can_be_calculated
+test/calculations/calculation_test.exs	1402	test calculations can depend on relationships directly	covered	suite::calculations::users::filters_can_use_calculations_of_to_one_relationships
+test/calculations/calculation_test.exs	1408	test read actions can load calculations that use the actor	covered	suite::calculations::users::the_actor_is_passed_on_to_aggregated_calculations
+test/calculations/calculation_test.exs	1425	test calculations that depend on relationships directly can be loaded from elsewhere	covered	suite::calculations::users::dependencies_can_be_relationships
+test/calculations/calculation_test.exs	1439	test calculations can depend on calculations that depend on relationships directly	covered	suite::calculations::users::dependencies_can_be_relationships
+test/calculations/calculation_test.exs	1453	test calculations can access the actor	covered	suite::calculations::users::dependencies_are_loaded
+test/calculations/calculation_test.exs	1461	test it loads anything specified by the load callback	covered	suite::calculations::users::dependencies_are_loaded
+test/calculations/calculation_test.exs	1472	test it loads anything specified by the load callback, even when nested	covered	suite::calculations::users::dependencies_are_loaded
+test/calculations/calculation_test.exs	1486	test it reloads anything specified by the load callback if its already been loaded when using `lazy?: false`	covered	suite::calculations::users::dependencies_are_loaded_again_unless_values_are_reused
+test/calculations/calculation_test.exs	1502	test loads calculations once even if they're needed from other calculations in the same load	covered	suite::calculations::users::shared_dependencies_run_once
+test/calculations/calculation_test.exs	1512	test loads calculations once if they're needed from other calculations if reuse_values?: true	covered	suite::calculations::users::shared_dependencies_run_once
+test/calculations/calculation_test.exs	1523	test nested calculations are loaded if necessary	covered	suite::calculations::users::dependencies_can_be_in_related_records
+test/calculations/calculation_test.exs	1534	test nested calculations are loaded differently if necessary	covered	suite::calculations::users::dependencies_can_be_in_related_records
+test/calculations/calculation_test.exs	1554	test nested calculations inside nested relationships are loaded differently if necessary	covered	suite::calculations::users::dependencies_can_be_in_related_records
+test/calculations/calculation_test.exs	1582	test calculations must specify required fields by default	covered	suite::calculations::users::values_that_were_not_loaded_are_no_results
+test/calculations/calculation_test.exs	1592	test nested aggregates are loaded if necessary	covered	suite::calculations::users::dependencies_can_be_aggregates
+test/calculations/calculation_test.exs	1603	test arguments can be supplied	covered	suite::calculations::users::arguments_have_defaults_and_can_be_given
+test/calculations/calculation_test.exs	1614	test fields are selected if necessary for the calculation	covered	suite::calculations::users::arguments_have_defaults_and_can_be_given
+test/calculations/calculation_test.exs	1626	test custom calculations can be added to a query	covered	suite::calculations::users::expressions_can_be_added_to_queries
+test/calculations/calculation_test.exs	1639	test expression based calculations are resolved via evaluating the expression	covered	suite::calculations::users::calculations_can_be_sorted_on
+test/calculations/calculation_test.exs	1650	test expression based calculations can be sorted on	covered	suite::calculations::users::calculations_can_be_sorted_on
+test/calculations/calculation_test.exs	1670	test can sort on calculation in paginated read	covered	suite::calculations::users::calculations_can_be_sorted_on
+test/calculations/calculation_test.exs	1683	test the `if` calculation resolves the first expr when true, and the second when false	covered	suite::calculations::users::conditions
+test/calculations/calculation_test.exs	1698	test the `if` calculation can use the `do` style syntax	covered	suite::calculations::users::conditions	email_salutation has the block syntax
+test/calculations/calculation_test.exs	1713	test the `if` calculation can use the `cond` style syntax	covered	suite::calculations::users::conditions
+test/calculations/calculation_test.exs	1728	test expression based calculations can handle lists of fields	covered	suite::calculations::users::conditions
+test/calculations/calculation_test.exs	1752	test expression with nested non-nil argument calculation works when using 'if' to check for nils	covered	suite::calculations::users::conditions
+test/calculations/calculation_test.exs	1776	test simple expression calculations will be run in memory	covered	suite::calculations::users::values_are_reused_when_asked_for
+test/calculations/calculation_test.exs	1789	test loading calculations with different relationship dependencies won't collide	covered	suite::calculations::users::different_dependencies_on_a_relationship_do_not_collide
+test/calculations/calculation_test.exs	1823	test loading calculations with different relationship dependencies won't collide, when manually loading one of the deps	covered	suite::calculations::users::different_dependencies_on_a_relationship_do_not_collide
+test/calculations/calculation_test.exs	1859	test calculations that depend on many to many relationships will load	covered	suite::calculations::users::dependencies_can_be_relationships
+test/calculations/calculation_test.exs	1869	test when already loading a calculation's dependency it is used	covered	suite::calculations::users::dependencies_are_loaded
+test/calculations/calculation_test.exs	1880	test when already loading a nested calculation dependency, it is used	covered	suite::calculations::users::dependencies_can_be_in_related_records
+test/calculations/calculation_test.exs	1891	test loading a nested aggregate works	covered	suite::calculations::users::dependencies_can_be_aggregates
+test/calculations/calculation_test.exs	1902	test loading a nested aggregate works even when its already being loaded	covered	suite::calculations::users::dependencies_can_be_aggregates
+test/calculations/calculation_test.exs	1916	test loading a calculation with selects that loads a calculation with selects works	covered	suite::calculations::users::dependencies_are_loaded
+test/calculations/calculation_test.exs	1928	test nested calculations that depend on aggregates work	covered	suite::calculations::users::dependencies_can_be_aggregates
+test/calculations/calculation_test.exs	1936	test aggregates using calculations pass actor to calculations	covered	suite::calculations::users::the_actor_is_passed_on_to_aggregated_calculations
+test/calculations/calculation_test.exs	1972	test invalid calculation arguments show errors in the query	covered	suite::calculations::users::arguments_have_defaults_and_can_be_given
+test/calculations/calculation_test.exs	1978	test calculation dependencies with conflicting load throughs still receive the appropriate values	covered	suite::calculations::users::conflicting_loads_through_attributes
+test/calculations/calculation_test.exs	1984	test calculation dependencies can detect non-loaded nested values	covered	suite::calculations::users::values_are_reused_when_asked_for
+test/calculations/calculation_test.exs	2006	test calculation dependencies are reused if `reuse_values?` is `true`	covered	suite::calculations::users::values_are_reused_when_asked_for
+test/calculations/calculation_test.exs	2018	test expression calculations that depend on runtime calculations work	covered	suite::calculations::users::expressions_can_depend_on_runtime_calculations
+test/calculations/calculation_test.exs	2026	test calculations that extract metadata will be loaded as a dependency of the concat calculation	covered	suite::calculations::users::expressions_can_depend_on_runtime_calculations
+test/calculations/calculation_test.exs	2034	test metadata is persisted after an update	covered	suite::calculations::users::expressions_can_depend_on_runtime_calculations
+test/calculations/calculation_test.exs	2045	test arguments can be referenced in calculations	covered	suite::calculations::users::arguments_can_be_expressions
+test/calculations/calculation_test.exs	2054	test loads private relationships	covered	suite::calculations::users::dependencies_through_private_relationships
+test/calculations/calculation_test.exs	2068	test applies strict_loads? also to nested relationships	covered	suite::calculations::users::dependencies_through_private_relationships
+test/calculations/calculation_test.exs	2082	test loads relationships in nested calculations	covered	suite::calculations::users::dependencies_through_private_relationships
+test/calculations/calculation_test.exs	2096	test doesn't load relationships if there is no need	covered	suite::calculations::users::dependencies_through_private_relationships
+test/calculations/calculation_test.exs	2117	test calculations with arguments can be loaded through both in preparations and with load statements	covered	suite::calculations::users::loads_through_calculations_with_arguments
+test/calculations/calculation_test.exs	2131	test string interpolation works for non string attributes	covered	suite::calculations::users::values_are_converted_to_text
+test/calculations/calculation_test.exs	2164	test no_attributes relationships loading multiple calculations with no_attributes relationship should not raise KeyError	covered	suite::calculations::related::relationships_without_attributes_are_shared
+test/calculations/calculation_test.exs	2176	test no_attributes relationships loading calculations separately works	covered	suite::calculations::related::relationships_without_attributes_are_shared
+test/calculations/calculation_test.exs	2275	test through relationships with filters load correct friends, and calculations work on the results	covered	suite::calculations::users::through_relationships_with_filters
+test/calculations/calculation_test.exs	2300	test calculation context calculations can access context added in the query at preparation time	covered	suite::calculations::users::context_of_the_query_is_passed_on
+test/calculations/calculation_test.exs	2310	test calculation context calculations can access context added in before_transaction hooks	covered	suite::calculations::users::context_of_the_query_is_passed_on
+test/calculations/calculation_test.exs	2332	test related calculations merged into one relationship load calculations load same-named related calculations through one relationship, authorize?: false	covered	suite::calculations::related::calculations_of_the_same_name
+test/calculations/calculation_test.exs	2332	test related calculations merged into one relationship load calculations load same-named related calculations through one relationship, authorize?: true	covered	suite::calculations::related::calculations_of_the_same_name
+test/calculations/calculation_test.exs	2342	test related calculations merged into one relationship load a related calculation merged into an already loaded relationship gets its nested loads	covered	suite::calculations::related::nested_loads_are_merged_into_loaded_relationships
+test/calculations/calculation_test.exs	2354	test related calculations merged into one relationship load a dependency renamed to avoid a conflicting calculation is not replaced by an alias to itself	covered	suite::calculations::related::renamed_dependencies_are_not_replaced_by_themselves
+test/calculations/calculation_test.exs	2364	test related calculations merged into one relationship load related calculations load a shared calculation with different arguments	covered	suite::calculations::related::shared_calculations_with_different_arguments
+test/calculations/calculation_test.exs	2373	test related calculations merged into one relationship load related calculations load one nested relationship with different queries, authorize?: false	covered	suite::calculations::related::nested_relationships_with_different_queries
+test/calculations/calculation_test.exs	2373	test related calculations merged into one relationship load related calculations load one nested relationship with different queries, authorize?: true	covered	suite::calculations::related::nested_relationships_with_different_queries
+test/calculations/calculation_test.exs	2388	test related calculations merged into one relationship load related calculations load one nested relationship with different queries through a loaded relationship, authorize?: false	covered	suite::calculations::related::nested_relationships_with_different_queries
+test/calculations/calculation_test.exs	2388	test related calculations merged into one relationship load related calculations load one nested relationship with different queries through a loaded relationship, authorize?: true	covered	suite::calculations::related::nested_relationships_with_different_queries

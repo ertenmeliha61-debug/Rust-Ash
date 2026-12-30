@@ -1,0 +1,4 @@
+test/resource/validation/type_checking_test.exs	65	test valid validation returning :ok works	covered	suite::validations::functions
+test/resource/validation/type_checking_test.exs	73	test valid validation returning {:error, _} works	covered	suite::validations::functions
+test/resource/validation/type_checking_test.exs	81	test invalid validation returning wrong type raises helpful error	none	impossible	`Validation::validate` returns a `Result<()>`, everything else is reported by the compiler
+test/resource/validation/type_checking_test.exs	97	test type checking works through normal action flow	covered	suite::validations::functions	with a valid result and an error; the compiler reports the invalid one

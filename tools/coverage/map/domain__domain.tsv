@@ -1,0 +1,8 @@
+test/domain/domain_test.exs	30	test double macros invocation `use Ash.Domain` should raises a CompileError	none	impossible	`domain!` defines a type, so a second one with the same name is reported by the compiler, at its line
+test/domain/domain_test.exs	51	test single macros invocation `use Ash.Domain` should compile	covered	suite::domain::with_macros::a_domain_can_be_empty
+test/domain/domain_test.exs	61	test cannot define a resource that points to a domain that doesn't accept it	covered	suite::domain::with_macros::a_resource_has_to_be_listed suite::verifiers::a_domain_has_to_accept_its_resources
+test/domain/domain_test.exs	80	test cannot define a code interface to a non-existing action	covered	suite::domain::code_interfaces_are_checked
+test/domain/domain_test.exs	102	test cannot define a code interface with invalid arguments	covered	suite::domain::code_interfaces_are_checked
+test/domain/domain_test.exs	138	test a resource defined with a domain can be used with functions in `Ash`	covered	suite::simple_data_layer::writes_return_the_record
+test/domain/domain_test.exs	186	test fragment-provided resources resources declared in both the domain and a fragment are deduplicated	covered	suite::domain::with_macros::fragments_extend_the_same_resource suite::domain::entries_for_the_same_resource_are_merged
+test/domain/domain_test.exs	190	test fragment-provided resources code interfaces from both the domain and the fragment are preserved	covered	suite::domain::with_macros::fragments_extend_the_same_resource suite::domain::entries_for_the_same_resource_are_merged

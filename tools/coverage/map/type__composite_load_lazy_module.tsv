@@ -1,0 +1,1 @@
+test/type/composite_load_lazy_module_test.exs	30	test keyword values keep their shape when Ash.Type.Keyword is not loaded yet	covered	suite::types_composite::loading::forbidden_fields_are_hidden_in_keywords	that keywords stay keywords; Rust has no modules that may not be loaded yet

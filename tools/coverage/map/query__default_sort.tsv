@@ -1,0 +1,8 @@
+test/query/default_sort_test.exs	102	test default_sort/2 applies sort when no sort is specified	covered	suite::query::parts::sorts_are_appended_or_prepended
+test/query/default_sort_test.exs	111	test default_sort/2 does not apply sort when a sort is already specified	covered	suite::query::parts::sorts_are_appended_or_prepended
+test/query/default_sort_test.exs	121	test default_sort/2 supports sort direction	covered	suite::query::parts::sorts_are_appended_or_prepended
+test/query/default_sort_test.exs	130	test default_sort/2 supports multiple sort fields	covered	suite::query::parts::sorts_are_appended_or_prepended
+test/query/default_sort_test.exs	141	test build/2 with default_sort applies default_sort through build	covered	suite::query::parts::sorts_are_appended_or_prepended
+test/query/default_sort_test.exs	146	test build/2 with default_sort default_sort doesn't override existing sort	covered	suite::query::parts::sorts_are_appended_or_prepended
+test/query/default_sort_test.exs	153	test preparation with default_sort applies default sort from preparation	covered	suite::query::running::default_sorts
+test/query/default_sort_test.exs	161	test preparation with default_sort preparation default_sort doesn't override explicit sort	covered	suite::query::running::default_sorts

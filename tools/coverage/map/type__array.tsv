@@ -1,0 +1,8 @@
+test/type/array_test.exs	15	test it errors when containing a nil value	covered	suite::types_scalar::api::arrays::nil_items_are_errors
+test/type/array_test.exs	24	test it errors when containing an empty string (which is converted to nil by the string type)	covered	suite::types_scalar::api::arrays::nil_items_are_errors
+test/type/array_test.exs	33	test it removes nil values instead of erroring with remove_nil_items?: true	covered	suite::types_scalar::api::arrays::nil_items_can_be_removed_or_allowed
+test/type/array_test.exs	42	test it errors when array length is below min_length constraint	covered	suite::types_scalar::api::arrays::length
+test/type/array_test.exs	55	test nested arrays ({:array, {:array, type}}) returns {:ok, nil} for a nil value instead of raising	covered	suite::types_scalar::api::arrays::nested_arrays
+test/type/array_test.exs	60	test nested arrays ({:array, {:array, type}}) enforces the outer array's max_length	covered	suite::types_scalar::api::arrays::nested_arrays
+test/type/array_test.exs	69	test nested arrays ({:array, {:array, type}}) enforces the outer array's nil_items? constraint	covered	suite::types_scalar::api::arrays::nested_arrays
+test/type/array_test.exs	78	test nested arrays ({:array, {:array, type}}) accepts a valid nested array within the outer constraints	covered	suite::types_scalar::api::arrays::nested_arrays

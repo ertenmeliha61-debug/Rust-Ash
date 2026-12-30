@@ -1,0 +1,4 @@
+test/domain/igniter_test.exs	16	test add_resource_reference/3 when domain module exists but is not an Ash.Domain does NOT emit the old confusing warning	covered	cargo-ash/suite::resource::plain_modules_become_domains
+test/domain/igniter_test.exs	32	test add_resource_reference/3 when domain module exists but is not an Ash.Domain patches the domain file to include the resource reference	covered	cargo-ash/suite::resource::plain_modules_become_domains
+test/domain/igniter_test.exs	56	test add_resource_reference/3 when domain module does not exist emits the original warning	covered	cargo-ash/suite::codemods::missing_domains_are_a_notice
+test/domain/igniter_test.exs	64	test add_resource_reference/3 when domain module does not exist does not patch any files	covered	cargo-ash/suite::codemods::missing_domains_are_a_notice

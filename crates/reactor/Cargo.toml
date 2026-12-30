@@ -1,0 +1,10 @@
+[package]
+name = "ash-reactor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "A concurrent, dependency resolving saga orchestrator (the Rust counterpart of Reactor)"
+
+[lib]
+name = "reactor"

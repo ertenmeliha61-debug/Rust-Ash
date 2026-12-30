@@ -1,0 +1,2 @@
+test/mix/tasks/ash.set.domains_test.exs	9	test branch 1: leaves file unchanged when no domains are discovered	covered	cargo-ash/suite::others::all_domains_can_be_added_to_the_settings
+test/mix/tasks/ash.set.domains_test.exs	18	test branch 2: successfully scans AST and patches config.exs with discovered domains	covered	cargo-ash/suite::others::all_domains_can_be_added_to_the_settings

@@ -1,0 +1,7 @@
+test/actions/bulk/bulk_batch_validate_test.exs	164	test batch_validate in bulk create batch_validate receives all changesets at once	covered	suite::bulk_create::whole_batches_are_validated
+test/actions/bulk/bulk_batch_validate_test.exs	178	test batch_validate in bulk create batch_validate can add errors to specific changesets	covered	suite::bulk_create::whole_batches_are_validated
+test/actions/bulk/bulk_batch_validate_test.exs	194	test batch_validate in bulk create batch_callbacks? returning false causes fallback to per-changeset validate	covered	suite::bulk_create::whole_batches_are_validated
+test/actions/bulk/bulk_batch_validate_test.exs	209	test batch_validate in bulk create where conditions filter which changesets reach batch_validate	covered	suite::bulk_create::whole_batches_are_validated
+test/actions/bulk/bulk_batch_validate_test.exs	223	test batch_validate in bulk create only_when_valid? skips batch_validate for invalid changesets	covered	suite::bulk_create::whole_batches_are_validated
+test/actions/bulk/bulk_batch_validate_test.exs	240	test batch_validate in bulk update batch_validate receives all changesets during bulk update	covered	suite::bulk_update::whole_batches_are_validated
+test/actions/bulk/bulk_batch_validate_test.exs	262	test batch_validate in bulk update batch_validate can reject records during bulk update	covered	suite::bulk_update::whole_batches_are_validated

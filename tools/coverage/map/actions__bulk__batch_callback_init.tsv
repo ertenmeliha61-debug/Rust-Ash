@@ -1,0 +1,7 @@
+test/actions/bulk/batch_callback_init_test.exs	135	test a single create	covered	suite::bulk_callbacks::of_creates	`init` can only check the options of a change. The test proves that it ran on this change before any callback.
+test/actions/bulk/batch_callback_init_test.exs	140	test a single create running batch callbacks	covered	suite::bulk_callbacks::of_creates
+test/actions/bulk/batch_callback_init_test.exs	148	test bulk create	covered	suite::bulk_callbacks::of_creates
+test/actions/bulk/batch_callback_init_test.exs	153	test bulk update	covered	suite::bulk_callbacks::of_updates_and_destroys
+test/actions/bulk/batch_callback_init_test.exs	161	test atomic bulk update	covered	suite::bulk_callbacks::of_updates_and_destroys
+test/actions/bulk/batch_callback_init_test.exs	169	test bulk destroy	covered	suite::bulk_callbacks::of_updates_and_destroys
+test/actions/bulk/batch_callback_init_test.exs	177	test atomic bulk destroy	covered	suite::bulk_callbacks::of_updates_and_destroys

@@ -1,0 +1,23 @@
+test/actions/atomic_update_test.exs	326	test atomics can be added to a changeset	covered	suite::update::atomics_can_be_added_to_a_changeset
+test/actions/atomic_update_test.exs	341	test filters added by an action's changes are applied when upgraded to an atomic update	covered	suite::update::filters_of_changes_and_callers_are_applied
+test/actions/atomic_update_test.exs	355	test filters added by an action's changes and by the caller are both applied when upgraded to an atomic update	covered	suite::update::filters_of_changes_and_callers_are_applied
+test/actions/atomic_update_test.exs	376	test atomic updates keep the timeout from the action options or changeset	covered	suite::update::the_timeout_is_kept
+test/actions/atomic_update_test.exs	398	test a changeset can be fully atomic	covered	suite::update::validations_are_checked_as_early_as_possible
+test/actions/atomic_update_test.exs	407	test a changes	covered	suite::update::errors_of_hooks_around_the_action_fail_bulk_updates	a raise that nobody rescues is a panic
+test/actions/atomic_update_test.exs	423	test manage_relationship in a change is discarded	covered	suite::update::relate_actor_works_atomically
+test/actions/atomic_update_test.exs	439	test values are eagerly validated	covered	suite::update::validations_are_checked_as_early_as_possible
+test/actions/atomic_update_test.exs	446	test uses changing attribute for validation in changeset	covered	suite::update::validations_become_part_of_an_attribute
+test/actions/atomic_update_test.exs	454	test using changing attribute for validation works	covered	suite::update::validations_become_part_of_an_attribute
+test/actions/atomic_update_test.exs	470	test uses default target attribute for validation in changeset	covered	suite::update::validations_become_part_of_an_attribute
+test/actions/atomic_update_test.exs	478	test using default target attribute for validation works	covered	suite::update::validations_become_part_of_an_attribute
+test/actions/atomic_update_test.exs	494	test can update validation default target attribute	covered	suite::update::validations_become_part_of_an_attribute
+test/actions/atomic_update_test.exs	505	test policies that require original data	covered	suite::update::increments_wrap_around
+test/actions/atomic_update_test.exs	514	test validations are properly negated when used as `where` conditions	covered	suite::atomic::in_the_data_layer::conditions_are_negated_together
+test/actions/atomic_update_test.exs	546	test attribute_equals and attribute_does_not_equal handle nil in atomic updates	covered	suite::update::comparisons_with_nil_work_atomically
+test/actions/atomic_update_test.exs	595	test update_timestamp with nullable atomic changes update_timestamp is updated when atomically changing a nullable attribute from nil to a value	covered	suite::atomic::in_the_data_layer::timestamps_change_with_values_that_can_be_nil
+test/actions/atomic_update_test.exs	617	test update_timestamp with nullable atomic changes update_timestamp is updated when atomically changing a nullable attribute from a value to nil	covered	suite::atomic::in_the_data_layer::timestamps_change_with_values_that_can_be_nil
+test/actions/atomic_update_test.exs	638	test update_timestamp with nullable atomic changes update_timestamp is not updated when atomically setting a nullable attribute to its current nil value	covered	suite::atomic::in_the_data_layer::timestamps_change_with_values_that_can_be_nil
+test/actions/atomic_update_test.exs	662	test increment/1 it increments the value, honoring overflow	covered	suite::update::increments_wrap_around
+test/actions/atomic_update_test.exs	678	test after_action errors when upgraded to an atomic update roll back the update	covered	suite::update::after_action_errors_roll_back
+test/actions/atomic_update_test.exs	689	test after_action errors when upgraded to an atomic update do not roll back the update with `rollback_on_error?: false`	covered	suite::update::after_action_errors_roll_back
+test/actions/atomic_update_test.exs	700	test after_action errors when upgraded to an atomic update do not roll back the update when the action has `transaction? false`	covered	suite::update::after_action_errors_roll_back

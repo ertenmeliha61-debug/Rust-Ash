@@ -1,0 +1,12 @@
+test/type/uuid_v7_test.exs	9	test it define the type correctly	covered	suite::types_scalar::strings::uuids::storage_and_generators suite::types_scalar::api::every_built_in_type_is_found_by_both_names
+test/type/uuid_v7_test.exs	37	test it casts binary UUIDs version 7 to string	covered	suite::types_scalar::strings::uuids::raw_bytes suite::types_scalar::strings::uuids::storage_and_generators
+test/type/uuid_v7_test.exs	46	test it casts v4 UUIDs when match_v4_uuids? is configured true	covered	config::types_can_be_configured
+test/type/uuid_v7_test.exs	52	test cast_input/3 accepts valid uuid v7 strings 16 bytes	covered	suite::types_scalar::strings::uuids::text
+test/type/uuid_v7_test.exs	57	test it returns an error when casting strings with length of 16 bytes	covered	suite::types_scalar::strings::uuids::text
+test/type/uuid_v7_test.exs	61	test coerce/2 accepts any 128-bit binary and encodes it	covered	suite::types_scalar::strings::uuids::text
+test/type/uuid_v7_test.exs	78	test coerce/2 accepts valid UUIDv7 binary	covered	suite::types_scalar::strings::uuids::raw_bytes
+test/type/uuid_v7_test.exs	85	test cast_stored can load a stored non-v7 uuid instead of erroring on every read	covered	suite::types_scalar::strings::uuids::version_7_is_only_enforced_when_strict
+test/type/uuid_v7_test.exs	94	test strict? constraint rejects a non-v7 uuid string that cast_input accepted	covered	suite::types_scalar::strings::uuids::version_7_is_only_enforced_when_strict
+test/type/uuid_v7_test.exs	103	test strict? constraint accepts a version 7 uuid	covered	suite::types_scalar::strings::uuids::version_7_is_only_enforced_when_strict
+test/type/uuid_v7_test.exs	110	test strict? constraint accepts nil	covered	suite::types_scalar::strings::uuids::version_7_is_only_enforced_when_strict
+test/type/uuid_v7_test.exs	114	test strict? constraint is not enforced by default	covered	suite::types_scalar::strings::uuids::version_7_is_only_enforced_when_strict

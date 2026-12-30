@@ -1,0 +1,11 @@
+test/resource/changes/cascade_update_test.exs	332	test when updating an author with name & content, all downstream relationships are also updated	covered	suite::changes::cascades_through_several_levels::inputs_are_passed_on
+test/resource/changes/cascade_update_test.exs	364	test wrong relationship in cascade should error	covered	suite::changes::cascades::mistakes
+test/resource/changes/cascade_update_test.exs	375	test updated records are notified	covered	suite::changes::cascades::updating
+test/resource/changes/cascade_update_test.exs	391	test does not error when notifications are requested but none are returned - bulk	covered	suite::changes::cascades_through_several_levels::notifications_that_do_not_exist_can_be_asked_for
+test/resource/changes/cascade_update_test.exs	403	test does not error when notifications are requested but none are returned - single	covered	suite::changes::cascades_through_several_levels::notifications_that_do_not_exist_can_be_asked_for
+test/resource/changes/cascade_update_test.exs	415	test does not error when there is nothing to cascade update	covered	suite::changes::cascades::updating
+test/resource/changes/cascade_update_test.exs	424	test uses atomic_upgrade_with action when specified	covered	suite::changes::cascades::read_actions
+test/resource/changes/cascade_update_test.exs	445	test cascade update propagates errors from the cascaded action	covered	suite::changes::cascades_through_several_levels::errors_are_returned suite::changes::cascades::updating
+test/resource/changes/cascade_update_test.exs	456	test cascade update propagates errors from the cascaded action in bulk	covered	suite::changes::cascades_through_several_levels::errors_are_returned
+test/resource/changes/cascade_update_test.exs	467	test cascade update returns errors from the cascaded action in the fallback path	covered	suite::changes::cascades::updating
+test/resource/changes/cascade_update_test.exs	478	test uses read_action option in fallback path for many_to_many relationships	covered	suite::changes::cascades::updating

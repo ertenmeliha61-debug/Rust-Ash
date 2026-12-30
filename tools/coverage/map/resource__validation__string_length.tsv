@@ -1,0 +1,14 @@
+test/resource/validation/string_length_test.exs	62	test min length validate success	covered	suite::validations::text::sizes
+test/resource/validation/string_length_test.exs	69	test min length validate failure	covered	suite::validations::text::sizes
+test/resource/validation/string_length_test.exs	78	test max length validate success	covered	suite::validations::text::sizes
+test/resource/validation/string_length_test.exs	85	test max length validate failure	covered	suite::validations::text::sizes
+test/resource/validation/string_length_test.exs	94	test exact length validate success	covered	suite::validations::text::sizes
+test/resource/validation/string_length_test.exs	101	test exact length validate failure	covered	suite::validations::text::sizes
+test/resource/validation/string_length_test.exs	113	test min and max length validate success	covered	suite::validations::text::sizes
+test/resource/validation/string_length_test.exs	120	test min and max length validate failure	covered	suite::validations::text::sizes
+test/resource/validation/string_length_test.exs	149	test count option defaults to the configured unit (codepoints in the test config)	covered	suite::validations::text::units	codepoints are the default of the port, without a setting
+test/resource/validation/string_length_test.exs	156	test count option can count codepoints	covered	suite::validations::text::units
+test/resource/validation/string_length_test.exs	167	test count option can count bytes	covered	suite::validations::text::units
+test/resource/validation/string_length_test.exs	178	test count option rejects unknown counts	covered	suite::validations::text::units
+test/resource/validation/string_length_test.exs	182	test count option is not atomic for expressions when explicitly counting graphemes	covered	suite::validations::in_actions::lengths_of_expressions
+test/resource/validation/string_length_test.exs	218	test count option is applied atomically when counting codepoints or bytes	covered	suite::validations::in_actions::lengths_of_expressions

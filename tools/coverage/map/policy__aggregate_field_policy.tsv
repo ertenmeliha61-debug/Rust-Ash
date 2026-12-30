@@ -1,0 +1,10 @@
+test/policy/aggregate_field_policy_test.exs	51	test authorize_fields?: true outsider cannot read status via the normal fields path	covered	suite::field_policy::results::reads
+test/policy/aggregate_field_policy_test.exs	57	test authorize_fields?: true first aggregate does not leak status to an outsider	covered	suite::field_policy::input::aggregates
+test/policy/aggregate_field_policy_test.exs	57	test authorize_fields?: true list aggregate does not leak status to an outsider	covered	suite::field_policy::input::aggregates
+test/policy/aggregate_field_policy_test.exs	57	test authorize_fields?: true max aggregate does not leak status to an outsider	covered	suite::field_policy::input::aggregates
+test/policy/aggregate_field_policy_test.exs	57	test authorize_fields?: true min aggregate does not leak status to an outsider	covered	suite::field_policy::input::aggregates
+test/policy/aggregate_field_policy_test.exs	70	test authorize_fields?: true an admin (field-policy bypass) still sees the value	covered	suite::field_policy::input::aggregates
+test/policy/aggregate_field_policy_test.exs	81	test authorize_fields?: true aggregating over a related aggregate a user cannot see is forbidden	covered	suite::field_policy::input::aggregates
+test/policy/aggregate_field_policy_test.exs	92	test authorize_fields?: true an admin can aggregate over the related aggregate	covered	suite::field_policy::input::aggregates
+test/policy/aggregate_field_policy_test.exs	105	test default (opt-out) authorize?: true without authorize_fields? preserves existing behavior	covered	suite::field_policy::input::aggregates
+test/policy/aggregate_field_policy_test.exs	114	test default (opt-out) authorize?: false is unaffected	covered	suite::field_policy::input::aggregates

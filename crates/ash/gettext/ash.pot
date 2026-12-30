@@ -1,0 +1,317 @@
+## This file is a PO Template file.
+##
+## `msgid`s here are often extracted from source code.
+## Add new translations manually only if they're not extracted.
+##
+## Run `cargo ash gettext extract` to refresh this file.
+
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Domain: ash\n"
+
+#: src/types/tuple.rs:38
+msgid "Expected %{expected_length} elements, got %{value_length}"
+msgstr ""
+
+#: src/types/builtin/other.rs:95
+msgid "Expected a function of arity %{arity}"
+msgstr ""
+
+#: src/resource/change/builtins/cascade.rs:57
+msgid "Relationship doesn't exist."
+msgstr ""
+
+#: src/resource/validation/builtins/other.rs:44
+msgid "action must be one of %{action}"
+msgstr ""
+
+#: src/resource/validation/builtins/presence.rs:89
+#: src/resource/validation/builtins/presence.rs:186
+msgid "at least %{at_least} of %{keys} must be present"
+msgstr ""
+
+#: src/resource/validation/builtins/presence.rs:91
+#: src/resource/validation/builtins/presence.rs:191
+msgid "at most %{at_most} of %{keys} must be present"
+msgstr ""
+
+#: src/types/builtin/atom.rs:62
+msgid "atom must be one of %{atom_list}, got: %{value}"
+msgstr ""
+
+#: src/types/builtin/range.rs:82
+msgid "bounds is not a valid bounds specifier"
+msgstr ""
+
+#: src/changeset/build.rs:461
+msgid "cannot be changed"
+msgstr ""
+
+#: src/changeset/relationships.rs:52
+msgid "cannot manage a manual relationship"
+msgstr ""
+
+#: src/changeset/relationships.rs:106
+msgid "cannot provide structs that don't match the destination"
+msgstr ""
+
+#: src/actions/managed_relationships/belongs_to.rs:147
+#: src/actions/managed_relationships/write.rs:114
+msgid "changes would create a new related record"
+msgstr ""
+
+#: src/actions/managed_relationships/remove.rs:41
+msgid "changes would destroy a record"
+msgstr ""
+
+#: src/actions/managed_relationships/write.rs:25
+msgid "changes would update a record"
+msgstr ""
+
+#: src/resource/validation/builtins/changing.rs:163
+msgid "confirmation did not match value"
+msgstr ""
+
+#: src/resource/validation/builtins/text.rs:16
+msgid "could not be parsed"
+msgstr ""
+
+#: src/resource/change/builtins/relationships.rs:162
+msgid "could not relate to actor, as no actor was found (and :allow_nil? is false)"
+msgstr ""
+
+#: src/resource/validation/builtins/presence.rs:87
+msgid "exactly %{exactly} of %{keys} must be present"
+msgstr ""
+
+#: src/resource/validation/builtins/equality.rs:13
+msgid "expected one of %{values}"
+msgstr ""
+
+#: src/types/composite.rs:321
+msgid "field must be present"
+msgstr ""
+
+#: src/actions/helpers.rs:805
+#: src/code_interface.rs:989
+#: src/code_interface.rs:994
+#: src/code_interface.rs:1001
+#: src/data_layer/memory.rs:723
+#: src/error/mod.rs:371
+#: src/error/mod.rs:394
+#: src/types/api.rs:133
+#: src/types/api.rs:244
+#: src/types/embedded.rs:150
+#: src/types/embedded.rs:376
+#: src/types/embedded.rs:390
+#: src/types/structs.rs:230
+#: src/types/structs.rs:236
+msgid "is invalid"
+msgstr ""
+
+#: src/types/builtin/range.rs:70
+#: src/types/builtin/range.rs:203
+#: src/types/builtin/range.rs:497
+msgid "is not a valid range"
+msgstr ""
+
+#: src/types/builtin/range.rs:224
+msgid "is not a value of the range's inner type"
+msgstr ""
+
+#: src/query/calculation.rs:241
+#: src/query/calculation.rs:250
+#: src/resource/validation/builtins/presence.rs:214
+msgid "is required"
+msgstr ""
+
+#: src/types/builtin/string.rs:41
+msgid "length must be greater than or equal to %{min}"
+msgstr ""
+
+#: src/types/builtin/string.rs:40
+msgid "length must be less than or equal to %{max}"
+msgstr ""
+
+#: src/types/builtin/duration.rs:107
+msgid "must be %{signs}"
+msgstr ""
+
+#: src/types/api.rs:377
+msgid "must be a list"
+msgstr ""
+
+#: src/resource/validation/builtins/presence.rs:81
+msgid "must be absent"
+msgstr ""
+
+#: src/resource/validation/builtins/changing.rs:22
+msgid "must be changing"
+msgstr ""
+
+#: src/resource/validation/builtins/compare.rs:53
+msgid "must be equal to %{is_equal}"
+msgstr ""
+
+#: src/resource/validation/builtins/compare.rs:45
+#: src/types/builtin/bounds.rs:39
+msgid "must be greater than %{greater_than}"
+msgstr ""
+
+#: src/resource/validation/builtins/compare.rs:48
+msgid "must be greater than or equal to %{greater_than_or_equal_to}"
+msgstr ""
+
+#: src/types/builtin/bounds.rs:27
+msgid "must be greater than or equal to %{min}"
+msgstr ""
+
+#: src/resource/validation/builtins/equality.rs:275
+msgid "must be in %{list}"
+msgstr ""
+
+#: src/resource/validation/builtins/other.rs:82
+msgid "must be in a pre-flight authorization context"
+msgstr ""
+
+#: src/resource/validation/builtins/compare.rs:46
+#: src/types/builtin/bounds.rs:33
+msgid "must be less than %{less_than}"
+msgstr ""
+
+#: src/resource/validation/builtins/compare.rs:51
+msgid "must be less than or equal to %{less_than_or_equal_to}"
+msgstr ""
+
+#: src/types/builtin/bounds.rs:21
+msgid "must be less than or equal to %{max}"
+msgstr ""
+
+#: src/resource/validation/builtins/compare.rs:56
+msgid "must be nil"
+msgstr ""
+
+#: src/types/builtin/duration.rs:281
+#: src/types/enums.rs:211
+msgid "must be one of %{values}"
+msgstr ""
+
+#: src/resource/validation/builtins/presence.rs:85
+msgid "must be present"
+msgstr ""
+
+#: src/resource/validation/builtins/equality.rs:154
+msgid "must equal %{value}"
+msgstr ""
+
+#: src/types/api.rs:420
+msgid "must have %{max} or fewer items"
+msgstr ""
+
+#: src/types/api.rs:424
+msgid "must have %{min} or more items"
+msgstr ""
+
+#: src/resource/validation/builtins/text.rs:206
+msgid "must have byte size of at least %{min}"
+msgstr ""
+
+#: src/resource/validation/builtins/text.rs:205
+msgid "must have byte size of between %{min} and %{max}"
+msgstr ""
+
+#: src/resource/validation/builtins/text.rs:204
+msgid "must have byte size of exactly %{exact}"
+msgstr ""
+
+#: src/resource/validation/builtins/text.rs:207
+msgid "must have byte size of no more than %{max}"
+msgstr ""
+
+#: src/resource/validation/builtins/text.rs:309
+#: src/resource/validation/builtins/text.rs:333
+msgid "must have length of at least %{min}"
+msgstr ""
+
+#: src/resource/validation/builtins/text.rs:310
+msgid "must have length of at most %{max}"
+msgstr ""
+
+#: src/resource/validation/builtins/text.rs:332
+msgid "must have length of between %{min} and %{max}"
+msgstr ""
+
+#: src/resource/validation/builtins/text.rs:311
+#: src/resource/validation/builtins/text.rs:331
+msgid "must have length of exactly %{exact}"
+msgstr ""
+
+#: src/resource/validation/builtins/text.rs:334
+msgid "must have length of no more than %{max}"
+msgstr ""
+
+#: src/types/builtin/number.rs:197
+msgid "must have no more than %{precision} significant digits"
+msgstr ""
+
+#: src/types/builtin/number.rs:205
+msgid "must have no more than %{scale} decimal places"
+msgstr ""
+
+#: src/types/builtin/string.rs:110
+msgid "must match the pattern %{regex}"
+msgstr ""
+
+#: src/resource/validation/builtins/compare.rs:54
+msgid "must not be equal to %{is_not_equal}"
+msgstr ""
+
+#: src/resource/validation/builtins/compare.rs:55
+msgid "must not be nil"
+msgstr ""
+
+#: src/resource/validation/builtins/presence.rs:83
+msgid "must not be present"
+msgstr ""
+
+#: src/resource/validation/builtins/equality.rs:152
+msgid "must not equal %{value}"
+msgstr ""
+
+#: src/types/builtin/duration.rs:99
+msgid "must only use the units %{units}"
+msgstr ""
+
+#: src/resource/validation/mod.rs:185
+msgid "must pass function %{function}"
+msgstr ""
+
+#: src/types/api.rs:395
+msgid "no nil values"
+msgstr ""
+
+#: src/types/builtin/range.rs:176
+msgid "range %{bound} bound must be %{required}"
+msgstr ""
+
+#: src/types/builtin/range.rs:182
+msgid "range %{bound} bound must be on the grid of its resolution, %{resolution}"
+msgstr ""
+
+#: src/types/builtin/range.rs:195
+msgid "range %{bound} bound must be within its limit %{limit}"
+msgstr ""
+
+#: src/types/builtin/range.rs:166
+msgid "range must have a %{bound} bound"
+msgstr ""
+
+#: src/changeset/relationships.rs:48
+msgid "relationship is not editable"
+msgstr ""
+
+#: src/types/composite.rs:337
+msgid "value must not be nil"
+msgstr ""

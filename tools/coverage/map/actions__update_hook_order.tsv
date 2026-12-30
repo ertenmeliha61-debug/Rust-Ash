@@ -1,0 +1,4 @@
+test/actions/update_hook_order_test.exs	73	test an update run atomically runs after_action hooks in the order they were added	covered	suite::update::hooks_run_in_the_order_they_were_added
+test/actions/update_hook_order_test.exs	73	test an update run without atomic upgrade runs after_action hooks in the order they were added	covered	suite::update::hooks_run_in_the_order_they_were_added
+test/actions/update_hook_order_test.exs	94	test an update run atomically runs after_transaction hooks in the order they were added	covered	suite::update::hooks_run_in_the_order_they_were_added
+test/actions/update_hook_order_test.exs	94	test an update run without atomic upgrade runs after_transaction hooks in the order they were added	covered	suite::update::hooks_run_in_the_order_they_were_added

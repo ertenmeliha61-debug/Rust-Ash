@@ -1,0 +1,94 @@
+test/type/duration_test.exs	145	test embedded resources a duration is written and read back	covered	suite::types_scalar::resources::embedded_durations::writes_and_reads_give_the_same_duration
+test/type/duration_test.exs	158	test embedded resources a nil duration is written and read back	covered	suite::types_scalar::resources::embedded_durations::writes_and_reads_give_the_same_duration
+test/type/duration_test.exs	168	test embedded resources an embedded duration is normalized, and a read agrees with the write	covered	suite::types_scalar::resources::embedded_durations::writes_and_reads_give_the_same_duration
+test/type/duration_test.exs	180	test embedded resources an embedded duration honours its units constraint	covered	suite::types_scalar::resources::embedded_durations::writes_and_reads_give_the_same_duration
+test/type/duration_test.exs	195	test embedded resources an embedded duration is rejected when the permitted units cannot express it	covered	suite::types_scalar::resources::embedded_durations::writes_and_reads_give_the_same_duration
+test/type/duration_test.exs	208	test units constraint with no constraint, any unit is permitted	covered	suite::types_scalar::durations::durations_are_expressed_in_the_largest_units
+test/type/duration_test.exs	212	test units constraint accepts durations that use only whitelisted units	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	223	test units constraint rejects durations that use a non-whitelisted unit	covered	suite::types_scalar::durations::unit_errors_name_the_units suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	234	test units constraint a single unit may be given without a list	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	242	test units constraint the :day_time shorthand accepts day/time units and rejects year/month	covered	suite::types_scalar::durations::units_constraint suite::types_scalar::durations::unit_errors_name_the_units
+test/type/duration_test.exs	256	test units constraint the :year_month shorthand accepts year/month units and rejects day/time	covered	suite::types_scalar::durations::units_constraint suite::types_scalar::durations::unit_errors_name_the_units
+test/type/duration_test.exs	270	test units constraint treats the microsecond precision tuple as zero/non-zero on its value only	covered	suite::types_scalar::durations::precision_is_kept suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	284	test units constraint nil passes regardless of constraint	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	288	test units constraint does not support atomic updates when a units constraint is set	covered	suite::types_scalar::durations::units_can_not_be_checked_atomically
+test/type/duration_test.exs	293	test units constraint is enforced when casting through a resource attribute	covered	suite::types_scalar::resources::durations::writes_and_reads_give_the_same_duration
+test/type/duration_test.exs	316	test normalizing stored durations into the permitted units re-expresses a stored value in the permitted unit	covered	suite::types_scalar::durations::casting suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	324	test normalizing stored durations into the permitted units what is read back can be written again	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	334	test normalizing stored durations into the permitted units fills the largest permitted unit first	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	341	test normalizing stored durations into the permitted units a stored value the permitted units cannot express is refused, not rewritten	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	353	test normalizing stored durations into the permitted units a read refuses a bucket the permitted units cannot speak for at all	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	359	test normalizing stored durations into the permitted units a read applies the constraint exactly as a write does	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	376	test normalizing stored durations into the permitted units a read never loses anything when every unit is permitted	covered	suite::types_scalar::durations::durations_are_expressed_in_the_largest_units
+test/type/duration_test.exs	384	test normalizing stored durations into the permitted units normalizes the year/month and day/time buckets independently	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	392	test normalizing stored durations into the permitted units one inexpressible side refuses the whole value on read	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	400	test normalizing stored durations into the permitted units a write reports only the bucket it cannot express	covered	suite::types_scalar::durations::unit_errors_name_the_units
+test/type/duration_test.exs	410	test normalizing stored durations into the permitted units with no units constraint, all units are permitted and still filled greedily	covered	suite::types_scalar::durations::durations_are_expressed_in_the_largest_units
+test/type/duration_test.exs	418	test normalizing stored durations into the permitted units normalizes on the way in as well, so a write and a read agree	covered	suite::types_scalar::durations::durations_are_expressed_in_the_largest_units
+test/type/duration_test.exs	427	test normalizing stored durations into the permitted units accepts a unit outside the permitted set when it converts exactly	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	433	test normalizing stored durations into the permitted units still rejects across the bucket divide, which no conversion can cross	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	441	test normalizing stored durations into the permitted units keeps the microsecond precision it was stored with	covered	suite::types_scalar::durations::precision_is_kept
+test/type/duration_test.exs	449	test normalizing stored durations into the permitted units normalizes a negative duration without changing its sign	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	454	test normalizing stored durations into the permitted units normalizes a value stored as an ISO 8601 string	covered	suite::types_scalar::durations::casting
+test/type/duration_test.exs	459	test normalizing stored durations into the permitted units nil is unaffected	covered	suite::types_scalar::durations::casting
+test/type/duration_test.exs	463	test normalizing stored durations into the permitted units spills a unit it cannot say into the next one it can	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	474	test normalizing stored durations into the permitted units fills greedily even when every unit used is already permitted	covered	suite::types_scalar::durations::durations_are_expressed_in_the_largest_units
+test/type/duration_test.exs	483	test normalizing stored durations into the permitted units what a create returns is what a subsequent read returns	covered	suite::types_scalar::resources::durations::writes_and_reads_give_the_same_duration
+test/type/duration_test.exs	500	test normalizing stored durations into the permitted units what an update returns is what a subsequent read returns	covered	suite::types_scalar::resources::durations::writes_and_reads_give_the_same_duration
+test/type/duration_test.exs	524	test normalization preserves what a duration means a normalized duration shifts a datetime to the same instant	covered	suite::types_scalar::durations::normalized_durations_shift_to_the_same_instant
+test/type/duration_test.exs	551	test normalization preserves what a duration means a year still lands a year later, across a leap day	covered	suite::types_scalar::durations::a_year_is_not_a_number_of_days
+test/type/duration_test.exs	560	test normalization preserves what a duration means 365 days is not a year, before or after normalizing	covered	suite::types_scalar::durations::a_year_is_not_a_number_of_days
+test/type/duration_test.exs	583	test the week/day to hour divide hours are never expressed in days, because a day is not always 24 hours	covered	suite::types_scalar::durations::durations_are_expressed_in_the_largest_units
+test/type/duration_test.exs	593	test the week/day to hour divide days are never expressed in hours, whatever units are permitted	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	601	test the week/day to hour divide weeks and days still convert, because a week is always seven days	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	611	test negative durations a negative duration normalizes with a consistent sign	covered	suite::types_scalar::durations::negative_durations_have_a_consistent_sign
+test/type/duration_test.exs	619	test negative durations mixed signs within a side collapse to one representation	covered	suite::types_scalar::durations::negative_durations_have_a_consistent_sign
+test/type/duration_test.exs	628	test negative durations the net sign wins, even against the largest unit	covered	suite::types_scalar::durations::negative_durations_have_a_consistent_sign
+test/type/duration_test.exs	640	test negative durations the two sides keep their own signs, independently	covered	suite::types_scalar::durations::negative_durations_have_a_consistent_sign
+test/type/duration_test.exs	649	test negative durations a duration that nets to zero normalizes to zero	covered	suite::types_scalar::durations::negative_durations_have_a_consistent_sign
+test/type/duration_test.exs	654	test negative durations a negative microsecond borrows from seconds	covered	suite::types_scalar::durations::negative_microseconds_become_seconds
+test/type/duration_test.exs	661	test signs constraint with no constraint, any sign is permitted	covered	suite::types_scalar::durations::signs_constraint
+test/type/duration_test.exs	667	test signs constraint a single sign permits only itself	covered	suite::types_scalar::durations::signs_constraint
+test/type/duration_test.exs	678	test signs constraint combinations say the useful things	covered	suite::types_scalar::durations::signs_constraint
+test/type/duration_test.exs	693	test signs constraint the sign is the duration's, not each unit's	covered	suite::types_scalar::durations::signs_constraint
+test/type/duration_test.exs	707	test signs constraint it is checked on read as well as write	covered	suite::types_scalar::durations::signs_constraint
+test/type/duration_test.exs	714	test signs constraint it composes with units, which cannot change a magnitude	covered	suite::types_scalar::durations::signs_constraint
+test/type/duration_test.exs	726	test signs constraint a bare atom means the same as a one-element list	covered	suite::types_scalar::durations::signs_constraint
+test/type/duration_test.exs	734	test signs constraint nil passes regardless	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	740	test the year/month to week/day divide a year is never expressed in days, whatever units are permitted	covered	suite::types_scalar::durations::durations_are_expressed_in_the_largest_units
+test/type/duration_test.exs	748	test the year/month to week/day divide days are never expressed in years, whatever units are permitted	covered	suite::types_scalar::durations::durations_are_expressed_in_the_largest_units
+test/type/duration_test.exs	755	test the year/month to week/day divide the two sides normalize independently, keeping both	covered	suite::types_scalar::durations::durations_are_expressed_in_the_largest_units
+test/type/duration_test.exs	760	test the year/month to week/day divide a read across the divide is refused, like a write	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	766	test the year/month to week/day divide a write across the divide is refused rather than lost	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	771	test the year/month to week/day divide within a side, a remainder is refused on both paths	covered	suite::types_scalar::durations::units_constraint
+test/type/duration_test.exs	780	test the year/month to week/day divide comparison still crosses the divide, by the documented convention	covered	lib::value::duration::tests::units_are_compared_by_their_length suite::types_scalar::durations::durations_are_expressed_in_the_largest_units
+test/type/duration_test.exs	821	test atomic updates an atomic update returns the canonical form, as a read does	covered	suite::types_scalar::resources::durations::writes_and_reads_give_the_same_duration
+test/type/duration_test.exs	836	test atomic updates a non-atomic write normalizes into the permitted units	covered	suite::types_scalar::resources::durations::writes_and_reads_give_the_same_duration
+test/type/duration_test.exs	871	test operand types adding a duration keeps it a duration, and returns the temporal type	covered	suite::types_resolver::times_and_durations
+test/type/duration_test.exs	878	test operand types subtracting a duration does the same	covered	suite::types_resolver::times_and_durations
+test/type/duration_test.exs	885	test operand types subtracting two temporal values of the same type returns an integer	covered	suite::types_resolver::times_and_durations
+test/type/duration_test.exs	892	test operand types the known result disambiguates a lazy date from a lazy duration	covered	suite::types_resolver::times_and_durations
+test/type/duration_test.exs	906	test operand types a duration on the left of an addition is kept too	covered	suite::types_resolver::times_and_durations
+test/type/duration_test.exs	911	test operand types two durations add to a duration	covered	suite::types_resolver::times_and_durations
+test/type/duration_test.exs	920	test comparison orders day/time units across representations at microsecond precision	covered	lib::value::duration::tests::units_are_compared_by_their_length
+test/type/duration_test.exs	930	test comparison orders year/month units by total months (year = 12 months)	covered	lib::value::duration::tests::units_are_compared_by_their_length
+test/type/duration_test.exs	941	test comparison does not truncate sub-millisecond precision the way to_timeout/1 would	covered	lib::value::duration::tests::units_are_compared_by_their_length
+test/type/duration_test.exs	948	test comparison handles negative durations	covered	lib::value::duration::tests::units_are_compared_by_their_length
+test/type/duration_test.exs	954	test comparison a wholly-zero duration compares as less than any positive duration	covered	lib::value::duration::tests::units_are_compared_by_their_length
+test/type/duration_test.exs	961	test comparison flows through comparison operators correctly	covered	suite::expr::operators::dates_and_durations
+test/type/duration_test.exs	978	test comparison compares across the year/month vs day/time boundary using the Postgres convention (month = 30 days)	covered	lib::value::duration::tests::units_are_compared_by_their_length
+test/type/duration_test.exs	987	test comparison compares a duration that mixes both unit groups (no raise)	covered	lib::value::duration::tests::units_are_compared_by_their_length
+test/type/duration_test.exs	998	test it handles non-empty values	covered	suite::types_scalar::resources::durations::arithmetic_with_dates_and_times
+test/type/duration_test.exs	1013	test functions resulting in duration minus function performs negation	covered	suite::expr::functions::numbers
+test/type/duration_test.exs	1020	test operators resulting in duration plus operator performs addition of two durations	covered	suite::expr::operators::dates_and_durations
+test/type/duration_test.exs	1025	test operators resulting in duration minus operator performs subtraction of two durations	covered	suite::expr::operators::dates_and_durations
+test/type/duration_test.exs	1030	test operators resulting in duration times operator performs duration times integer	covered	suite::expr::operators::dates_and_durations
+test/type/duration_test.exs	1037	test operators on other temporal types with duration plus operator performs addition of duration to date	covered	suite::expr::operators::dates_and_durations
+test/type/duration_test.exs	1042	test operators on other temporal types with duration minus operator performs subtraction of duration from date	covered	suite::expr::operators::dates_and_durations
+test/type/duration_test.exs	1047	test operators on other temporal types with duration plus operator performs addition of duration to datetime	covered	suite::expr::operators::dates_and_durations
+test/type/duration_test.exs	1052	test operators on other temporal types with duration minus operator performs subtraction of duration from datetime	covered	suite::expr::operators::dates_and_durations
+test/type/duration_test.exs	1057	test operators on other temporal types with duration plus operator performs addition of duration to naive_datetime	covered	suite::expr::operators::dates_and_durations
+test/type/duration_test.exs	1062	test operators on other temporal types with duration minus operator performs subtraction of duration from naive_datetime	covered	suite::expr::operators::dates_and_durations
+test/type/duration_test.exs	1067	test operators on other temporal types with duration plus operator performs addition of duration to time	covered	suite::expr::operators::dates_and_durations
+test/type/duration_test.exs	1072	test operators on other temporal types with duration minus operator performs subtraction of duration from time	covered	suite::expr::operators::dates_and_durations
+test/type/duration_test.exs	1078	test calculations	covered	suite::types_scalar::resources::durations::arithmetic_with_dates_and_times

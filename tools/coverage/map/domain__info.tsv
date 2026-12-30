@@ -1,0 +1,1 @@
+test/domain/info_test.exs	13	test extensions/1 returns extensions in use by the domain	covered	suite::domain::with_macros::extensions_of_the_domain_and_its_resources

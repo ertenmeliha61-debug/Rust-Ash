@@ -1,0 +1,1 @@
+test/mix/tasks/ash.extend_test.exs	10	test ets extension can be added	covered	cargo-ash/suite::extend::adds_extensions_to_the_header

@@ -1,0 +1,6 @@
+test/resource/validation/pre_flight_test.exs	63	test negate(pre_flight_authorization()) skips validation during Ash.can? (pre_flight?: true)	covered	suite::validations::pre_flight::is_told_apart_from_running_the_action
+test/resource/validation/pre_flight_test.exs	68	test negate(pre_flight_authorization()) runs validation during Ash.can? with pre_flight?: false	covered	suite::validations::pre_flight::is_told_apart_from_running_the_action
+test/resource/validation/pre_flight_test.exs	76	test negate(pre_flight_authorization()) runs validation during normal action execution	covered	suite::validations::pre_flight::is_told_apart_from_running_the_action
+test/resource/validation/pre_flight_test.exs	86	test pre_flight_authorization() runs validation during Ash.can? (pre_flight?: true)	covered	suite::validations::pre_flight::is_told_apart_from_running_the_action
+test/resource/validation/pre_flight_test.exs	94	test pre_flight_authorization() skips validation during Ash.can? with pre_flight?: false	covered	suite::validations::pre_flight::is_told_apart_from_running_the_action
+test/resource/validation/pre_flight_test.exs	99	test pre_flight_authorization() skips validation during normal action execution	covered	suite::validations::pre_flight::is_told_apart_from_running_the_action

@@ -1,0 +1,58 @@
+test/sort/sort_test.exs	508	test sort input simple string sort parses properly	covered	suite::sort::untrusted_input::prefixes suite::query::parts::sorts_are_appended_or_prepended
+test/sort/sort_test.exs	513	test sort input simple atom sort parses properly	covered	suite::sort::untrusted_input::lists_of_fields
+test/sort/sort_test.exs	518	test sort input a list of string sorts parse properly	covered	suite::sort::untrusted_input::lists_of_fields
+test/sort/sort_test.exs	523	test sort input a sort that is neither a string nor a list adds an error to the query	covered	suite::sort_reads::input::other_values_are_invalid
+test/sort/sort_test.exs	530	test sort input a list containing a non-field value adds an error to the query	covered	suite::sort_reads::input::other_values_are_invalid
+test/sort/sort_test.exs	537	test sort input prepending several sorts keeps track of which entries are input	covered	suite::query::parts::sorts_are_appended_or_prepended
+test/sort/sort_test.exs	549	test sorting on calculations whose expression/2 reads context.source_context does not raise when the query has no context set	covered	suite::sort_reads::source_context::is_only_needed_when_the_query_runs
+test/sort/sort_test.exs	553	test sorting on calculations whose expression/2 reads context.source_context does not raise when the query context was set before sorting	covered	suite::sort_reads::source_context::is_only_needed_when_the_query_runs
+test/sort/sort_test.exs	560	test sorting on calculations whose expression/2 reads context.source_context reads successfully when the context is set	covered	suite::sort_reads::source_context::is_only_needed_when_the_query_runs
+test/sort/sort_test.exs	576	test parse_input/2 simple string sort parses properly	covered	suite::sort::untrusted_input::prefixes
+test/sort/sort_test.exs	581	test parse_input/2 a string sort can parse relationships	covered	suite::sort::untrusted_input::related_fields suite::sort::reads::related_fields_and_calculations
+test/sort/sort_test.exs	590	test parse_input/2 a string sort can parse calculations	covered	suite::calculations::arguments::input_for_sorts suite::sort::reads::aggregates
+test/sort/sort_test.exs	600	test parse_input/2 a string sort can parse relationships as atoms	covered	suite::sort::untrusted_input::lists_of_fields
+test/sort/sort_test.exs	609	test parse_input/2 a sort can be just a string	covered	suite::sort::untrusted_input::related_fields suite::sort::reads::related_fields_and_calculations
+test/sort/sort_test.exs	618	test parse_input/2 a string sort honors private relationships	covered	suite::sort::untrusted_input::private_fields
+test/sort/sort_test.exs	627	test parse_input/2 a string sort honors private fields	covered	suite::sort::untrusted_input::private_fields
+test/sort/sort_test.exs	636	test parse_input/2 private attributes cannot be used	covered	suite::sort::untrusted_input::private_fields
+test/sort/sort_test.exs	640	test parse_input/2 a sort that is neither a string nor a list is an error	covered	suite::sort_reads::input::other_values_are_invalid
+test/sort/sort_test.exs	647	test parse_input/2 a relationship cannot be sorted by directly (clean error, not a crash)	covered	suite::sort::untrusted_input::unsortable_fields
+test/sort/sort_test.exs	652	test parse_input/2 a list sort parses properly	covered	suite::sort::untrusted_input::lists_of_fields
+test/sort/sort_test.exs	657	test parse_input/2 a regular sort parses properly	covered	suite::sort::untrusted_input::lists_of_fields
+test/sort/sort_test.exs	662	test parse_input/2 ++ and -- modifiers work properly	covered	suite::sort::untrusted_input::prefixes
+test/sort/sort_test.exs	667	test parse_input/2 can sort by nested relationships	covered	suite::sort_reads::input::related_ids
+test/sort/sort_test.exs	683	test parse_input/2 returns UnsortableField error when data layer cannot sort field type	covered	suite::sort::untrusted_input::data_layers_that_can_not_sort
+test/sort/sort_test.exs	688	test parse_input/2 returns UnsortableField error for relationship field with unsortable type	covered	suite::sort::untrusted_input::data_layers_that_can_not_sort
+test/sort/sort_test.exs	693	test parse_input/2 parse_input rejects top-level fields configured with sortable?: false	covered	suite::sort::untrusted_input::unsortable_fields
+test/sort/sort_test.exs	703	test parse_input/2 sort_input rejects top-level fields configured with sortable?: false	covered	suite::sort::untrusted_input::unsortable_fields
+test/sort/sort_test.exs	717	test parse_input/2 sorting through a to-many relationship is rejected	covered	suite::sort::untrusted_input::unsortable_paths suite::calculations::authorization::posts::sort_input_does_not_reveal_hidden_records_and_fields
+test/sort/sort_test.exs	735	test parse_input/2 sort rejects top-level fields configured with sortable?: false	covered	suite::sort::untrusted_input::unsortable_fields
+test/sort/sort_test.exs	749	test parse_input/2 expression sorts the developer writes are trusted to refer to unsortable fields and relationships	covered	suite::sort::application_sorts::expressions_are_trusted suite::sort::reads::input_can_not_use_unsortable_fields_through_calculations
+test/sort/sort_test.exs	761	test parse_input/2 nested sorts enforce field and relationship flags	covered	suite::sort::untrusted_input::unsortable_paths suite::sort::untrusted_input::related_fields
+test/sort/sort_test.exs	780	test an UnsortableField error lists the public fields that can be sorted on	covered	suite::sort::untrusted_input::errors_list_the_sortable_fields suite::sort::reads::what_can_be_sorted_by_depends_on_the_type
+test/sort/sort_test.exs	796	test an UnsortableField error lists a calculation that needs an argument, which a sort can give it	covered	suite::sort::reads::what_can_be_sorted_by_depends_on_the_type
+test/sort/sort_test.exs	803	test an UnsortableField error lists the fields of the resource it is about	covered	suite::sort::untrusted_input::unsortable_paths suite::sort::untrusted_input::errors_list_the_sortable_fields
+test/sort/sort_test.exs	821	test an UnsortableField error is empty when the data layer can sort nothing	covered	suite::sort::untrusted_input::data_layers_that_can_not_sort
+test/sort/sort_test.exs	830	test an UnsortableField error never lists the field it is about	covered	suite::sort_reads::input::errors_never_suggest_the_field_they_are_about
+test/sort/sort_test.exs	838	test an UnsortableField error keeps a list it is given, and is empty without a resource	covered	suite::sort::untrusted_input::errors_list_the_sortable_fields	Errors only have the fields that they are given
+test/sort/sort_test.exs	851	test an avg aggregate can be sorted on	covered	suite::sort::reads::aggregates
+test/sort/sort_test.exs	875	test runtime_sort/3 rekey returns the input records reordered by the sort	covered	suite::sort_reads::in_memory::records_are_kept_apart
+test/sort/sort_test.exs	884	test runtime_sort/3 rekey rekeys duplicate primary keys to the first matching input record	none	difference	Two records with the same primary key are both in the result. Upstream returns the first of them twice, and loses the other
+test/sort/sort_test.exs	895	test runtime_sort/3 rekey does not rekey records whose primary key is nil	covered	suite::sort_reads::in_memory::records_are_kept_apart
+test/sort/sort_test.exs	907	test runtime_sort/3 loading attributes sorts by the values the records hold	covered	suite::filter_runtime::loading::sorts_by_the_values_that_records_hold
+test/sort/sort_test.exs	926	test runtime_sort/3 loading attributes sorts by an attribute the records hold without reading them again	covered	suite::sort_reads::in_memory::values_that_records_hold_are_not_read_again
+test/sort/sort_test.exs	940	test runtime_sort/3 loading attributes sorts records that can only be enumerated once	none	impossible	`runtime_sort` takes a `Vec` of records, which can be gone through any number of times
+test/sort/sort_test.exs	958	test runtime_sort/3 loading attributes loads an attribute the records do not hold	covered	suite::filter_runtime::loading::sorts_load_what_the_records_do_not_hold
+test/sort/sort_test.exs	992	test a sort on a calculation that refers to something that cannot be sorted on a sort on a calculation names the calculation, not a private field or relationship it refers to	covered	suite::sort::reads::input_can_not_use_unsortable_fields_through_calculations suite::sort::expressions::errors_name_the_calculation
+test/sort/sort_test.exs	1009	test a sort on a calculation that refers to something that cannot be sorted on a sort through a relationship names the related calculation	covered	suite::sort::reads::input_can_not_use_unsortable_fields_through_calculations suite::sort::expressions::errors_name_the_calculation
+test/sort/sort_test.exs	1021	test a sort on a calculation that refers to something that cannot be sorted on a sort the developer writes is trusted to refer to what can't be sorted on	covered	suite::sort::reads::input_can_not_use_unsortable_fields_through_calculations suite::sort_reads::policies::unsortable_fields_are_still_refused
+test/sort/sort_test.exs	1065	test a sort whose read or field policies use an unsortable field is not refused through a relationship whose read policy uses one, and sees only readable records	covered	suite::sort_reads::policies::only_what_the_actor_can_see_affects_the_order
+test/sort/sort_test.exs	1070	test a sort whose read or field policies use an unsortable field is not refused through a relationship whose field policy uses one, and sees only visible values	covered	suite::sort_reads::policies::only_what_the_actor_can_see_affects_the_order
+test/sort/sort_test.exs	1075	test a sort whose read or field policies use an unsortable field is not refused on a field whose own field policy uses one	covered	suite::sort_reads::policies::of_the_field_itself
+test/sort/sort_test.exs	1083	test a sort whose read or field policies use an unsortable field is not refused for a calculation that authorizes its related data	covered	suite::sort_reads::policies::only_what_the_actor_can_see_affects_the_order
+test/sort/sort_test.exs	1088	test a sort whose read or field policies use an unsortable field checks the sort again with the actor that its calculations need	covered	suite::sort_reads::policies::together_with_calculations_that_need_the_actor
+test/sort/sort_test.exs	1098	test a sort whose read or field policies use an unsortable field still orders an atomic bulk destroy by what the actor can read	covered	suite::sort_reads::policies::of_bulk_destroys
+test/sort/sort_test.exs	1110	test a sort whose read or field policies use an unsortable field still refuses the rest of the input sort when it refers to a field that can't be sorted on	covered	suite::sort_reads::policies::unsortable_fields_are_still_refused
+test/sort/sort_test.exs	1118	test a sort whose read or field policies use an unsortable field is not refused on a distinct query	covered	suite::sort_reads::policies::of_distinct_queries
+test/sort/sort_test.exs	1126	test a sort whose read or field policies use an unsortable field still applies a field's policies to an input sort after several sorts are prepended	covered	suite::sort_reads::policies::of_the_field_itself
+test/sort/sort_test.exs	1138	test a sort whose read or field policies use an unsortable field without authorization, sorts on every record's value	covered	suite::sort_reads::policies::only_what_the_actor_can_see_affects_the_order

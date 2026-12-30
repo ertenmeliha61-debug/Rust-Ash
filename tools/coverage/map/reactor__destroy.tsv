@@ -1,0 +1,3 @@
+test/reactor/destroy_test.exs	54	test it can destroy a post	covered	suite::reactors::writes::destroys_a_post
+test/reactor/destroy_test.exs	77	test it can destroy and return a post	covered	suite::reactors::writes::destroys_a_post
+test/reactor/destroy_test.exs	105	test it can undo the destruction on error	covered	suite::reactors::writes::destroys_a_post

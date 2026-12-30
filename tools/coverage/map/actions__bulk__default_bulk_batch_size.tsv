@@ -1,0 +1,5 @@
+test/actions/bulk/default_bulk_batch_size_test.exs	69	test uses the data layer's default_bulk_batch_size when no batch_size option is given	covered	suite::bulk_create::data_layers_choose_the_batch_size
+test/actions/bulk/default_bulk_batch_size_test.exs	82	test an explicit batch_size option overrides default_bulk_batch_size	covered	suite::bulk_create::data_layers_choose_the_batch_size
+test/actions/bulk/default_bulk_batch_size_test.exs	95	test default_bulk_batch_size receives the action, so different actions can size differently	covered	suite::bulk_create::data_layers_choose_the_batch_size
+test/actions/bulk/default_bulk_batch_size_test.exs	107	test Ash.DataLayer.default_bulk_batch_size/2 returns the data layer's value when exported	covered	suite::bulk_create::data_layers_choose_the_batch_size
+test/actions/bulk/default_bulk_batch_size_test.exs	131	test Ash.DataLayer.default_bulk_batch_size/2 returns nil when the data layer does not export it	covered	suite::bulk_create::data_layers_choose_the_batch_size

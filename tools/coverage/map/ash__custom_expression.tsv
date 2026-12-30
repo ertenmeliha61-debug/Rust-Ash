@@ -1,0 +1,5 @@
+test/ash/custom_expression_test.exs	140	test custom expressions are callable and evaluate	covered	known_types::custom_expressions
+test/ash/custom_expression_test.exs	144	test custom expressions work the same in calculations and without	covered	known_types::custom_expressions
+test/ash/custom_expression_test.exs	158	test relationship references in custom expression arguments are included in relationship paths	covered	known_types::custom_expressions
+test/ash/custom_expression_test.exs	187	test operator_expression rewrites operator to custom expression	covered	known_types::types_replace_operators_by_expressions
+test/ash/custom_expression_test.exs	203	test operator_expression falls back to normal operator when no overload matches	covered	known_types::types_replace_operators_by_expressions

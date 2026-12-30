@@ -1,0 +1,1 @@
+test/actions/atomic_nil_comparison_test.exs	96	test builtin validations and checks compare against nil atomically	covered	suite::atomic::in_the_data_layer::builtins_compare_with_nil

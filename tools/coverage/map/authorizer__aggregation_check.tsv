@@ -1,0 +1,4 @@
+test/authorizer/aggregation_check_test.exs	116	test policy can check count aggregation	covered	suite::can::policies_can_use_aggregates
+test/authorizer/aggregation_check_test.exs	126	test policy can check inline count aggregation	covered	suite::can::policies_can_use_aggregates
+test/authorizer/aggregation_check_test.exs	136	test policy can check exist aggregation	covered	suite::can::policies_can_use_aggregates
+test/authorizer/aggregation_check_test.exs	150	test policy can check inline exist aggregation	covered	suite::can::policies_can_use_aggregates

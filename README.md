@@ -1,0 +1,111 @@
+# Ash for Rust
+
+A port of the [Ash Framework](https://github.com/ash-project/ash) (version 3.43, Elixir) to Rust.
+
+Describe your domain once, as *resources* with attributes, relationships and actions, and get the rest
+from it: validated input, filtering, sorting, pagination, calculations, aggregates, authorization, bulk
+actions, notifications, code interfaces and more.
+
+```rust
+use ash::prelude::*;
+
+resource! {
+    pub Ticket, domain: Support, data_layer: Ets;
+
+    attributes {
+        uuid_primary_key :id
+        attribute :subject, :string { allow_nil? false  public? true }
+        attribute :status, :atom { constraints [one_of: [:open, :closed]]  default :open  public? true }
+    }
+    actions {
+        defaults [:read]
+        create :open { accept [:subject] }
+        update :close {
+            accept []
+            validate attribute_does_not_equal(:status, :closed) { message "is already closed" }
+            change set_attribute(:status, :closed)
+        }
+    }
+}
+
+domain! {
+    pub Support;
+    resources {
+        resource Ticket {
+            define :open_ticket, action: :open, args: [:subject], type: :create
+            define :close_ticket, action: :close, type: :update
+        }
+    }
+}
+
+fn main() -> ash::Result<()> {
+    let ticket = Support::open_ticket("My mouse won't click!", (), ())?;
+    Support::close_ticket(&ticket, (), ())?;
+
+    let closed = Ticket::query().filter(expr!(status == :closed and contains(subject, "mouse")));
+    assert_eq!(ash::count(closed, ())?, 1);
+    Ok(())
+}
+```
+
+`cargo run --example helpdesk` adds relationships, aggregates and policies; `cargo run --example checkout`
+shows a reactor, a saga that undoes its steps when a later one fails.
+
+## Start a project
+
+The crates are not published (the name `ash` on crates.io belongs to the Vulkan bindings), so depend on
+them by path or git. The command line tool does that for you:
+
+```sh
+cargo install --path crates/cargo-ash
+cargo new helpdesk && cd helpdesk
+cargo ash install
+cargo ash gen resource support::Ticket --default-actions read,create \
+    --uuid-primary-key id --attribute subject:string:required:public --timestamps --yes
+```
+
+## What is in it
+
+| Crate | |
+| --- | --- |
+| `crates/ash` | the framework |
+| `crates/ash-macros` | `resource!`, `domain!`, `expr!`, `reactor!` and the other macros, used through `ash` |
+| `crates/reactor` | the saga orchestrator behind `reactor!`, usable on its own |
+| `crates/ash-sat` | boolean expressions and a SAT solver, used by policies and filters |
+| `crates/cargo-ash` | `cargo ash`: generators and project tasks |
+
+* [The DSL](docs/dsl.md), and how it differs from the one in Elixir
+* [Porting guide](docs/porting.md): how concepts map to Rust, every intended difference in behaviour, and
+  what was left out on purpose
+* [From Elixir to Rust](docs/api-map.md): where every public module and function is
+* [API map](docs/api-map.md): where every public module and function of Ash for Elixir is
+* [Writing extensions](docs/extensions.md)
+* [Command line](docs/cli.md)
+* `cargo doc --open` for the API. The [guides of Ash](https://hexdocs.pm/ash) apply as well.
+
+Data is stored by data layers. Like Ash itself, this repository has the ones for memory (`Ets`), for
+memory with transactions and optional files (`Mnesia`), and `Simple`. SQL databases are separate packages
+in Elixir, such as AshPostgres, which are not part of this port; `ash::data_layer::DataLayer` is the trait
+to implement for them.
+
+The API is synchronous. In async programs, call it through `spawn_blocking`.
+
+## Tests
+
+```sh
+cargo test --workspace --all-features
+cargo test -p cargo-ash --test generated_code -- --ignored   # generates and compiles a project
+```
+
+The port was compared with the original by running both on the same random input: types, expressions,
+queries, writes, policies, definitions, reactors and more. `cargo test --test differential` replays a part of
+the recorded results of Ash for Elixir, and [tools/differential](tools/differential/README.md) explains how to
+compare more. What is different on purpose is in the porting guide.
+
+[tools/coverage](tools/coverage/check.py) lists all 6,428 tests of Ash 3.43.1 with the Rust tests that cover them,
+or the reason why there is none. `python3 tools/coverage/check.py` checks that none is missing.
+
+## License
+
+MIT, like Ash. This is a derived work of the Ash Framework, copyright 2019 ash contributors
+(<https://github.com/ash-project/ash/graphs/contributors>).

@@ -1,0 +1,2 @@
+test/resource/default_actions_test.exs	10	test when the data layer does not support transactions, it doesn't enable them on the generated default actions	covered	suite::resource_dsl::actions::transactions_depend_on_the_data_layer
+test/resource/default_actions_test.exs	33	test when the data layer does support transactions, it enables them on the generated default actions	covered	suite::resource_dsl::actions::transactions_depend_on_the_data_layer
