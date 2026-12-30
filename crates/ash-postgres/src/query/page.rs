@@ -22,11 +22,12 @@ use crate::transaction::Statement;
 use crate::types::SqlType;
 use ash::data_layer::memory;
 use ash::error::Result;
+use ash::expr::RefField;
 use ash::filter::{field_has_parent_expr, has_parent_expr};
 use ash::query::Aggregate;
 use ash::resource::AggregateKind;
 use ash::sort::Sort;
-use ash::types::{self, TypeRef};
+use ash::types::{self, StorageType, TypeRef};
 use ash::{AshError, ErrorKind, Filter, Keyword, Record, Resource, Value};
 use std::collections::HashSet;
 
@@ -242,6 +243,41 @@ impl PostgresQuery {
             )),
             false => Ok(self),
         }
+    }
+    /// Only keeps the first of the records with the same values.
+    pub fn distinct(&mut self, distinct: &Sort) -> Result<()> {
+        for item in distinct {
+            let type_ = match &item.field {
+                RefField::Name(name) => self.resource.attribute(*name).map(|a| a.type_.clone()),
+                RefField::Attribute(attribute) => Some(attribute.type_.clone()),
+                RefField::Calculation(calculation) => calculation.type_.clone(),
+                RefField::Aggregate(aggregate) => aggregate.type_.clone(),
+            };
+            let storage = type_.map(|type_| types::storage_type(&type_, &Keyword::default()));
+            // In an interval, a month is the same as 30 days.
+            if storage == Some(StorageType::Duration) {
+                return Err(unsupported(self.resource, "`distinct` by a duration"));
+            }
+        }
+        self.given.distinct = distinct.clone();
+        let first = match self.given.distinct_sort.is_empty() {
+            true => self.given.sort.clone(),
+            false => self.given.distinct_sort.clone(),
+        };
+        let mut sorts = distinct.iter().chain(&first);
+        let needs_source = sorts.any(|item| field_has_parent_expr(&item.field));
+        if self.needs_source(needs_source) || self.given.needs_source {
+            return Ok(());
+        }
+        let (distinct, distinct_can_fail) = self.translate(|t| t.sort(distinct))?;
+        let (first, first_can_fail) = self.translate(|t| t.sort(&first))?;
+        self.can_fail |= distinct_can_fail || first_can_fail;
+        self.given.kept = Some((distinct, first));
+        Ok(())
+    }
+    /// Decides which record is the first. This has to be known before `distinct`.
+    pub fn distinct_sort(&mut self, sort: &Sort) {
+        self.given.distinct_sort = sort.clone();
     }
     pub(super) fn is_distinct(&self) -> bool {
         self.given.kept.is_some() || !self.given.distinct.is_empty()

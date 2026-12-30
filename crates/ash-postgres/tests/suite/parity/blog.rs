@@ -443,6 +443,23 @@ impl Generator {
         sort.push("id".into());
         sort
     }
+    /// Fields to be distinct by, and sometimes the order that decides which record is kept.
+    pub fn blog_distinct(&mut self, target: Target) -> (Vec<&'static str>, Vec<SortInputItem>) {
+        let fields: &[&str] = match target {
+            Target::Comments => {
+                &["score", "text", "ci", "weight", "price", "flag", "kind", "double"]
+            }
+            Target::Posts => &["rank", "title", "comment_count"],
+            Target::Tags => &["name", "weight"],
+            Target::Likes => &["size"],
+        };
+        let mut distinct = vec![self.pick(fields)];
+        if self.chance(30) {
+            distinct.push(self.pick(fields));
+        }
+        let first = if self.chance(50) { self.blog_sort(target) } else { vec![] };
+        (distinct, first)
+    }
 }
 
 /// What a relationship leads to.

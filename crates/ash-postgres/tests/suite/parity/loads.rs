@@ -68,14 +68,20 @@ fn generated_loads() {
             };
             let nested = target == Target::Comments && generator.chance(20);
             let opts = reader(&mut generator, &blogs);
-            // For a single record, Ash can read in another way.
+            // For a single record, Ash can read in another way. It refuses `distinct` with a limit of
+            // one there, in both data layers.
             let one = generator.chance(20);
+            let distinct = generator.chance(25) && limit != Some(1);
+            let distinct = distinct.then(|| generator.blog_distinct(target));
             let results = blogs.on_both(|blog| {
                 let mut related = Query::new(target.resource(blog)).sort(sort.clone());
                 if let Some(filter) = &filter {
                     related = related.filter(filter.clone());
                 }
                 related = related.limit(limit).offset(offset).load(fields);
+                if let Some((distinct, first)) = &distinct {
+                    related = related.distinct(distinct.clone()).distinct_sort(first.clone());
+                }
                 if nested {
                     let likes = Query::new(blog.like).sort(["-size", "id"]).limit(2);
                     related = related.load(("likes", likes));
@@ -95,7 +101,7 @@ fn generated_loads() {
             comparison.selective += usize::from(found);
             let what = (
                 (name, one, nested, fields),
-                (&filter, &sort, limit, offset, &page),
+                (&filter, &sort, limit, offset, &page, &distinct),
                 (&opts.actor, opts.authorize, &opts.tenant),
             );
             comparison.check(
@@ -109,5 +115,43 @@ fn generated_loads() {
             );
         }
         assert!(comparison.selective * 4 > count, "{} of {count}", comparison.selective);
+    }
+}
+
+#[test]
+fn generated_reads_of_distinct_records() {
+    needs_database!();
+    let mut generator = Generator::new(seed());
+    for (blogs, count) in blogs().into_iter().zip([200, 100]) {
+        let mut comparison = Comparison::without_refusals();
+        for _ in 0..count {
+            let target = generator.pick(&[Target::Comments, Target::Comments, Target::Posts]);
+            let filter = generator.chance(50).then(|| generator.blog_condition(target, None, 1));
+            let sort = generator.blog_sort(target);
+            let (distinct, first) = generator.blog_distinct(target);
+            let limit = generator.chance(40).then(|| generator.below(6));
+            let offset = if generator.chance(30) { generator.below(4) } else { 0 };
+            let opts = reader(&mut generator, &blogs);
+            let results = blogs.on_both(|blog| {
+                let query = || {
+                    let query = Query::new(target.resource(blog)).sort(sort.clone());
+                    let query = query.distinct(distinct.clone()).distinct_sort(first.clone());
+                    let query = query.limit(limit).offset(offset);
+                    match &filter {
+                        Some(filter) => query.filter(filter.clone()),
+                        None => query,
+                    }
+                };
+                let records = ash::read(query(), opts.clone())?.into_records();
+                Ok((values(&records, &[]), ash::count(query(), opts.clone())?))
+            });
+            comparison.selective += usize::from(results.0.iter().any(|(_, count)| *count > 1));
+            let what = (
+                (target, &filter, &sort, &distinct, &first, limit, offset),
+                (&opts.actor, opts.authorize, &opts.tenant),
+            );
+            comparison.check(&what, results, |a, b| a == b, |a, b| format!("{a:?}\n{b:?}"));
+        }
+        assert!(comparison.selective * 3 > count, "{} of {count}", comparison.selective);
     }
 }

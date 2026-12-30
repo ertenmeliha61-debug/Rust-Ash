@@ -532,9 +532,8 @@ fn what_is_not_supported_is_refused() {
     needs_database!();
     create_tables();
     let resource = Post::resource();
-    assert!(!data_layer::can(resource, Feature::Distinct));
+    assert!(!data_layer::can(resource, Feature::Combine));
     assert!(!data_layer::can(resource, Feature::Temporal));
-    assert_error(ash::read(titled("x").distinct("title"), ()), "does not support distincting");
     let sql = expr!(fragment("lower(?)", title) == "x");
     assert_error(ash::read(titled("x").filter(sql), ()), "does not support the function");
     for filter in [

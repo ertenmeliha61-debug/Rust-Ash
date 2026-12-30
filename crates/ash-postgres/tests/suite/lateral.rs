@@ -388,3 +388,21 @@ fn locks_apply_to_the_related_records() {
     })
     .unwrap();
 }
+
+#[test]
+fn what_is_not_possible_with_distinct_records() {
+    if !boxes() {
+        return;
+    }
+    let opts = || opts! { authorize: false };
+    let numbers = || Query::new(Thing).sort(["number", "box"]).distinct("number");
+    let found = ash::read(numbers(), opts()).unwrap().into_records();
+    assert_eq!(found.len(), 4);
+    assert_error(ash::read(numbers().lock("for_update"), opts()), "a lock of records");
+    // It would have to lock them.
+    let result = ash::bulk_destroy(numbers(), "destroy", (), opts().return_errors(true));
+    let error = result.errors.unwrap_or_default().pop().expect("an error");
+    assert!(error.to_string().contains("a lock of records"), "{error}");
+    assert_eq!(ash::count(Thing, opts()).unwrap(), 5);
+    assert_error(ash::read(Query::new(Thing).distinct("time"), opts()), "by a duration");
+}

@@ -149,6 +149,8 @@ impl DataLayer for Postgres {
             | Feature::FilterOperator(_)
             | Feature::FilterCustomExpression
             | Feature::Sort
+            | Feature::Distinct
+            | Feature::DistinctSort
             | Feature::AtomicCreate
             | Feature::AtomicUpdate
             | Feature::AtomicUpsert
@@ -243,6 +245,15 @@ impl DataLayer for Postgres {
     }
     fn sort(&self, query: DlQuery, sort: &Sort, _: Resource) -> DlResult<DlQuery> {
         change(query, |query| query.sort(sort))
+    }
+    fn distinct(&self, query: DlQuery, distinct: &Sort, _: Resource) -> DlResult<DlQuery> {
+        change(query, |query| query.distinct(distinct))
+    }
+    fn distinct_sort(&self, query: DlQuery, sort: &Sort, _: Resource) -> DlResult<DlQuery> {
+        change(query, |query| {
+            query.distinct_sort(sort);
+            Ok(())
+        })
     }
     fn limit(&self, query: DlQuery, limit: usize, _: Resource) -> DlResult<DlQuery> {
         change(query, |query| {

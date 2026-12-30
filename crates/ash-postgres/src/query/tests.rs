@@ -221,6 +221,9 @@ fn assert_refused<T>(result: Result<T>, reason: &str) {
     let Err(error) = result else { panic!("expected an error with {reason:?}") };
     assert!(error.to_string().contains(reason), "{error}");
 }
+fn raising() -> Expr {
+    expr!(if(title == "a", true, error(InvalidArgument, %{field: :title})))
+}
 
 #[test]
 fn a_query_about_a_parent_finds_nothing_without_it() {
@@ -235,6 +238,11 @@ fn a_query_about_a_parent_finds_nothing_without_it() {
     assert_refused(query.run(), reason);
     assert_refused(query.aggregate(&[]), reason);
     assert_refused(query.of_itself(), reason);
+}
+#[test]
+fn distinct_records_can_not_be_checked_in_memory() {
+    let query = Query::new(Post).filter(raising()).distinct("title");
+    assert_refused(postgres(query).run(), "`distinct` with a filter that raises errors");
 }
 /// Errors are raised in memory, where nobody knows which join record leads to a tag.
 #[test]
