@@ -187,6 +187,7 @@ fn keyset_page(
     if direction == Direction::Before {
         // Reading backwards from the keyset: the records are put in order again afterwards.
         query.sort = crate::sort::reverse(&query.sort);
+        query.private.read.reversed = true;
     }
     // What the query skips is before the first page already.
     Ok(query.limit(limit + extra).offset(0).filter(filter))

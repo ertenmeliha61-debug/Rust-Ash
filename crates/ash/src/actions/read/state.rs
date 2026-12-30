@@ -1,5 +1,6 @@
 use crate::data_layer::LateralJoinLink;
 use crate::page::PageOpts;
+use crate::page::binding::Origins;
 use crate::{Atom, Record, Resource, Result, Value};
 use indexmap::IndexSet;
 use std::collections::HashMap;
@@ -34,6 +35,10 @@ pub struct ReadState {
     pub more_by_source: Option<Arc<HashMap<Value, bool>>>,
     /// The page to read, when the data layer implements keysets.
     pub keyset_opts: Option<PageOpts>,
+    /// Whether the sort was reversed, to read the page before a keyset.
+    pub reversed: bool,
+    /// What the sort was before it was resolved and authorized, for keysets.
+    pub(crate) sort_origins: Origins,
     pub bypass_max_page_size: bool,
     pub streaming_by_keyset: bool,
     /// The sort values that a stream continues after.

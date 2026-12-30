@@ -526,7 +526,7 @@ fn shown(keyset: &Value) -> Json {
     use base64::Engine;
     let Some(keyset) = keyset.as_str() else { return Json::Null };
     let bytes = base64::engine::general_purpose::STANDARD.decode(keyset).unwrap();
-    match bytes.starts_with(b"AKE1") {
+    match bytes.starts_with(b"AKE2") {
         true => "encrypted".into(),
         false => String::from_utf8(bytes).unwrap().into(),
     }

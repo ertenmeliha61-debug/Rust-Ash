@@ -1,5 +1,6 @@
 //! Pagination.
 
+pub(crate) mod binding;
 mod codec;
 pub mod keyset;
 

@@ -484,6 +484,10 @@ Authorization:
   keyset is of, unless it has changed. In upstream, `["m", 0]` tells which of the hidden values come after `"m"`.
   Keysets with values of private fields are invalid, and the ones of sorts by expressions with fields that can be
   hidden refer to their record. `Config::trust_unsigned_keysets` does what upstream does.
+* With `keyset_signing_secret`, a keyset is only valid for the resource, the sort and the tenant that it was made for,
+  for any actor. For another query, it is invalid like a forged one. Upstream accepts every keyset whose values fit
+  the sort. There, when the application sorts by a private field, a client can use such a keyset in a sort by a field
+  that it can write, and find the hidden value with a few pages. Encrypted keysets start with `AKE2` instead of `AKE1`.
 * Attributes that a query does not select, but that its calculations and relationships need, are hidden like selected
   ones. Upstream leaves them on the records. `Config::show_hidden_dependencies` does so, too.
 * Relationships can be loaded on records whose source attribute is hidden, also after an update. Upstream fails.

@@ -1,4 +1,4 @@
-//! A compact binary form of values, for signed keysets.
+//! A compact binary form of values, for signed keysets and what they are bound to.
 //!
 //! Only plain data can be encoded: no functions, expressions, definitions or records. Decoding
 //! never panics, never allocates more than the input justifies, and never creates atoms.
@@ -21,7 +21,7 @@ pub(super) fn decode(bytes: &[u8]) -> Option<Value> {
     reader.0.is_empty().then_some(value)
 }
 
-fn write_uint(mut value: u128, out: &mut Vec<u8>) {
+pub(super) fn write_uint(mut value: u128, out: &mut Vec<u8>) {
     while value >= 0x80 {
         out.push(value as u8 | 0x80);
         value >>= 7;
@@ -31,7 +31,7 @@ fn write_uint(mut value: u128, out: &mut Vec<u8>) {
 fn write_int(value: i128, out: &mut Vec<u8>) {
     write_uint(((value << 1) ^ (value >> 127)) as u128, out)
 }
-fn write_bytes(bytes: &[u8], out: &mut Vec<u8>) {
+pub(super) fn write_bytes(bytes: &[u8], out: &mut Vec<u8>) {
     write_uint(bytes.len() as u128, out);
     out.extend_from_slice(bytes);
 }

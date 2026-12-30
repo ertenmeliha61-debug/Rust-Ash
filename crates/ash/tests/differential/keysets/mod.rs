@@ -273,6 +273,14 @@ fn run(request: &Json, all: usize) -> Json {
     result
 }
 
+/// With a secret, a keyset of another sort is as invalid as a forged one. For the original, it depends on
+/// its values.
+fn is_of_another_sort(request: &Json, result: &Json) -> bool {
+    !request["made"].is_null()
+        && request["sort"] != request["then"]
+        && result["page"]["error"][0][0] == "InvalidKeyset"
+}
+
 /// Runs all requests of a file, and lists the ones whose result differs.
 fn compare(file: &str) -> Vec<String> {
     let mut lines = file.lines().map(|line| serde_json::from_str::<Json>(line).unwrap());
@@ -290,7 +298,7 @@ fn compare(file: &str) -> Vec<String> {
     let mut differences = vec![];
     for (index, line) in lines.enumerate() {
         let actual = run(&line["request"], items(&records).len());
-        if actual != line["result"] {
+        if actual != line["result"] && !is_of_another_sort(&line["request"], &actual) {
             differences.push(format!(
                 "{}: {}\n  original: {}\n  here:     {actual}",
                 index + 1,

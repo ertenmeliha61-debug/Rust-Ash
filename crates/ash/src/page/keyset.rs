@@ -6,10 +6,15 @@
 //! [`keyset_signing_secret`](crate::config::Config::keyset_signing_secret), keysets are encrypted,
 //! and can hold the values of any field.
 //!
+//! An encrypted keyset is only valid for the resource, the sort and the tenant that it was made for,
+//! see [`Binding`]. Otherwise a client could use the one of a sort by a hidden field in a sort by a
+//! field that it can write, and find the hidden value with a few pages.
+//!
 //! When the records of a page are sorted by a field that may be hidden from the actor, a changed
 //! keyset would tell which of the hidden values come after the ones in the keyset. So its values only
 //! count as far as other records show them, see [`filter`].
 
+use super::binding::Binding;
 use super::codec;
 use crate::actions::read::{
     CalcScope, add_calc_context_to_query, check_opts, handle_multitenancy, run_authorize_results,
@@ -98,8 +103,13 @@ enum EncodeError {
 
 /// Stores the keyset of every record in its metadata, or `nil` when its sort values can not be
 /// encoded.
+///
+/// With multitenancy, the keysets are for the tenant that the records were read in.
 pub fn data_with_keyset(records: &mut [Record], resource: Resource, sort: &Sort) {
-    add_keysets(records, Encoder::new(resource, sort, &[], Key::configured()));
+    let mut tenants = records.iter().map(|record| record.get_metadata(atom!("tenant")));
+    let tenant = tenants.next().flatten().filter(|first| tenants.all(|t| t == Some(first)));
+    let query = Query::new(resource).set_tenant(tenant.cloned());
+    add_keysets(records, Encoder::new(resource, sort, &[], Seal::of(&query, sort)));
 }
 /// [`data_with_keyset`] for the records of a query. Parts of its sort may come from user input.
 /// `sorted_by` are the same records with everything that they are sorted by, see
@@ -110,7 +120,11 @@ pub(crate) fn add_keysets_of_query(
     query: &Query,
 ) {
     let from_input = &query.sort_input_indices;
-    let encoder = Encoder::new(query.resource, &query.sort, from_input, Key::configured());
+    let seal = match query.private.read.reversed {
+        true => Seal::of(query, &crate::sort::reverse(&query.sort)),
+        false => Seal::of(query, &query.sort),
+    };
+    let encoder = Encoder::new(query.resource, &query.sort, from_input, seal);
     let Some(sorted_by) = sorted_by else { return add_keysets(records, encoder) };
     for (record, sorted_by) in records.iter_mut().zip(sorted_by) {
         record.metadata.put(atom!("keyset"), encoder.encode(sorted_by).ok());
@@ -207,42 +221,38 @@ pub fn refer_forbidden(
 struct Encoder<'a> {
     resource: Resource,
     sort: &'a Sort,
-    key: Option<Arc<Key>>,
-    /// The types of the sort fields. Only known without a key, like `private`.
+    seal: Option<Seal>,
+    /// The types of the sort fields. Only known without a seal, like `private`.
     types: Vec<FieldType>,
     /// Whether the sort includes something that is not public.
     private: bool,
 }
 impl<'a> Encoder<'a> {
-    fn new(
-        resource: Resource,
-        sort: &'a Sort,
-        from_input: &[usize],
-        key: Option<Arc<Key>>,
-    ) -> Self {
-        if key.is_some() {
-            return Encoder { resource, sort, types: vec![], key, private: false };
+    fn new(resource: Resource, sort: &'a Sort, from_input: &[usize], seal: Option<Seal>) -> Self {
+        if seal.is_some() {
+            return Encoder { resource, sort, types: vec![], seal, private: false };
         }
         let private = sort.iter().enumerate().any(|(index, item)| {
             is_private(resource, &item.field)
                 || !from_input.contains(&index) && computes_protected(resource, &item.field)
         });
         let types = sort.iter().map(|item| field_type(resource, &item.field)).collect();
-        Encoder { resource, sort, types, key, private }
+        Encoder { resource, sort, types, seal, private }
     }
     fn encode(&self, record: &Record) -> Result<String, EncodeError> {
         let values: Vec<Value> = (self.sort.iter().enumerate())
             .map(|(index, item)| field_value(record, item, index))
             .collect();
         let forbidden = values.iter().any(Value::is_forbidden_field);
-        if let Some(key) = &self.key
+        if let Some(seal) = &self.seal
             && !forbidden
+            && seal.binding.is_exact
             && let Some(bytes) = codec::encode(&Value::list(values.iter().cloned()))
         {
-            return Ok(STANDARD.encode(key.encrypt(&bytes)));
+            return Ok(STANDARD.encode(seal.encrypt(&bytes)));
         }
-        if self.key.is_some() || forbidden || self.private {
-            return encode_ref(record, self.resource, self.key.as_deref());
+        if self.seal.is_some() || forbidden || self.private {
+            return encode_ref(record, self.resource, self.seal.as_ref());
         }
         let json: Vec<serde_json::Value> = values
             .iter()
@@ -261,14 +271,14 @@ impl<'a> Encoder<'a> {
 fn encode_ref(
     record: &Record,
     resource: Resource,
-    key: Option<&Key>,
+    seal: Option<&Seal>,
 ) -> Result<String, EncodeError> {
     let primary_key = resource.primary_key();
-    if let Some(key) = key {
+    if let Some(seal) = seal {
         let values = Value::list(primary_key.iter().map(|name| record.value(*name)));
         let content = Value::tuple([Value::from("ref"), values]);
         let bytes = codec::encode(&content).ok_or(EncodeError::PrimaryKey)?;
-        return Ok(STANDARD.encode(key.encrypt(&bytes)));
+        return Ok(STANDARD.encode(seal.encrypt(&bytes)));
     }
     let values: Vec<serde_json::Value> = primary_key
         .iter()
@@ -380,7 +390,7 @@ fn computes_protected(resource: Resource, field: &RefField) -> bool {
     })
 }
 /// The name of a field of the resource, unlike anonymous calculations and aggregates.
-fn resource_field(field: &RefField) -> Option<Atom> {
+pub(super) fn resource_field(field: &RefField) -> Option<Atom> {
     match field {
         RefField::Calculation(calculation) => calculation.calc_name,
         RefField::Aggregate(aggregate) => aggregate.agg_name,
@@ -407,8 +417,8 @@ fn describe_field(field: &RefField) -> String {
 
 // ------------------------------------------------------------------------------------ Signing
 
-const PREFIX: &[u8] = b"AKE1";
-const ASSOCIATED_DATA: &[u8] = b"ash keyset";
+/// Upstream starts its keysets with `AKE1`. Those are not bound to a query.
+const PREFIX: &[u8] = b"AKE2";
 const NONCE_LENGTH: usize = 12;
 
 struct Key {
@@ -441,11 +451,23 @@ impl Key {
         let key = mac.finalize().into_bytes();
         Key { secret: secret.to_vec(), cipher: Aes256Gcm::new(&key) }
     }
+}
+/// The key with what the keysets are of, so that one of another query can not be decrypted.
+struct Seal {
+    key: Arc<Key>,
+    binding: Binding,
+}
+impl Seal {
+    /// The seal of the keysets of a query with this sort, if there is a secret.
+    fn of(query: &Query, sort: &Sort) -> Option<Seal> {
+        Some(Seal { key: Key::configured()?, binding: Binding::new(query, sort) })
+    }
     fn encrypt(&self, message: &[u8]) -> Vec<u8> {
         let mut nonce = [0; NONCE_LENGTH];
         rand::rng().fill_bytes(&mut nonce);
-        let payload = Payload { msg: message, aad: ASSOCIATED_DATA };
+        let payload = Payload { msg: message, aad: &self.binding.digest };
         let encrypted = self
+            .key
             .cipher
             .encrypt(Nonce::from_slice(&nonce), payload)
             .expect("keysets are far below the maximum length of a message");
@@ -453,8 +475,8 @@ impl Key {
     }
     fn decrypt(&self, bytes: &[u8]) -> Option<Vec<u8>> {
         let (nonce, encrypted) = bytes.strip_prefix(PREFIX)?.split_at_checked(NONCE_LENGTH)?;
-        let payload = Payload { msg: encrypted, aad: ASSOCIATED_DATA };
-        self.cipher.decrypt(Nonce::from_slice(nonce), payload).ok()
+        let payload = Payload { msg: encrypted, aad: &self.binding.digest };
+        self.key.cipher.decrypt(Nonce::from_slice(nonce), payload).ok()
     }
 }
 
@@ -485,7 +507,7 @@ fn is_sensitive(resource: Resource, field: &RefField) -> bool {
 }
 fn decoded_filter(query: &Query, keyset: &str, sort: &Sort, direction: Direction) -> Result<Expr> {
     let invalid = || AshError::new(ErrorKind::InvalidKeyset).value(keyset);
-    let (format, content) = decode(keyset, Key::configured().as_deref())
+    let (format, content) = decode(keyset, Seal::of(query, sort).as_ref())
         .ok_or_else(|| invalid().with("key", Atom::new(direction.as_str())))?;
     let values = match content {
         Content::Ref(primary_key) => {
@@ -605,10 +627,10 @@ fn known_record(
     }
 }
 
-fn decode(keyset: &str, key: Option<&Key>) -> Option<(Format, Content)> {
-    match key {
-        Some(key) => {
-            let message = key.decrypt(&STANDARD.decode(keyset).ok()?)?;
+fn decode(keyset: &str, seal: Option<&Seal>) -> Option<(Format, Content)> {
+    match seal {
+        Some(seal) => {
+            let message = seal.decrypt(&STANDARD.decode(keyset).ok()?)?;
             let content = match codec::decode(&message)? {
                 Value::List(values) => Content::Values(values.to_vec()),
                 Value::Tuple(parts) => match parts.as_slice() {
@@ -847,8 +869,9 @@ mod tests {
         let id = "0b6d1f0e-3c5e-4a37-9a3f-111111111111";
         Record::build(*POST, map! { id: id, title: "a", score: 5, secret: "hidden" })
     }
-    fn key() -> Option<Arc<Key>> {
-        Some(Arc::new(Key::derive(b"secret")))
+    fn seal(secret: &[u8], sort: &Sort) -> Option<Seal> {
+        let binding = Binding::new(&Query::new(*POST), sort);
+        Some(Seal { key: Arc::new(Key::derive(secret)), binding })
     }
     fn json(keyset: &str) -> String {
         String::from_utf8(STANDARD.decode(keyset).unwrap()).unwrap()
@@ -862,7 +885,7 @@ mod tests {
         assert_eq!(json(&keyset), r#"["a",5,null]"#);
         let content = Content::Values(vec!["a".into(), 5.into(), Value::Nil]);
         assert!(decode(&keyset, None) == Some((Format::Json, content)));
-        assert!(decode(&keyset, key().as_deref()).is_none());
+        assert!(decode(&keyset, seal(b"secret", &sort).as_ref()).is_none());
     }
 
     #[test]
@@ -892,24 +915,33 @@ mod tests {
     #[test]
     fn signed_keysets_are_encrypted() {
         let sort = sort(&[("secret", Asc), ("score", Asc)]);
-        let key = key();
-        let keyset = Encoder::new(*POST, &sort, &[], key.clone()).encode(&record()).unwrap();
+        let seal = |secret: &[u8]| seal(secret, &sort);
+        let keyset = Encoder::new(*POST, &sort, &[], seal(b"secret")).encode(&record()).unwrap();
+        let key = seal(b"secret");
         let bytes = STANDARD.decode(&keyset).unwrap();
         assert!(!bytes.windows(6).any(|window| window == b"hidden"));
         let content = Content::Values(vec!["hidden".into(), 5.into()]);
-        assert!(decode(&keyset, key.as_deref()) == Some((Format::Signed, content)));
+        assert!(decode(&keyset, key.as_ref()) == Some((Format::Signed, content)));
 
-        let other = Key::derive(b"other");
-        assert!(decode(&keyset, Some(&other)).is_none());
+        assert!(decode(&keyset, seal(b"other").as_ref()).is_none());
         let mut tampered = bytes.clone();
         *tampered.last_mut().unwrap() ^= 1;
-        assert!(decode(&STANDARD.encode(tampered), key.as_deref()).is_none());
-        assert!(decode(&STANDARD.encode(b"[1]"), key.as_deref()).is_none());
+        assert!(decode(&STANDARD.encode(tampered), key.as_ref()).is_none());
+        assert!(decode(&STANDARD.encode(b"[1]"), key.as_ref()).is_none());
+
+        // One in the format from before keysets were bound to anything
+        let payload = Payload { msg: b"\x0f\x00", aad: b"ash keyset" };
+        let cipher = &key.as_ref().unwrap().key.cipher;
+        let encrypted = cipher.encrypt(Nonce::from_slice(&[0; NONCE_LENGTH]), payload).unwrap();
+        for prefix in [b"AKE1", PREFIX] {
+            let old = [prefix, &[0; NONCE_LENGTH], &encrypted[..]].concat();
+            assert!(decode(&STANDARD.encode(old), key.as_ref()).is_none());
+        }
 
         // Without a secret, nobody can tell who wrote it.
         assert!(decode(&keyset, None).is_none());
         let plain = codec::encode(&list![CiString::new("x"), StructValue::new("X")]).unwrap();
-        for key in [None, key.as_deref()] {
+        for key in [None, key.as_ref()] {
             assert!(decode(&STANDARD.encode(&plain), key).is_none());
         }
     }
@@ -944,7 +976,8 @@ mod tests {
         assert_eq!(records[0].get_metadata("keyset"), Some(&Value::Nil));
         let error = ensure_keysets(&records, *POST, &by_anything).unwrap_err();
         assert!(error.to_string().contains("without a signing secret"), "{error}");
-        assert!(Encoder::new(*POST, &by_anything, &[], key()).encode(&records[0]).is_ok());
+        let seal = seal(b"secret", &by_anything);
+        assert!(Encoder::new(*POST, &by_anything, &[], seal).encode(&records[0]).is_ok());
     }
 
     #[test]

@@ -34,6 +34,7 @@ use crate::config::LogLevel;
 use crate::data_layer::{self, DlError, DlQuery};
 use crate::filter::authorization::{AuthorizationScope, RelationshipFilters, relationship_filters};
 use crate::notifier::Notification;
+use crate::page::binding::Origins;
 use crate::query::{DataLayerQueryOpts, QueryCalculation, QueryPhase};
 use crate::resource::{Action, ActionType, Manual};
 use crate::{AshError, Atom, ErrorKind, Map, Opts, Query, Record, Resource, Result, Value, atom};
@@ -509,6 +510,7 @@ pub(super) fn prepare(plan: &Plan) -> Result<(Query, Query)> {
     let scope = CalcScope::of(&query, &plan.opts);
     add_calc_context_to_sorts(&mut query, &scope.clone().expand())?;
     query.filter = query.filter.map(|f| add_calc_context_to_filter(&f, &scope)).transpose()?;
+    Origins::remember(&original, &mut query);
     Ok((query, original))
 }
 
@@ -550,6 +552,7 @@ pub(super) fn prepare_for_data_layer(
     let query = hydrate_sorts(query, &scope)?;
     let query = hydrate_combinations(query, &scope)?;
     let (mut query, calculations, _) = authorize_related(query, original, calculations, &opts)?;
+    Origins::remember(&unpaginated, &mut query);
     query.calculations.clear();
 
     let (query, notifications) = run_before_action(query);
