@@ -31,6 +31,23 @@ macro_rules! line {
 }
 line!(EtsLine, Ets, { ets { private? true  transaction_group :ordered_reads } });
 line!(MnesiaLine, Mnesia, { mnesia { table: ordered_reads_lines } });
+resource! {
+    pub Ranked, domain: Shop, data_layer: Mnesia;
+    mnesia { table: ordered_reads_ranked }
+    attributes {
+        integer_primary_key :id, writable?: true, generated?: false, public?: true
+        attribute :level, :integer, public?: true
+    }
+    calculations {
+        calculate :always, :integer, expr(1), public?: true
+        calculate :admin, :boolean, expr(^actor(:admin) == true), public?: true
+        calculate :next, :integer, expr(level + 1), public?: true
+    }
+    actions {
+        defaults [:destroy, create: :*]
+        read :read { primary? true  pagination keyset?: true, required?: false }
+    }
+}
 
 fn conditions() -> Vec<Expr> {
     vec![
@@ -136,4 +153,32 @@ fn keys_that_are_compared_in_another_way() {
     let all = names(sorted());
     assert_eq!(names(sorted().limit(2)), all[..2]);
     assert_eq!(names(sorted().filter(expr!(name > "a")).limit(2)), all[1..3]);
+}
+
+/// Data layers do not return what records are sorted by when it is the same for all of them.
+#[test]
+fn keysets_have_the_values_of_calculations_that_are_the_same_for_all_records() {
+    let _store = crate::support::start_mnesia(&[Ranked::resource()]);
+    for id in 0..7 {
+        ash::create_input(Ranked, map! { id: id, level: id / 3 }, ()).unwrap();
+    }
+    let ids = |records: Vec<Record>| records.iter().map(|r| r["id"].clone()).collect::<Vec<_>>();
+    let opts = || opts! { actor: map! { admin: true } };
+    for sort in ["always", "-always", "admin", "-admin", "next", "-next"] {
+        let query = || Ranked::query().for_read("read", (), opts()).sort_input(sort).sort("id");
+        let all = ids(ash::read(query(), opts()).unwrap().into_records());
+        assert_eq!(all.len(), 7);
+        let mut page = ash::page::PageOpts { limit: Some(3), ..Default::default() };
+        let mut paged = vec![];
+        while paged.len() < 7 {
+            let found = ash::read(query(), opts().page(page.clone())).unwrap().into_records();
+            assert!(!found.is_empty(), "{sort}: only {paged:?}");
+            page.after = ash::page::Page::keyset_of(found.last().unwrap()).map(str::to_owned);
+            paged.extend(ids(found));
+        }
+        assert_eq!(paged, all, "{sort}");
+        let streamed = ash::stream(query(), opts().batch_size(3)).unwrap();
+        assert_eq!(ids(streamed.collect::<ash::Result<_>>().unwrap()), all, "{sort}");
+    }
+    crate::support::clear(Ranked::resource());
 }

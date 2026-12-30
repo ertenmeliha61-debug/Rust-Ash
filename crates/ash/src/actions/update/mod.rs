@@ -162,6 +162,7 @@ fn update(
 ) -> Result<ManualResult> {
     let resource = changeset.resource;
     if let Some(manual @ (Manual::Update(_) | Manual::Destroy(_))) = &action.manual {
+        crate::can::recheck::before_manual(changeset)?;
         let context = manual_context(changeset, opts);
         let with_defaults = changeset.clone().set_defaults(ActionType::Update, true);
         let result = match manual {
@@ -180,7 +181,8 @@ fn update(
     if !changeset.valid {
         return Err(own_errors(changeset));
     }
-    let mut record = written(resource, data_layer::update(resource, changeset))?;
+    let update = |changeset: &Changeset| data_layer::update(resource, changeset);
+    let mut record = written(resource, crate::can::recheck::write(changeset, update))?;
     if let Some(data) = changeset.data_record() {
         record.metadata = data.metadata.clone();
     }
@@ -190,6 +192,7 @@ fn update(
 /// Nothing changes, so there is nothing to write. A filter still has to match.
 fn unchanged(changeset: &Changeset) -> Result<Record> {
     let resource = changeset.resource;
+    written(resource, crate::can::recheck::nothing_to_write(changeset))?;
     let data = changeset.data_record().cloned().unwrap_or_else(|| Record::new(resource));
     let Some(filter) = &changeset.filter else { return Ok(data) };
     let mut query = Query::new(resource)

@@ -1,7 +1,8 @@
 //! Construction and simplification of boolean expressions (`Ash.Query.BooleanExpression`).
 
 use super::predicate::are_compared_loosely;
-use crate::expr::{BoolOp, Operator, OperatorExpr};
+use crate::expr::{BoolOp, Operator, OperatorExpr, chain};
+use crate::process::with_stack;
 use crate::{Expr, Value, comparable};
 use std::sync::Arc;
 
@@ -12,7 +13,7 @@ pub fn combine(op: BoolOp, left: Expr, right: Expr) -> Expr {
         (_, true, true) | (BoolOp::And, true, _) | (BoolOp::And, _, true) => false.into(),
         (BoolOp::Or, false, true) => left,
         (BoolOp::Or, true, false) => right,
-        _ => Expr::Bool(op, Arc::new(left), Arc::new(right)),
+        _ => chain::append(op, left, right),
     }
 }
 
@@ -56,8 +57,10 @@ pub fn optimized(op: BoolOp, left: Expr, right: Expr) -> Expr {
             if *left_op == op && op == *right_op =>
         {
             let (l, r) = ((**l).clone(), (**r).clone());
-            let left = optimized(op, left, l);
-            return optimized(op, left, r);
+            return with_stack(|| {
+                let left = optimized(op, left, l);
+                optimized(op, left, r)
+            });
         }
         (Expr::Bool(..), Expr::Bool(..)) => return join(op, left, right),
         (_, Expr::Bool(..)) => return optimized(op, right, left),
@@ -102,7 +105,7 @@ fn reoptimize(expr: Expr) -> Expr {
     }
 }
 fn join(op: BoolOp, left: Expr, right: Expr) -> Expr {
-    if left == right { left } else { Expr::Bool(op, Arc::new(left), Arc::new(right)) }
+    if left == right { left } else { chain::append(op, left, right) }
 }
 fn compares_refs(op: &OperatorExpr) -> bool {
     matches!(op.op, Operator::Eq | Operator::NotEq) && matches!(op.right, Expr::Ref(_))
@@ -166,23 +169,49 @@ fn merge_predicates(left: &OperatorExpr, right: &OperatorExpr) -> Option<Expr> {
         _ => None,
     }
 }
-/// Merges a predicate into the first predicate of a conjunction that it can be merged with.
-fn merge_into(expr: &Expr, operator: &OperatorExpr, addition: &Expr, depth: usize) -> Option<Expr> {
-    if depth == 0 {
+/// Merges a predicate into the first predicate of a conjunction that it can be merged with. Only the
+/// last `count` operands are looked at, so that adding to a long filter does not get slower and slower.
+fn merge_into(expr: &Expr, operator: &OperatorExpr, addition: &Expr, count: usize) -> Option<Expr> {
+    let last = last_operands(expr, count);
+    let mergeable = &mut |e: &Expr| matches!(e, Expr::Op(op) if can_merge(op, operator));
+    let first = last.iter().rposition(|operand| find(operand, mergeable, false, true).is_some())?;
+    let merged = optimized(BoolOp::And, last[first].clone(), addition.clone());
+    if last.len() == count && matches!(merged, Expr::Bool(..)) {
+        // They only go next to each other. That is not worth it in a long filter, which would nest
+        // deeper each time.
         return None;
     }
-    if let Expr::Bool(BoolOp::And, left, right) = expr {
-        return if let Some(merged) = merge_into(left, operator, addition, depth - 1) {
-            Some(Expr::Bool(BoolOp::And, Arc::new(merged), right.clone()))
-        } else {
-            merge_into(right, operator, addition, depth - 1)
-                .map(|merged| Expr::Bool(BoolOp::And, left.clone(), Arc::new(merged)))
-        };
+    replace_operand(expr, &mut { first }, merged).ok()
+}
+/// The last operands of a conjunction, the very last one first.
+fn last_operands(expr: &Expr, count: usize) -> Vec<&Expr> {
+    let mut operands = vec![];
+    let mut pending = vec![expr];
+    while let Some(expr) = pending.pop() {
+        match expr {
+            _ if operands.len() == count => break,
+            Expr::Bool(BoolOp::And, left, right) => pending.extend([&**left, right]),
+            expr => operands.push(expr),
+        }
     }
-    let mergeable = &mut |e: &Expr| matches!(e, Expr::Op(op) if can_merge(op, operator));
-    find(expr, mergeable, false, true)
-        .is_some()
-        .then(|| optimized(BoolOp::And, expr.clone(), addition.clone()))
+    operands
+}
+/// Replaces the operand that `skip` others come after. Returns the replacement when there are fewer.
+fn replace_operand(expr: &Expr, skip: &mut usize, replacement: Expr) -> Result<Expr, Expr> {
+    match expr {
+        Expr::Bool(BoolOp::And, left, right) => {
+            with_stack(|| match replace_operand(right, skip, replacement) {
+                Ok(right) => Ok(Expr::Bool(BoolOp::And, left.clone(), Arc::new(right))),
+                Err(replacement) => replace_operand(left, skip, replacement)
+                    .map(|left| Expr::Bool(BoolOp::And, Arc::new(left), right.clone())),
+            })
+        }
+        _ if *skip == 0 => Ok(replacement),
+        _ => {
+            *skip -= 1;
+            Err(replacement)
+        }
+    }
 }
 fn can_merge(left: &OperatorExpr, addition: &OperatorExpr) -> bool {
     use Operator::{Eq, In, NotEq};

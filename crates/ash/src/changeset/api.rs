@@ -572,8 +572,17 @@ impl Changeset {
 }
 
 fn is_empty_filter(filter: &FilterInput) -> bool {
+    fn is_empty(value: &Value) -> bool {
+        match value {
+            Value::Nil => true,
+            Value::Map(map) => map.is_empty(),
+            Value::Keyword(keyword) => keyword.is_empty(),
+            Value::List(items) => items.iter().all(is_empty),
+            _ => false,
+        }
+    }
     match filter {
-        FilterInput::Expr(expr) => expr.is_nil(),
+        FilterInput::Expr(expr) => expr.as_value().is_some_and(is_empty),
         FilterInput::Map(map) => map.is_empty(),
         FilterInput::Keyword(keyword) => keyword.is_empty(),
         FilterInput::Filter(filter) => filter.is_empty(),

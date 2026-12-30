@@ -271,10 +271,12 @@ pub(crate) fn handle_batch(
 
 fn authorize(bulk: &Bulk, batch: Vec<Changeset>) -> Vec<Changeset> {
     let opts = &bulk.opts;
+    let how = action_opts(false);
     // Without a transaction to run checks in, they run right away.
-    let waits = bulk.kind == Kind::Create || bulk.transaction() != BulkTransaction::None;
-    let how = action_opts(false).alter_source(waits);
-    let authorize = |changeset: Changeset| {
+    let without_transaction =
+        bulk.kind != Kind::Create && bulk.transaction() == BulkTransaction::None;
+    let authorize = |mut changeset: Changeset| {
+        changeset.private.without_transaction = without_transaction;
         if changeset.valid { writing::authorize(changeset, opts, how.clone()) } else { changeset }
     };
     batch.into_iter().map(authorize).collect()
@@ -345,7 +347,13 @@ fn write_in_transaction(
     out: &mut Collected,
 ) -> Result<(Vec<Outcome>, HeldNotifications), Halt> {
     if bulk.transaction() != BulkTransaction::Batch || !can(bulk.resource, Feature::Transact) {
-        let outcomes = write_batch(bulk, batch, changes, returns_records, out)?;
+        let has_deadline =
+            data_layer::has_deadlines(bulk.resource) && !crate::process::in_transaction();
+        let timeout = bulk.opts.timeout.filter(|_| has_deadline);
+        let name = format!("{:?}.{}", bulk.resource, bulk.action.name);
+        let outcomes = crate::process::with_deadline(timeout, &name, || {
+            write_batch(bulk, batch, changes, returns_records, out)
+        })?;
         return Ok((outcomes, HeldNotifications::none()));
     }
     let reason = bulk.transaction_reason(data_layer_context(batch.first()));
@@ -402,13 +410,38 @@ fn write_batch(
     };
     let returns_records =
         returns_records || bulk.returns_records() || bulk.notifies() || batch.iter().any(has_hooks);
+    let (batch, refused) = recheck_before_hooks(bulk, batch, changes)?;
     let batch = changes::before_batch(bulk, batch, changes, out)?;
-    let outcomes = match bulk.kind {
+    let mut outcomes = match bulk.kind {
         Kind::Create => create::bulk::write(bulk, batch, returns_records, out)?,
         _ => update::bulk::write(bulk, batch, returns_records, out)?,
     };
+    outcomes.extend(refused);
     let outcomes = run_after_actions(bulk, outcomes, out)?;
     changes::after_batch(bulk, outcomes, changes, out)
+}
+
+/// Locks the records of a batch, and looks whether they may still be written, if anything runs before
+/// that.
+fn recheck_before_hooks(
+    bulk: &Bulk,
+    batch: Vec<Changeset>,
+    changes: &changes::ChangeMap,
+) -> Result<(Vec<Changeset>, Vec<Outcome>), Halt> {
+    let of_batch = changes::has_before_batch(bulk, changes);
+    let mut allowed = Vec::with_capacity(batch.len());
+    let mut refused = vec![];
+    for changeset in batch {
+        let was_valid = changeset.valid;
+        let changeset = crate::can::recheck::before_hooks(changeset, of_batch);
+        if was_valid && !changeset.valid {
+            let error = bulk.fail(writing::invalid(&changeset))?;
+            refused.push(Outcome::new(Err(error), changeset));
+        } else {
+            allowed.push(changeset);
+        }
+    }
+    Ok((allowed, refused))
 }
 
 /// Manages relationships and runs the after action hooks of every record that was written.

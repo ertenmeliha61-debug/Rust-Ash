@@ -13,6 +13,7 @@ use crate::filter::authorization::{
     relationship_authorization_filters, relationship_filter_key,
 };
 use crate::filter::{HydrateContext, hydrate_refs, move_expr_to_relationship_path, optimized};
+use crate::process::with_stack;
 use crate::query::QueryCalculation;
 use crate::resource::{ActionType, Relationship};
 use crate::sort::{Sort, SortInput, SortItem};
@@ -90,7 +91,9 @@ impl Requirements {
             }
             match node {
                 Expr::Ref(reference) => result = self.collect_ref(reference, stack[0]),
-                Expr::Exists(exists) => result = self.collect_exists(exists, stack),
+                Expr::Exists(exists) => {
+                    result = with_stack(|| self.collect_exists(exists, stack));
+                }
                 Expr::Parent(inner) if stack.len() > 1 => {
                     result = self.collect(inner, &stack[1..]);
                 }
@@ -233,7 +236,7 @@ impl Rewriter<'_> {
     fn rewrite_exists(&self, exists: &Exists, stack: &[Level]) -> Result<Expr> {
         let levels = levels_inside(exists, stack);
         let ((resource, action), parent) = (levels[0], levels[1].0);
-        let mut expr = self.rewrite(&exists.expr, &levels)?;
+        let mut expr = with_stack(|| self.rewrite(&exists.expr, &levels))?;
         let exists = if exists.resource.is_some() {
             let filter = action.and_then(|action| {
                 self.filters.get(&AuthorizationKey::UnrelatedExists { resource, action })
@@ -358,7 +361,7 @@ fn shift_parents_at(expr: &Expr, depth: usize, count: usize) -> Expr {
             Some(Expr::Parent(Arc::new(shift_parents_at(inner, depth - 1, count))))
         }
         Expr::Exists(exists) => {
-            let expr = shift_parents_at(&exists.expr, depth + 1, count);
+            let expr = with_stack(|| shift_parents_at(&exists.expr, depth + 1, count));
             Some(Expr::Exists(Arc::new(Exists { expr, ..(**exists).clone() })))
         }
         Expr::Ref(reference) => {
@@ -435,7 +438,7 @@ fn trust(expression: &Expr, stack: &[Resource]) -> Expr {
             let destination = exists_destination(exists, *resource)?;
             let stack: Vec<Resource> =
                 std::iter::once(&destination).chain(stack).copied().collect();
-            let expr = trust(&exists.expr, &stack);
+            let expr = with_stack(|| trust(&exists.expr, &stack));
             Some(Expr::Exists(Arc::new(Exists { expr, ..(**exists).clone() })))
         }
         Expr::Parent(inner) if !parents.is_empty() => {

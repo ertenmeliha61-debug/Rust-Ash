@@ -95,9 +95,35 @@ General:
 * Rolling back a transaction of ETS from inside of one of Mnesia ends both. In upstream, Mnesia catches the
   rollback, and returns an error that contains it. Errors of `Ash.transact` are returned also when the first of
   its resources has no transactions, where upstream crashes.
+* `Ash.transact` opens the transaction of the first resource around the others, and an action the one of its own
+  resource around those of `touches_resources`. The outermost one is committed last. When that fails, the others
+  are committed already. So the resource whose commit can fail, that of a database, should not come first when
+  others are in memory: `transact(&[Cache::resource(), Post::resource()], ..)` with `Post` in PostgreSQL. This is
+  the same in upstream.
 * A `timeout` is ignored inside of the transaction of any resource, since the work would have to leave it.
   Upstream only looks at the resource of the action, which can then wait for its own transaction. For the same
   reason, relationships and calculations are loaded one after the other there.
+* Nothing is written once an action has failed with a timeout, when the transactions of the data layer have a
+  deadline (`Feature::Timeout`), as in PostgreSQL. An action with a `timeout` then always runs in a transaction: also
+  a single write, which would not need one, and an atomic update or a batch of a bulk action, for which upstream
+  ignores the timeout when they have no transaction. Every statement of a read has a transaction of its own, so that
+  the database ends it, and it does not hold a connection any longer. With `transaction? false`, this is also how
+  an action writes, so that what its hooks wrote before the timeout stays, and a hook that is slow after the last
+  statement does not fail the action. What the hooks of a read without a transaction write can also stay, when the
+  timeout comes while it is committed.
+* Upstream kills the process of an action after its timeout. A thread can not be ended like that, so with data
+  layers whose transactions have no deadline, it goes on. It can not begin to read or write any more, but a write
+  that has already begun, or that a slow hook follows, stays. This is about Mnesia and `Ets`, with or without a
+  `transaction_group`, when the action runs without a transaction.
+* In a transaction of `Ets`, the timeout is checked whenever a table is read or written, and by the commit, so that
+  nothing is written after it. Mnesia ignores the timeout of an action that runs in a transaction, as every write
+  with hooks does: the action succeeds, however long it takes.
+* A `timeout` is only about the action itself. Loading relationships, with a read or a write or with `ash::load`,
+  goes on for as long as it takes, and so do `ash::count` and `ash::exists`. This is the same in upstream.
+* Input can nest 128 levels, like JSON with the default settings of `serde_json`. Filters from input, values of
+  attributes and arguments, and load statements that nest deeper are invalid, and so are sorts over more
+  relationships. `Config::max_input_depth` changes that. Upstream has no limit, since the stack of a process grows as
+  long as there is memory. Here a stack that is too small ends the whole program.
 * Bulk creates in Mnesia report the error of a record that can not be written. Upstream crashes.
 * An option that is `nil` is one that is not given: `ash::reload` uses the tenant that the record was read with, even
   with `tenant: nil`.
@@ -137,6 +163,17 @@ Filters and expressions:
 * The `join_filters` of an aggregate also apply to the last relationship of its path, as documented. The
   data layers of upstream in memory ignore it there.
 * `exists` over a relationship that the data layer can not join respects the filter of the relationship.
+* Filters over relationships to another data layer, which Ash reads first, mean the same as within one. Upstream
+  replaces a condition by the keys of the records that match it, or by `false`, and a `not` around it finds everything
+  else: `forbid_if expr(team.secret == true)` lets a document pass when nobody knows whether its team is secret, and
+  `not (team.name == "red")` finds documents without a team. Here neither of them is known to be true. On the other
+  hand, `is_nil(team.name)` and `not exists(team, ..)` find documents without a team, which upstream misses. Several
+  conditions about a relationship to many records are about the same one of them, and a relationship to the latest
+  record, or with a limit, is only about these. A relationship with a `manual` implementation, with `parent(..)` in its
+  filter, or a many to many one with a limit is an error. So is what needs both data layers at once, such as
+  `team.level > level`.
+* In the body of an `exists`, a path to many records matches when any of them does, as in every other filter. In
+  memory, upstream looks at the first one there.
 * An `exists` that contains nothing but another one stays as it is. Upstream makes a single one out of
   both, in which `parent(..)` is about the wrong record. In an `exists` over an unrelated resource,
   `parent(..)` can also refer to calculations, aggregates and related records.
@@ -182,7 +219,8 @@ Filters and expressions:
 Reading:
 
 * `Query::timeout` is not an error for data layers without support for timeouts. As documented, the
-  timeout applies when the data layer can be used from several threads, and is ignored otherwise.
+  timeout applies when the data layer can be used from several threads, or its transactions have a deadline, and is
+  ignored otherwise.
 * A failed read rolls back the transaction that it opened itself, as documented. Upstream commits what the
   hooks of the read wrote, unless they raise.
 * An `after_transaction` hook of a read can replace an error with records, like hooks of other actions.
@@ -201,6 +239,9 @@ Reading:
   apply to each source record there, and a relationship that is loaded with a page always has one, even when
   nothing is related, as with manual read actions. Upstream fails there when a relationship to one record is
   loaded with a page.
+* `parent(..)` in the filter or sort of a relationship can refer to attributes that were not selected, and to related
+  records, as in `parent(author.name)`. Without lateral joins, what is missing on the source records is read first.
+  Upstream refuses such filters there.
 * Relationships to a resource of another data layer can have a limit, and `from_many?`. They are loaded without
   lateral joins, unless both data layers support them. Upstream only asks the one of the source, and
   crashes when the other one is Mnesia.
@@ -399,6 +440,17 @@ Authorization:
 * An error in a check of a field policy fails the request. Upstream hides the field.
 * A condition of a policy that is `nil`, such as `^context(:flag) == true` without a flag, matches nothing
   inside of `exists` as well. Upstream takes `exists(comments, nil)` for `exists(comments, true)`.
+* An update or destroy is authorized for the record as it is when it is written. Upstream reads the record with the
+  filter of the policies, and then writes it by its primary key alone, also when somebody else has given it to
+  another owner in between. Only atomic updates are safe there. Here the filter is a part of the write, which fails
+  with a stale record. That does not work for policies with checks at runtime, and when hooks run before the write,
+  which may change the record themselves. Then the record is locked by the transaction of the action, and the policies
+  are evaluated before anything else happens in it. This needs a data layer that can lock records
+  (`Feature::Lock`), as PostgreSQL does. An update that leaves the keys alone uses `FOR NO KEY UPDATE` when the data
+  layer has it, so that others can still refer to the record. Whoever else wants to write the record has to wait until
+  the action is done, so a hook must not wait for another connection that does. With `transaction? false`, the policies
+  are evaluated once more right before the write, and see what the hooks have changed. Bulk actions that go through the
+  records leave out the ones that do not match any more, like atomic ones, or report them as forbidden.
 * `id != ^actor(:id)` without an actor authorizes nothing. Upstream drops it when it reads or writes
   several records by their primary key, so that bulk actions with `:atomic_batches` ignore the policy, and
   creates and relationships do with the ids they look for.
@@ -559,6 +611,12 @@ What is unsafe in both, because closing it would change what correct requests re
 
 * Nobody notices a deadlock between a transaction that waits for a lock of ETS and one that waits for a lock of
   Mnesia. Give transactions over both a `timeout`, which ends the wait in ETS.
+* `Ets` and Mnesia can not lock a record that is only read. When an update or destroy has hooks that run before the
+  write, or checks at runtime, a record that somebody else changes while they run is written, although the actor may
+  not be allowed to do that any more. Actions without hooks notice it.
+* `before_transaction` and `around_transaction` hooks are a part of the action, so what they change does not count
+  against the actor: the policies are evaluated for the last time right before the first of them. What somebody
+  else changes from then on is not noticed, on any data layer.
 * Without `keyset_signing_secret`, a client can write a keyset that refers to any record by its primary key. The
   page after it tells where this record belongs in the order, even when the actor can not read the record.
 

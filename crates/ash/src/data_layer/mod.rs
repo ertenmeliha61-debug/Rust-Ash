@@ -120,6 +120,9 @@ pub enum Feature<'a> {
     Keyset,
     Filter,
     CompositeType,
+    /// Reads that lock the records they find. With [`LockType::ForUpdate`] and
+    /// [`Feature::Transact`], updates and destroys lock their record before they are authorized, when
+    /// the filter of the policies can not be a part of the write.
     Lock(&'a LockType),
     /// Filters whose operators and functions take other expressions as operands.
     NestedExpressions,
@@ -135,6 +138,10 @@ pub enum Feature<'a> {
     Upsert,
     CompositePrimaryKey,
     ThroughRelationship,
+    /// The transactions have a deadline: once the timeout that [`DataLayer::transaction`] is given is
+    /// over, a statement that still runs is ended, and nothing that was written in the transaction
+    /// stays. Together with [`Feature::Transact`], everything that has a timeout runs in one then.
+    /// Without it, a write that has already begun can still succeed after its action has failed.
     Timeout,
 }
 
@@ -438,7 +445,8 @@ pub trait DataLayer: Send + Sync + 'static {
     }
 
     // Transactions
-    /// Runs `body` in a transaction. Returns the error of a rollback.
+    /// Runs `body` in a transaction. Returns the error of a rollback. `timeout` is in milliseconds,
+    /// see [`Feature::Timeout`].
     fn transaction(
         &self,
         resource: Resource,

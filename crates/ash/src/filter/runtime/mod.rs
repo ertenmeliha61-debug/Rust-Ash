@@ -5,6 +5,8 @@ mod loading;
 mod scenarios;
 
 pub use loading::{load_for_expressions, runtime_calculation_name};
+pub(crate) use loading::{load_for_parent, load_parents_of};
+pub(crate) use scenarios::leads_nowhere;
 
 use crate::expr::EvalOpts;
 use crate::expr::eval::is_resolved;

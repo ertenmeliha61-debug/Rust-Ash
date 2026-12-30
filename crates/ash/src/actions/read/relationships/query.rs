@@ -158,7 +158,7 @@ pub(super) fn add_filter(query: Query, filter: Expr, parent_stack: Vec<Resource>
     query.filter_with(filter, FilterOptions { parent_stack, ..Default::default() })
 }
 /// Sorts the way the relationship does, after what was asked for.
-pub(super) fn apply_sort(mut query: Query, relationship: &Relationship) -> Result<Query> {
+pub(crate) fn apply_sort(mut query: Query, relationship: &Relationship) -> Result<Query> {
     let destination = relationship.destination();
     if let Some(sort) = &relationship.sort {
         query = query.sort(SortInput::from(&trusted_sort(destination, sort)?));

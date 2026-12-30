@@ -89,6 +89,7 @@ use crate::expr::RefField;
 use crate::filter::Filter;
 use crate::load::LoadStatement;
 use crate::page::{PageOpts, Results};
+use crate::process::with_stack;
 use crate::resource::{Action, ResourceModule, ResourceRef};
 use crate::sort::Sort;
 use crate::temporal::AsOf;
@@ -128,7 +129,6 @@ pub type QueryAuthorizeResultsFn =
 ///
 /// Methods take and return the query by value, so they can be chained. Errors are collected in
 /// `errors` and make the query invalid.
-#[derive(Clone)]
 pub struct Query {
     pub resource: Resource,
     pub domain: Option<Domain>,
@@ -207,6 +207,54 @@ pub struct Query {
     pub around_transaction: Vec<QueryAroundTransactionFn>,
     /// Checks of the records that were read.
     pub authorize_results: Vec<QueryAuthorizeResultsFn>,
+}
+// Queries contain others in what they load, to any depth.
+impl Clone for Query {
+    fn clone(&self) -> Self {
+        Query {
+            resource: self.resource,
+            domain: self.domain,
+            action: self.action.clone(),
+            filter: self.filter.clone(),
+            sort: self.sort.clone(),
+            sort_input_indices: self.sort_input_indices.clone(),
+            distinct: self.distinct.clone(),
+            distinct_sort: self.distinct_sort.clone(),
+            limit: self.limit,
+            offset: self.offset,
+            select: self.select.clone(),
+            load: match self.load.is_empty() {
+                true => IndexMap::new(),
+                false => with_stack(|| self.load.clone()),
+            },
+            load_through: self.load_through.clone(),
+            calculations: self.calculations.clone(),
+            aggregates: self.aggregates.clone(),
+            combination_of: self.combination_of.clone(),
+            lock: self.lock.clone(),
+            page: self.page.clone(),
+            arguments: self.arguments.clone(),
+            params: self.params.clone(),
+            context: self.context.clone(),
+            private: self.private.clone(),
+            tenant: self.tenant.clone(),
+            to_tenant: self.to_tenant.clone(),
+            as_of: self.as_of.clone(),
+            timeout: self.timeout,
+            errors: self.errors.clone(),
+            valid: self.valid,
+            invalid_keys: self.invalid_keys.clone(),
+            action_failed: self.action_failed,
+            phase: self.phase,
+            validated_for_action: self.validated_for_action,
+            before_action: self.before_action.clone(),
+            after_action: self.after_action.clone(),
+            before_transaction: self.before_transaction.clone(),
+            after_transaction: self.after_transaction.clone(),
+            around_transaction: self.around_transaction.clone(),
+            authorize_results: self.authorize_results.clone(),
+        }
+    }
 }
 
 /// Loads on values that are not records themselves, by the kind of field.

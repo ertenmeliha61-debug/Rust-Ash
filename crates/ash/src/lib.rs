@@ -162,6 +162,7 @@ mod keyword;
 pub mod load;
 mod macro_support;
 pub mod manifest;
+mod nesting;
 pub mod notifier;
 pub mod opts;
 pub mod page;

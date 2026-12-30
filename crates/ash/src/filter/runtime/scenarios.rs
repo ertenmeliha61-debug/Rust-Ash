@@ -6,6 +6,7 @@
 
 use crate::expr::Template;
 use crate::page::{Page, Results};
+use crate::process::with_stack;
 use crate::{Atom, Expr, Record, Result, Value};
 
 /// The relationships that an expression refers to outside of `exists`, as a tree. Parents come
@@ -60,9 +61,17 @@ impl RelationshipTree {
     /// `depth` is the number of scopes, opened by `exists`, between the expression and the record.
     fn visit(&mut self, expr: &Expr, depth: usize) {
         match expr {
-            Expr::Ref(reference) if depth == 0 => {
-                self.add(&reference.relationship_path);
+            Expr::Value(_) => {}
+            Expr::Ref(reference) => {
+                if depth == 0 {
+                    self.add(&reference.relationship_path);
+                }
             }
+            expr => with_stack(|| self.visit_parts(expr, depth)),
+        }
+    }
+    fn visit_parts(&mut self, expr: &Expr, depth: usize) {
+        match expr {
             Expr::Exists(exists) => {
                 if depth == 0 {
                     self.add(&exists.at_path);
@@ -105,7 +114,7 @@ impl RelationshipTree {
         let source = self.parents[index].map_or(Binding::Record(record), |parent| picked[parent]);
         let mut next = |binding, picked: &mut Vec<Binding<'a>>| {
             picked.push(binding);
-            let result = self.pick(record, picked, f);
+            let result = with_stack(|| self.pick(record, picked, f));
             picked.pop();
             result
         };
@@ -143,6 +152,22 @@ pub(super) fn records_in(value: &Value) -> impl Iterator<Item = &Record> {
         _ => (None, &[], &[]),
     };
     one.into_iter().chain(list.iter().filter_map(Value::as_record)).chain(page)
+}
+
+/// Whether every relationship on a path is loaded, and there is no record at its end.
+pub(crate) fn leads_nowhere(record: &Record, path: &[Atom]) -> bool {
+    let mut current = vec![record];
+    for name in path {
+        let mut next = vec![];
+        for record in current {
+            match record.get(*name) {
+                None | Some(Value::NotLoaded(_) | Value::ForbiddenField(_)) => return false,
+                Some(value) => next.extend(records_in(value)),
+            }
+        }
+        current = next;
+    }
+    current.is_empty()
 }
 
 /// Every record at the end of a path of relationships. Relationships that are not loaded are

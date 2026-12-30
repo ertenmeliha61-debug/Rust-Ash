@@ -4,6 +4,8 @@
 //! Everything goes through [`authorize`]. The functions below it are shorthands with the options
 //! that each kind of action uses.
 
+pub(crate) mod recheck;
+
 use crate::actions::helpers::{authorization_span, data_layer_result, maybe_embedded_domain};
 use crate::actions::read::scope::{CalcScope, add_calc_context_to_query, parent_stack};
 use crate::actions::read::{counts_all, run_authorize_results};
@@ -734,6 +736,8 @@ enum Checked {
     AfterCreate(Vec<PendingCreate>),
     /// Allowed, if the query finds the record in the transaction of the action.
     InTransaction(Box<Query>, Vec<Consulted>),
+    /// Allowed, if the query still finds the record when it is written.
+    UntilWritten(Box<Query>, Vec<Consulted>),
     No(Option<AshError>),
     Maybe,
 }
@@ -1027,6 +1031,10 @@ impl Request<'_> {
         }
         let mut candidates = candidates.filter(filter);
         candidates.select = Some(candidates.resource.attribute_names());
+        if let Some(changeset) = self.opts.atomic_changeset.as_deref() {
+            // The statement that writes the records can not run the checks.
+            candidates = recheck::locked(candidates, changeset);
+        }
         let candidates = crate::actions::read::handle_multitenancy(candidates)?;
         let scope = calc_scope(self.actor, &candidates, &query.context, self.opts);
         let found = run_authorized_query(candidates.clone(), &scope.expand())??;
@@ -1060,10 +1068,22 @@ impl Request<'_> {
                 if needs_transaction && self.has_to_wait_for_transaction(changeset)? {
                     return Ok(Checked::InTransaction(Box::new(query), consulted));
                 }
-                let found =
-                    find_record(changeset, query, self.actor, self.opts, Some(self.domain))?;
+                let runs =
+                    Opts::is_true(self.opts.alter_source) && !self.opts.pre_flight.unwrap_or(true);
+                let query = if runs { recheck::locked(query, changeset) } else { query };
+                let is_locked = query.lock.is_some();
+                let found = find_record(
+                    changeset,
+                    query.clone(),
+                    self.actor,
+                    self.opts,
+                    Some(self.domain),
+                )?;
                 Ok(match found {
                     None => Checked::Maybe,
+                    Some(Ok(true)) if !is_locked => {
+                        Checked::UntilWritten(Box::new(query), consulted)
+                    }
                     Some(Ok(true)) => Checked::Yes,
                     Some(Ok(false)) => self.no(|| forbidden(&consulted)),
                     // A check that can not run at all is a mistake, and not an answer.
@@ -1120,6 +1140,7 @@ impl Request<'_> {
             || data_layer::in_transaction(resource)
             || !data_layer::can(resource, Feature::Transact)
             || transaction == Some(false)
+            || changeset.private.without_transaction
         {
             return Ok(false);
         }
@@ -1171,6 +1192,18 @@ impl Request<'_> {
                     self.domain,
                     consulted,
                 );
+                (changeset.into(), base_query)
+            }
+            Checked::UntilWritten(query, consulted) => {
+                let mut changeset = self.changeset()?;
+                changeset.private.recheck = Some(Arc::new(recheck::Recheck {
+                    subject: self.subject.clone(),
+                    query: *query,
+                    actor: self.actor.clone(),
+                    opts: Opts { tracer: self.opts.tracer.clone(), ..Opts::default() },
+                    domain: self.domain,
+                    consulted,
+                }));
                 (changeset.into(), base_query)
             }
         };
@@ -1311,7 +1344,7 @@ fn run_authorized_query(query: Query, scope: &CalcScope) -> Result<Result<Vec<Re
     let hooks = std::mem::take(&mut query.authorize_results);
     let data_layer_query = query.data_layer_query()?;
     let resource = query.resource;
-    let results = data_layer_result(resource.data_layer().run_query(data_layer_query, resource))?;
+    let results = data_layer_result(data_layer::run_query(data_layer_query, resource))?;
     query.authorize_results = hooks;
     Ok(run_authorize_results(&query, results))
 }
@@ -1438,7 +1471,8 @@ fn check_in_transaction(
                     changeset.action.as_ref().map_or(atom!("nil"), |a| a.name)
                 )))
             } else {
-                match find_record(&changeset, query.clone(), &actor, &opts, Some(domain)) {
+                let query = recheck::locked(query.clone(), &changeset);
+                match find_record(&changeset, query, &actor, &opts, Some(domain)) {
                     Ok(Some(Ok(true))) => None,
                     Ok(Some(Err(error))) | Err(error) => Some(error),
                     Ok(Some(Ok(false)) | None) => Some(forbidden(&consulted)),

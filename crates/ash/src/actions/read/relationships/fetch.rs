@@ -1,7 +1,7 @@
 //! Reading related records.
 
 use super::parents::{
-    join_relationship, needs_parent, resolve_parent_in_filter, sort_has_parent_expr,
+    join_relationship, load_for_related, needs_parent, resolve_loaded_parent, sort_has_parent_expr,
 };
 use super::query::{
     action_name, add_filter, apply_sort, domain_for, options_of, read_action, related_query,
@@ -431,17 +431,20 @@ fn fetch_one_by_one(
     parts: impl Fn(usize, &Record) -> Vec<(Record, Option<Expr>)>,
 ) -> Result<Linked> {
     const POSITION: &str = "__position__";
+    let parts: Vec<_> =
+        records.iter().enumerate().map(|(source, record)| parts(source, record)).collect();
+    let parents = parts.iter().flatten().map(|(parent, _)| parent.clone()).collect();
+    let mut parents = load_for_related(parents, &related, relationship)?.into_iter();
     let mut linked = Linked::new(records.len());
-    for (source, (record, positions)) in records.iter().zip(&mut linked.by_source).enumerate() {
+    for (parts, positions) in parts.into_iter().zip(&mut linked.by_source) {
         let mut found = vec![];
         let mut with_sort_values = vec![];
-        let parts = parts(source, record);
         // Otherwise the data layer has sorted the records.
         let needs_sort = parts.len() > 1 || sort_has_parent_expr(&related.sort);
-        for (parent, restriction) in parts {
+        for ((_, restriction), parent) in parts.into_iter().zip(&mut parents) {
             let mut related = related.clone();
             if let Some(filter) = &related.filter {
-                let filter = resolve_parent_in_filter(filter, &parent, relationship.source())?;
+                let filter = resolve_loaded_parent(filter, &parent, relationship.source())?;
                 related.filter = Some(filter);
             }
             if let Some(restriction) = restriction {

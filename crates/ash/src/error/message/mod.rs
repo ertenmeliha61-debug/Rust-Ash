@@ -480,6 +480,10 @@ fn message_template(error: &AshError) -> String {
                 .map(|context| format!(" supplied in `{context:?}`"))
                 .unwrap_or_default();
             match fields.message() {
+                // The value is left out when it is too large to be of any help.
+                Some(message) if fields.0.get("value").is_none() => {
+                    format!("Invalid filter value{context}: {message}")
+                }
                 Some(message) => format!("Invalid filter value `{value}`{context}: {message}"),
                 None if context.is_empty() => format!("Invalid filter value `{value}`."),
                 None => format!("Invalid filter value `{value}`{context}"),
@@ -552,6 +556,7 @@ fn message_template(error: &AshError) -> String {
                 }
                 "unstable_storage" => ", as it refers to a value whose storage is unstable",
                 "reference" => ", as it refers to a field or relationship that is not sortable",
+                "too_deep" => ", as the path of relationships is too long",
                 _ => "",
             };
             format!("{} is not sortable on {}{reason}", inspect("field"), inspect("resource"))

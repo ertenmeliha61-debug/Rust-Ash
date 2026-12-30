@@ -828,7 +828,7 @@ pub(crate) fn records_matching(
         ..CalcScope::default()
     };
     let query = add_calc_context_to_query(query, &scope.expand())?.data_layer_query()?;
-    data_layer_result(resource.data_layer().run_query(query, resource))
+    data_layer_result(crate::data_layer::run_query(query, resource))
 }
 
 // ------------------------------------------------------------------------------- Field policies
@@ -964,6 +964,9 @@ impl<'a> FieldRewriter<'a> {
     }
 
     fn rewrite(&mut self, expr: &Expr) -> Result<Expr> {
+        crate::process::with_stack(|| self.rewrite_parts(expr))
+    }
+    fn rewrite_parts(&mut self, expr: &Expr) -> Result<Expr> {
         match expr {
             Expr::Bool(op, left, right) => {
                 let left = self.rewrite(left)?;
@@ -1195,6 +1198,14 @@ impl Authorizer for PolicyAuthorizer {
         domain: Option<Domain>,
     ) -> AuthorizerState {
         Arc::new(PolicyState::new(actor.clone(), resource, action.clone(), domain))
+    }
+
+    fn checks_records(&self, resource: Resource, domain: Option<Domain>) -> bool {
+        let is_manual = |check: &CheckRef| check.check_type() == CheckType::Manual;
+        info::policies(domain, resource).iter().any(|policy| {
+            policy.condition.iter().any(is_manual)
+                || policy.checks.iter().any(|check| is_manual(&check.check))
+        })
     }
 
     fn strict_check(

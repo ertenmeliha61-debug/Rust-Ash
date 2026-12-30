@@ -3,10 +3,11 @@
 use super::find_relationship;
 use crate::actions::read::related_authorization::trusted_sort;
 use crate::actions::read::scope::{CalcScope, add_calc_context_to_expr, is_internal, parent_stack};
-use crate::expr::{EvalOpts, eval, function::Evaluated};
+use crate::expr::{EvalOpts, RefField, eval, function::Evaluated};
+use crate::filter::runtime::{leads_nowhere, load_for_parent};
 use crate::filter::{self, Filter};
 use crate::resource::Relationship;
-use crate::sort::{Sort, SortInput};
+use crate::sort::{Sort, SortInput, SortItem};
 use crate::{AshError, Expr, Query, Record, Resource, Result, Value};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -48,6 +49,64 @@ fn sort_input_has_parent_expr(resource: Resource, sort: Option<&SortInput>) -> b
 }
 pub(super) fn sort_has_parent_expr(sort: &Sort) -> bool {
     sort.iter().any(|item| item.expression().is_some_and(|expr| filter::has_parent_expr(&expr)))
+}
+
+/// The source records with everything that `parent(..)` in the filter and sort of a related query
+/// refers to. They may have been read without it, and don't have their relationships.
+pub(super) fn load_for_related(
+    parents: Vec<Record>,
+    related: &Query,
+    relationship: &Relationship,
+) -> Result<Vec<Record>> {
+    let mut expressions: Vec<Expr> = related.sort.iter().filter_map(SortItem::expression).collect();
+    expressions.extend(related.filter.as_ref().and_then(|filter| filter.expression.clone()));
+    expressions.retain(filter::has_parent_expr);
+    if expressions.is_empty() {
+        return Ok(parents);
+    }
+    let opts = EvalOpts {
+        domain: related.domain,
+        actor: related.private.actor.clone(),
+        tenant: related.tenant.clone(),
+        ..Default::default()
+    };
+    let expressions: Vec<&Expr> = expressions.iter().collect();
+    load_for_parent(parents, &expressions, relationship.source(), &opts)
+}
+
+/// [`resolve_parent_in_filter`] for a parent with everything that [`load_for_related`] loads. What
+/// it does not have is `nil`, and not unknown.
+pub(super) fn resolve_loaded_parent(
+    filter: &Filter,
+    parent: &Record,
+    source: Resource,
+) -> Result<Filter> {
+    let without_missing = |inner: &Expr| {
+        inner.map(&mut |node| match node {
+            Expr::Ref(reference) if leads_nowhere(parent, &reference.relationship_path) => {
+                Some(Expr::Value(match &reference.field {
+                    RefField::Aggregate(aggregate) => aggregate.default_value.clone(),
+                    _ => Value::Nil,
+                }))
+            }
+            Expr::Exists(exists) => {
+                let path = [&exists.at_path[..], &exists.path[..]].concat();
+                let is_false = exists.related() && leads_nowhere(parent, &path);
+                Some(if is_false { Expr::Value(Value::Bool(false)) } else { node.clone() })
+            }
+            // It refers to another record.
+            Expr::Parent(_) => Some(node.clone()),
+            _ => None,
+        })
+    };
+    let resolve = |expr: &Expr| {
+        expr.map(&mut |node| match node {
+            Expr::Parent(inner) => Some(Expr::parent(without_missing(inner))),
+            _ => None,
+        })
+    };
+    let expression = filter.expression.as_ref().map(resolve);
+    resolve_parent_in_filter(&Filter { resource: filter.resource, expression }, parent, source)
 }
 
 /// Replaces `parent(..)` in a filter by values of the parent record. Fails when a field that it

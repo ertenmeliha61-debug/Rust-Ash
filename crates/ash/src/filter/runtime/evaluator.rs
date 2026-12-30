@@ -1,13 +1,13 @@
 //! The interpreter for expressions.
 
 use super::loading::runtime_calculation_name;
-use super::scenarios::{Binding, Bindings, related_records};
+use super::scenarios::{Binding, Bindings, RelationshipTree, related_records};
 use crate::expr::function::Evaluated;
 use crate::expr::{
     BoolOp, EvalOpts, Exists, FunctionExpr, Operator, OperatorExpr, Ref, RefField, TemplateOpts,
     fill_template,
 };
-use crate::filter::{HydrateContext, hydrate_refs};
+use crate::filter::{Filter, HydrateContext, hydrate_refs};
 use crate::process::with_stack;
 use crate::query::{Aggregate, QueryCalculation};
 use crate::temporal::AsOf;
@@ -135,6 +135,13 @@ impl ValueSet {
 /// other one can get the same address.
 type ByAddress<K, V> = HashMap<*const K, (Arc<K>, V)>;
 
+/// What `parent(..)` in the expression of an unrelated `exists` was.
+#[derive(Default)]
+struct ParentsFound {
+    any: bool,
+    unknown: bool,
+}
+
 pub(super) struct Evaluator<'a> {
     unknown_on_unknown_refs: bool,
     actor: Option<&'a Value>,
@@ -147,6 +154,8 @@ pub(super) struct Evaluator<'a> {
     calculations: RefCell<ByAddress<QueryCalculation, Rc<Expr>>>,
     /// Results of `exists` on unrelated resources that do not depend on the record.
     unrelated: RefCell<ByAddress<Exists, bool>>,
+    /// See [`Evaluator::relationships_in`].
+    trees: RefCell<ByAddress<Exists, Rc<RelationshipTree>>>,
 }
 
 impl<'a> Evaluator<'a> {
@@ -160,6 +169,7 @@ impl<'a> Evaluator<'a> {
             lists: HashMap::new(),
             calculations: Default::default(),
             unrelated: Default::default(),
+            trees: Default::default(),
         }
     }
     /// Prepares the long lists in an expression that is going to be evaluated for many records.
@@ -188,21 +198,35 @@ impl<'a> Evaluator<'a> {
             Expr::Ref(reference) => self.resolve_ref(reference, scope),
             Expr::Op(op) => with_stack(|| self.resolve_operator(op, scope)),
             Expr::Bool(op, left, right) => {
-                let left = self.resolve(left, scope)?;
-                match &left {
-                    Resolved::Known(value) if value.is_truthy() == (*op == BoolOp::And) => {}
-                    _ => return Ok(left),
-                }
-                Ok(match self.resolve(right, scope)? {
-                    Resolved::Known(value) if !value.is_nil() => value.is_truthy().into(),
-                    other => other,
-                })
+                with_stack(|| self.resolve_combination(*op, left, right, scope))
             }
+            Expr::Function(call) => with_stack(|| self.resolve_function(call, scope)),
+            expr => with_stack(|| self.resolve_parts(expr, scope)),
+        }
+    }
+    fn resolve_combination<'v>(
+        &self,
+        op: BoolOp,
+        left: &'v Expr,
+        right: &'v Expr,
+        scope: &Scope<'v>,
+    ) -> Result<Resolved<'v>> {
+        let left = self.resolve(left, scope)?;
+        match &left {
+            Resolved::Known(value) if value.is_truthy() == (op == BoolOp::And) => {}
+            _ => return Ok(left),
+        }
+        Ok(match self.resolve(right, scope)? {
+            Resolved::Known(value) if !value.is_nil() => value.is_truthy().into(),
+            other => other,
+        })
+    }
+    fn resolve_parts<'v>(&self, expr: &'v Expr, scope: &Scope<'v>) -> Result<Resolved<'v>> {
+        match expr {
             Expr::Not(expr) => Ok(match self.resolve(expr, scope)? {
                 Resolved::Known(value) if !value.is_nil() => (!value.is_truthy()).into(),
                 other => other,
             }),
-            Expr::Function(call) => with_stack(|| self.resolve_function(call, scope)),
             Expr::Exists(exists) => self.resolve_exists(exists, scope),
             Expr::Parent(expr) => match scope.parent.next() {
                 Some(parent) => self.resolve(expr, &parent),
@@ -240,6 +264,7 @@ impl<'a> Evaluator<'a> {
             Expr::Call(call) => {
                 Err(AshError::framework(format!("`{call:?}` was not resolved before evaluation")))
             }
+            expr => self.resolve(expr, scope),
         }
     }
     /// The values of several expressions, or `None` when one is unknown.
@@ -366,16 +391,51 @@ impl<'a> Evaluator<'a> {
         else {
             return Ok(Resolved::Unknown);
         };
+        let tree = self.relationships_in(exists);
         for related in related {
-            let scope =
-                Scope { record: Some(related), bindings: None, parent: Parents::Scope(scope) };
-            match self.resolve(&exists.expr, &scope)?.into_owned() {
-                Resolved::Known(value) if !value.is_truthy() => {}
-                Resolved::Known(_) => return Ok(true.into()),
-                Resolved::Unknown => return Ok(Resolved::Unknown),
+            let mut unknown = false;
+            let found = if tree.is_empty() {
+                let answer = self.matches_in(exists, related, None, scope)?;
+                unknown = answer.is_none();
+                answer.unwrap_or(false)
+            } else {
+                // Any of the records that the expression refers to can match, like in a filter.
+                tree.any_scenario(related, &mut |bindings| {
+                    let answer = self.matches_in(exists, related, Some(bindings), scope)?;
+                    unknown = answer.is_none();
+                    Ok(answer.map_or(Some(false), |matches| matches.then_some(true)))
+                })?
+            };
+            if unknown {
+                return Ok(Resolved::Unknown);
+            }
+            if found {
+                return Ok(true.into());
             }
         }
         Ok(false.into())
+    }
+    /// Whether the expression of an `exists` is true for a related record, `None` when it is unknown.
+    fn matches_in(
+        &self,
+        exists: &Exists,
+        related: &Record,
+        bindings: Option<Bindings<'_>>,
+        parent: &Scope<'_>,
+    ) -> Result<Option<bool>> {
+        let scope = Scope { record: Some(related), bindings, parent: Parents::Scope(parent) };
+        Ok(match self.resolve(&exists.expr, &scope)? {
+            Resolved::Known(value) => Some(value.is_truthy()),
+            Resolved::Unknown => None,
+        })
+    }
+    /// The relationships that the expression of an `exists` refers to.
+    fn relationships_in(&self, exists: &Arc<Exists>) -> Rc<RelationshipTree> {
+        let mut trees = self.trees.borrow_mut();
+        let (_, tree) = trees
+            .entry(Arc::as_ptr(exists))
+            .or_insert_with(|| (exists.clone(), Rc::new(RelationshipTree::of(&exists.expr))));
+        tree.clone()
     }
     fn unrelated_exists<'v>(
         &self,
@@ -386,9 +446,24 @@ impl<'a> Evaluator<'a> {
         if let Some((_, found)) = self.unrelated.borrow().get(&Arc::as_ptr(exists)) {
             return Ok((*found).into());
         }
-        let mut depends_on_scope = false;
-        let expr = self.replace_parents(&exists.expr, scope, 0, &mut depends_on_scope)?;
-        let mut query = Query::new(resource).filter(expr);
+        let mut parents = ParentsFound::default();
+        let expr = self.replace_parents(&exists.expr, scope, 0, &mut parents)?;
+        if parents.unknown && self.unknown_on_unknown_refs {
+            return Ok(Resolved::Unknown);
+        }
+        let mut depends_on_scope = parents.any;
+        if let Expr::Value(value) = &expr
+            && !value.is_truthy()
+        {
+            // A query without a filter would find everything.
+            return Ok(false.into());
+        }
+        // Everything else counts as true, as in `exists` on related records.
+        let expression = if matches!(expr, Expr::Value(_)) { true.into() } else { expr };
+        // Its names are resolved. As a statement it would mean something else: a `nil` in it is unknown,
+        // and not a condition that nobody has given.
+        let filter = Filter { resource, expression: Some(expression) };
+        let mut query = Query::new(resource).filter(filter);
         query.private.internal = true;
         let mut opts = Opts::new().authorize(false);
         opts.tenant = self.tenant.cloned();
@@ -414,17 +489,20 @@ impl<'a> Evaluator<'a> {
         expr: &Expr,
         scope: &Scope<'_>,
         depth: usize,
-        found: &mut bool,
+        found: &mut ParentsFound,
     ) -> Result<Expr> {
         match expr {
             Expr::Parent(inner) if depth > 0 => {
                 self.replace_parents(inner, scope, depth - 1, found).map(Expr::parent)
             }
             Expr::Parent(inner) => {
-                *found = true;
+                found.any = true;
                 Ok(match self.resolve_temporary(inner, scope)? {
                     Resolved::Known(value) => Expr::Value(value.into_owned()),
-                    Resolved::Unknown => Expr::Value(Value::Nil),
+                    Resolved::Unknown => {
+                        found.unknown = true;
+                        Expr::Value(Value::Nil)
+                    }
                 })
             }
             Expr::Exists(exists) => {

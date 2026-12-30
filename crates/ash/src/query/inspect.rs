@@ -1,6 +1,7 @@
 //! `Debug` output of queries, like Elixir's `inspect/1`.
 
 use super::*;
+use crate::process::with_stack;
 use crate::sort::SortItem;
 use std::fmt::{self, Debug};
 
@@ -92,7 +93,9 @@ pub(super) fn inspect(query: &Query, f: &mut fmt::Formatter<'_>) -> fmt::Result 
 
     let mut loads: Vec<(Atom, String)> = vec![];
     for (name, nested) in &query.load {
-        let nested = nested.as_ref().map_or("[]".to_string(), |query| format!("{query:?}"));
+        // Loads contain others, to any depth.
+        let show = |query: &Query| with_stack(|| format!("{query:?}"));
+        let nested = nested.as_deref().map_or("[]".to_string(), show);
         loads.push((*name, nested));
     }
     for (name, load) in &query.load_through.attribute {

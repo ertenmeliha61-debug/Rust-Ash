@@ -591,7 +591,7 @@ pub(super) fn run_in_data_layer(prepared: Prepared, send: bool, ran: &mut Query)
             .with("query", format!("{query:?}")));
     }
     let mut records = drop_extra(&mut query, records, skip_pagination);
-    add_keysets(&mut query, &mut records);
+    add_keysets(&mut query, &mut records)?;
     crate::sort::runtime::forget_sort_values(&mut records);
     *ran = query.clone();
     let records = run_authorize_results(&query, records)?;

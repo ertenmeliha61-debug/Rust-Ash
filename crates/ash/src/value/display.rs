@@ -1,6 +1,7 @@
 //! `Debug` renders values like Elixir's `inspect/1`; `Display` like `to_string/1`.
 
 use super::{Encrypted, Hmac, Opaque, Range, Record, StructValue, Union, Value, decimal};
+use crate::process::with_stack_for_value;
 use crate::query::{Aggregate, QueryCalculation};
 use crate::{Atom, Keyword, atom};
 use std::cell::Cell;
@@ -180,6 +181,21 @@ pub(crate) fn format_time(value: &chrono::NaiveTime) -> String {
 
 impl fmt::Debug for Value {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Value::List(_)
+            | Value::Tuple(_)
+            | Value::Map(_)
+            | Value::Keyword(_)
+            | Value::Record(_)
+            | Value::Struct(_)
+            | Value::Union(_)
+            | Value::Opaque(_) => with_stack_for_value(|| self.fmt_parts(f)),
+            value => value.fmt_parts(f),
+        }
+    }
+}
+impl Value {
+    fn fmt_parts(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Value::Nil => f.write_str("nil"),
             Value::Bool(b) => write!(f, "{b}"),

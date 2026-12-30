@@ -536,7 +536,7 @@ impl Query {
         self.set_context(Map::new().with("shared", shared))
     }
     /// Milliseconds after which the read fails. `None` for no timeout. It is ignored when the data
-    /// layer neither has timeouts of its own nor can be used from several threads.
+    /// layer neither has transactions with a deadline nor can be used from several threads.
     pub fn timeout(mut self, timeout: Option<u64>) -> Self {
         self.timeout = timeout;
         self

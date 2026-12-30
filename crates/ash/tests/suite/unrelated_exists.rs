@@ -322,3 +322,26 @@ fn an_atomic_update_looks_for_unrelated_records_of_its_tenant() {
     };
     assert_eq!((sell(1), sell(2)), (1, 0));
 }
+
+/// What `parent(..)` stands for can be the whole condition.
+#[test]
+fn a_condition_that_consists_of_a_value_of_the_parent() {
+    for (name, published) in [("yes", Some(true)), ("no", Some(false)), ("unknown", None)] {
+        let input = map! { author_name: name, published: published };
+        ash::create_input(ExistsReport, input, ()).unwrap();
+    }
+    let names = |filter: Expr| {
+        let found = ash::read(ExistsReport::query().filter(filter).sort("author_name"), ());
+        let found = found.unwrap().into_records();
+        found.iter().map(|report| report["author_name"].to_string()).collect::<Vec<_>>()
+    };
+    assert_eq!(names(expr!(exists(ExistsReport, parent(published)))), ["yes"]);
+    assert_eq!(names(expr!(not exists(ExistsReport, parent(published)))), ["no", "unknown"]);
+    // It is unknown inside of an expression as well.
+    assert_eq!(names(expr!(exists(ExistsReport, not parent(published)))), ["no"]);
+    let either = expr!(exists(ExistsReport, not (parent(published) and author_name == "yes")));
+    assert_eq!(names(either), ["no", "yes"]);
+    assert_eq!(names(expr!(exists(ExistsReport, parent(author_name) or published))).len(), 3);
+    // Everything else is true.
+    assert_eq!(names(expr!(exists(ExistsReport, parent(author_name)))).len(), 3);
+}

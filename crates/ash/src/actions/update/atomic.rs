@@ -64,8 +64,19 @@ pub(super) fn run(
     let hooks =
         after_batch_hooks(&changeset, &bulk.steps, &context).map_err(AshError::framework)?;
     let resource = request.resource;
+    let timeout = request.opts.timeout.or(changeset.timeout);
+    let has_deadline = timeout.is_some()
+        && data_layer::has_deadlines(resource)
+        && !crate::process::in_transaction();
+    // The records stay locked between the checks and the write.
+    let checks_records = request.opts.authorize == Some(true)
+        && data_layer::can_lock(resource)
+        && (resource.authorizers().iter())
+            .any(|authorizer| authorizer.checks_records(resource, Some(request.domain)));
     let uses_transaction = !hooks.is_empty()
         || !changeset.after_action.is_empty()
+        || has_deadline
+        || checks_records
         || (bulk.kind != Kind::Destroy || request.action.soft)
             && data_layer::prefer_transaction_for_atomic_updates(resource);
     let uses_transaction = uses_transaction && bulk.transaction() != BulkTransaction::None;
@@ -74,7 +85,6 @@ pub(super) fn run(
     finish_transaction(resource, &request.action, &request.opts, Nested::First, || {
         let queued = helpers::peek_queued_notifications();
         let written = if uses_transaction {
-            let timeout = request.opts.timeout.or(changeset.timeout);
             data_layer::transaction(
                 &bulk.transaction_resources(),
                 timeout,
@@ -82,7 +92,11 @@ pub(super) fn run(
                 || statement.run(query.clone(), changeset.clone()),
             )
         } else {
-            statement.run(query, changeset.clone())
+            let name = format!("{resource:?}.{}", request.action.name);
+            let timeout = timeout.filter(|_| has_deadline);
+            crate::process::with_deadline(timeout, &name, || {
+                statement.run(query, changeset.clone())
+            })
         };
         let (outcomes, notifications) = match written {
             Ok(Written::Elsewhere(result)) => return Ok(result),

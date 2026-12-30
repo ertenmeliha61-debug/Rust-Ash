@@ -1,7 +1,8 @@
 use super::{Call, Exists, Expr, FunctionExpr, Ref, RefField, Template};
+use crate::process::with_stack;
 use crate::types::{TypeRef, registry};
 use crate::{Atom, Value};
-use std::fmt;
+use std::fmt::{self, Debug as _};
 
 fn args(f: &mut fmt::Formatter<'_>, args: &[Expr]) -> fmt::Result {
     for (i, arg) in args.iter().enumerate() {
@@ -43,6 +44,14 @@ impl fmt::Debug for Expr {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Expr::Value(Value::Type(type_)) => write!(f, "{}", ShortType(type_)),
+            Expr::Value(value) => write!(f, "{value:?}"),
+            expr => with_stack(|| expr.fmt_parts(f)),
+        }
+    }
+}
+impl Expr {
+    fn fmt_parts(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
             Expr::Value(value) => write!(f, "{value:?}"),
             Expr::Ref(r) => r.fmt(f),
             Expr::Call(call) => call.fmt(f),

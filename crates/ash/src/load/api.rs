@@ -1,7 +1,9 @@
 //! Operations on load statements.
 
 use super::*;
+use crate::nesting::is_value_too_deep;
 use crate::page::Page;
+use crate::process::with_stack;
 use crate::resource::info::Field;
 use crate::types::TypeRef;
 use crate::{AshError, ErrorKind, Keyword, Record, Result, Value};
@@ -21,17 +23,26 @@ impl LoadStatement {
         self
     }
     /// Reads a statement in the form it has in options, where it consists of plain values:
-    /// `[:author, comments: [author: [:name]]]`. A string is the name of a field as well.
+    /// `[:author, comments: [author: [:name]]]`. A string is the name of a field as well. Statements
+    /// that nest deeper than [`Config::max_input_depth`](crate::config::Config::max_input_depth) are
+    /// refused.
     pub fn from_value(value: &Value) -> Result<LoadStatement> {
+        if is_value_too_deep(value) {
+            return Err(AshError::new(ErrorKind::InvalidLoad).with("load", value.clone()));
+        }
+        LoadStatement::from_parts(value)
+    }
+    fn from_parts(value: &Value) -> Result<LoadStatement> {
         let invalid =
             |value: &Value| AshError::new(ErrorKind::InvalidLoad).with("load", value.clone());
+        let nested = |value: &Value| with_stack(|| LoadStatement::from_parts(value));
         let named = |name: &Value, rest: &Value| -> Result<LoadItem> {
             let name = name.as_text().map(Atom::new).ok_or_else(|| invalid(name))?;
             Ok(match rest {
                 Value::Map(args) => LoadItem::from((name, (**args).clone())),
                 Value::Tuple(parts) => match parts.as_slice() {
                     [Value::Map(args), rest] => {
-                        LoadItem::from((name, ((**args).clone(), LoadStatement::from_value(rest)?)))
+                        LoadItem::from((name, ((**args).clone(), nested(rest)?)))
                     }
                     _ => return Err(invalid(rest)),
                 },
@@ -39,7 +50,7 @@ impl LoadStatement {
                     let query = query.downcast_ref::<Query>().cloned();
                     LoadItem::from((name, query.ok_or_else(|| invalid(rest))?))
                 }
-                rest => LoadItem::from((name, LoadStatement::from_value(rest)?)),
+                rest => LoadItem::from((name, nested(rest)?)),
             })
         };
         Ok(match value {
@@ -59,7 +70,7 @@ impl LoadStatement {
             Value::List(items) => {
                 let mut statement = LoadStatement::new();
                 for item in items.iter() {
-                    statement.extend(LoadStatement::from_value(item)?);
+                    statement.extend(nested(item)?);
                 }
                 statement
             }
@@ -125,7 +136,7 @@ impl LoadItem {
         match self {
             LoadItem::All => Value::atom("*"),
             LoadItem::Field { name, args, nested, query, .. } => {
-                let nested = (!nested.is_empty()).then(|| nested.to_value());
+                let nested = (!nested.is_empty()).then(|| with_stack(|| nested.to_value()));
                 let rest = match (args, query) {
                     (Some(args), _) => match nested {
                         Some(nested) => Value::from((args, nested)),

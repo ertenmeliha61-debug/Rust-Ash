@@ -23,17 +23,17 @@ msgstr ""
 msgid "Relationship doesn't exist."
 msgstr ""
 
-#: src/resource/validation/builtins/other.rs:44
+#: src/resource/validation/builtins/other.rs:42
 msgid "action must be one of %{action}"
-msgstr ""
-
-#: src/resource/validation/builtins/presence.rs:89
-#: src/resource/validation/builtins/presence.rs:186
-msgid "at least %{at_least} of %{keys} must be present"
 msgstr ""
 
 #: src/resource/validation/builtins/presence.rs:91
 #: src/resource/validation/builtins/presence.rs:191
+msgid "at least %{at_least} of %{keys} must be present"
+msgstr ""
+
+#: src/resource/validation/builtins/presence.rs:93
+#: src/resource/validation/builtins/presence.rs:196
 msgid "at most %{at_most} of %{keys} must be present"
 msgstr ""
 
@@ -41,11 +41,11 @@ msgstr ""
 msgid "atom must be one of %{atom_list}, got: %{value}"
 msgstr ""
 
-#: src/types/builtin/range.rs:82
+#: src/types/builtin/range.rs:101
 msgid "bounds is not a valid bounds specifier"
 msgstr ""
 
-#: src/changeset/build.rs:461
+#: src/changeset/build.rs:465
 msgid "cannot be changed"
 msgstr ""
 
@@ -53,12 +53,12 @@ msgstr ""
 msgid "cannot manage a manual relationship"
 msgstr ""
 
-#: src/changeset/relationships.rs:106
+#: src/changeset/relationships.rs:109
 msgid "cannot provide structs that don't match the destination"
 msgstr ""
 
 #: src/actions/managed_relationships/belongs_to.rs:147
-#: src/actions/managed_relationships/write.rs:114
+#: src/actions/managed_relationships/write.rs:122
 msgid "changes would create a new related record"
 msgstr ""
 
@@ -78,11 +78,11 @@ msgstr ""
 msgid "could not be parsed"
 msgstr ""
 
-#: src/resource/change/builtins/relationships.rs:162
+#: src/resource/change/builtins/relationships.rs:183
 msgid "could not relate to actor, as no actor was found (and :allow_nil? is false)"
 msgstr ""
 
-#: src/resource/validation/builtins/presence.rs:87
+#: src/resource/validation/builtins/presence.rs:89
 msgid "exactly %{exactly} of %{keys} must be present"
 msgstr ""
 
@@ -90,40 +90,44 @@ msgstr ""
 msgid "expected one of %{values}"
 msgstr ""
 
-#: src/types/composite.rs:321
+#: src/types/composite.rs:331
 msgid "field must be present"
 msgstr ""
 
-#: src/actions/helpers.rs:805
-#: src/code_interface.rs:989
-#: src/code_interface.rs:994
-#: src/code_interface.rs:1001
-#: src/data_layer/memory.rs:723
-#: src/error/mod.rs:371
-#: src/error/mod.rs:394
-#: src/types/api.rs:133
-#: src/types/api.rs:244
-#: src/types/embedded.rs:150
-#: src/types/embedded.rs:376
-#: src/types/embedded.rs:390
-#: src/types/structs.rs:230
-#: src/types/structs.rs:236
+#: src/actions/helpers.rs:844
+#: src/code_interface.rs:1017
+#: src/code_interface.rs:1022
+#: src/code_interface.rs:1029
+#: src/data_layer/memory.rs:769
+#: src/error/mod.rs:465
+#: src/error/mod.rs:488
+#: src/types/api.rs:146
+#: src/types/api.rs:264
+#: src/types/embedded.rs:174
+#: src/types/embedded.rs:430
+#: src/types/embedded.rs:444
+#: src/types/structs.rs:240
 msgid "is invalid"
 msgstr ""
 
-#: src/types/builtin/range.rs:70
-#: src/types/builtin/range.rs:203
-#: src/types/builtin/range.rs:497
+#: src/filter/api.rs:71
+#: src/types/api.rs:276
+msgid "is nested too deeply"
+msgstr ""
+
+#: src/types/builtin/range.rs:89
+#: src/types/builtin/range.rs:234
+#: src/types/builtin/range.rs:531
 msgid "is not a valid range"
 msgstr ""
 
-#: src/types/builtin/range.rs:224
+#: src/types/builtin/range.rs:255
 msgid "is not a value of the range's inner type"
 msgstr ""
 
-#: src/query/calculation.rs:241
-#: src/query/calculation.rs:250
-#: src/resource/validation/builtins/presence.rs:214
+#: src/query/calculation.rs:240
+#: src/query/calculation.rs:249
+#: src/resource/validation/builtins/presence.rs:219
 msgid "is required"
 msgstr ""
 
@@ -135,15 +139,15 @@ msgstr ""
 msgid "length must be less than or equal to %{max}"
 msgstr ""
 
-#: src/types/builtin/duration.rs:107
+#: src/types/builtin/duration.rs:109
 msgid "must be %{signs}"
 msgstr ""
 
-#: src/types/api.rs:377
+#: src/types/api.rs:447
 msgid "must be a list"
 msgstr ""
 
-#: src/resource/validation/builtins/presence.rs:81
+#: src/resource/validation/builtins/presence.rs:83
 msgid "must be absent"
 msgstr ""
 
@@ -172,7 +176,7 @@ msgstr ""
 msgid "must be in %{list}"
 msgstr ""
 
-#: src/resource/validation/builtins/other.rs:82
+#: src/resource/validation/builtins/other.rs:78
 msgid "must be in a pre-flight authorization context"
 msgstr ""
 
@@ -193,12 +197,11 @@ msgstr ""
 msgid "must be nil"
 msgstr ""
 
-#: src/types/builtin/duration.rs:281
-#: src/types/enums.rs:211
+#: src/types/enums.rs:207
 msgid "must be one of %{values}"
 msgstr ""
 
-#: src/resource/validation/builtins/presence.rs:85
+#: src/resource/validation/builtins/presence.rs:87
 msgid "must be present"
 msgstr ""
 
@@ -206,11 +209,11 @@ msgstr ""
 msgid "must equal %{value}"
 msgstr ""
 
-#: src/types/api.rs:420
+#: src/types/api.rs:495
 msgid "must have %{max} or fewer items"
 msgstr ""
 
-#: src/types/api.rs:424
+#: src/types/api.rs:499
 msgid "must have %{min} or more items"
 msgstr ""
 
@@ -252,15 +255,15 @@ msgstr ""
 msgid "must have length of no more than %{max}"
 msgstr ""
 
-#: src/types/builtin/number.rs:197
+#: src/types/builtin/number.rs:204
 msgid "must have no more than %{precision} significant digits"
 msgstr ""
 
-#: src/types/builtin/number.rs:205
+#: src/types/builtin/number.rs:210
 msgid "must have no more than %{scale} decimal places"
 msgstr ""
 
-#: src/types/builtin/string.rs:110
+#: src/types/builtin/string.rs:114
 msgid "must match the pattern %{regex}"
 msgstr ""
 
@@ -272,7 +275,7 @@ msgstr ""
 msgid "must not be nil"
 msgstr ""
 
-#: src/resource/validation/builtins/presence.rs:83
+#: src/resource/validation/builtins/presence.rs:85
 msgid "must not be present"
 msgstr ""
 
@@ -284,27 +287,27 @@ msgstr ""
 msgid "must only use the units %{units}"
 msgstr ""
 
-#: src/resource/validation/mod.rs:185
+#: src/resource/validation/mod.rs:177
 msgid "must pass function %{function}"
 msgstr ""
 
-#: src/types/api.rs:395
+#: src/types/api.rs:466
 msgid "no nil values"
 msgstr ""
 
-#: src/types/builtin/range.rs:176
+#: src/types/builtin/range.rs:207
 msgid "range %{bound} bound must be %{required}"
 msgstr ""
 
-#: src/types/builtin/range.rs:182
+#: src/types/builtin/range.rs:213
 msgid "range %{bound} bound must be on the grid of its resolution, %{resolution}"
 msgstr ""
 
-#: src/types/builtin/range.rs:195
+#: src/types/builtin/range.rs:226
 msgid "range %{bound} bound must be within its limit %{limit}"
 msgstr ""
 
-#: src/types/builtin/range.rs:166
+#: src/types/builtin/range.rs:197
 msgid "range must have a %{bound} bound"
 msgstr ""
 
@@ -312,6 +315,6 @@ msgstr ""
 msgid "relationship is not editable"
 msgstr ""
 
-#: src/types/composite.rs:337
+#: src/types/composite.rs:348
 msgid "value must not be nil"
 msgstr ""

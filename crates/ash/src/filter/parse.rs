@@ -41,7 +41,12 @@ impl From<Value> for FilterInput {
             Value::Map(map) => FilterInput::Map(std::sync::Arc::unwrap_or_clone(map)),
             Value::Keyword(kw) => FilterInput::Keyword(std::sync::Arc::unwrap_or_clone(kw)),
             Value::List(items) => {
-                FilterInput::List(items.iter().cloned().map(FilterInput::from).collect())
+                // Lists in it stay values, which are statements as well.
+                let item = |item: &Value| match item {
+                    Value::List(_) => FilterInput::Expr(Expr::Value(item.clone())),
+                    item => FilterInput::from(item.clone()),
+                };
+                FilterInput::List(items.iter().map(item).collect())
             }
             other => FilterInput::Expr(Expr::value(other)),
         }

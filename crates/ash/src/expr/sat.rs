@@ -8,6 +8,7 @@ use super::template::can_return_nil;
 use super::{BoolOp, Exists, Expr, Operator, Ref, RefField};
 use crate::filter::predicate::{Claim, are_compared_loosely, have_equal_values, is_less, simplify};
 use crate::filter::{in_or_eq, relationship_paths};
+use crate::process::with_stack;
 use crate::resource::RelationshipType;
 use crate::{Atom, Resource, Value};
 use ash_sat::Expression;
@@ -116,7 +117,7 @@ fn consolidate_relationships(expr: &Expr, resource: Resource) -> Expr {
                 }
             };
             let destination = related.related(&path)?;
-            let expr = consolidate_relationships(&exists.expr, destination);
+            let expr = with_stack(|| consolidate_relationships(&exists.expr, destination));
             Some(Expr::Exists(Arc::new(Exists { at_path, path, expr, ..(**exists).clone() })))
         }
         _ => None,
@@ -132,7 +133,7 @@ fn use_join_keys(expr: &Expr, resource: Resource) -> Expr {
                 Some(resource) => resource.get(),
                 None => resource.related(&exists.at_path)?.related(&exists.path)?,
             };
-            let expr = use_join_keys(&exists.expr, related);
+            let expr = with_stack(|| use_join_keys(&exists.expr, related));
             Some(Expr::Exists(Arc::new(Exists { expr, ..(**exists).clone() })))
         }
         Expr::Parent(_) => Some(e.clone()),
@@ -179,6 +180,9 @@ enum Nil {
 }
 /// The formula for when an expression has a value.
 fn when(expr: &Expr, value: bool, nil: Nil) -> Expression<Leaf> {
+    with_stack(|| formula_of(expr, value, nil))
+}
+fn formula_of(expr: &Expr, value: bool, nil: Nil) -> Expression<Leaf> {
     match expr {
         Expr::Value(Value::Nil) => Expression::Const(nil == Nil::IsFalse && !value),
         Expr::Value(literal) => Expression::Const(literal.is_truthy() == value),

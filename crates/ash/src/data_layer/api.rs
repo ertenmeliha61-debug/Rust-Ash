@@ -5,7 +5,7 @@
 //! the feature.
 
 use super::*;
-use crate::error::Result;
+use crate::error::{ErrorKind, Result};
 use crate::process::TransactionMark;
 use std::borrow::Cow;
 
@@ -44,6 +44,34 @@ pub fn default_bulk_batch_size(resource: Resource, action: &Action) -> Option<us
 
 pub fn in_transaction(resource: Resource) -> bool {
     can(resource, Feature::Transact) && resource.data_layer().in_transaction(resource)
+}
+/// Whether a transaction can lock the records that it reads, so that nobody else changes them.
+pub(crate) fn can_lock(resource: Resource) -> bool {
+    can(resource, Feature::Transact) && can(resource, Feature::Lock(&LockType::ForUpdate))
+}
+/// Whether nothing is written any more after the timeout of a transaction.
+pub(crate) fn has_deadlines(resource: Resource) -> bool {
+    can(resource, Feature::Transact) && can(resource, Feature::Timeout)
+}
+/// Runs a call of the data layer that is not part of a transaction before the deadline of the action.
+/// The data layer ends it in time when it can.
+fn in_time<T>(resource: Resource, f: impl FnOnce() -> DlResult<T>) -> DlResult<T> {
+    let Some(deadline) = crate::process::deadline() else { return f() };
+    if deadline.remaining().is_none() {
+        return Err(deadline.error().into());
+    }
+    if !has_deadlines(resource) || in_transaction(resource) {
+        return f();
+    }
+    let mut f = Some(f);
+    // It gets the time that is left.
+    let result = transaction(&[resource], None, &TransactionReason::custom(), || {
+        f.take().expect("a transaction runs its body once")()
+    });
+    result.map_err(|failed: DlError| match failed.error.kind() {
+        ErrorKind::Timeout => deadline.error().into(),
+        _ => failed,
+    })
 }
 /// Whether [`transaction`] would start one, and not just join others or do nothing.
 pub(crate) fn opens_transaction(resources: &[Resource]) -> bool {
@@ -129,6 +157,16 @@ where
         }
         return result;
     }
+    let timeout = match crate::process::deadline() {
+        None => timeout,
+        Some(deadline) => {
+            let Some(left) = deadline.remaining() else {
+                return Err(deadline.error().into());
+            };
+            let left = u64::try_from(left.as_millis()).unwrap_or(u64::MAX).max(1);
+            Some(timeout.map_or(left, |timeout| timeout.min(left)))
+        }
+    };
     let mark = TransactionMark::new(Some(resource));
     let mut result = None;
     let outcome = resource.data_layer().transaction(
@@ -328,7 +366,7 @@ pub fn return_query(query: DlQuery, resource: Resource) -> DlResult<DlQuery> {
     resource.data_layer().return_query(query, resource)
 }
 pub fn run_query(query: DlQuery, resource: Resource) -> DlResult<Vec<Record>> {
-    resource.data_layer().run_query(query, resource)
+    in_time(resource, || resource.data_layer().run_query(query, resource))
 }
 /// Never requires the surrounding transaction to be rolled back.
 pub fn run_aggregate_query(
@@ -336,7 +374,8 @@ pub fn run_aggregate_query(
     aggregates: &[Aggregate],
     resource: Resource,
 ) -> Result<Map> {
-    Ok(resource.data_layer().run_aggregate_query(query, aggregates, resource)?)
+    let run = || resource.data_layer().run_aggregate_query(query, aggregates, resource);
+    Ok(in_time(resource, run)?)
 }
 /// Never requires the surrounding transaction to be rolled back.
 pub fn run_query_with_lateral_join(
@@ -346,7 +385,9 @@ pub fn run_query_with_lateral_join(
     path: &[LateralJoinLink],
 ) -> Result<Vec<Record>> {
     let data_layer = destination_resource.data_layer();
-    Ok(data_layer.run_query_with_lateral_join(query, root_data, destination_resource, path)?)
+    Ok(in_time(destination_resource, || {
+        data_layer.run_query_with_lateral_join(query, root_data, destination_resource, path)
+    })?)
 }
 /// Never requires the surrounding transaction to be rolled back.
 pub fn run_aggregate_query_with_lateral_join(
@@ -356,13 +397,15 @@ pub fn run_aggregate_query_with_lateral_join(
     destination_resource: Resource,
     path: &[LateralJoinLink],
 ) -> Result<Vec<(Value, Map)>> {
-    Ok(destination_resource.data_layer().run_aggregate_query_with_lateral_join(
-        query,
-        aggregates,
-        root_data,
-        destination_resource,
-        path,
-    )?)
+    Ok(in_time(destination_resource, || {
+        destination_resource.data_layer().run_aggregate_query_with_lateral_join(
+            query,
+            aggregates,
+            root_data,
+            destination_resource,
+            path,
+        )
+    })?)
 }
 /// Evaluates expressions that do not depend on any row.
 pub fn calculate(resource: Resource, exprs: &[Expr], context: &Map) -> Result<Vec<Value>> {
@@ -380,7 +423,8 @@ fn with_converted_tenant(changeset: &Changeset) -> Cow<'_, Changeset> {
     Cow::Owned(changeset)
 }
 pub fn create(resource: Resource, changeset: &Changeset) -> DlResult<Record> {
-    resource.data_layer().create(resource, &with_converted_tenant(changeset))
+    let changeset = with_converted_tenant(changeset);
+    in_time(resource, || resource.data_layer().create(resource, &changeset))
 }
 pub fn upsert(
     resource: Resource,
@@ -388,13 +432,16 @@ pub fn upsert(
     keys: &[Atom],
     identity: Option<&Identity>,
 ) -> DlResult<Upserted> {
-    resource.data_layer().upsert(resource, &with_converted_tenant(changeset), keys, identity)
+    let changeset = with_converted_tenant(changeset);
+    in_time(resource, || resource.data_layer().upsert(resource, &changeset, keys, identity))
 }
 pub fn update(resource: Resource, changeset: &Changeset) -> DlResult<Record> {
-    resource.data_layer().update(resource, &with_converted_tenant(changeset))
+    let changeset = with_converted_tenant(changeset);
+    in_time(resource, || resource.data_layer().update(resource, &changeset))
 }
 pub fn destroy(resource: Resource, changeset: &Changeset) -> DlResult<()> {
-    resource.data_layer().destroy(resource, &with_converted_tenant(changeset))
+    let changeset = with_converted_tenant(changeset);
+    in_time(resource, || resource.data_layer().destroy(resource, &changeset))
 }
 /// The tenant is taken from the options, and must already be converted.
 pub fn bulk_create(
@@ -402,7 +449,7 @@ pub fn bulk_create(
     changesets: Vec<Changeset>,
     options: &BulkCreateOptions,
 ) -> DlResult<BulkWrite> {
-    resource.data_layer().bulk_create(resource, changesets, options)
+    in_time(resource, || resource.data_layer().bulk_create(resource, changesets, options))
 }
 pub fn update_query(
     query: DlQuery,
@@ -411,7 +458,7 @@ pub fn update_query(
 ) -> DlResult<BulkWrite> {
     let resource = changeset.resource;
     let changeset = with_converted_tenant(changeset);
-    resource.data_layer().update_query(query, &changeset, resource, options)
+    in_time(resource, || resource.data_layer().update_query(query, &changeset, resource, options))
 }
 pub fn destroy_query(
     query: DlQuery,
@@ -420,7 +467,7 @@ pub fn destroy_query(
 ) -> DlResult<BulkWrite> {
     let resource = changeset.resource;
     let changeset = with_converted_tenant(changeset);
-    resource.data_layer().destroy_query(query, &changeset, resource, options)
+    in_time(resource, || resource.data_layer().destroy_query(query, &changeset, resource, options))
 }
 /// Updates many records, each with its own values. Records that do not exist any more are missing
 /// from the result. The tenant is taken from the options, and must already be converted.
@@ -429,5 +476,5 @@ pub fn update_many(
     changesets: Vec<Changeset>,
     options: &BulkUpdateOptions,
 ) -> DlResult<BulkWrite> {
-    resource.data_layer().update_many(resource, changesets, options)
+    in_time(resource, || resource.data_layer().update_many(resource, changesets, options))
 }

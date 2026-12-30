@@ -7,6 +7,7 @@ use crate::actions::helpers::{
     warn_missed,
 };
 use crate::actions::writing::own_errors;
+use crate::can::recheck;
 use crate::config::{self, LogLevel};
 use crate::data_layer::{self, Feature, TransactionReason};
 use crate::subject::SubjectRef;
@@ -123,8 +124,13 @@ impl Changeset {
         }
         let resource = self.resource;
         let mut gather_notifications = false;
+        // Another thread can not be stopped once it writes, but a transaction can. So the caller gets to
+        // know what really happened: whoever is told of a timeout knows that nothing was written.
+        let has_deadline = self.timeout.is_some()
+            && data_layer::has_deadlines(resource)
+            && !process::in_transaction();
         let result = if opts.transaction
-            && self.prefers_transaction()
+            && (self.prefers_transaction() || has_deadline)
             && data_layer::can(resource, Feature::Transact)
         {
             self.run_transaction_hooks(&mut |changeset| {
@@ -132,10 +138,16 @@ impl Changeset {
             })
         } else if self.timeout.is_some() {
             let action = self.action.as_ref().map(|a| a.name.as_str()).unwrap_or_default();
-            let name = format!("{resource:?}.{action}");
-            process::with_timeout(self.timeout, &name, &opts.tracer, move || {
+            let (name, timeout) = (format!("{resource:?}.{action}"), self.timeout);
+            let run = move || {
                 self.run_transaction_hooks(&mut |changeset| changeset.run_around_actions(&body))
-            })
+            };
+            if has_deadline {
+                // Each statement has to be done in time on its own.
+                process::with_deadline(timeout, &name, run)
+            } else {
+                process::with_timeout(timeout, &name, &opts.tracer, run)
+            }
         } else {
             self.run_transaction_hooks(&mut |changeset| changeset.run_around_actions(&body))
         };
@@ -319,6 +331,11 @@ definition
         if self.around_transaction.is_empty() {
             return inner(self);
         }
+        self = recheck::before_transaction_hooks(self);
+        if !self.valid {
+            let record = self.run_after_transactions(Err(own_errors(&self)))?;
+            return Ok(AroundActionOk { record, changeset: self, notifications: vec![] });
+        }
         let around = self.around_transaction.remove(0);
         let changeset = self.with_phase(Phase::AroundTransaction);
         let mut outcome = None;
@@ -341,7 +358,11 @@ definition
         }
         let hooks = self.before_transaction.clone();
         let span = SpanInfo::of((&self).into());
-        let mut changeset = self.with_phase(Phase::BeforeTransaction);
+        let mut changeset = recheck::before_transaction_hooks(self);
+        if !changeset.valid {
+            return changeset;
+        }
+        changeset = changeset.with_phase(Phase::BeforeTransaction);
         for hook in hooks {
             let current = changeset.clone();
             changeset = match span
@@ -420,6 +441,12 @@ definition
 
     /// Runs everything that happens inside of the transaction.
     pub(crate) fn run_around_actions(mut self, body: &ActionBody) -> Result<AroundActionOk> {
+        if self.valid {
+            self = recheck::before_hooks(self, false);
+            if !self.valid {
+                return Err(own_errors(&self));
+            }
+        }
         if !self.around_action.is_empty() {
             let around = self.around_action.remove(0);
             let changeset = self.with_phase(Phase::AroundAction);

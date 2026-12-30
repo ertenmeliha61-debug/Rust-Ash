@@ -3,6 +3,7 @@ use crate::{Atom, Keyword, Value};
 use indexmap::IndexMap;
 use std::collections::BTreeMap;
 use std::fmt;
+use std::sync::Arc;
 
 /// A map with arbitrary keys, iterated in term order.
 ///
@@ -90,10 +91,10 @@ impl Map {
     pub fn deep_merge(mut self, other: Map) -> Self {
         for (key, value) in other.0 {
             let merged = match (self.0.remove(&key), value) {
-                (Some(Value::Map(left)), Value::Map(right)) => Value::map(
-                    std::sync::Arc::unwrap_or_clone(left)
-                        .deep_merge(std::sync::Arc::unwrap_or_clone(right)),
-                ),
+                (Some(Value::Map(left)), Value::Map(right)) => {
+                    let (left, right) = (Arc::unwrap_or_clone(left), Arc::unwrap_or_clone(right));
+                    Value::map(crate::process::with_stack(|| left.deep_merge(right)))
+                }
                 (_, value) => value,
             };
             self.0.insert(key, merged);

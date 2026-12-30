@@ -1,9 +1,11 @@
 use super::{Map, Value, decimal, display};
+use crate::process::with_stack;
 use base64::Engine;
+use serde::de::{self, DeserializeSeed, MapAccess, SeqAccess, Visitor};
 use serde::ser::SerializeMap;
-use serde::{Serialize, Serializer};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::ser::{CharEscape, CompactFormatter, Formatter};
-use std::io;
+use std::{fmt, io};
 
 /// A JSON representation. Not loaded and forbidden fields are left out of records.
 pub(crate) fn to_json(value: &Value) -> serde_json::Value {
@@ -57,6 +59,11 @@ fn hidden(value: &Value) -> bool {
 
 impl Serialize for Value {
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        with_stack(|| self.serialize_parts(s))
+    }
+}
+impl Value {
+    fn serialize_parts<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
         match self {
             Value::Nil | Value::NotLoaded(_) | Value::ForbiddenField(_) => s.serialize_unit(),
             Value::Bool(b) => s.serialize_bool(*b),
@@ -130,25 +137,111 @@ impl Serialize for super::Record {
 
 impl From<serde_json::Value> for Value {
     fn from(value: serde_json::Value) -> Self {
-        match value {
-            serde_json::Value::Null => Value::Nil,
-            serde_json::Value::Bool(b) => Value::Bool(b),
-            serde_json::Value::Number(n) => match (n.as_i64(), n.as_u64()) {
-                (Some(i), _) => Value::Int(i.into()),
-                (_, Some(u)) => Value::Int(u.into()),
-                _ => Value::Float(n.as_f64().unwrap_or(f64::NAN)),
-            },
-            serde_json::Value::String(s) => Value::from(s),
-            serde_json::Value::Array(l) => Value::list(l),
-            serde_json::Value::Object(o) => {
-                Value::map(o.into_iter().map(|(k, v)| (Value::from(k), Value::from(v))).collect())
-            }
+        with_stack(|| from_json(value))
+    }
+}
+fn from_json(value: serde_json::Value) -> Value {
+    match value {
+        serde_json::Value::Null => Value::Nil,
+        serde_json::Value::Bool(b) => Value::Bool(b),
+        serde_json::Value::Number(n) => from_json_number(&n),
+        serde_json::Value::String(s) => Value::from(s),
+        serde_json::Value::Array(l) => Value::list(l),
+        serde_json::Value::Object(o) => {
+            Value::map(o.into_iter().map(|(k, v)| (Value::from(k), Value::from(v))).collect())
         }
     }
 }
-/// Reads any self describing format. Object keys become string keys.
-impl<'de> serde::Deserialize<'de> for Value {
-    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        serde_json::Value::deserialize(d).map(Value::from)
+fn from_json_number(number: &serde_json::Number) -> Value {
+    match (number.as_i64(), number.as_u64()) {
+        (Some(i), _) => Value::Int(i.into()),
+        (_, Some(u)) => Value::Int(u.into()),
+        _ => Value::Float(number.as_f64().unwrap_or(f64::NAN)),
+    }
+}
+/// How `serde_json` names a number, when a program uses its feature `arbitrary_precision`.
+const JSON_NUMBER: &str = "$serde_json::private::Number";
+
+/// Reads any self describing format. Object keys become string keys. Lists and objects that nest deeper
+/// than [`Config::max_input_depth`](crate::config::Config::max_input_depth) are an error.
+impl<'de> Deserialize<'de> for Value {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        AnyValue { remaining_depth: crate::config::max_input_depth() }.deserialize(d)
+    }
+}
+#[derive(Clone, Copy)]
+struct AnyValue {
+    remaining_depth: usize,
+}
+impl AnyValue {
+    /// For what is in a list or map.
+    fn inside<E: de::Error>(self) -> Result<Self, E> {
+        match self.remaining_depth.checked_sub(1) {
+            Some(remaining_depth) => Ok(AnyValue { remaining_depth }),
+            None => Err(E::custom("the value is nested too deeply")),
+        }
+    }
+}
+impl<'de> DeserializeSeed<'de> for AnyValue {
+    type Value = Value;
+
+    fn deserialize<D: Deserializer<'de>>(self, d: D) -> Result<Value, D::Error> {
+        with_stack(|| d.deserialize_any(self))
+    }
+}
+impl<'de> Visitor<'de> for AnyValue {
+    type Value = Value;
+
+    fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("any plain value")
+    }
+    fn visit_bool<E>(self, value: bool) -> Result<Value, E> {
+        Ok(Value::Bool(value))
+    }
+    fn visit_i64<E>(self, value: i64) -> Result<Value, E> {
+        Ok(Value::Int(value.into()))
+    }
+    fn visit_u64<E>(self, value: u64) -> Result<Value, E> {
+        Ok(Value::Int(value.into()))
+    }
+    fn visit_i128<E>(self, value: i128) -> Result<Value, E> {
+        Ok(Value::Int(value))
+    }
+    fn visit_f64<E>(self, value: f64) -> Result<Value, E> {
+        // JSON has no other numbers.
+        Ok(if value.is_finite() { Value::Float(value) } else { Value::Nil })
+    }
+    fn visit_str<E>(self, value: &str) -> Result<Value, E> {
+        Ok(Value::str(value))
+    }
+    fn visit_unit<E>(self) -> Result<Value, E> {
+        Ok(Value::Nil)
+    }
+    fn visit_none<E>(self) -> Result<Value, E> {
+        Ok(Value::Nil)
+    }
+    fn visit_some<D: Deserializer<'de>>(self, d: D) -> Result<Value, D::Error> {
+        self.deserialize(d)
+    }
+    fn visit_seq<A: SeqAccess<'de>>(self, mut items: A) -> Result<Value, A::Error> {
+        let seed = self.inside()?;
+        let mut list = vec![];
+        while let Some(item) = items.next_element_seed(seed)? {
+            list.push(item);
+        }
+        Ok(Value::List(list.into()))
+    }
+    fn visit_map<A: MapAccess<'de>>(self, mut entries: A) -> Result<Value, A::Error> {
+        let seed = self.inside()?;
+        let mut map = Map::new();
+        while let Some(key) = entries.next_key::<String>()? {
+            if key == JSON_NUMBER && map.is_empty() {
+                let number: serde_json::Number =
+                    entries.next_value::<String>()?.parse().map_err(de::Error::custom)?;
+                return Ok(from_json_number(&number));
+            }
+            map.insert(key, entries.next_value_seed(seed)?);
+        }
+        Ok(Value::map(map))
     }
 }

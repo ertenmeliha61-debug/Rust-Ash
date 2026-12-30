@@ -326,6 +326,10 @@ pub struct PrivateContext {
     pub pre_flight_authorization: bool,
     /// Whether authorization already happened for this subject.
     pub authorized: bool,
+    /// How the record was authorized, when that has to be true as well when it is written.
+    pub(crate) recheck: Option<Arc<crate::can::recheck::Recheck>>,
+    /// The action does not run in a transaction, whatever its definition says.
+    pub(crate) without_transaction: bool,
     /// Log the outcome of policies, whatever the configuration says.
     pub authorizer_log: bool,
     /// Overrides whether failed policies are logged.

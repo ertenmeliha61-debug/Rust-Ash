@@ -5,6 +5,7 @@ use super::names::member_type;
 use super::refs::{CalculationCache, list_refs};
 use super::{HydrateContext, hydrate_refs};
 use crate::expr::{Operator, Ref, RefField};
+use crate::process::with_stack;
 use crate::query::QueryCalculation;
 use crate::resource::Attribute;
 use crate::types::{self, StorageStability, TypeRef};
@@ -44,6 +45,9 @@ impl Finder {
         }
     }
     fn find(&mut self, expr: &Expr) {
+        with_stack(|| self.find_in(expr));
+    }
+    fn find_in(&mut self, expr: &Expr) {
         visit(expr, &mut |e| {
             match e {
                 Expr::Op(op) if op.op == Operator::IsNil && can_check_nil(&op.left) => {

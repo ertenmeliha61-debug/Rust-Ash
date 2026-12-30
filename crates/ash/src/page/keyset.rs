@@ -24,8 +24,8 @@ use crate::resource::calculation::builtins::Expression;
 use crate::resource::info::Field;
 use crate::sort::{Sort, SortItem, SortOrder};
 use crate::{
-    AshError, Atom, ErrorKind, Expr, Keyword, Map, Opts, Query, Record, Resource, Result, TypeRef,
-    Value, atom,
+    AshError, Atom, ErrorKind, Expr, Keyword, Loadable, Map, Opts, Query, Record, Resource, Result,
+    TypeRef, Value, atom,
 };
 use aes_gcm::aead::{Aead, KeyInit, Payload};
 use aes_gcm::{Aes256Gcm, Nonce};
@@ -102,9 +102,35 @@ pub fn data_with_keyset(records: &mut [Record], resource: Resource, sort: &Sort)
     add_keysets(records, Encoder::new(resource, sort, &[], Key::configured()));
 }
 /// [`data_with_keyset`] for the records of a query. Parts of its sort may come from user input.
-pub(crate) fn add_keysets_of_query(records: &mut [Record], query: &Query) {
+/// `sorted_by` are the same records with everything that they are sorted by, see
+/// [`with_sort_values`].
+pub(crate) fn add_keysets_of_query(
+    records: &mut [Record],
+    sorted_by: Option<&[Record]>,
+    query: &Query,
+) {
     let from_input = &query.sort_input_indices;
-    add_keysets(records, Encoder::new(query.resource, &query.sort, from_input, Key::configured()));
+    let encoder = Encoder::new(query.resource, &query.sort, from_input, Key::configured());
+    let Some(sorted_by) = sorted_by else { return add_keysets(records, encoder) };
+    for (record, sorted_by) in records.iter_mut().zip(sorted_by) {
+        record.metadata.put(atom!("keyset"), encoder.encode(sorted_by).ok());
+    }
+}
+/// Copies of the records with the calculations that the query sorts by, or `None` when the data layer
+/// has returned all of them. It does not do the ones that are the same for every record, for example,
+/// and some data layers do none at all.
+pub(crate) fn with_sort_values(records: &[Record], query: &Query) -> Result<Option<Vec<Record>>> {
+    let is_missing = |(index, item): (usize, &SortItem)| match &item.field {
+        RefField::Calculation(calculation) => records.iter().any(|record| match calculation.load {
+            Some(field) => record.get(field).is_none_or(Value::is_not_loaded),
+            None => computed(&record.calculations, &calculation.name, index).is_none(),
+        }),
+        _ => false,
+    };
+    if !query.sort.iter().enumerate().any(is_missing) {
+        return Ok(None);
+    }
+    load_sort(query, records.to_vec(), &query.sort).map(Some)
 }
 fn add_keysets(records: &mut [Record], encoder: Encoder<'_>) {
     for record in records {
@@ -267,13 +293,15 @@ fn json_value(type_: &FieldType, value: &Value) -> Option<serde_json::Value> {
     serde_json::to_value(&dumped).ok().filter(|json| !json.is_null())
 }
 
+/// The value of a calculation or aggregate without a field. Anonymous ones in sorts are renamed when
+/// they are computed in memory.
+fn computed<'a>(values: &'a Map, name: &Value, index: usize) -> Option<&'a Value> {
+    values.get(name).or_else(|| values.get(&crate::sort::runtime::runtime_sort_name(index)))
+}
 /// The value a record is sorted by.
 fn field_value(record: &Record, item: &SortItem, index: usize) -> Value {
-    // Anonymous calculations in sorts are renamed when they are computed in memory.
-    let computed = |values: &Map, name: &Value| {
-        let runtime = || values.get(&crate::sort::runtime::runtime_sort_name(index));
-        values.get(name).or_else(runtime).cloned().unwrap_or(Value::Nil)
-    };
+    let computed =
+        |values: &Map, name: &Value| computed(values, name, index).cloned().unwrap_or(Value::Nil);
     match &item.field {
         RefField::Calculation(calculation) => match calculation.load {
             Some(field) => record.value(field),
@@ -678,7 +706,7 @@ fn with_context(read: Query, query: &Query) -> Result<Query> {
 }
 /// Loads the sort values with the arguments they have in the sort, for the actor of the query, so
 /// that they are the ones that its filter compares with.
-fn load_sort(query: &Query, record: Record, sort: &Sort) -> Result<Record> {
+fn load_sort<T: Loadable>(query: &Query, data: T, sort: &Sort) -> Result<T> {
     let load: Vec<LoadItem> = sort
         .iter()
         .filter_map(|item| match &item.field {
@@ -691,7 +719,7 @@ fn load_sort(query: &Query, record: Record, sort: &Sort) -> Result<Record> {
         })
         .collect();
     if load.is_empty() {
-        return Ok(record);
+        return Ok(data);
     }
     let mut values = Query::new(query.resource).select(&[]).load(LoadStatement(load));
     values.private.internal = true;
@@ -705,7 +733,7 @@ fn load_sort(query: &Query, record: Record, sort: &Sort) -> Result<Record> {
         reuse_values: Some(true),
         ..Default::default()
     };
-    crate::load_query(record, values, opts)
+    crate::load_query(data, values, opts)
 }
 
 /// `(x > a) or (x == a and y > b) or (x == a and y == b and z > c)`

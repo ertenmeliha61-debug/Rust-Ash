@@ -4,6 +4,7 @@ use super::{Filter, Step, expand_through_path, relationship_paths_with_refs, vis
 use crate::can::CanOutcome;
 use crate::error::{AshError, ErrorKind};
 use crate::expr::{Exists, RefField};
+use crate::process::with_stack;
 use crate::query::{Aggregate, Query};
 use crate::resource::{ActionType, Relationship};
 use crate::{Atom, Domain, Expr, Map, Opts, Resource, Result, Subject, Value};
@@ -342,7 +343,7 @@ fn input_exists_paths(expr: &Expr) -> Vec<Vec<Atom>> {
             && exists.related()
         {
             let path = [&exists.at_path[..], &exists.path[..]].concat();
-            let nested = input_exists_paths(&exists.expr);
+            let nested = with_stack(|| input_exists_paths(&exists.expr));
             paths.extend(exists.input.then(|| path.clone()));
             paths.extend(nested.into_iter().map(|nested| [&path[..], &nested].concat()));
         }

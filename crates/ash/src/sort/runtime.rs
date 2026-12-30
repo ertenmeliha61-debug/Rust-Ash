@@ -2,6 +2,7 @@
 
 use super::{Sort, SortItem, SortOrder};
 use crate::expr::{EvalOpts, RefField};
+use crate::filter::runtime::load_parents_of;
 use crate::load::{LoadItem, LoadStatement};
 use crate::query::QueryCalculation;
 use crate::resource::calculation::IntoCalculation;
@@ -111,7 +112,7 @@ fn load_fields(
     for item in fields {
         match &item.field {
             RefField::Calculation(calculation) => {
-                load.push(LoadItem::from(resolve_parents(calculation, &opts.parent)?));
+                load.push(LoadItem::from(resolve_parents(calculation, opts)?));
             }
             RefField::Aggregate(aggregate) => {
                 load.push(LoadItem::from((**aggregate).clone()));
@@ -139,15 +140,16 @@ fn load_fields(
 }
 /// Fills in the values that the expression of a calculation takes from parent records, because
 /// loading it does not know them.
-fn resolve_parents(calculation: &QueryCalculation, parents: &[Record]) -> Result<QueryCalculation> {
+fn resolve_parents(calculation: &QueryCalculation, opts: &EvalOpts) -> Result<QueryCalculation> {
     let mut calculation = calculation.clone();
-    let Some((parent, outer)) = parents.split_first() else { return Ok(calculation) };
-    if calculation.module.has_expression() {
+    if calculation.module.has_expression() && !opts.parent.is_empty() {
         let expr = crate::resource::calculation::expression(
             calculation.module.as_ref(),
             &calculation.context,
         );
         if crate::filter::has_parent_expr(&expr) {
+            let parents = load_parents_of(&expr, opts)?;
+            let (parent, outer) = (&parents[0], &parents[1..]);
             let expr = crate::data_layer::memory::resolve_parent_in(&expr, parent, outer, false)?;
             calculation.module = expr.into_calculation();
         }

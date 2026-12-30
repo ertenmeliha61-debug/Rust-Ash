@@ -5,6 +5,7 @@ use crate::actions::bulk::{
 };
 use crate::actions::read::stream::RecordStream;
 use crate::actions::{destroy, helpers, writing};
+use crate::can::recheck;
 use crate::changeset::ChangesetData;
 use crate::data_layer::memory::put_bulk_metadata;
 use crate::data_layer::{self, Feature, can};
@@ -129,6 +130,8 @@ pub(crate) fn write(
         if updates { (ready, HashMap::new()) } else { load_before_destroy(bulk, ready)? };
     let mut outcomes = vec![];
     if bulk.action.manual.is_some() {
+        let (ready, refused) = recheck_before_manual(bulk, ready)?;
+        outcomes.extend(refused);
         for group in bulk::group_by_statement(ready) {
             outcomes.extend(write_manually(bulk, group, returns_records, out)?);
         }
@@ -152,6 +155,25 @@ fn is_changed(changeset: &Changeset) -> bool {
         || changeset.context.get_atom(atom!("changed?")).is_some_and(|c| c.is_truthy())
 }
 
+/// Leaves out the records that the actor may not change any more.
+fn recheck_before_manual(
+    bulk: &Bulk,
+    batch: Vec<Changeset>,
+) -> Result<(Vec<Changeset>, Vec<Outcome>), Halt> {
+    let mut allowed = Vec::with_capacity(batch.len());
+    let mut refused = vec![];
+    for changeset in batch {
+        match recheck::before_manual(&changeset) {
+            Ok(()) => allowed.push(changeset),
+            Err(error) => {
+                let changeset = changeset.add_error(error);
+                let error = bulk.fail(writing::invalid(&changeset))?;
+                refused.push(Outcome::new(Err(error), changeset));
+            }
+        }
+    }
+    Ok((allowed, refused))
+}
 fn write_manually(
     bulk: &Bulk,
     group: Vec<Changeset>,
@@ -190,15 +212,18 @@ fn update(bulk: &Bulk, changeset: Changeset) -> Result<Option<Outcome>, Halt> {
     let result = if is_changed(&changeset) {
         // Hooks and notifiers do not see the defaults.
         let complete = changeset.clone().set_defaults(ActionType::Update, true);
-        data_layer::update(bulk.resource, &complete.set_action_select())
+        let update = |changeset: &Changeset| data_layer::update(bulk.resource, changeset);
+        recheck::write(&complete.set_action_select(), update)
     } else {
         let data = changeset.data_record().cloned();
-        Ok(data.unwrap_or_else(|| Record::new(bulk.resource)))
+        let data = data.unwrap_or_else(|| Record::new(bulk.resource));
+        recheck::nothing_to_write(&changeset).map(|()| data)
     };
     written(bulk, changeset, result)
 }
 fn destroy(bulk: &Bulk, changeset: Changeset) -> Result<Option<Outcome>, Halt> {
-    let result = data_layer::destroy(bulk.resource, &changeset)
+    let destroy = |changeset: &Changeset| data_layer::destroy(bulk.resource, changeset);
+    let result = recheck::write(&changeset, destroy)
         .and_then(|()| destroy::deleted(&changeset).map_err(Into::into));
     written(bulk, changeset, result)
 }

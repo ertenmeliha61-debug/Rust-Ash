@@ -7,6 +7,7 @@ use super::unstable::unstable_storage_refs;
 use super::{Filter, FilterInput, HydrateContext, RefTransformer};
 use crate::error::{AshError, ErrorKind};
 use crate::expr::{BoolOp, Operator, RefField};
+use crate::process::with_stack;
 use crate::resource::Filterable;
 use crate::{Atom, Expr, Map, Resource, Result, Value};
 use std::collections::HashMap;
@@ -43,7 +44,8 @@ impl Filter {
         validate_references(&expression, resource)?;
         Ok(Filter { resource, expression: Some(expression) })
     }
-    /// Parses untrusted input: only public fields and functions can be used.
+    /// Parses untrusted input: only public fields and functions can be used. Statements that nest
+    /// deeper than [`Config::max_input_depth`](crate::config::Config::max_input_depth) are refused.
     pub fn parse_input(resource: Resource, input: impl Into<FilterInput>) -> Result<Filter> {
         Filter::parse_public(resource, input.into(), None)
     }
@@ -63,6 +65,10 @@ impl Filter {
         // Only the application can say that there is no filter.
         if matches!(&input, FilterInput::Expr(expr) if expr.is_nil()) {
             return Err(AshError::new(ErrorKind::InvalidFilterValue).value(Value::Nil));
+        }
+        if crate::nesting::is_statement_too_deep(&input) {
+            return Err(AshError::new(ErrorKind::InvalidFilterValue)
+                .message(crate::gettext::error_message("is nested too deeply")));
         }
         let context =
             HydrateContext { public: true, ref_transformer, ..HydrateContext::new(resource) };
@@ -166,18 +172,22 @@ fn simple_predicates(expr: &Expr, skip_invalid: bool) -> Result<Vec<Expr>> {
     match expr {
         Expr::Value(Value::Bool(true)) => Ok(vec![]),
         Expr::Value(Value::Bool(false)) => Ok(vec![false.into()]),
-        Expr::Bool(BoolOp::And, left, right) => {
-            let left = simple_predicates(left, skip_invalid)?;
-            let mut predicates = simple_predicates(right, skip_invalid)?;
-            predicates.extend(left);
+        Expr::Bool(BoolOp::And, ..) => {
+            let mut predicates = vec![];
+            for operand in expr.operands(BoolOp::And) {
+                let mut added = simple_predicates(operand, skip_invalid)?;
+                added.reverse();
+                predicates.extend(added);
+            }
             if predicates.iter().any(Expr::is_false) {
                 return Ok(vec![false.into()]);
             }
+            predicates.reverse();
             Ok(predicates)
         }
         // The negation of a conjunction is a disjunction, which is not simple.
         Expr::Not(inner) => match &**inner {
-            Expr::Not(inner) => simple_predicates(inner, skip_invalid),
+            Expr::Not(inner) => with_stack(|| simple_predicates(inner, skip_invalid)),
             inner if is_predicate(inner) => Ok(vec![expr.clone()]),
             _ if skip_invalid => Ok(vec![]),
             inner => Err(not_simple(inner)),
@@ -306,8 +316,10 @@ fn take_keys(
 pub fn fetch_simple_equality_predicate(expr: &Expr, attribute: Atom) -> Option<Value> {
     let is_attribute = |e: &Expr| matches!(e, Expr::Ref(r) if r.relationship_path.is_empty() && r.name() == attribute);
     match expr {
-        Expr::Bool(BoolOp::And, left, right) => fetch_simple_equality_predicate(left, attribute)
-            .or_else(|| fetch_simple_equality_predicate(right, attribute)),
+        Expr::Bool(BoolOp::And, ..) => expr
+            .operands(BoolOp::And)
+            .into_iter()
+            .find_map(|operand| fetch_simple_equality_predicate(operand, attribute)),
         Expr::Op(op) if op.op == Operator::Eq => match (&op.left, &op.right) {
             (left, right) if is_attribute(left) => right.to_value(),
             (left, right) if is_attribute(right) => left.to_value(),

@@ -15,9 +15,10 @@ use crate::filter::authorization::{
     AuthorizationKey, AuthorizationScope, RelationshipFilters, relationship_filter_key,
     relationship_filters, unrelated_aggregate_filter_key,
 };
-use crate::filter::other_data_layers::run_other_data_layer_filters;
+use crate::filter::other_data_layers::run_other_data_layer_filters_as;
 use crate::filter::unstable::unstable_storage_refs;
 use crate::filter::{Filter, optimized, update_aggregates, used_aggregate_refs};
+use crate::process::with_stack;
 use crate::query::{Aggregate, QueryCalculation};
 use crate::resource::{ActionType, AuthorizeWith};
 use crate::sort::{Sort, SortInput, SortItem};
@@ -99,7 +100,8 @@ pub(super) fn authorize_related(
         })?;
     }
     if let Some(filter) = query.filter.take() {
-        let filter = run_other_data_layer_filters(query.domain, &filter, query.tenant.as_ref())?;
+        let (tenant, actor) = (query.tenant.as_ref(), scope.actor.as_ref());
+        let filter = run_other_data_layer_filters_as(query.domain, &filter, tenant, actor)?;
         let mut filter = add_calc_context_to_filter(&filter, &scope)?;
         if scope.authorize
             && let Some(expression) = &filter.expression
@@ -554,8 +556,9 @@ fn with_related(
     filters: &RelationshipFilters,
 ) -> Result<Expr> {
     if let Expr::Bool(BoolOp::Or, left, right) = expression {
-        let left = with_related(resource, left, filters)?;
-        return Ok(optimized(BoolOp::Or, left, with_related(resource, right, filters)?));
+        let left = with_stack(|| with_related(resource, left, filters))?;
+        let right = with_stack(|| with_related(resource, right, filters))?;
+        return Ok(optimized(BoolOp::Or, left, right));
     }
     let mut paths = vec![];
     collect_input_paths(expression, &mut paths);
@@ -578,7 +581,7 @@ fn authorize_exists(
         let Some(destination) = super::scope::exists_destination(exists, resource) else {
             return Ok(None);
         };
-        let expr = with_related(destination, &exists.expr, filters)?;
+        let expr = with_stack(|| with_related(destination, &exists.expr, filters))?;
         let exists = Exists { expr, ..(**exists).clone() };
         if exists.related() {
             let at_resource = resource.related(&exists.at_path).unwrap_or(resource);

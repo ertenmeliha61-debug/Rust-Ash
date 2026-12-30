@@ -236,6 +236,10 @@ fn at_phase(mut changeset: Changeset, phase: Phase) -> Changeset {
     changeset
 }
 
+/// Whether changes do something before a batch is written.
+pub(super) fn has_before_batch(bulk: &Bulk, changes: &ChangeMap) -> bool {
+    applied_changes(bulk, changes).any(|(change, _)| change.has_before_batch())
+}
 /// Runs the `before_batch` callbacks.
 pub(super) fn before_batch(
     bulk: &Bulk,

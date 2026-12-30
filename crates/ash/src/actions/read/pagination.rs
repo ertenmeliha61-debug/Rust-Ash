@@ -372,7 +372,7 @@ fn any_keyset_action(resource: Resource) -> Option<&'static Pagination> {
 }
 
 /// Adds keysets to the metadata of the records. For a stream, the query remembers where it continues.
-pub(super) fn add_keysets(query: &mut Query, records: &mut [Record]) {
+pub(super) fn add_keysets(query: &mut Query, records: &mut [Record]) -> Result<()> {
     let pagination = if crate::config::get().show_keysets_for_all_actions {
         any_keyset_action(query.resource)
     } else {
@@ -380,12 +380,15 @@ pub(super) fn add_keysets(query: &mut Query, records: &mut [Record]) {
         pagination.filter(|p| page_type(query.page.as_ref(), Some(p)) == Some(PageType::Keyset))
     };
     if pagination.is_some_and(|p| !uses_data_layer_keyset(query.resource, p)) {
-        keyset::add_keysets_of_query(records, query);
+        let sorted_by = keyset::with_sort_values(records, query)?;
+        keyset::add_keysets_of_query(records, sorted_by.as_deref(), query);
         if query.private.read.streaming_by_keyset {
-            let last = records.last().map(|record| keyset::position(record, &query.sort));
+            let last = sorted_by.as_deref().unwrap_or(records).last();
+            let last = last.map(|record| keyset::position(record, &query.sort));
             query.private.read.last_position = last;
         }
     }
+    Ok(())
 }
 
 /// Removes the additional record that was read to find out whether there is another page, and

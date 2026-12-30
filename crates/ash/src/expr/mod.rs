@@ -10,6 +10,7 @@
 //! [`FunctionExpr`]s. [`fill_template`] replaces the templates.
 
 pub(crate) mod arithmetic;
+pub(crate) mod chain;
 mod debug;
 pub mod eval;
 pub mod function;
@@ -24,13 +25,14 @@ pub use operator::{Operator, OperatorExpr};
 pub(crate) use template::fill_placeholders;
 pub use template::{TemplateOpts, fill_template};
 
+use crate::process::with_stack;
 use crate::query::{Aggregate, QueryCalculation};
 use crate::resource::{Attribute, Resource, ResourceRef};
 use crate::{Atom, Value};
 use std::sync::Arc;
 
 /// An expression. Cheap to clone.
-#[derive(Clone, PartialEq)]
+#[derive(Clone)]
 pub enum Expr {
     /// A literal. Lists and maps that contain expressions use [`Expr::List`] and [`Expr::Map`].
     Value(Value),
@@ -53,6 +55,34 @@ pub enum Expr {
     Tuple(Vec<Expr>),
     Map(Vec<(Expr, Expr)>),
     Template(Template),
+}
+
+impl PartialEq for Expr {
+    fn eq(&self, other: &Self) -> bool {
+        use Expr::*;
+        // Expressions are often parts of the same one.
+        fn same<T: PartialEq>(left: &Arc<T>, right: &Arc<T>) -> bool {
+            Arc::ptr_eq(left, right) || with_stack(|| left == right)
+        }
+        match (self, other) {
+            (Value(left), Value(right)) => left == right,
+            (Ref(left), Ref(right)) => same(left, right),
+            (Call(left), Call(right)) => same(left, right),
+            (Bool(op, left, right), Bool(other_op, other_left, other_right)) => {
+                op == other_op && same(left, other_left) && same(right, other_right)
+            }
+            (Not(left), Not(right)) | (Parent(left), Parent(right)) => same(left, right),
+            (Op(left), Op(right)) => same(left, right),
+            (Function(left), Function(right)) => same(left, right),
+            (Exists(left), Exists(right)) => same(left, right),
+            (UpsertConflict(left), UpsertConflict(right)) => left == right,
+            (Custom(left), Custom(right)) => same(left, right),
+            (List(left), List(right)) | (Tuple(left), Tuple(right)) => with_stack(|| left == right),
+            (Map(left), Map(right)) => with_stack(|| left == right),
+            (Template(left), Template(right)) => left == right,
+            _ => false,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -276,11 +306,11 @@ impl Expr {
     }
     /// `left and right`, without simplification.
     pub fn and(self, right: impl Into<Expr>) -> Self {
-        Expr::Bool(BoolOp::And, Arc::new(self), Arc::new(right.into()))
+        chain::append(BoolOp::And, self, right.into())
     }
     /// `left or right`, without simplification.
     pub fn or(self, right: impl Into<Expr>) -> Self {
-        Expr::Bool(BoolOp::Or, Arc::new(self), Arc::new(right.into()))
+        chain::append(BoolOp::Or, self, right.into())
     }
     #[allow(clippy::should_implement_trait)]
     pub fn not(self) -> Self {
@@ -356,23 +386,18 @@ impl Expr {
     /// The plain value, when the expression contains no refs, calls or templates
     /// (the opposite of `Ash.Expr.expr?/1`). Containers are collapsed into values.
     pub fn to_value(&self) -> Option<Value> {
+        let all = |items: &[Expr]| -> Option<Vec<Value>> {
+            with_stack(|| items.iter().map(Expr::to_value).collect())
+        };
         match self {
             Expr::Value(value) => Some(value.clone()),
-            Expr::List(items) => items
-                .iter()
-                .map(Expr::to_value)
-                .collect::<Option<Vec<_>>>()
-                .map(|l| Value::List(l.into())),
-            Expr::Tuple(items) => items
-                .iter()
-                .map(Expr::to_value)
-                .collect::<Option<Vec<_>>>()
-                .map(|l| Value::Tuple(l.into())),
-            Expr::Map(items) => items
-                .iter()
-                .map(|(k, v)| Some((k.to_value()?, v.to_value()?)))
-                .collect::<Option<crate::Map>>()
-                .map(Value::map),
+            Expr::List(items) => all(items).map(|items| Value::List(items.into())),
+            Expr::Tuple(items) => all(items).map(|items| Value::Tuple(items.into())),
+            Expr::Map(items) => with_stack(|| {
+                let items = items.iter().map(|(k, v)| Some((k.to_value()?, v.to_value()?)));
+                items.collect::<Option<crate::Map>>()
+            })
+            .map(Value::map),
             _ => None,
         }
     }
@@ -381,8 +406,12 @@ impl Expr {
         match self {
             Expr::Value(Value::Expr(_)) => true,
             Expr::Value(_) => false,
-            Expr::List(items) | Expr::Tuple(items) => items.iter().any(Expr::is_expr),
-            Expr::Map(items) => items.iter().any(|(k, v)| k.is_expr() || v.is_expr()),
+            Expr::List(items) | Expr::Tuple(items) => {
+                with_stack(|| items.iter().any(Expr::is_expr))
+            }
+            Expr::Map(items) => {
+                with_stack(|| items.iter().any(|(k, v)| k.is_expr() || v.is_expr()))
+            }
             _ => true,
         }
     }
@@ -415,6 +444,13 @@ impl Expr {
         &self,
         f: &mut dyn FnMut(&Expr) -> Result<Expr, E>,
     ) -> Result<Expr, E> {
+        match self {
+            Expr::Value(_) | Expr::Ref(_) | Expr::UpsertConflict(_) => Ok(self.clone()),
+            // Most callers do the same with the children of the children.
+            _ => with_stack(|| self.map_each_child(f)),
+        }
+    }
+    fn map_each_child<E>(&self, f: &mut dyn FnMut(&Expr) -> Result<Expr, E>) -> Result<Expr, E> {
         Ok(match self {
             Expr::Value(_) | Expr::Ref(_) | Expr::UpsertConflict(_) => self.clone(),
             Expr::Template(Template::Ref { path, name }) => Expr::Template(Template::Ref {
@@ -476,8 +512,7 @@ impl Expr {
         &self,
         f: &mut dyn FnMut(&Expr) -> Result<Option<Expr>, E>,
     ) -> Result<Expr, E> {
-        // Filters can be chains of thousands of alternatives, which nest on the left side. Those
-        // are followed in a loop, because recursion would need too much stack.
+        // Chains nest on the left side, which is followed in a loop.
         let mut chain = vec![];
         let mut node = self;
         let mut mapped = loop {
@@ -491,7 +526,8 @@ impl Expr {
             }
         };
         while let Some((op, right)) = chain.pop() {
-            mapped = Expr::Bool(op, Arc::new(mapped), Arc::new(right.try_map(f)?));
+            let right = with_stack(|| right.try_map(f))?;
+            mapped = Expr::Bool(op, Arc::new(mapped), Arc::new(right));
         }
         Ok(mapped)
     }

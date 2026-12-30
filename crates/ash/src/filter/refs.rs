@@ -4,6 +4,7 @@ use super::boolean::{Step, visit};
 use super::hydrate::resource_aggregate;
 use super::{HydrateContext, hydrate_refs};
 use crate::expr::{BoolOp, Exists, Operator, Ref, RefField};
+use crate::process::with_stack;
 use crate::query::{Aggregate, QueryCalculation};
 use crate::resource::info::Field;
 use crate::{Atom, Expr, Map, Resource, Result, Value};
@@ -98,6 +99,13 @@ impl RefLister {
     /// `simple` is false below `or`, `not` and everything else that makes an equality optional.
     fn list(&mut self, expr: &Expr, path: &[Atom], simple: bool, in_equality: bool) {
         match expr {
+            Expr::Value(_) | Expr::Parent(_) => {}
+            Expr::Ref(reference) => self.list_ref(reference, path, simple && in_equality),
+            expr => with_stack(|| self.list_parts(expr, path, simple, in_equality)),
+        }
+    }
+    fn list_parts(&mut self, expr: &Expr, path: &[Atom], simple: bool, in_equality: bool) {
+        match expr {
             Expr::Function(call) if self.expand_get_path && call.func.name() == "get_path" => {
                 self.list_get_path(expr, &call.args, path)
             }
@@ -132,8 +140,6 @@ impl RefLister {
                 let path = join_paths(&[path, &call.relationship_path]);
                 expr.children().into_iter().for_each(|arg| self.list(arg, &path, false, false));
             }
-            Expr::Ref(reference) => self.list_ref(reference, path, simple && in_equality),
-            Expr::Parent(_) => {}
             _ => expr.children().into_iter().for_each(|child| self.list(child, path, false, false)),
         }
     }
@@ -214,8 +220,10 @@ fn direct_parents(expr: &Expr) -> Vec<&Expr> {
 pub fn list_predicates(expr: &Expr) -> Vec<Expr> {
     fn list(expr: &Expr, out: &mut Vec<Expr>) {
         match expr {
-            Expr::Bool(op, ..) => expr.operands(*op).into_iter().for_each(|e| list(e, out)),
-            Expr::Not(inner) => list(inner, out),
+            Expr::Bool(op, ..) => {
+                with_stack(|| expr.operands(*op).into_iter().for_each(|e| list(e, out)))
+            }
+            Expr::Not(inner) => with_stack(|| list(inner, out)),
             Expr::Exists(_) => out.push(expr.clone()),
             expr if is_predicate(expr) => out.push(expr.clone()),
             _ => {}
@@ -285,7 +293,7 @@ impl PathFinder {
                 Step::Skip
             }
             Expr::Exists(exists) => {
-                self.exists_paths(exists, &mut out);
+                with_stack(|| self.exists_paths(exists, &mut out));
                 Step::Skip
             }
             Expr::Call(_) => Step::Skip,
@@ -487,7 +495,7 @@ impl AggregateUpdater<'_> {
                 let mut parents = vec![(outer, scope.path.clone())];
                 parents.extend(scope.parents.iter().cloned());
                 let inner = AggregateScope { resource: inner.0, path: inner.1, parents };
-                let expr = self.update(&exists.expr, &inner)?;
+                let expr = with_stack(|| self.update(&exists.expr, &inner))?;
                 Ok(Expr::Exists(Arc::new(Exists { expr, ..(**exists).clone() })))
             }
             Expr::Parent(inner) => {
@@ -499,7 +507,7 @@ impl AggregateUpdater<'_> {
                     path: path.clone(),
                     parents: rest.to_vec(),
                 };
-                Ok(Expr::Parent(Arc::new(self.update(inner, &outer)?)))
+                Ok(Expr::Parent(Arc::new(with_stack(|| self.update(inner, &outer))?)))
             }
             Expr::Ref(reference) => match &reference.field {
                 RefField::Aggregate(aggregate) => {
@@ -583,6 +591,9 @@ pub fn field_has_parent_expr(field: &RefField) -> bool {
 }
 /// `depth` is the number of scopes around the expression.
 fn expr_has_parent(expr: &Expr, depth: usize) -> bool {
+    with_stack(|| parts_have_parent(expr, depth))
+}
+fn parts_have_parent(expr: &Expr, depth: usize) -> bool {
     let mut found = false;
     let mut check = |has_parent: bool| {
         found = has_parent;

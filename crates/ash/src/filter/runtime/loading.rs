@@ -2,6 +2,7 @@
 
 use crate::expr::{EvalOpts, RefField, Template};
 use crate::load::{LoadItem, LoadStatement};
+use crate::process::with_stack;
 use crate::query::{Aggregate, QueryCalculation};
 use crate::{AsOf, Atom, Domain, Expr, Opts, Query, Record, Resource, Result, Value, atom};
 use std::sync::Arc;
@@ -13,6 +14,8 @@ pub(super) struct LoadContext<'a> {
     pub tenant: Option<&'a Value>,
     pub actor: Option<&'a Value>,
     pub as_of: Option<&'a AsOf>,
+    /// Whether related records that are there already are kept, and only what they lack is loaded.
+    pub lazy: bool,
 }
 impl<'a> LoadContext<'a> {
     pub(super) fn of(opts: &'a EvalOpts) -> Self {
@@ -21,6 +24,7 @@ impl<'a> LoadContext<'a> {
             tenant: opts.tenant.as_ref(),
             actor: opts.actor.as_ref(),
             as_of: opts.as_of.as_ref(),
+            lazy: false,
         }
     }
 }
@@ -90,6 +94,11 @@ pub(super) fn needed_data(expr: &Expr) -> NeededData {
     needed
 }
 fn visit(expr: &Expr, position: &Position<'_>, needed: &mut NeededData) {
+    if !matches!(expr, Expr::Value(_)) {
+        with_stack(|| visit_parts(expr, position, needed));
+    }
+}
+fn visit_parts(expr: &Expr, position: &Position<'_>, needed: &mut NeededData) {
     match expr {
         Expr::Ref(reference) => {
             if position.unrelated || reference.combinations {
@@ -206,6 +215,7 @@ pub(super) fn load_missing(
     opts.tenant = context.tenant.cloned();
     opts.actor = context.actor.cloned();
     opts.as_of = context.as_of.cloned();
+    opts.lazy = context.lazy.then_some(true);
     let records: Vec<Record> = records.iter().map(|record| (*record).clone()).collect();
     crate::load_query(records, query, opts).map(Some)
 }
@@ -225,6 +235,36 @@ pub(super) fn load_parents(
     Ok(loaded)
 }
 
+/// Loads what is missing for the `parent(..)` in expressions with resolved names on the records that
+/// it refers to. What is loaded already stays as it is.
+pub(crate) fn load_for_parent(
+    parents: Vec<Record>,
+    expressions: &[&Expr],
+    resource: Resource,
+    opts: &EvalOpts,
+) -> Result<Vec<Record>> {
+    let context = LoadContext { lazy: true, ..LoadContext::of(opts) };
+    let needed = needed_by(expressions, 1);
+    let loaded = load_missing(&parents.iter().collect::<Vec<_>>(), resource, &needed, context)?;
+    Ok(loaded.unwrap_or(parents))
+}
+/// The parents of `opts` with what is missing on them for the `parent(..)` in an expression.
+pub(crate) fn load_parents_of(expr: &Expr, opts: &EvalOpts) -> Result<Vec<Record>> {
+    let context = LoadContext { lazy: true, ..LoadContext::of(opts) };
+    let loaded = load_parents(&opts.parent, &needed_data(expr), context)?;
+    Ok(loaded.unwrap_or_else(|| opts.parent.clone()))
+}
+/// What any of the expressions refers to at a level.
+fn needed_by(expressions: &[&Expr], level: usize) -> Vec<Needed> {
+    let mut all = NeededData::default();
+    for expr in expressions {
+        for needed in needed_data(expr).at(level) {
+            all.add(0, needed.clone());
+        }
+    }
+    all.0.pop().unwrap_or_default()
+}
+
 /// Loads everything that several expressions with resolved names refer to, so that they can be
 /// evaluated against the records without loading anything else. Calculations are loaded under their
 /// [`runtime_calculation_name`]. The options say in which domain, and for whom.
@@ -234,17 +274,8 @@ pub fn load_for_expressions(
     resource: Resource,
     opts: &EvalOpts,
 ) -> Result<Vec<Record>> {
-    let mut all = NeededData::default();
-    for expr in expressions {
-        for needed in needed_data(expr).at(0) {
-            all.add(0, needed.clone());
-        }
-    }
-    let loaded = load_missing(
-        &records.iter().collect::<Vec<_>>(),
-        resource,
-        all.at(0),
-        LoadContext::of(opts),
-    )?;
+    let needed = needed_by(expressions, 0);
+    let context = LoadContext::of(opts);
+    let loaded = load_missing(&records.iter().collect::<Vec<_>>(), resource, &needed, context)?;
     Ok(loaded.unwrap_or(records))
 }

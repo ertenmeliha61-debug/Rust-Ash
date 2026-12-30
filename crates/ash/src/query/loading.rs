@@ -302,7 +302,7 @@ impl Query {
             (None, None) if strict && !nested.is_empty() => Query::new(destination).select(&[]),
             (None, None) => Query::new(destination),
         };
-        let mut related = related.load_with(nested, strict);
+        let mut related = crate::process::with_stack(|| related.load_with(nested, strict));
         if let Some(page) = page {
             related = related.page(page);
         }

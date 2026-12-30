@@ -6,6 +6,7 @@ use crate::error::{AshError, ErrorDetail};
 use crate::generator::Gen;
 use crate::gettext::error_message;
 use crate::load::{LoadStatement, LoadedOpts};
+use crate::nesting::is_value_too_deep;
 use crate::process::with_stack;
 use crate::value::keyword_items;
 use rand::Rng;
@@ -264,9 +265,17 @@ fn array_input(
         }
     }
 }
-/// Casts input. `nil` is always valid.
+/// Casts input. `nil` is always valid. A value that nests deeper than
+/// [`Config::max_input_depth`](crate::config::Config::max_input_depth) never is.
 pub fn cast_input(type_: &TypeRef, value: Value, constraints: &Keyword) -> TypeResult {
+    refuse_deep(&value)?;
     cast_and_check(type_, value, constraints).map(|(value, _)| value)
+}
+fn refuse_deep(value: &Value) -> TypeResult<()> {
+    if is_value_too_deep(value) {
+        return Err(TypeError::message(error_message("is nested too deeply")));
+    }
+    Ok(())
 }
 /// [`cast_input`] that also tells whether the constraints of the values, but not the ones of the
 /// lists they may be in, were already applied. See [`apply_remaining_constraints`].
@@ -334,11 +343,13 @@ pub fn coerce(type_: &TypeRef, value: Value, constraints: &Keyword) -> TypeResul
 /// Casts a value that was loaded from a data layer.
 pub fn cast_stored(type_: &TypeRef, value: Value, constraints: &Keyword) -> TypeResult {
     match type_ {
-        TypeRef::Module(module) => module.cast_stored(value, constraints),
+        TypeRef::Module(module) => with_stack(|| module.cast_stored(value, constraints)),
         TypeRef::Array(inner) => on_list(value, |values| {
             let constraints = item_constraints(constraints);
             match &**inner {
-                TypeRef::Module(module) => module.cast_stored_array(values, constraints),
+                TypeRef::Module(module) => {
+                    with_stack(|| module.cast_stored_array(values, constraints))
+                }
                 array => map_items(values, |v| cast_stored(array, v, constraints)),
             }
         }),
@@ -347,11 +358,13 @@ pub fn cast_stored(type_: &TypeRef, value: Value, constraints: &Keyword) -> Type
 /// Converts to the representation that a data layer stores.
 pub fn dump_to_native(type_: &TypeRef, value: Value, constraints: &Keyword) -> TypeResult {
     match type_ {
-        TypeRef::Module(module) => module.dump_to_native(value, constraints),
+        TypeRef::Module(module) => with_stack(|| module.dump_to_native(value, constraints)),
         TypeRef::Array(inner) => on_list(value, |values| {
             let constraints = item_constraints(constraints);
             match &**inner {
-                TypeRef::Module(module) => module.dump_to_native_array(values, constraints),
+                TypeRef::Module(module) => {
+                    with_stack(|| module.dump_to_native_array(values, constraints))
+                }
                 array => map_items(values, |v| dump_to_native(array, v, constraints)),
             }
         }),
@@ -364,7 +377,9 @@ pub fn dump_to_embedded(type_: &TypeRef, value: Value, constraints: &Keyword) ->
         TypeRef::Array(inner) => on_list(value, |values| {
             let constraints = item_constraints(constraints);
             match &**inner {
-                TypeRef::Module(module) => module.dump_to_embedded_array(values, constraints),
+                TypeRef::Module(module) => {
+                    with_stack(|| module.dump_to_embedded_array(values, constraints))
+                }
                 array => map_items(values, |v| dump_to_embedded(array, v, constraints)),
             }
         }),
@@ -377,7 +392,9 @@ pub fn cast_from_embedded(type_: &TypeRef, value: Value, constraints: &Keyword) 
         TypeRef::Array(inner) => on_list(value, |values| {
             let constraints = item_constraints(constraints);
             match &**inner {
-                TypeRef::Module(module) => module.cast_from_embedded_array(values, constraints),
+                TypeRef::Module(module) => {
+                    with_stack(|| module.cast_from_embedded_array(values, constraints))
+                }
                 array => map_items(values, |v| cast_from_embedded(array, v, constraints)),
             }
         }),
@@ -493,6 +510,7 @@ fn length_error(length: usize, constraints: &Keyword) -> Option<ErrorDetail> {
 }
 /// [`cast_input`] followed by [`apply_constraints`].
 pub fn cast(type_: &TypeRef, value: Value, constraints: &Keyword) -> TypeResult {
+    refuse_deep(&value)?;
     let (value, checked) = cast_and_check(type_, value, constraints)?;
     apply_remaining_constraints(type_, value, constraints, checked)
 }

@@ -1,7 +1,7 @@
 //! Storing related records in their source records.
 
 use super::fetch::{Linked, Request, Response};
-use super::parents::resolve_parent_in_filter;
+use super::parents::{load_for_related, resolve_loaded_parent};
 use crate::actions::read::keys::FieldIndex;
 use crate::actions::read::pagination::{
     for_source, lateral_join_source, new_page, page_type, relationship_count_name, to_page,
@@ -241,7 +241,8 @@ fn page_in_memory(
         .as_ref()
         .filter(|filter| filter.expression.as_ref().is_some_and(has_parent_expr))
     {
-        let resolved = resolve_parent_in_filter(filter, record, relationship.source())?;
+        let parent = load_for_related(vec![record.clone()], &rerun, relationship)?;
+        let resolved = resolve_loaded_parent(filter, &parent[0], relationship.source())?;
         rerun.filter = Some(resolved);
     }
     rerun = rerun.filter(own);

@@ -116,6 +116,12 @@ pub trait Authorizer: Send + Sync + 'static {
     ) -> StrictCheckResult;
     /// Decides for the records in the context, after [`StrictCheckResult::Continue`].
     fn check(&self, state: &AuthorizerState, context: &AuthorizerContext) -> CheckResult;
+    /// Whether [`Authorizer::strict_check`] can answer [`StrictCheckResult::FilterAndCheck`]. Then a
+    /// single statement that writes many records runs in a transaction, which locks them for the
+    /// checks, when the data layer supports that.
+    fn checks_records(&self, resource: Resource, domain: Option<Domain>) -> bool {
+        false
+    }
     /// Rewrites a filter, for example to respect field policies.
     fn alter_filter(
         &self,

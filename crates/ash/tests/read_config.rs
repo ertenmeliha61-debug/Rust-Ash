@@ -397,6 +397,21 @@ fn records_are_counted_in_another_thread() {
 }
 
 #[test]
+fn input_can_be_limited_to_a_depth() {
+    let guard = configure(|config| config.max_input_depth = 3);
+    let nested = |depth: usize| {
+        (0..depth).fold(map! { title: "a" }, |inner, _| map! { not: Value::from(inner) })
+    };
+    let is_valid = |depth: usize| ConfigPost::query().filter_input(nested(depth)).valid;
+    assert!(is_valid(2) && !is_valid(3));
+    assert!(serde_json::from_str::<Value>("[[[1]]]").is_ok());
+    assert!(serde_json::from_str::<Value>("[[[[1]]]]").is_err());
+    config::update(|config| config.max_input_depth = 10);
+    assert!(is_valid(9) && !is_valid(10));
+    drop(guard);
+}
+
+#[test]
 fn loading_can_ignore_what_the_action_loads() {
     let _guard = configure(|config| config.keep_read_action_loads_when_loading = false);
     users(&["a"]);

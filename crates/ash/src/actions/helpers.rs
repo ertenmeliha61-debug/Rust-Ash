@@ -703,6 +703,12 @@ fn add_batch_callbacks_as_hooks(
 
 /// Runs the before transaction hooks of a changeset, until one of them fails.
 pub fn run_before_transaction_hooks(mut changeset: Changeset) -> Changeset {
+    if !changeset.before_transaction.is_empty() {
+        changeset = crate::can::recheck::before_transaction_hooks(changeset);
+        if !changeset.valid {
+            return changeset;
+        }
+    }
     for hook in changeset.before_transaction.clone() {
         let result =
             hook_span(&changeset, SpanType::BeforeTransaction, "before_transaction", || {

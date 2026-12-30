@@ -13,6 +13,7 @@ mod query;
 mod through;
 
 pub use parents::{filter_by_parents, has_parent_expr, resolve_parent_in_filter};
+pub(crate) use query::apply_sort;
 pub use query::related_query;
 
 use crate::data_layer::{self, Feature};

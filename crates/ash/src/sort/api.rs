@@ -152,6 +152,10 @@ impl Resolver<'_> {
                 field => SortField::name(field.name()),
             });
         }
+        if self.public && path.len() > crate::config::max_input_depth() {
+            let name = Atom::existing(path[0]).unwrap_or_else(anonymous);
+            return Err(unsortable(name, resource).with("reason", atom!("too_deep")));
+        }
         let mut related = resource;
         let mut relationship_path = vec![];
         for step in path {

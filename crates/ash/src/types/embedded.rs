@@ -25,6 +25,7 @@ use crate::{
     SubjectRef, Value, atom,
 };
 use parking_lot::RwLock;
+use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, LazyLock};
 
@@ -35,6 +36,29 @@ pub struct EmbeddedType {
 }
 
 static TYPES: LazyLock<RwLock<HashMap<Atom, TypeRef>>> = LazyLock::new(Default::default);
+
+thread_local! {
+    static VISITED: RefCell<Vec<Resource>> = const { RefCell::new(vec![]) };
+}
+/// Looks at the attributes of an embedded resource, which can contain the resource itself.
+struct Visit;
+impl Visit {
+    /// `None` when this thread is looking at the resource already.
+    fn start(resource: Resource) -> Option<Visit> {
+        VISITED.with_borrow_mut(|visited| {
+            let is_new = !visited.contains(&resource);
+            is_new.then(|| {
+                visited.push(resource);
+                Visit
+            })
+        })
+    }
+}
+impl Drop for Visit {
+    fn drop(&mut self) {
+        VISITED.with_borrow_mut(Vec::pop);
+    }
+}
 
 /// The type for an embedded resource. The definition of the resource is not touched, so types can
 /// refer to each other.
@@ -1046,10 +1070,11 @@ impl Type for EmbeddedType {
         false
     }
     fn storage_stability(&self, _constraints: &Keyword) -> StorageStability {
+        let resource = self.resource();
+        // A tree is as stable as everything else in it.
+        let Some(_visit) = Visit::start(resource) else { return StorageStability::Stable };
         composite::least_stable(
-            self.resource()
-                .attributes()
-                .iter()
+            (resource.attributes().iter())
                 .map(|attribute| api::storage_stability(&attribute.type_, &attribute.constraints)),
         )
     }

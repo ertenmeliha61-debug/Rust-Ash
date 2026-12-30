@@ -12,12 +12,28 @@ mod api;
 pub use api::*;
 
 use crate::page::PageOpts;
+use crate::process::with_stack;
 use crate::query::{Aggregate, Query, QueryCalculation};
 use crate::{Atom, Map, Resource};
+use std::fmt;
 
 /// A list of things to load.
-#[derive(Clone, Debug, Default)]
+#[derive(Default)]
 pub struct LoadStatement(pub Vec<LoadItem>);
+// Statements contain others, to any depth.
+impl Clone for LoadStatement {
+    fn clone(&self) -> Self {
+        match self.is_empty() {
+            true => LoadStatement::new(),
+            false => with_stack(|| LoadStatement(self.0.clone())),
+        }
+    }
+}
+impl fmt::Debug for LoadStatement {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        with_stack(|| f.debug_tuple("LoadStatement").field(&self.0).finish())
+    }
+}
 
 /// One thing to load.
 #[derive(Clone, Debug)]

@@ -9,6 +9,7 @@ use crate::data_layer::Feature;
 use crate::error::{AshError, ErrorKind};
 use crate::expr::function;
 use crate::expr::{BoolOp, Call, Ref, RefField};
+use crate::process::with_stack;
 use crate::resource::{Attribute, CalculationDef, Relationship, RelationshipType};
 use crate::{Atom, Expr, Keyword, Map, Resource, Result, Value};
 use std::collections::HashSet;
@@ -52,9 +53,9 @@ impl Scope<'_> {
     fn add_input(&self, expression: Expr, input: &FilterInput) -> Result<Expr> {
         match input {
             FilterInput::Filter(filter) => Ok(and(expression, self.move_filter(filter))),
-            FilterInput::List(items) => {
+            FilterInput::List(items) => with_stack(|| {
                 items.iter().try_fold(expression, |expr, item| self.add_input(expr, item))
-            }
+            }),
             FilterInput::Map(map) => Ok(and(expression, self.parse_map(map)?)),
             FilterInput::Keyword(keyword) => self.add_entries(expression, keyword),
             FilterInput::Expr(expr) => self.add_expr(expression, expr),
@@ -64,10 +65,12 @@ impl Scope<'_> {
     fn add(&self, expression: Expr, statement: &Value) -> Result<Expr> {
         let parsed = match statement {
             Value::List(items) => {
-                return items.iter().try_fold(expression, |expr, item| self.add(expr, item));
+                return with_stack(|| {
+                    items.iter().try_fold(expression, |expr, item| self.add(expr, item))
+                });
             }
             Value::Keyword(keyword) => return self.add_entries(expression, keyword),
-            Value::Expr(expr) => return self.add_expr(expression, expr),
+            Value::Expr(expr) => return with_stack(|| self.add_expr(expression, expr)),
             // A record stands for its primary key.
             Value::Record(record) if self.resource.is_some() => {
                 let key = self.resource.map(|r| r.primary_key()).unwrap_or_default();
@@ -93,10 +96,10 @@ impl Scope<'_> {
     fn add_expr(&self, expression: Expr, statement: &Expr) -> Result<Expr> {
         match statement {
             Expr::Value(value) => self.add(expression, value),
-            Expr::List(items) => {
+            Expr::List(items) => with_stack(|| {
                 items.iter().try_fold(expression, |expr, item| self.add_expr(expr, item))
-            }
-            statement => Ok(and(expression, self.parse_expr(statement)?)),
+            }),
+            statement => Ok(and(expression, with_stack(|| self.parse_expr(statement))?)),
         }
     }
     fn parse_map(&self, map: &Map) -> Result<Expr> {
@@ -116,9 +119,10 @@ impl Scope<'_> {
             && let Some(relationship) = self.relationship(name)
             && let Some((scope, statement)) = self.key_statement(relationship, value)
         {
-            return scope.add(expression, &statement);
+            return with_stack(|| scope.add(expression, &statement));
         }
-        Ok(and(expression, self.parse_entry(key, value, could_be_function)?))
+        let parsed = with_stack(|| self.parse_entry(key, value, could_be_function))?;
+        Ok(and(expression, parsed))
     }
     fn parse_expr(&self, expr: &Expr) -> Result<Expr> {
         match expr {
@@ -129,7 +133,7 @@ impl Scope<'_> {
                 self.parse_entry(&Value::expr(pair[0].clone()), &Value::expr(pair[1].clone()), true)
             }
             Expr::Bool(op, ..) => {
-                // Long chains nest on the left side, so that side is followed in a loop.
+                // Chains nest on the left side, so that side is followed in a loop.
                 let mut operands = vec![];
                 let mut first = expr;
                 while let Expr::Bool(inner, left, right) = first
@@ -421,6 +425,9 @@ impl Scope<'_> {
     /// primary key: `author: [id: [eq: id]]`. Everything else is a statement about the related
     /// record.
     fn name_key_predicates(&self, statement: &Value, key: &Attribute) -> Value {
+        with_stack(|| self.name_predicates_in(statement, key))
+    }
+    fn name_predicates_in(&self, statement: &Value, key: &Attribute) -> Value {
         let entry = |name: &Value, value: &Value| -> (Value, Value) {
             match name.as_text() {
                 Some(logical) if is_logical(logical) => {
@@ -518,7 +525,8 @@ impl Scope<'_> {
     ) -> Result<Expr> {
         let name = key.as_text().unwrap_or_default();
         if name == "not" {
-            let predicates = self.parse_predicates(field, &nested_at_path(value, at_path))?;
+            let nested = nested_at_path(value, at_path);
+            let predicates = with_stack(|| self.parse_predicates(field, &nested))?;
             return Ok(match predicates {
                 Expr::Value(_) => negate(predicates),
                 predicates => predicates.not(),

@@ -13,6 +13,7 @@ use crate::expr::EvalOpts;
 use crate::load::LoadStatement;
 use crate::notifier::Notification;
 use crate::page::{Page, PageRequest, Results};
+use crate::process::with_stack;
 use crate::query::Aggregate;
 use crate::resource::{Action, ActionType, AggregateKind, BulkStrategy};
 use crate::{
@@ -313,7 +314,7 @@ pub fn create_returning_notifications(
     opts: impl Into<Opts>,
 ) -> Result<(Record, Vec<Notification>)> {
     let write = Write::new(changeset.into(), opts.into(), ActionType::Create)?;
-    crate::actions::create::run(write.changeset, &write.action, write.opts)
+    with_stack(|| crate::actions::create::run(write.changeset, &write.action, write.opts))
         .map_err(to_returned_error)
 }
 /// Runs an update action.
@@ -335,7 +336,7 @@ pub fn update_returning_notifications(
     opts: impl Into<Opts>,
 ) -> Result<(Record, Vec<Notification>)> {
     let write = Write::new(changeset.into(), opts.into(), ActionType::Update)?;
-    crate::actions::update::run(write.changeset, &write.action, write.opts)
+    with_stack(|| crate::actions::update::run(write.changeset, &write.action, write.opts))
         .map_err(to_returned_error)
 }
 /// Runs a destroy action. Returns the record when `return_destroyed` is set.
@@ -351,7 +352,7 @@ pub fn destroy_returning_notifications(
     let write = Write::new(changeset.into(), opts.into(), ActionType::Destroy)?;
     let return_destroyed = Opts::is_true(write.opts.return_destroyed);
     let (record, notifications) =
-        crate::actions::destroy::run(write.changeset, &write.action, write.opts)
+        with_stack(|| crate::actions::destroy::run(write.changeset, &write.action, write.opts))
             .map_err(to_returned_error)?;
     Ok((return_destroyed.then_some(record), notifications))
 }
@@ -494,7 +495,7 @@ pub fn bulk_create(
         return BulkResult::nothing(&opts);
     }
     let opts = pin_temporal_now(opts, resource);
-    crate::actions::create::bulk::run(domain, resource, action, inputs, opts)
+    with_stack(|| crate::actions::create::bulk::run(domain, resource, action, inputs, opts))
 }
 /// Creates many records while the results are read, for input that is too large to wait for it. See
 /// [`BulkStream`].
@@ -592,7 +593,7 @@ fn bulk_write(
     if target.is_empty() {
         return BulkResult::nothing(&opts);
     }
-    let result = bulk_request(target, action, input, opts, type_);
+    let result = with_stack(|| bulk_request(target, action, input, opts, type_));
     result.unwrap_or_else(|error| crate::actions::bulk::failure(to_error_class(error)))
 }
 fn bulk_stream(
@@ -709,12 +710,17 @@ pub fn update_many(
         return BulkResult::nothing(&opts);
     }
     let opts = pin_temporal_now(opts, resource);
-    crate::actions::update::many::run(domain, resource, action, inputs, opts)
+    with_stack(|| crate::actions::update::many::run(domain, resource, action, inputs, opts))
 }
 
 /// Runs a function in a transaction of the given resources. An error rolls back. The notifications
 /// of the actions in it are sent when it succeeded, or when nothing can be rolled back because the
 /// data layers have no transactions.
+///
+/// Resources of several data layers have several transactions. The first resource has the outermost one,
+/// which is committed last. If that fails, the others are committed already, so what they wrote stays. A
+/// resource whose commit can fail, because it is in a database, should therefore not come first when
+/// others are in memory.
 pub fn transact<T>(resources: &[Resource], f: impl FnMut() -> Result<T>) -> Result<T> {
     transact_with(resources, (), f).map(|(value, _)| value)
 }

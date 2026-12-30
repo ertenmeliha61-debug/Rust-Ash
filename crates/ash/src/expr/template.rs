@@ -3,6 +3,7 @@
 use super::{Expr, Ref, RefField, Template};
 use crate::changeset::PrivateContext;
 use crate::filter::functions::{anchor_relative_time, is_relative_time_function};
+use crate::process::with_stack;
 use crate::query::QueryCalculation;
 use crate::resource::calculation::builtins::Expression;
 use crate::{AsOf, AshError, Atom, Changeset, Keyword, Map, Result, Value, atom};
@@ -77,6 +78,9 @@ pub fn fill_value_template(value: &Value, opts: &TemplateOpts<'_>) -> Result<Val
     }
 }
 fn fill_value(value: &Value, opts: &TemplateOpts<'_>) -> Result<Value> {
+    with_stack(|| fill_parts(value, opts))
+}
+fn fill_parts(value: &Value, opts: &TemplateOpts<'_>) -> Result<Value> {
     let fill = |value: &Value| fill_value(value, opts);
     let fill_all = |values: &[Value]| values.iter().map(fill).collect::<Result<Vec<_>>>();
     Ok(match value {
@@ -265,11 +269,11 @@ pub fn references_relative_time(expr: &Expr) -> bool {
 pub fn can_return_nil(expr: &Expr) -> bool {
     match expr {
         Expr::Value(value) => value.is_nil() || matches!(value, Value::Expr(_)),
-        Expr::Bool(_, left, right) => can_return_nil(left) || can_return_nil(right),
-        Expr::Not(expr) | Expr::Parent(expr) => can_return_nil(expr),
+        Expr::Bool(_, left, right) => with_stack(|| can_return_nil(left) || can_return_nil(right)),
+        Expr::Not(expr) | Expr::Parent(expr) => with_stack(|| can_return_nil(expr)),
         Expr::Exists(_) => false,
-        Expr::Op(op) => op.op.can_return_nil(&op.left, &op.right),
-        Expr::Function(call) => call.func.can_return_nil(&call.args),
+        Expr::Op(op) => with_stack(|| op.op.can_return_nil(&op.left, &op.right)),
+        Expr::Function(call) => with_stack(|| call.func.can_return_nil(&call.args)),
         Expr::Ref(reference) => match &reference.field {
             RefField::Attribute(attribute) => attribute.allow_nil,
             RefField::Calculation(calculation) => calculation.allow_nil,

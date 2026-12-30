@@ -5,6 +5,7 @@
 //! not treat values of different kinds as equal.
 
 use crate::error::{AshError, Result};
+use crate::process::with_stack_for_value;
 use crate::value::{CiString, Record, StructValue, decimal, keyword_items, lowercase};
 use crate::{Atom, Value};
 use indexmap::IndexMap;
@@ -57,6 +58,15 @@ pub fn compare(left: &Value, right: &Value) -> Ordering {
 /// Compares two values. Encrypted values that are not decrypted, and hashes of different types,
 /// can not be compared.
 pub fn try_compare(left: &Value, right: &Value) -> Result<Ordering> {
+    use Value::*;
+    match left {
+        List(_) | Tuple(_) | Map(_) | Keyword(_) | Record(_) | Struct(_) | Union(_) => {
+            with_stack_for_value(|| compare_parts(left, right))
+        }
+        _ => compare_parts(left, right),
+    }
+}
+fn compare_parts(left: &Value, right: &Value) -> Result<Ordering> {
     use Value::*;
     if matches!((left, right), (Struct(_), _) | (_, Struct(_)))
         && let Some(ordering) = compare_custom(left, right)

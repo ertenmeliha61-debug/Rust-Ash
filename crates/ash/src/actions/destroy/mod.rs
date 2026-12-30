@@ -112,11 +112,13 @@ fn write(changeset: Changeset, action: &Arc<Action>, opts: &Opts) -> Result<Arou
     let result = match (changeset.take_action_result(), &action.manual) {
         (Some(result), _) => ManualResult::from(result?),
         (None, Some(Manual::Destroy(manual))) => {
+            crate::can::recheck::before_manual(&changeset)?;
             let context = manual_context(&changeset, opts);
             check_manual_result(manual.destroy(&changeset, &context)?, &changeset, action)?
         }
         (None, _) => {
-            written(resource, data_layer::destroy(resource, &changeset))?;
+            let destroy = |changeset: &Changeset| data_layer::destroy(resource, changeset);
+            written(resource, crate::can::recheck::write(&changeset, destroy))?;
             deleted(&changeset)?.into()
         }
     };

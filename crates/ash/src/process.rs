@@ -16,10 +16,10 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc;
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 type Handles = HashMap<&'static str, Arc<dyn Any + Send + Sync>>;
 
@@ -27,9 +27,17 @@ type Handles = HashMap<&'static str, Arc<dyn Any + Send + Sync>>;
 const STACK_SIZE: usize = 8 * 1024 * 1024;
 
 /// Runs something recursive with enough stack. Actions run other actions, loads other loads, and
-/// expressions and values contain others, to any depth.
-pub(crate) fn with_stack<T>(f: impl FnOnce() -> T) -> T {
+/// expressions and values contain others, to any depth. Data layers that translate expressions can use
+/// it as well, around each step of the recursion. It costs next to nothing while there is enough stack.
+pub fn with_stack<T>(f: impl FnOnce() -> T) -> T {
     const RED_ZONE: usize = 1024 * 1024;
+    stacker::maybe_grow(RED_ZONE, STACK_SIZE, f)
+}
+/// [`with_stack`] for comparing, hashing and showing values. That happens so often that a new stack for
+/// each small value would be slow in a thread whose whole stack is smaller than what [`with_stack`] asks
+/// for. One level of it needs little, so it only gets a new stack when almost nothing is left.
+pub(crate) fn with_stack_for_value<T>(f: impl FnOnce() -> T) -> T {
+    const RED_ZONE: usize = 128 * 1024;
     stacker::maybe_grow(RED_ZONE, STACK_SIZE, f)
 }
 
@@ -46,6 +54,8 @@ pub struct ProcessContext {
     open_transactions: Vec<Option<Resource>>,
     /// The position of the outermost one that was given up, and why.
     given_up: Option<(usize, AshError)>,
+    /// The one of the innermost action with a timeout.
+    deadline: Option<Arc<Deadline>>,
 }
 thread_local! {
     static CONTEXT: RefCell<ProcessContext> = RefCell::default();
@@ -172,6 +182,64 @@ pub fn capture(tracers: &[TracerRef]) -> impl FnOnce() + Send + 'static {
     }
 }
 
+/// Until when an action has to be done, with everything that it does. After that, nobody waits for it
+/// any more, so nothing may be read or written for it. Data layers get to know it from
+/// [`crate::data_layer::run_query`] and the like.
+pub(crate) struct Deadline {
+    at: Instant,
+    timeout: u64,
+    name: String,
+    /// The action was done in time. What it has started in other threads may go on.
+    met: AtomicBool,
+    outer: Option<Arc<Deadline>>,
+}
+impl Deadline {
+    fn new(timeout: u64, name: impl Into<String>) -> Self {
+        Deadline {
+            at: Instant::now() + Duration::from_millis(timeout),
+            timeout,
+            name: name.into(),
+            met: AtomicBool::new(false),
+            outer: CONTEXT.with_borrow(|c| c.deadline.clone()),
+        }
+    }
+    /// The time that is left, or `None` when it is over.
+    pub fn remaining(&self) -> Option<Duration> {
+        Some(self.at.saturating_duration_since(Instant::now())).filter(|left| !left.is_zero())
+    }
+    pub fn error(&self) -> AshError {
+        AshError::new(ErrorKind::Timeout)
+            .with("timeout", self.timeout)
+            .with("name", self.name.as_str())
+    }
+}
+/// The next deadline of the actions that this thread works for.
+pub(crate) fn deadline() -> Option<Arc<Deadline>> {
+    let innermost = CONTEXT.with_borrow(|c| c.deadline.clone())?;
+    std::iter::successors(Some(innermost), |deadline| deadline.outer.clone())
+        .filter(|deadline| !deadline.met.load(Ordering::Acquire))
+        .min_by_key(|deadline| deadline.at)
+}
+/// Runs a function in this thread. What it reads and writes has to be done before the timeout, in
+/// milliseconds, is over.
+pub(crate) fn with_deadline<T>(timeout: Option<u64>, name: &str, f: impl FnOnce() -> T) -> T {
+    let _open = timeout.map(|timeout| OpenDeadline::new(Deadline::new(timeout, name).into()));
+    f()
+}
+struct OpenDeadline(Arc<Deadline>);
+impl OpenDeadline {
+    fn new(deadline: Arc<Deadline>) -> Self {
+        CONTEXT.with_borrow_mut(|c| c.deadline = Some(deadline.clone()));
+        OpenDeadline(deadline)
+    }
+}
+impl Drop for OpenDeadline {
+    fn drop(&mut self) {
+        self.0.met.store(self.0.remaining().is_some(), Ordering::Release);
+        CONTEXT.with_borrow_mut(|c| c.deadline = self.0.outer.clone());
+    }
+}
+
 fn worker_name() -> String {
     static NEXT: AtomicU64 = AtomicU64::new(1);
     format!("ash-worker-{}", NEXT.fetch_add(1, Ordering::Relaxed))
@@ -219,7 +287,8 @@ pub fn spawn<T: Send + 'static>(
 
 /// Runs a function with a timeout in milliseconds. Without a timeout, inside of a transaction (which
 /// has a timeout of its own), or with `disable_async`, it runs in this thread. After a timeout the
-/// function keeps running in the background, but its result is dropped.
+/// function keeps running in the background, since a thread can not be ended from the outside. But it
+/// can not read or write with a data layer any more, and its result is dropped.
 pub fn with_timeout<T: Send + 'static>(
     timeout: Option<u64>,
     name: &str,
@@ -232,13 +301,29 @@ pub fn with_timeout<T: Send + 'static>(
     if in_transaction() || crate::config::get().disable_async {
         return f();
     }
-    spawn(tracers, f).join_timeout(Duration::from_millis(timeout)).unwrap_or_else(|| {
-        Err(AshError::new(ErrorKind::Timeout).with("timeout", timeout).with("name", name))
-    })
+    let deadline = Arc::new(Deadline::new(timeout, name));
+    let task = {
+        let deadline = deadline.clone();
+        spawn(tracers, move || {
+            let _open = OpenDeadline::new(deadline);
+            f()
+        })
+    };
+    match task.join_timeout(deadline.remaining().unwrap_or_default()) {
+        // The function may be the first to notice, and say so in another way.
+        Some(Err(error))
+            if deadline.remaining().is_none() && error.has_kind(ErrorKind::Timeout) =>
+        {
+            Err(deadline.error())
+        }
+        Some(result) => result,
+        None => Err(deadline.error()),
+    }
 }
 /// [`with_timeout`] for an action of a resource. The function runs in this thread when the data
 /// layer of the resource does not support being used from several threads
-/// (`Ash.ProcessHelpers.task_with_timeout/5`).
+/// (`Ash.ProcessHelpers.task_with_timeout/5`). When its transactions have a deadline, a statement that
+/// is still running after the timeout is ended, so that it does not hold a connection any longer.
 pub fn task_with_timeout<T: Send + 'static>(
     resource: Resource,
     timeout: Option<u64>,
@@ -246,8 +331,13 @@ pub fn task_with_timeout<T: Send + 'static>(
     tracers: &[TracerRef],
     f: impl FnOnce() -> Result<T> + Send + 'static,
 ) -> Result<T> {
-    let supported = crate::data_layer::can(resource, crate::data_layer::Feature::AsyncEngine);
-    with_timeout(timeout.filter(|_| supported), name, tracers, f)
+    let uses_threads = crate::data_layer::can(resource, crate::data_layer::Feature::AsyncEngine)
+        && !crate::config::get().disable_async;
+    if uses_threads || in_transaction() {
+        return with_timeout(timeout, name, tracers, f);
+    }
+    let has_deadline = crate::data_layer::has_deadlines(resource);
+    with_deadline(timeout.filter(|_| has_deadline), name, f)
 }
 
 /// The number of threads that work on one action, including everything it calls.
@@ -359,7 +449,6 @@ pub fn run_all<T: Send>(
 mod tests {
     use super::*;
     use std::sync::Barrier;
-    use std::time::Instant;
 
     fn jobs<'a, T: 'a>(
         jobs: impl IntoIterator<Item = impl FnOnce() -> T + Send + 'a>,

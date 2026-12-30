@@ -11,6 +11,7 @@ use crate::filter::{
 };
 use crate::gettext::error_message;
 use crate::load::{LoadItem, LoadStatement};
+use crate::process::with_stack;
 use crate::query::{Aggregate, AggregateOpts, QueryCalculation};
 use crate::resource::{ActionType, AggregateKind, Attribute, Identity};
 use crate::sort::runtime::runtime_sort;
@@ -153,7 +154,7 @@ pub fn raises(expr: &Expr) -> bool {
 }
 /// The primary keys of the only records that a filter can match, for reading them without a scan.
 /// `None` when the filter may match more, or when equal keys may not be the same value.
-pub fn exact_primary_keys(resource: Resource, filter: &Filter) -> Option<Vec<Vec<(Atom, Value)>>> {
+pub fn exact_primary_keys(resource: Resource, filter: &Filter) -> Option<ExactKeys> {
     let expr = filter.expression.as_ref()?;
     let mut fields = vec![];
     for name in resource.primary_key() {
@@ -168,7 +169,11 @@ pub fn exact_primary_keys(resource: Resource, filter: &Filter) -> Option<Vec<Vec
     keys.retain(|key| known.insert(key.clone()));
     Some(keys)
 }
-fn exact_keys(expr: &Expr, fields: &[(Atom, StorageType)]) -> Option<Vec<Vec<(Atom, Value)>>> {
+type ExactKeys = Vec<Vec<(Atom, Value)>>;
+fn exact_keys(expr: &Expr, fields: &[(Atom, StorageType)]) -> Option<ExactKeys> {
+    with_stack(|| exact_keys_of(expr, fields))
+}
+fn exact_keys_of(expr: &Expr, fields: &[(Atom, StorageType)]) -> Option<ExactKeys> {
     let exact = |(name, storage): &(Atom, StorageType), value: Value| {
         let is_exact = matches!(
             (storage, &value),

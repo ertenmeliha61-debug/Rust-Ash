@@ -6,6 +6,7 @@ use super::related_authorization::authorize_calculation;
 use crate::domain::info::related_domain;
 use crate::expr::{Exists, Ref, RefField, TemplateOpts, fill_template};
 use crate::filter::{Filter, HydrateContext, hydrate_refs};
+use crate::process::with_stack;
 use crate::query::{Aggregate, AggregateOpts, Combination, FilterOptions, QueryCalculation};
 use crate::resource::calculation::builtins::Expression;
 use crate::resource::calculation::type_expr;
@@ -265,7 +266,7 @@ fn add_context(
                 let Some(resource) = resource else { return Ok(Some(node.clone())) };
                 let destination = exists_destination(exists, resource);
                 let scope = scope.with_parent(resource);
-                let expr = add_context(&exists.expr, destination, &scope, cache)?;
+                let expr = with_stack(|| add_context(&exists.expr, destination, &scope, cache))?;
                 Some(Expr::Exists(Arc::new(Exists { expr, ..(**exists).clone() })))
             }
             Expr::Ref(reference) => {

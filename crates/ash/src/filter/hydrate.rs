@@ -5,8 +5,9 @@ use super::{HydrateContext, list_refs, move_expr_to_relationship_path};
 use crate::data_layer::{DataLayer, Feature, simple::Simple};
 use crate::error::{AshError, ErrorKind};
 use crate::expr::function::{self, ArgType, Evaluated, FunctionRef, Overloads};
+use crate::expr::template::contains_expr;
 use crate::expr::{BoolOp, Call, CustomExpr, EvalOpts, Exists, FunctionExpr};
-use crate::expr::{Operator, OperatorExpr, Ref, RefField, Template};
+use crate::expr::{Operator, Ref, RefField, Template};
 use crate::process::with_stack;
 use crate::query::{Aggregate, AggregateOpts, Combination, Query, QueryCalculation};
 use crate::resource::{
@@ -40,13 +41,22 @@ impl Scope<'_> {
             }
             Expr::Template(_) => Ok(expr.clone()),
             Expr::Ref(reference) => self.hydrate_ref(reference),
-            Expr::Call(call) => with_stack(|| self.resolve_call(call)),
+            expr => with_stack(|| self.hydrate_parts(expr)),
+        }
+    }
+    fn hydrate_parts(&self, expr: &Expr) -> Result<Expr> {
+        match expr {
+            // These have none.
+            Expr::Value(_) | Expr::Template(_) | Expr::Ref(_) => Ok(expr.clone()),
+            Expr::Call(call) => self.resolve_call(call),
             Expr::Bool(..) => self.hydrate_bool(expr),
             Expr::Not(inner) => Ok(match self.hydrate(inner)? {
                 Expr::Value(Value::Bool(value)) => (!value).into(),
                 inner => inner.not(),
             }),
-            Expr::Op(op) => with_stack(|| self.hydrate_operator(op)),
+            Expr::Op(op) => {
+                Ok(Expr::operator(op.op, self.hydrate(&op.left)?, self.hydrate(&op.right)?))
+            }
             Expr::Function(call) if call.func.name() == atom!("if") => {
                 self.hydrate_if(call.func, &call.args)
             }
@@ -127,10 +137,6 @@ impl Scope<'_> {
             };
         }
         Ok(left)
-    }
-
-    fn hydrate_operator(&self, op: &OperatorExpr) -> Result<Expr> {
-        Ok(Expr::operator(op.op, self.hydrate(&op.left)?, self.hydrate(&op.right)?))
     }
 
     fn hydrate_if(&self, func: FunctionRef, args: &[Expr]) -> Result<Expr> {
@@ -837,16 +843,6 @@ fn function_arity_error(name: &str, given: usize, allowed: &[usize]) -> AshError
 
 // Conversions between values and expressions
 
-/// Whether a container has expressions inside of it.
-fn contains_expr(value: &Value) -> bool {
-    match value {
-        Value::Expr(_) => true,
-        Value::List(items) | Value::Tuple(items) => items.iter().any(contains_expr),
-        Value::Map(map) => map.iter().any(|(k, v)| contains_expr(k) || contains_expr(v)),
-        Value::Keyword(keyword) => keyword.iter().any(|(_, v)| contains_expr(v)),
-        _ => false,
-    }
-}
 /// Turns containers that have expressions inside of them into expressions themselves.
 pub(super) fn lift(value: &Value) -> Expr {
     if contains_expr(value) {

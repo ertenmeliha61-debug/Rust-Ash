@@ -1,6 +1,7 @@
 //! Total ordering (Erlang term order), strict equality and hashing.
 
 use super::{CiString, FunctionValue, Opaque, Record, RegexValue, StructValue, Value, Vector};
+use crate::process::with_stack_for_value;
 use std::cmp::Ordering;
 use std::hash::{Hash, Hasher};
 
@@ -206,17 +207,25 @@ impl Ord for Value {
             (NaiveDateTime(a), NaiveDateTime(b)) => a.cmp(b),
             (DateTime(a), DateTime(b)) => a.cmp(b),
             (Duration(a), Duration(b)) => a.cmp(b),
-            (List(a), List(b)) => a.cmp(b),
-            (Tuple(a), Tuple(b)) => a.len().cmp(&b.len()).then_with(|| a.cmp(b)),
-            (Map(a), Map(b)) => (a.len().cmp(&b.len()))
-                .then_with(|| a.keys().cmp(b.keys()))
-                .then_with(|| a.values().cmp(b.values())),
-            (Keyword(a), Keyword(b)) => a.cmp(b),
-            (Record(a), Record(b)) if a.resource == b.resource => a.cmp(b),
-            (Record(a), Record(b)) => cmp_kinds(self, other).then_with(|| a.cmp(b)),
-            (Struct(a), Struct(b)) if a.name == b.name => a.cmp(b),
-            (Struct(a), Struct(b)) => cmp_kinds(self, other).then_with(|| a.cmp(b)),
-            (Union(a), Union(b)) => a.cmp(b),
+            (List(a), List(b)) => with_stack_for_value(|| a.cmp(b)),
+            (Tuple(a), Tuple(b)) => {
+                a.len().cmp(&b.len()).then_with(|| with_stack_for_value(|| a.cmp(b)))
+            }
+            (Map(a), Map(b)) => a.len().cmp(&b.len()).then_with(|| {
+                with_stack_for_value(|| {
+                    a.keys().cmp(b.keys()).then_with(|| a.values().cmp(b.values()))
+                })
+            }),
+            (Keyword(a), Keyword(b)) => with_stack_for_value(|| a.cmp(b)),
+            (Record(a), Record(b)) if a.resource == b.resource => with_stack_for_value(|| a.cmp(b)),
+            (Record(a), Record(b)) => {
+                cmp_kinds(self, other).then_with(|| with_stack_for_value(|| a.cmp(b)))
+            }
+            (Struct(a), Struct(b)) if a.name == b.name => with_stack_for_value(|| a.cmp(b)),
+            (Struct(a), Struct(b)) => {
+                cmp_kinds(self, other).then_with(|| with_stack_for_value(|| a.cmp(b)))
+            }
+            (Union(a), Union(b)) => with_stack_for_value(|| a.cmp(b)),
             (Range(a), Range(b)) => a.cmp(b),
             (Vector(a), Vector(b)) => a.cmp(b),
             (Encrypted(a), Encrypted(b)) => a.cmp(b),
@@ -289,9 +298,9 @@ impl Hash for Value {
             NaiveDateTime(d) => d.hash(state),
             DateTime(d) => d.hash(state),
             Duration(d) => d.hash(state),
-            List(l) | Tuple(l) => l.hash(state),
-            Map(m) => m.hash(state),
-            Keyword(k) => k.hash(state),
+            List(l) | Tuple(l) => with_stack_for_value(|| l.hash(state)),
+            Map(m) => with_stack_for_value(|| m.hash(state)),
+            Keyword(k) => with_stack_for_value(|| k.hash(state)),
             Record(r) => {
                 r.resource.hash(state);
                 r.primary_key().hash(state);
@@ -300,7 +309,7 @@ impl Hash for Value {
                 s.name.hash(state);
                 s.fields.len().hash(state);
             }
-            Union(u) => u.hash(state),
+            Union(u) => with_stack_for_value(|| u.hash(state)),
             Range(r) => r.hash(state),
             Vector(v) => v.0.iter().for_each(|f| f.to_bits().hash(state)),
             Encrypted(e) => e.hash(state),
@@ -321,17 +330,20 @@ impl Hash for Value {
 pub(super) fn loose_eq(left: &Value, right: &Value) -> bool {
     use Value::*;
     let all = |a: &[Value], b: &[Value]| {
-        a.len() == b.len() && a.iter().zip(b).all(|(a, b)| loose_eq(a, b))
+        a.len() == b.len() && with_stack_for_value(|| a.iter().zip(b).all(|(a, b)| loose_eq(a, b)))
     };
     match (left, right) {
         (List(a), List(b)) | (Tuple(a), Tuple(b)) => all(a, b),
         (Map(a), Map(b)) => {
-            a.len() == b.len()
-                && a.iter().all(|(k, v)| b.get(k).is_some_and(|other| loose_eq(v, other)))
+            let same = |(k, v): (&Value, &Value)| b.get(k).is_some_and(|other| loose_eq(v, other));
+            a.len() == b.len() && with_stack_for_value(|| a.iter().all(same))
         }
         (Keyword(a), Keyword(b)) => {
+            let mut pairs = a.iter().zip(b.iter());
             a.len() == b.len()
-                && a.iter().zip(b.iter()).all(|((ka, va), (kb, vb))| ka == kb && loose_eq(va, vb))
+                && with_stack_for_value(|| {
+                    pairs.all(|((ka, va), (kb, vb))| ka == kb && loose_eq(va, vb))
+                })
         }
         (List(list), Keyword(keyword)) | (Keyword(keyword), List(list)) => {
             all(list, &keyword_items(keyword))
