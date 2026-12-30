@@ -23,8 +23,12 @@
 //! The records are the ones that loading the relationship would show. When the aggregate is
 //! authorized, Ash has put the policies into its query and its `join_filters`.
 
-use super::{Join, ONE_ROW, Related, Row, Scope, any_row, in_relationship, restricted, text};
-use crate::expr::{ALIAS, Operand, Sql, Translated, Translator, all, check_nesting, column};
+use super::{
+    Join, ONE_ROW, Related, Row, Scope, Unknown, any_row, in_relationship, restricted, text,
+};
+use crate::expr::{
+    ALIAS, Operand, Sql, Translated, Translator, all, check_case, check_nesting, column,
+};
 use crate::order::Order;
 use crate::param::Param;
 use crate::types::SqlType;
@@ -591,7 +595,7 @@ impl Translator<'_> {
         let reference = Ref::new(field, vec![]);
         let scopes = vec![Scope::new(row.clone())];
         let outer = std::mem::replace(&mut self.scopes, scopes);
-        let value = self.value(|t| match is_any {
+        let value = self.value(Unknown::IsRefused, |t| match is_any {
             true => t.any_reference(&reference, true),
             false => t.reference(&reference, true),
         });
@@ -604,10 +608,8 @@ impl Translator<'_> {
         if use_ == Use::Result && !is_attribute && !field.type_.is_integer() {
             return Err("a value that is computed from others".into());
         }
-        match field.known {
-            None => Ok(Some(field)),
-            Some(_) => Err("a value that is not always known".into()),
-        }
+        check_case(&field)?;
+        Ok(Some(field))
     }
     /// The order of the records that decides which one is the first: the sort of the aggregate, and
     /// then the order in which they are loaded.

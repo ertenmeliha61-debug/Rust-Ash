@@ -239,6 +239,11 @@ impl KeyKind {
     }
 }
 
+/// The attribute that is a key of a relationship.
+fn key(resource: Resource, name: Atom) -> Translated<&'static Attribute> {
+    let attribute = resource.attribute(name).map(|attribute| &**attribute);
+    attribute.ok_or_else(|| format!("`{name}`, which is not an attribute of {resource:?}"))
+}
 /// The tables behind a relationship, or a path of them, and what the rows have to fulfill.
 struct Related {
     tables: Vec<String>,
@@ -496,23 +501,32 @@ impl Translator<'_> {
         related.conditions.extend(self.filtered(&related.row, query, Some(parent))?);
         Ok(related)
     }
-    /// The rows of a resource with the value of a column of another row.
+    /// The rows of a resource with the value of a column of another row, as loading the relationship
+    /// finds them.
     fn table(&mut self, source: &Row, keys: Keys, resource: Resource) -> Translated<Related> {
-        let attribute = |resource: Resource, name: Atom| {
-            resource
-                .attribute(name)
-                .ok_or_else(|| format!("`{name}`, which is not an attribute of {resource:?}"))
-        };
-        let (from, to) = (attribute(source.resource, keys.from)?, attribute(resource, keys.to)?);
+        let (from, to) = (key(source.resource, keys.from)?, key(resource, keys.to)?);
         let compares_texts = keys.compares_texts(from, to)?;
+        let mut related = self.equal_rows(source, (keys.from, keys.to), resource)?;
+        if compares_texts {
+            let from = column(&source.prefix, from)?;
+            let to = column(&related.row.prefix, to)?;
+            let text = format!("({}::text = {}::text)", from.text, to.text);
+            related.conditions.push(Sql::bool(text));
+        }
+        Ok(related)
+    }
+    /// The rows of a resource with the value of a column of another row, compared like in a filter.
+    fn equal_rows(
+        &mut self,
+        source: &Row,
+        (from, to): (Atom, Atom),
+        resource: Resource,
+    ) -> Translated<Related> {
+        let (from, to) = (key(source.resource, from)?, key(resource, to)?);
         let mut related = self.rows_of(resource)?;
         let from = column(&source.prefix, from)?;
         let to = column(&related.row.prefix, to)?;
         related.row.exists = Some(format!("({} IS NOT NULL)", to.text));
-        if compares_texts {
-            let text = format!("({}::text = {}::text)", from.text, to.text);
-            related.conditions.push(Sql::bool(text));
-        }
         match self.compare(Operator::Eq, from.into(), to.into())? {
             Operand::Sql(condition) => related.conditions.push(condition),
             Operand::Value(_) => return Err("a relationship that joins by a value".into()),

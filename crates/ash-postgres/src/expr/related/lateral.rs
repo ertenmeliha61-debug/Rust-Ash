@@ -3,6 +3,8 @@
 //! Every step is read the way that Ash asks for: with its own filter, tenant and policies, and with
 //! `parent(..)` for the record that it starts at. The filter and the sort of the query know the source
 //! record as `parent(..)`, and for a many to many relationship also the join record.
+//!
+//! The keys are compared like in a filter, since that is what Ets does when it joins.
 
 use super::aggregates::restricted_with_limit;
 use super::{Join, Related, Row, Scope, any_row};
@@ -65,7 +67,7 @@ impl Translator<'_> {
             true => self.rows_of(resource)?,
             false => {
                 let keys = (last.source_attribute, last.destination_attribute);
-                self.table(&way.row, keys, resource)?
+                self.equal_rows(&way.row, keys, resource)?
             }
         };
         let joined = join.map(|name| (name, way.row.clone()));
@@ -150,7 +152,7 @@ impl Translator<'_> {
             let from = way.row.clone();
             let query = restricted_with_limit(step.query.clone(), from.resource)?;
             let keys = (link.source_attribute, link.destination_attribute);
-            let mut next = self.table(&from, keys, query.resource)?;
+            let mut next = self.equal_rows(&from, keys, query.resource)?;
             let parent = Some(Scope::new(from.clone()));
             next.conditions.extend(self.filtered(&next.row, &query, parent)?);
             way = way.then(self.limited(&from, next, &query)?);

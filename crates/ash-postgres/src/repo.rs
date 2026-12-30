@@ -339,10 +339,11 @@ impl Repo {
         loop {
             let remaining = limit.remaining()?;
             let patience = remaining.map_or(timeout, |remaining| remaining.min(timeout));
-            let mut connection = self.pool.get(patience).map_err(|error| match limit.remaining() {
-                Ok(_) => could_not_connect(&error).source(error),
-                Err(timeout) => timeout.source(error),
-            })?;
+            let mut connection =
+                self.pool.get(patience).map_err(|error| match limit.remaining() {
+                    Ok(_) => could_not_connect(&error).source(error),
+                    Err(timeout) => timeout.source(error),
+                })?;
             // Nothing but this check notices in time that the server is silent.
             let has_to_answer = remaining.is_some() && connection.is_unchecked;
             if !has_to_answer || connection.check().is_ok() {

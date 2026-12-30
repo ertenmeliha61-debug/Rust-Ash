@@ -220,9 +220,13 @@ fn several_processes_can_start_at_the_same_time() {
 fn waiting_for_another_process_can_have_a_limit() {
     let Some(place) = Place::new("run_waiting") else { return };
     place.write(&[("1_a.up.sql", "CREATE TABLE a ()")]);
-    // Another process, which has a problem.
+    // Another process, which has a problem. The lock is for the whole database, so that other tests can
+    // have it. Waiting inside of the database would be a deadlock with their `CREATE INDEX CONCURRENTLY`.
     let mut other = place.client();
-    other.batch_execute("SELECT pg_advisory_lock(5665319161062611142)").unwrap();
+    let try_lock = "SELECT pg_try_advisory_lock(5665319161062611142)";
+    while !other.query_one(try_lock, &[]).unwrap().get::<_, bool>(0) {
+        std::thread::sleep(Duration::from_millis(10));
+    }
     let said = Arc::new(Mutex::new(String::new()));
     let listener = said.clone();
     let migrator = place.migrator().on_progress(move |text| listener.lock().push_str(text));
