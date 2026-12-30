@@ -12,7 +12,7 @@
 
 use crate::error::{self, Subject};
 use crate::param::{Param, Raw};
-use crate::repo::{Pooled, Repo};
+use crate::repo::{self, Pooled, Repo};
 use crate::types::SqlType;
 use ash::data_layer::{self, DlResult, TransactionBody, TransactionOutcome, TransactionReason};
 use ash::error::Result;
@@ -147,6 +147,7 @@ impl Transaction {
         f: impl FnOnce(&mut Client) -> Result<T, postgres::Error>,
         explain: impl FnOnce(postgres::Error) -> AshError,
     ) -> Result<T> {
+        repo::check_can_wait();
         let State { connection, statement_limit, last_used, .. } = state;
         let client = connection.as_mut().ok_or_else(has_ended)?.client();
         let result = match self.limit.remaining()? {

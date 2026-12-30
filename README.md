@@ -81,6 +81,7 @@ cargo ash gen resource support::Ticket --default-actions read,create \
   what was left out on purpose
 * [PostgreSQL](docs/postgres.md): how to connect, what is supported, and how it differs from the data layers in memory.
   Its [migrations](docs/migrations.md)
+* [Async programs](docs/async.md): how to use Ash with tokio
 * [API map](docs/api-map.md): where every public module and function of Ash for Elixir is
 * [Writing extensions](docs/extensions.md)
 * [Command line](docs/cli.md)
@@ -93,7 +94,8 @@ counterpart of AshPostgres, but written from scratch, and does not have everythi
 are generated from the resources with `cargo ash codegen`, and run with `cargo ash migrate` or when the application
 starts. For other databases, implement the trait `ash::data_layer::DataLayer`.
 
-The API is synchronous. In async programs, call it through `spawn_blocking`.
+The API is synchronous. In async programs, call it through `tokio::task::spawn_blocking(|| ...).await`, also to connect
+to PostgreSQL, which panics otherwise. The [guide about async programs](docs/async.md) has complete examples.
 
 ## Tests
 

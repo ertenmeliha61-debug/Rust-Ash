@@ -29,7 +29,7 @@ defaults, order of operations and error messages follow it unless this guide say
 | `Ash.PlugHelpers` | `ash::http`, with the feature `http` |
 | bulk actions with `return_stream?: true` | `bulk_create_stream`, `bulk_update_stream`, `bulk_destroy_stream` |
 
-* The API is synchronous, like Elixir's looks. Use `spawn_blocking` in async programs.
+* The API is synchronous, like Elixir's looks. Use `spawn_blocking` in [async programs](async.md).
 * UUIDs are strings, atoms are `Atom`, integers are `i128`, decimals `BigDecimal`.
 * Atoms keep the names of the original (`allow_nil?`, `min_length`), also in errors and JSON.
 * Manifests have the same JSON as upstream. Built in types, operators and functions keep their Elixir

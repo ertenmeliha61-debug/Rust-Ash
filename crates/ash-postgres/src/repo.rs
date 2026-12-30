@@ -11,6 +11,7 @@ use postgres::{Client, Config, NoTls, Socket};
 use std::collections::HashMap;
 use std::fmt;
 use std::ops::DerefMut;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock};
 use std::thread;
@@ -194,14 +195,21 @@ impl Drop for Connection {
 }
 /// Panics in async code, where the client can not wait for the server. Otherwise it would do that
 /// itself once a connection has left the pool, which never gets this connection back then.
-fn check_can_wait() {
+#[track_caller]
+pub(crate) fn check_can_wait() {
     static RUNTIME: LazyLock<Option<Runtime>> =
         LazyLock::new(|| Builder::new_current_thread().build().ok());
-    // The threads of `spawn_blocking` have a handle as well, but they can wait.
+    // The threads of `spawn_blocking` have a handle as well, but they can wait. Tokio only tells who
+    // tries it, with a panic that says nothing about Ash. It is printed before this one.
     if Handle::try_current().is_ok()
         && let Some(runtime) = &*RUNTIME
+        && catch_unwind(AssertUnwindSafe(|| runtime.block_on(async {}))).is_err()
     {
-        runtime.block_on(async {});
+        panic!(
+            "Ash was called from async code. Its calls block the thread, which async code can not do. \
+             Run them in a thread that can wait: `tokio::task::spawn_blocking(|| ...).await`. See \
+             `docs/async.md`, or \"Async programs\" in the documentation of the crate `ash_postgres`"
+        );
     }
 }
 /// Why a connection could not be opened, or is not usable any more.
@@ -302,6 +310,11 @@ impl Repo {
     ///
     /// Waits for a server that can not be reached yet as long as the pool does, which is 30 seconds.
     /// A wrong password, user or database is an error at once.
+    ///
+    /// # Panics
+    ///
+    /// In async code, like all calls that need the database. See [Async programs](crate#async-programs).
+    #[track_caller]
     pub fn connect(config: &str) -> Result<Self> {
         check_can_wait();
         let config: Config = config.parse().map_err(AshError::from_std)?;

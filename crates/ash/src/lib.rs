@@ -109,7 +109,19 @@
 //! All of them take [`Opts`], such as the actor and the tenant, written with [`opts!`]. `()` stands
 //! for no options.
 //!
-//! The API is synchronous. In async programs, call it with `spawn_blocking` or something similar.
+//! # Async programs
+//!
+//! The API is synchronous: a call blocks its thread until it is done. In async programs, make the calls
+//! in a thread for blocking code. With tokio, this is:
+//!
+//! ```ignore
+//! let tickets = tokio::task::spawn_blocking(|| ash::read(Ticket, ())).await??;
+//! ```
+//!
+//! The first `?` is for a panic in the closure, the second one for the [`AshError`]. Put calls that
+//! belong together into one closure, above all a transaction ([`transact`]). Directly in async code, the
+//! data layers in memory hold up the other tasks, and the one for PostgreSQL panics. The guide
+//! `docs/async.md` has complete programs, and explains how hooks can call async code.
 //!
 //! # Values
 //!
@@ -134,6 +146,7 @@
 //! * [`testing`], [`generator`] and [`seed`] help to write tests.
 //! * [`config`] has the settings, [`info`] and [`manifest`] tell what is defined, and
 //!   [`resource::Extension`] extends the definitions.
+//! * `docs/async.md` is about programs that use tokio.
 //! * `docs/porting.md` compares this crate with Ash for Elixir.
 
 pub mod action_input;

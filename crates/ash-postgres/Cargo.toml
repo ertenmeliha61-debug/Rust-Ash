@@ -25,3 +25,5 @@ tokio = { version = "1", features = ["rt"] }
 
 [dev-dependencies]
 rand.workspace = true
+# For the examples of `docs/async.md`.
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

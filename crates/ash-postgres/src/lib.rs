@@ -44,8 +44,37 @@
 //! What is supported, and where the results differ from those of other data layers, is described in
 //! `docs/postgres.md`.
 //!
-//! The crate `postgres`, which this uses, blocks the current thread. Use `spawn_blocking` in async
-//! programs, like for all of Ash: it panics when it is called from an async function.
+//! # Async programs
+//!
+//! All calls block the thread, like in all of Ash. Directly in async code, [`Repo::connect`],
+//! [migrations] and actions panic with "Ash was called from async code", before anything is done. Make
+//! them in a thread for blocking code:
+//!
+//! ```no_run
+//! # use ash::prelude::*;
+//! # use ash_postgres::{Postgres, Repo};
+//! # resource! {
+//! #     pub Post, domain: Blog, data_layer: Postgres;
+//! #     postgres { table "posts" }
+//! #     attributes { uuid_primary_key :id  attribute :title, :string, public?: true }
+//! #     actions { defaults [:read, create: :*] }
+//! # }
+//! # domain! { pub Blog; resources { resource Post } }
+//! use tokio::task::spawn_blocking;
+//!
+//! #[tokio::main]
+//! async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
+//!     let connect = || Repo::connect("postgres://localhost/blog").map(Repo::start);
+//!     spawn_blocking(connect).await??;
+//!     let posts = spawn_blocking(|| ash::read(Post, ())).await??;
+//!     println!("{} posts", posts.into_records().len());
+//!     Ok(())
+//! }
+//! ```
+//!
+//! The first `?` is for a panic in the closure, the second one for the error of Ash. Put calls that
+//! belong together into one closure, above all a transaction. The guide `docs/async.md` explains the
+//! rest: what a closure does not inherit, async code in hooks, and limits.
 
 mod error;
 mod expr;
@@ -411,3 +440,8 @@ impl DataLayer for Postgres {
         false
     }
 }
+
+/// Runs the examples of the guide.
+#[cfg(doctest)]
+#[doc = include_str!("../../../docs/async.md")]
+struct AsyncGuide;

@@ -1257,7 +1257,12 @@ fn a_call_from_async_code_only_panics() {
     let repo = || another_repo("", 2, Duration::from_secs(5));
     repo().start_as("async_calls");
     create_table(Async);
-    let panics = |f: &dyn Fn()| assert!(catch_unwind(AssertUnwindSafe(f)).is_err());
+    let panics = |f: &dyn Fn()| {
+        let panic = catch_unwind(AssertUnwindSafe(f)).unwrap_err();
+        let message = panic.downcast_ref::<&str>().unwrap();
+        assert!(message.starts_with("Ash was called from async code"), "{message}");
+        assert!(message.contains("`tokio::task::spawn_blocking(|| ...).await`"), "{message}");
+    };
     let read = || drop(ash::read(Async, ()).unwrap());
     let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
     runtime.block_on(async {

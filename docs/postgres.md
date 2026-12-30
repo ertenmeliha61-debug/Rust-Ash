@@ -38,8 +38,9 @@ let pool = r2d2::Pool::builder().max_size(20).build(Manager::new(config, tls))?;
 Repo::new(pool).start();                                    // or .start_as(:analytics)
 ```
 
-* The calls block the thread, like all of Ash. Inside of async functions they panic, before anything is done, so use
-  `spawn_blocking` there.
+* The calls block the thread, like all of Ash. Directly in async code they panic with "Ash was called from async code",
+  before anything is done. Use `tokio::task::spawn_blocking(|| ...).await` there, also for `Repo::connect`, see
+  [Async programs](async.md).
 * The timezone of every connection is set to UTC. Do not change it, and do not use a proxy that forgets the settings of
   a session, such as PgBouncer with transaction pooling, unless the timezone of the database is UTC.
 * Statements are sent together with their parameters, and are not prepared.

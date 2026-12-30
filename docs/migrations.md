@@ -177,7 +177,7 @@ Migrator::new("migrations").on_progress(|text| println!("{text}")).run()?;
   limits that.
 * `Migrator::repo` chooses another database than `:default`, and `Migrator::status` tells what is pending, for example
   for a health check.
-* It blocks the thread. Use `spawn_blocking` in async programs.
+* It blocks the thread, and panics directly in async code. Use `spawn_blocking` in [async programs](async.md).
 * Many changes lock a table, or read all of it. For a large one, think about `SET LOCAL lock_timeout = '5s';` at the
   start of the file, `CREATE UNIQUE INDEX CONCURRENTLY`, and `ADD CONSTRAINT .. NOT VALID`.
 * The old version of the application still runs while the migration does. Remove a column one release after the last
