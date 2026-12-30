@@ -275,6 +275,14 @@ ships! {
         authorize_if expr(flagship.crew.level > 5)
     }
     own_crew "policies_ships_i" { authorize_if relates_to_actor_via([:crew, :sailors], field: :sailor) }
+    enough_sailors "policies_ships_j" {
+        forbid_if expr(count(crew.sailors, query: [filter: expr(banned)]) > 0)
+        authorize_if expr(count(crew.sailors, query: [filter: expr(name != ^actor(:name))]) < 2)
+    }
+    big_fleet "policies_ships_k" {
+        authorize_if expr(sum(fleet, field: :size) > size and size < 3)
+        authorize_if expr(is_nil(max(fleet, field: :size)) and crew.level > 5)
+    }
 }
 
 fn unauthorized() -> Opts {

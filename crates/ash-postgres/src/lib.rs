@@ -50,6 +50,7 @@
 mod error;
 mod expr;
 pub mod migrations;
+mod order;
 mod param;
 mod query;
 mod repo;
@@ -165,6 +166,14 @@ impl DataLayer for Postgres {
             | Feature::CompositePrimaryKey
             | Feature::QueryAggregate(_) => true,
             Feature::FilterExists | Feature::ExistsUnrelated | Feature::ThroughRelationship => true,
+            // Which of them have no translation is only known for the whole query. Loaded ones are
+            // computed in memory then.
+            Feature::Aggregate(_)
+            | Feature::AggregateRelationship(_)
+            | Feature::AggregateUnrelated
+            | Feature::AggregateFilter
+            | Feature::AggregateSort => true,
+            Feature::LateralJoin(resources) => query::can_join_laterally(resource, resources),
             // Ash reads what is in another database itself.
             Feature::Join(other) => expr::can_join(resource, other),
             Feature::FilterRelationship(relationship) => {
@@ -262,6 +271,17 @@ impl DataLayer for Postgres {
             Ok(())
         })
     }
+    fn add_aggregates(
+        &self,
+        query: DlQuery,
+        aggregates: Vec<Aggregate>,
+        _: Resource,
+    ) -> DlResult<DlQuery> {
+        change(query, |query| {
+            query.load_aggregates(aggregates);
+            Ok(())
+        })
+    }
     fn add_calculations(
         &self,
         query: DlQuery,
@@ -283,6 +303,15 @@ impl DataLayer for Postgres {
         _: Resource,
     ) -> DlResult<Map> {
         Ok(query.get::<PostgresQuery>().aggregate(aggregates)?)
+    }
+    fn run_query_with_lateral_join(
+        &self,
+        query: DlQuery,
+        root_data: &[Record],
+        _: Resource,
+        path: &[LateralJoinLink],
+    ) -> DlResult<Vec<Record>> {
+        Ok(query.get::<PostgresQuery>().run_with_lateral_join(root_data, path)?)
     }
     /// Expressions without a record do not need the database.
     fn calculate(&self, resource: Resource, exprs: &[Expr], context: &Map) -> DlResult<Vec<Value>> {
@@ -322,7 +351,7 @@ impl DataLayer for Postgres {
         _: Resource,
         options: &BulkUpdateOptions,
     ) -> DlResult<BulkWrite> {
-        write::update_query(query.take(), changeset, options)
+        write::update_query(query.take::<PostgresQuery>().of_itself()?, changeset, options)
     }
 
     fn destroy_query(
@@ -332,7 +361,7 @@ impl DataLayer for Postgres {
         _: Resource,
         options: &BulkUpdateOptions,
     ) -> DlResult<BulkWrite> {
-        write::destroy_query(query.take(), changeset, options)
+        write::destroy_query(query.take::<PostgresQuery>().of_itself()?, changeset, options)
     }
 
     /// Runs `body` in a transaction, or in a savepoint when there is one already.

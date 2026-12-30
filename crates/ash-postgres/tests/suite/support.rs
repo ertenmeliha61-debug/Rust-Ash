@@ -124,3 +124,50 @@ pub fn assert_error<T: std::fmt::Debug>(result: Result<T>, text: &str) -> AshErr
     assert!(message.contains(text), "expected {text:?} in: {message}");
     error
 }
+
+/// The statements that ran on the connections of a pool, with their plans and how many rows each step
+/// has read, as `EXPLAIN (ANALYZE)` shows them.
+#[derive(Clone, Default)]
+pub struct Watched(std::sync::Arc<std::sync::Mutex<Vec<serde_json::Value>>>);
+impl Watched {
+    /// Starts a pool with this name whose statements are recorded.
+    pub fn start(name: &str) -> Self {
+        let watched = Watched::default();
+        let mut config = client_config();
+        let options = config.get_options().unwrap_or_default().to_owned();
+        config.options(&format!(
+            "{options} -c session_preload_libraries=auto_explain -c auto_explain.log_level=notice \
+             -c auto_explain.log_min_duration=0 -c auto_explain.log_analyze=on \
+             -c auto_explain.log_format=json"
+        ));
+        let statements = watched.0.clone();
+        config.notice_callback(move |notice| {
+            let plan = notice.message().split_once("plan:").map(|(_, plan)| plan);
+            let plan = plan.and_then(|plan| serde_json::from_str(plan).ok());
+            statements.lock().unwrap().extend(plan);
+        });
+        let pool = r2d2::Pool::builder().max_size(4).min_idle(Some(0));
+        Repo::new(pool.build(Manager::new(config, NoTls)).unwrap()).start_as(name);
+        watched
+    }
+    /// The statements since the last time.
+    pub fn take(&self) -> Vec<serde_json::Value> {
+        std::mem::take(&mut *self.0.lock().unwrap())
+    }
+}
+/// How many rows a statement has read from a table, including the ones that did not match.
+pub fn rows_read(statement: &serde_json::Value, table: &str) -> u64 {
+    fn read(node: &serde_json::Value, table: &str) -> f64 {
+        let number = |name: &str| node[name].as_f64().unwrap_or_default();
+        let own = match node["Relation Name"] == table {
+            true => {
+                let read = number("Actual Rows") + number("Rows Removed by Filter");
+                read * number("Actual Loops")
+            }
+            false => 0.0,
+        };
+        let children = node["Plans"].as_array().into_iter().flatten();
+        own + children.map(|child| read(child, table)).sum::<f64>()
+    }
+    read(&statement["Plan"], table).round() as u64
+}

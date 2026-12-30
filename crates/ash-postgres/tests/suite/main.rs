@@ -2,8 +2,10 @@
 //! `ASH_POSTGRES_URL`, and pass without doing anything when it is not set.
 
 mod actions;
+mod aggregates;
 mod core;
 mod filters;
+mod lateral;
 mod migrations;
 mod parity;
 mod policies;

@@ -185,7 +185,7 @@ fn values_of_related_records_are_queries() {
         let query = ash::Query::new(Item).sort((expr, ash::sort::SortOrder::Asc));
         let mut params = vec![];
         let translator = Translator::new(Item::resource(), &mut params);
-        translator.for_reader(Reader::default()).sort(&query.sort).map(|(sql, _)| sql)
+        translator.for_reader(Reader::default()).sort(&query.sort).map(|(sql, _)| sql.clause())
     };
     let name = r#"(SELECT r1."name" FROM (SELECT 1) AS "one" LEFT JOIN "sales"."sellers" AS r1 ON ((t0."shop_id" = r1."id") AND (NOT r1."closed")) LIMIT 1) ASC NULLS LAST"#;
     assert_eq!(sort(expr!(shop.name)).unwrap(), name);

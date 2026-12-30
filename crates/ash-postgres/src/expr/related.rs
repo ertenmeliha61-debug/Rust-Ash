@@ -20,6 +20,12 @@
 //! returns, with the base filter, the tenant, and the filter of the relationship. What can not be said
 //! in SQL, such as a manual relationship or a limit, is refused.
 
+mod aggregates;
+mod lateral;
+
+pub(crate) use aggregates::{Loads, load_aggregates};
+pub(crate) use lateral::Wanted;
+
 use super::{Operand, Sql, Translated, Translator, all, column, column_type};
 use crate::Postgres;
 use crate::table::qualified;
@@ -431,6 +437,15 @@ impl Translator<'_> {
     }
     fn follow(&mut self, source: &Row, relationship: &Relationship) -> Translated<Related> {
         let query = self.related_query(source.resource, relationship.name)?;
+        self.follow_with(source, relationship, &query)
+    }
+    /// The same for the records that a query for the relationship reads.
+    fn follow_with(
+        &mut self,
+        source: &Row,
+        relationship: &Relationship,
+        query: &Query,
+    ) -> Translated<Related> {
         let mut parent = Scope::new(source.clone());
         let mut related = Related { tables: vec![], conditions: vec![], row: source.clone() };
         let by_filter = relationship.filter.is_some() || relationship.sort.is_some();
@@ -478,7 +493,7 @@ impl Translator<'_> {
             };
             related = self.table(source, keys, relationship.destination())?;
         }
-        related.conditions.extend(self.filtered(&related.row, &query, Some(parent))?);
+        related.conditions.extend(self.filtered(&related.row, query, Some(parent))?);
         Ok(related)
     }
     /// The rows of a resource with the value of a column of another row.
@@ -553,6 +568,11 @@ impl Translator<'_> {
         // A field of the parent has one value.
         let parent = parent.map(|parent| Scope { many: false, ..parent });
         let scopes = parent.into_iter().chain([Scope::new(row.clone())]).collect();
+        self.matches_in(scopes, filter)
+    }
+    /// The conditions for the record of the last scope to match a filter. The other ones are its
+    /// parents.
+    fn matches_in(&mut self, scopes: Vec<Scope>, filter: &Expr) -> Translated<Vec<Sql>> {
         let outer = std::mem::replace(&mut self.scopes, scopes);
         let conditions = self.matches(filter);
         let scopes = std::mem::replace(&mut self.scopes, outer);
@@ -700,7 +720,9 @@ fn needs(condition: &Expr, paths: &mut Vec<Vec<Atom>>) {
         condition => vec![condition],
     };
     for field in fields {
-        if let Expr::Ref(reference) = field {
+        if let Expr::Ref(reference) = field
+            && !aggregates::has_default(&reference.field)
+        {
             paths.push(reference.relationship_path.clone());
         }
     }

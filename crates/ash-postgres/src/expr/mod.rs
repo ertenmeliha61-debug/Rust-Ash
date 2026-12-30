@@ -16,8 +16,9 @@ mod related;
 #[cfg(test)]
 mod tests;
 
-pub(crate) use related::{can_filter_by, can_join};
+pub(crate) use related::{Loads, Wanted, can_filter_by, can_join, load_aggregates};
 
+use crate::order::Order;
 use crate::param::Param;
 use crate::transaction::MAX_PARAMS;
 use crate::types::{SqlType, quote};
@@ -187,7 +188,7 @@ impl<'a> Translator<'a> {
         Ok(Some((sql.text, sql.can_fail)))
     }
     /// The `ORDER BY` for a sort, and whether evaluating it can fail.
-    pub fn sort(&mut self, sort: &Sort) -> Translated<(String, bool)> {
+    pub fn sort(&mut self, sort: &Sort) -> Translated<(Order, bool)> {
         let mut can_fail = false;
         let mut items = vec![];
         for item in sort {
@@ -205,9 +206,9 @@ impl<'a> Translator<'a> {
             can_fail |= sql.can_fail;
             let direction = if item.order.is_ascending() { "ASC" } else { "DESC" };
             let nils = if item.order.nils_first() { "FIRST" } else { "LAST" };
-            items.push(format!("{} {direction} NULLS {nils}", sql.text));
+            items.push((sql.text, format!("{direction} NULLS {nils}")));
         }
-        Ok((items.join(", "), can_fail))
+        Ok((Order(items), can_fail))
     }
     /// The new value of an attribute that an update sets to an expression.
     pub fn assignment(&mut self, attribute: &Attribute, expr: &Expr) -> Translated<String> {
@@ -465,7 +466,13 @@ impl<'a> Translator<'a> {
                 self.known_only_if(known, &Sql::bool(exists.clone()), true);
                 self.only_when(&exists, value)
             }
-            RefField::Aggregate(_) => Err(format!("the aggregate `{}`", reference.name())),
+            RefField::Aggregate(aggregate) => {
+                let value = self.at_one(path, |t| t.aggregate(aggregate, &row))?;
+                match row.exists.filter(|_| !path.is_empty()) {
+                    Some(exists) => self.default_unless(&exists, value, aggregate),
+                    None => Ok(value.into()),
+                }
+            }
         }
     }
     /// A value that is `nil` unless a condition holds.

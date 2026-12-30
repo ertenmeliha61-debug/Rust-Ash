@@ -1,5 +1,12 @@
 //! Reading.
 
+mod lateral;
+mod page;
+#[cfg(test)]
+mod tests;
+
+pub(crate) use lateral::can_join_laterally;
+
 use crate::Postgres;
 use crate::error::{Subject, unsupported};
 use crate::expr::{ALIAS, Translated, Translator, attribute_column};
@@ -39,6 +46,7 @@ pub(crate) struct PostgresQuery {
     calculations: Vec<(QueryCalculation, Expr)>,
     lock: Option<&'static str>,
     can_fail: bool,
+    given: page::Given,
 }
 
 /// The attributes of a resource that a statement returns.
@@ -64,9 +72,13 @@ impl Columns {
     /// The list for `SELECT` or `RETURNING`. The columns may have other types than the ones that
     /// their values are read as.
     pub fn list(&self) -> String {
+        self.list_from(&format!("{ALIAS}."))
+    }
+    /// The same for a table with another name.
+    fn list_from(&self, prefix: &str) -> String {
         let column = |(attribute, type_): &(&Attribute, SqlType)| {
             let type_ = if type_.is_ci() { type_.wire_name() } else { type_.name() };
-            format!("{ALIAS}.{}::{type_}", quote(&attribute.source))
+            format!("{prefix}{}::{type_}", quote(&attribute.source))
         };
         self.attributes.iter().map(column).collect::<Vec<_>>().join(", ")
     }
@@ -138,6 +150,7 @@ impl PostgresQuery {
             calculations: vec![],
             lock: None,
             can_fail: false,
+            given: page::Given::default(),
         }
     }
     fn translate<T>(&mut self, f: impl FnOnce(&mut Translator<'_>) -> Translated<T>) -> Result<T> {
@@ -178,6 +191,9 @@ impl PostgresQuery {
         } else {
             others
         };
+        if self.is_about_source(&others) {
+            return Ok(());
+        }
         if let Some((condition, can_fail)) = self.translate(|t| t.filter(&others))? {
             self.conditions.push(condition);
             self.can_fail |= can_fail;
@@ -189,8 +205,12 @@ impl PostgresQuery {
         !self.raising.is_empty()
     }
     pub fn sort(&mut self, sort: &Sort) -> Result<()> {
+        if self.is_sorted_by_source(sort) {
+            return Ok(());
+        }
         let (order, can_fail) = self.translate(|t| t.sort(sort))?;
-        self.order = order;
+        self.order = order.clause();
+        self.given.order = order;
         self.can_fail |= can_fail;
         Ok(())
     }
@@ -238,7 +258,7 @@ impl PostgresQuery {
 
     /// Whether the query is about all records that match, so that their order does not matter.
     pub fn is_only_filtered(&self) -> bool {
-        self.limit.is_none() && self.offset == 0
+        self.limit.is_none() && self.offset == 0 && !self.is_distinct()
     }
     pub fn is_locked(&self) -> bool {
         self.lock.is_some()
@@ -251,6 +271,9 @@ impl PostgresQuery {
     }
     /// The query for some columns or expressions, and its parameters.
     pub fn statement(&self, columns: &str, types: Vec<SqlType>) -> Result<Statement> {
+        if self.is_distinct() {
+            return self.distinct_statement(columns, types);
+        }
         let mut params = self.params.clone();
         let table = qualified(self.resource)?;
         let mut text = format!("SELECT {columns} FROM {table} AS {ALIAS}{}", self.where_clause());
@@ -277,6 +300,9 @@ impl PostgresQuery {
         Ok(Statement { text, params, columns: types, can_fail: self.can_fail })
     }
     pub fn run(&self) -> Result<Vec<Record>> {
+        if self.is_more_than_a_table() {
+            return self.run_page();
+        }
         let columns = match &self.select {
             Some(select) if self.calculations.is_empty() && !self.can_raise() => {
                 Columns::selected(self.resource, select)?
@@ -307,7 +333,7 @@ impl PostgresQuery {
     /// Computes aggregates in one statement. The ones that need more than SQL can do are computed in
     /// memory, over the records of the query.
     pub fn aggregate(&self, aggregates: &[Aggregate]) -> Result<Map> {
-        let mut query = PostgresQuery { select: None, lock: None, ..self.clone() };
+        let mut query = PostgresQuery { select: None, lock: None, ..self.clone().of_itself()? };
         let mut computed: Vec<(&Aggregate, Computed)> = vec![];
         let mut in_memory = vec![];
         let mut values = Map::new();

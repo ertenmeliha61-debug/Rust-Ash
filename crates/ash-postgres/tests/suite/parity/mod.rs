@@ -12,7 +12,10 @@
 //! * Decimals are so short that no result has more than 34 digits, where Ash starts to round.
 //! * Records are always sorted by their id in the end, since tables have no order.
 
+mod aggregates;
+mod blog;
 mod generate;
+mod loads;
 mod queries;
 mod related;
 mod writes;
