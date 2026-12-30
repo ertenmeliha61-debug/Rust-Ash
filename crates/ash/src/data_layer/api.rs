@@ -135,13 +135,13 @@ where
         resource,
         &mut || {
             let inner = run_transaction(rest, timeout, reason, on_error, f);
-            let outcome = match &inner {
-                _ if let Some(error) = mark.outer_failure() => TransactionOutcome::Rollback(error),
-                Err(error) => TransactionOutcome::Rollback(error.clone().into()),
-                Ok(Err(error)) if on_error != OnError::Commit => {
+            let outcome = match (mark.outer_failure(), &inner) {
+                (Some(error), _) => TransactionOutcome::Rollback(error),
+                (None, Err(error)) => TransactionOutcome::Rollback(error.clone().into()),
+                (None, Ok(Err(error))) if on_error != OnError::Commit => {
                     TransactionOutcome::Rollback(error.clone().into())
                 }
-                Ok(_) => TransactionOutcome::Commit,
+                (None, Ok(_)) => TransactionOutcome::Commit,
             };
             result = Some(inner);
             outcome
