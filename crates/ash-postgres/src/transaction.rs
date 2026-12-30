@@ -560,7 +560,7 @@ impl Statement {
             Some(scope) => scope.run(|client| self.query(client), Some(subject))?,
             None => {
                 let mut connection = Repo::find(repo)?.get(&Limit::none())?;
-                let rows = self.query(connection.client());
+                let rows = connection.run(|client| self.query(client));
                 rows.map_err(|error| error::explain(error, Some(subject)))?
             }
         };

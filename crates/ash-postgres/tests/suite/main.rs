@@ -6,6 +6,7 @@ mod core;
 mod filters;
 mod parity;
 mod policies;
+mod pool;
 mod related;
 mod support;
 mod tables;

@@ -11,12 +11,18 @@ use postgres::{Client, Config, NoTls, Socket};
 use std::collections::HashMap;
 use std::fmt;
 use std::ops::DerefMut;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tokio::runtime::{Builder, Handle, Runtime};
 
+/// How long a connection can have been unused before it has to answer, see [`Manager::check_after`].
+///
+/// An answer is no guarantee either: the server can close the connection before the statement gets
+/// there. With a distant server, that gap is about as long as this. And who uses a connection less
+/// often than a hundred times per second does not suffer from one more round trip.
+const CHECK_AFTER: Duration = Duration::from_millis(10);
 /// How long a connection that comes out of the pool can take to answer, before it is replaced. When
 /// one did not answer, there is less time for the others, so that this does not add up.
 const ANSWER_TIMEOUT: Duration = Duration::from_secs(2);
@@ -50,16 +56,48 @@ const NESTED_TRANSACTION_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 /// the server after a minute without an answer (`keepalives_idle`, `keepalives_interval`,
 /// `keepalives_retries`), and give up when it has not received something for a minute
 /// (`tcp_user_timeout`, on Linux), unless the configuration has other values.
+///
+/// A connection that comes out of the pool has to answer within two seconds, or it is replaced. This
+/// costs a round trip, so it is left out for a connection that was used [a moment
+/// ago](Manager::check_after). When such a connection broke in the meantime, the next statement fails:
+/// at once when the server has closed it, and after the time above when the network broke. It is not
+/// repeated, since it may have run. The connection does not go back into the pool, and all others
+/// have to answer before they are used again. A transaction with a timeout always asks first, because
+/// nothing else could end its wait for a server that is silent.
 pub struct Manager<T> {
     config: Config,
     tls: T,
-    /// Whether the last connection that was asked did not answer.
-    is_silent: AtomicBool,
+    check_after: Duration,
+    health: Arc<Health>,
 }
 impl<T> Manager<T> {
     pub fn new(config: Config, tls: T) -> Self {
-        Manager { config: notice_broken_networks(config), tls, is_silent: AtomicBool::new(false) }
+        Manager {
+            config: notice_broken_networks(config),
+            tls,
+            check_after: CHECK_AFTER,
+            health: Arc::default(),
+        }
     }
+    /// How long a connection can have been unused before it has to answer when it comes out of the
+    /// pool. This is 10 milliseconds by default. With [`Duration::ZERO`], it always has to.
+    ///
+    /// A longer time saves more round trips, and makes it more likely that a statement fails because
+    /// the server has closed the connection. It has to be shorter than the `idle_session_timeout` of
+    /// the server.
+    pub fn check_after(mut self, unused: Duration) -> Self {
+        self.check_after = unused;
+        self
+    }
+}
+/// What the connections of a pool know about each other.
+#[derive(Default)]
+struct Health {
+    /// Whether the last connection that was asked did not answer.
+    is_silent: AtomicBool,
+    /// How many connections turned out to be broken. What broke one of them, such as a restart of the
+    /// server, may have broken all that were not used since.
+    broken: AtomicUsize,
 }
 fn notice_broken_networks(mut config: Config) -> Config {
     if config.get_keepalives_idle() == DEFAULT_KEEPALIVE {
@@ -83,10 +121,61 @@ pub struct Connection {
     client: Option<Client>,
     /// Whether a transaction was started and not ended. Such a connection is never used again.
     pub(crate) in_transaction: bool,
+    health: Arc<Health>,
+    /// When it was used for the last time, and how many others had turned out to be broken by then.
+    last_used: Instant,
+    known_broken: usize,
+    /// Whether the last statement outside of a transaction failed.
+    has_failed: bool,
+    /// Whether it came out of the pool without having to answer.
+    is_unchecked: bool,
 }
 impl Connection {
     pub(crate) fn client(&mut self) -> &mut Client {
         self.client.as_mut().expect("a connection that is in use has a client")
+    }
+    /// Runs a statement outside of a transaction. When it fails, the connection has to answer before
+    /// it is used again: a server that ends a session first says so, and the client only learns
+    /// later that the connection is closed.
+    pub(crate) fn run<T>(
+        &mut self,
+        f: impl FnOnce(&mut Client) -> Result<T, postgres::Error>,
+    ) -> Result<T, postgres::Error> {
+        // This stays when `f` panics.
+        self.has_failed = true;
+        let result = f(self.client());
+        self.has_failed = result.is_err();
+        result
+    }
+    /// Whether the last use was so short ago that it does not have to answer.
+    ///
+    /// There is no cheap way to see that the server has closed it in the meantime. The crate
+    /// `postgres` only learns what has arrived while it waits: `Notifications::iter` does not wait and
+    /// finds nothing, and `timeout_iter` takes up to a millisecond, which can be more than an answer.
+    fn is_trusted(&self, check_after: Duration) -> bool {
+        !self.has_failed
+            && self.known_broken == self.health.broken.load(Ordering::Relaxed)
+            && self.last_used.elapsed() < check_after
+    }
+    /// Waits for an answer of the server, which is a round trip.
+    fn check(&mut self) -> Result<(), ConnectionError> {
+        let health = self.health.clone();
+        let timeout = match health.is_silent.load(Ordering::Relaxed) {
+            true => NEXT_ANSWER_TIMEOUT,
+            false => ANSWER_TIMEOUT,
+        };
+        let result = self.client().is_valid(timeout);
+        let is_silent = result.is_err() && !self.client().is_closed();
+        health.is_silent.store(is_silent, Ordering::Relaxed);
+        if result.is_err() {
+            health.broken.fetch_add(1, Ordering::Relaxed);
+        }
+        if is_silent {
+            self.close_in_background();
+        }
+        self.has_failed = result.is_err();
+        self.is_unchecked = false;
+        result.map_err(ConnectionError)
     }
     /// Closing a connection waits for the server, which may not answer any more.
     fn close_in_background(&mut self) {
@@ -144,24 +233,30 @@ where
         let mut client = self.config.connect(self.tls.clone()).map_err(ConnectionError)?;
         // Timestamps without a timezone are in UTC. This makes columns with a timezone work as well.
         client.batch_execute("SET TIME ZONE 'UTC'").map_err(ConnectionError)?;
-        self.is_silent.store(false, Ordering::Relaxed);
-        Ok(Connection { client: Some(client), in_transaction: false })
+        self.health.is_silent.store(false, Ordering::Relaxed);
+        Ok(Connection {
+            client: Some(client),
+            in_transaction: false,
+            health: self.health.clone(),
+            last_used: Instant::now(),
+            known_broken: self.health.broken.load(Ordering::Relaxed),
+            has_failed: false,
+            is_unchecked: false,
+        })
     }
     fn is_valid(&self, connection: &mut Connection) -> Result<(), ConnectionError> {
-        let timeout = match self.is_silent.load(Ordering::Relaxed) {
-            true => NEXT_ANSWER_TIMEOUT,
-            false => ANSWER_TIMEOUT,
-        };
-        let result = connection.client().is_valid(timeout);
-        let is_silent = result.is_err() && !connection.client().is_closed();
-        self.is_silent.store(is_silent, Ordering::Relaxed);
-        if is_silent {
-            connection.close_in_background();
-        }
-        result.map_err(ConnectionError)
+        connection.is_unchecked = connection.is_trusted(self.check_after);
+        if connection.is_unchecked { Ok(()) } else { connection.check() }
     }
+    /// Called when a connection is put back into the pool.
     fn has_broken(&self, connection: &mut Connection) -> bool {
-        connection.in_transaction || connection.client.as_ref().is_none_or(Client::is_closed)
+        let is_closed = connection.client.as_ref().is_none_or(Client::is_closed);
+        if is_closed {
+            self.health.broken.fetch_add(1, Ordering::Relaxed);
+        }
+        connection.last_used = Instant::now();
+        connection.known_broken = self.health.broken.load(Ordering::Relaxed);
+        connection.in_transaction || is_closed
     }
 }
 
@@ -241,11 +336,19 @@ impl Repo {
     pub(crate) fn get(&self, limit: &Limit) -> Result<Pooled> {
         check_can_wait();
         let timeout = self.pool.timeout();
-        let remaining = limit.remaining()?.map_or(timeout, |remaining| remaining.min(timeout));
-        self.pool.get(remaining).map_err(|error| match limit.remaining() {
-            Ok(_) => could_not_connect(&error).source(error),
-            Err(timeout) => timeout.source(error),
-        })
+        loop {
+            let remaining = limit.remaining()?;
+            let patience = remaining.map_or(timeout, |remaining| remaining.min(timeout));
+            let mut connection = self.pool.get(patience).map_err(|error| match limit.remaining() {
+                Ok(_) => could_not_connect(&error).source(error),
+                Err(timeout) => timeout.source(error),
+            })?;
+            // Nothing but this check notices in time that the server is silent.
+            let has_to_answer = remaining.is_some() && connection.is_unchecked;
+            if !has_to_answer || connection.check().is_ok() {
+                return Ok(connection);
+            }
+        }
     }
     pub(crate) fn patience(&self) -> Duration {
         self.nested_transaction_timeout
