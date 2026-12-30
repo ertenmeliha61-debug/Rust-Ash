@@ -182,7 +182,9 @@ dependencies = [
  "postgres-protocol",
  "r2d2",
  "rand 0.9.5",
+ "serde",
  "serde_json",
+ "sha2 0.10.9",
  "stacker",
  "tokio",
 ]

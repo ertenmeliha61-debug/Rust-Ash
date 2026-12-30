@@ -239,7 +239,7 @@ fn quote_params(resource: Resource, params: &[Param]) -> Result<Vec<String>> {
     Ok(row.iter().zip(params).map(literal).collect())
 }
 /// Replaces `$1` and so on, but not inside of names.
-fn with_literals(condition: &str, literals: &[String]) -> String {
+pub(crate) fn with_literals(condition: &str, literals: &[String]) -> String {
     let mut out = String::with_capacity(condition.len());
     let mut chars = condition.chars().peekable();
     let mut in_name = false;

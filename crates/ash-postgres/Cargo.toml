@@ -16,7 +16,9 @@ parking_lot.workspace = true
 postgres = "0.19.15"
 postgres-protocol = "0.6.13"
 r2d2 = "0.8.10"
+serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }
+sha2.workspace = true
 stacker.workspace = true
 # What the crate `postgres` uses.
 tokio = { version = "1", features = ["rt"] }

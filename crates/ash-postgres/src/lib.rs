@@ -36,6 +36,10 @@
 //! * `constraints`: what to report when any other constraint is violated, as in
 //!   `[score_is_positive: [fields: [:score], message: "must be positive"]]`. The ones with the names
 //!   that PostgreSQL gives them, such as `posts_score_check`, are known.
+//! * `migrate?`: whether [migrations] are generated for the table. Defaults to true.
+//! * `references`: the foreign keys of `belongs_to` relationships in [migrations], as in
+//!   `[author: [on_delete: :delete]]`. `on_delete` is `:nothing`, `:restrict`, `:delete` or `:nilify`,
+//!   and `on_update` has `:update` instead of `:delete`. `ignore?: true` leaves the foreign key out.
 //!
 //! What is supported, and where the results differ from those of other data layers, is described in
 //! `docs/postgres.md`.
@@ -45,6 +49,7 @@
 
 mod error;
 mod expr;
+pub mod migrations;
 mod param;
 mod query;
 mod repo;
@@ -206,11 +211,13 @@ impl DataLayer for Postgres {
                         .default(Value::atom(repo::DEFAULT)),
                 )
                 .option(option("identity_index_names", ConstraintKind::KeywordList, names))
-                .option(option("constraints", ConstraintKind::EachKeys(constraint), constraints)),
+                .option(option("constraints", ConstraintKind::EachKeys(constraint), constraints))
+                .option(migrations::migrate_option())
+                .option(migrations::references_option()),
         ]
     }
     fn verifiers(&self) -> Vec<&'static dyn Verifier> {
-        vec![&VerifyTable]
+        vec![&VerifyTable, &migrations::VerifyReferences]
     }
     fn source(&self, resource: Resource) -> String {
         Postgres::table(resource).unwrap_or_default()
