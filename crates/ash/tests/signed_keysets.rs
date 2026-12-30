@@ -103,7 +103,17 @@ resource! {
         max :best_guess, :reports, :guess, public?: true
         max :best_salary, :reports, :salary
     }
-    actions { read :read { primary? true  pagination { keyset? true  required? false } } }
+    actions {
+        read :read { primary? true  pagination { keyset? true  required? false } }
+        read :without_boss {
+            filter expr(is_nil(boss_id))
+            pagination { keyset? true  required? false }
+        }
+        read :with_boss {
+            filter expr(not is_nil(boss_id))
+            pagination { keyset? true  required? false }
+        }
+    }
 }
 resource! {
     pub SignedProject, domain: SignedDomain, data_layer: Ets;
@@ -242,6 +252,22 @@ fn hidden_values_can_not_be_compared_with_other_fields() {
         }
     }
     panic!("the salary is about {low}");
+}
+
+/// Two lists that never show the same record do not tell how its hidden values compare. A keyset of one
+/// in the other would.
+#[test]
+fn hidden_values_can_not_be_compared_with_those_of_another_action() {
+    let _alone = with_secret();
+    let read = |action: &str, page: PageOpts| {
+        let query = SignedEmployee::query().for_read(action, map! {}, Opts::new());
+        read(query.sort(["salary", "id"]), &Opts::new(), page)
+    };
+    seed(SignedEmployee, map! { id: 1, salary: 7310 }, ()).unwrap();
+    seed(SignedEmployee, map! { id: 2, salary: 5000, boss_id: 1 }, ()).unwrap();
+    let keyset = keyset_of(&read("without_boss", limit(1)).unwrap()[0]);
+    read("without_boss", limit(1).after(keyset.clone())).unwrap();
+    assert_invalid(read("with_boss", limit(1).after(keyset)), "of another action");
 }
 
 fn ids(records: &[Record]) -> Vec<i64> {

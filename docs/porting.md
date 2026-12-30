@@ -484,8 +484,8 @@ Authorization:
   keyset is of, unless it has changed. In upstream, `["m", 0]` tells which of the hidden values come after `"m"`.
   Keysets with values of private fields are invalid, and the ones of sorts by expressions with fields that can be
   hidden refer to their record. `Config::trust_unsigned_keysets` does what upstream does.
-* With `keyset_signing_secret`, a keyset is only valid for the resource, the sort and the tenant that it was made for,
-  for any actor. For another query, it is invalid like a forged one. Upstream accepts every keyset whose values fit
+* With `keyset_signing_secret`, a keyset is only valid for the resource, the read action, the sort and the tenant that it
+  was made for, for any actor and filter. For another query, it is invalid like a forged one. Upstream accepts every keyset whose values fit
   the sort. There, when the application sorts by a private field, a client can use such a keyset in a sort by a field
   that it can write, and find the hidden value with a few pages. Encrypted keysets start with `AKE2` instead of `AKE1`.
 * Attributes that a query does not select, but that its calculations and relationships need, are hidden like selected
@@ -623,6 +623,9 @@ What is unsafe in both, because closing it would change what correct requests re
   else changes from then on is not noticed, on any data layer.
 * Without `keyset_signing_secret`, a client can write a keyset that refers to any record by its primary key. The
   page after it tells where this record belongs in the order, even when the actor can not read the record.
+* A keyset stays valid for other actors, so that a new role does not end the pages of a client. When a sort takes its
+  values from the actor or the context, as in `if(^actor(:role) == :admin, salary, guess)`, who gets the keyset of an
+  administrator can compare the salary in it with the own `guess`. Do not sort like this by something secret.
 
 ## Not ported, on purpose
 

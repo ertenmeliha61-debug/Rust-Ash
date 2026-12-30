@@ -6,8 +6,8 @@
 //! [`keyset_signing_secret`](crate::config::Config::keyset_signing_secret), keysets are encrypted,
 //! and can hold the values of any field.
 //!
-//! An encrypted keyset is only valid for the resource, the sort and the tenant that it was made for,
-//! see [`Binding`]. Otherwise a client could use the one of a sort by a hidden field in a sort by a
+//! An encrypted keyset is only valid for the resource, the read action, the sort and the tenant that it
+//! was made for, see [`Binding`]. Otherwise a client could use the one of a sort by a hidden field in a sort by a
 //! field that it can write, and find the hidden value with a few pages.
 //!
 //! When the records of a page are sorted by a field that may be hidden from the actor, a changed
@@ -104,7 +104,8 @@ enum EncodeError {
 /// Stores the keyset of every record in its metadata, or `nil` when its sort values can not be
 /// encoded.
 ///
-/// With multitenancy, the keysets are for the tenant that the records were read in.
+/// The keysets are for the primary read action. With multitenancy, they are for the tenant that the
+/// records were read in.
 pub fn data_with_keyset(records: &mut [Record], resource: Resource, sort: &Sort) {
     let mut tenants = records.iter().map(|record| record.get_metadata(atom!("tenant")));
     let tenant = tenants.next().flatten().filter(|first| tenants.all(|t| t == Some(first)));

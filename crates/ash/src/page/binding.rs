@@ -1,4 +1,8 @@
-//! What an encrypted keyset is of: the resource, the tenant and the sort of its query.
+//! What an encrypted keyset is of: the resource, the read action, the tenant and the sort of its query.
+//!
+//! The action counts because of the records that only its own filter keeps out of a page: their order
+//! would tell how hidden values compare. The filters of the client do not count, since it can always
+//! ask for both records in one page.
 //!
 //! The sort is described the way it was asked for. Reading a query resolves its sort for the actor
 //! and the current time, and the pages of a client stay valid when these change. So values that the
@@ -10,7 +14,7 @@ use crate::expr::{Expr, Ref, RefField, Template};
 use crate::process::with_stack;
 use crate::query::{Aggregate, QueryCalculation};
 use crate::resource::calculation::builtins::Expression;
-use crate::resource::{CalculationDef, DefaultValue, MultitenancyMode};
+use crate::resource::{ActionType, CalculationDef, DefaultValue, MultitenancyMode};
 use crate::sort::{Sort, SortItem};
 use crate::{Atom, Keyword, Map, Query, Resource, TypeRef, Value};
 use sha2::{Digest, Sha256};
@@ -76,6 +80,10 @@ impl Binding {
         let read = &query.private.read;
         let mut description = Description { bytes: vec![], is_exact: true };
         description.text(&resource.name());
+        // Without an action, a query is read with the primary one.
+        let primary = || resource.primary_action(ActionType::Read);
+        let action = query.action.as_ref().or_else(primary).map(|action| action.name);
+        description.value(&action.into());
         if resource.multitenancy_strategy().is_some() {
             description.tenant(query.to_tenant.as_ref());
         }
