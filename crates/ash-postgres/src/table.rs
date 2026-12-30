@@ -88,7 +88,7 @@ pub(crate) fn column_of(resource: Resource, name: Atom) -> Result<String> {
 ///
 /// **This is not a migration system.** It does not change a table that exists, does not know
 /// foreign keys, defaults or other indexes, and does not remember what it did. Create the tables of
-/// an application with a tool for migrations.
+/// an application with [migrations](crate::migrations).
 ///
 /// ```no_run
 /// # use ash::prelude::*;

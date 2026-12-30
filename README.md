@@ -73,12 +73,14 @@ cargo ash gen resource support::Ticket --default-actions read,create \
 | `crates/ash-macros` | `resource!`, `domain!`, `expr!`, `reactor!` and the other macros, used through `ash` |
 | `crates/reactor` | the saga orchestrator behind `reactor!`, usable on its own |
 | `crates/ash-sat` | boolean expressions and a SAT solver, used by policies and filters |
+| `crates/ash-postgres` | the data layer for PostgreSQL, with migrations |
 | `crates/cargo-ash` | `cargo ash`: generators and project tasks |
 
 * [The DSL](docs/dsl.md), and how it differs from the one in Elixir
 * [Porting guide](docs/porting.md): how concepts map to Rust, every intended difference in behaviour, and
   what was left out on purpose
-* [PostgreSQL](docs/postgres.md): how to connect, what is supported, and how it differs from the data layers in memory
+* [PostgreSQL](docs/postgres.md): how to connect, what is supported, and how it differs from the data layers in memory.
+  Its [migrations](docs/migrations.md)
 * [API map](docs/api-map.md): where every public module and function of Ash for Elixir is
 * [Writing extensions](docs/extensions.md)
 * [Command line](docs/cli.md)
@@ -86,9 +88,10 @@ cargo ash gen resource support::Ticket --default-actions read,create \
 * `cargo doc --open` for the API. The [guides of Ash](https://hexdocs.pm/ash) apply as well.
 
 Data is stored by data layers. Like Ash itself, `crates/ash` has the ones for memory (`Ets`), for memory with
-transactions and optional files (`Mnesia`), and `Simple`. `crates/ash-postgres` is a first version of one for
-PostgreSQL: it is the counterpart of AshPostgres, but written from scratch, and does not have everything that
-AshPostgres has. For other databases, implement the trait `ash::data_layer::DataLayer`.
+transactions and optional files (`Mnesia`), and `Simple`. `crates/ash-postgres` has the one for PostgreSQL. It is the
+counterpart of AshPostgres, but written from scratch, and does not have everything that AshPostgres has. Its migrations
+are generated from the resources with `cargo ash codegen`, and run with `cargo ash migrate` or when the application
+starts. For other databases, implement the trait `ash::data_layer::DataLayer`.
 
 The API is synchronous. In async programs, call it through `spawn_blocking`.
 

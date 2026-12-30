@@ -1,8 +1,8 @@
 # PostgreSQL
 
-`crates/ash-postgres` is a data layer for PostgreSQL, the counterpart of AshPostgres. It is a first version: it reads
-and writes the records of a resource with SQL, with conditions on related records, but without aggregates over them,
-and there are no migrations.
+`crates/ash-postgres` is a data layer for PostgreSQL, the counterpart of AshPostgres. It reads and writes the records of
+a resource with SQL, also with conditions on related records, aggregates over them, and limits for each source record.
+[Migrations](migrations.md) are generated from the resources.
 
 It needs PostgreSQL 14 or later, and does nothing else for one version than for another. Identities with
 `nils_distinct? false` need 15, and the collation `pg_c_utf8` needs 17.
@@ -45,7 +45,9 @@ Repo::new(pool).start();                                    // or .start_as(:ana
 * Statements are sent together with their parameters, and are not prepared.
 * `Repo::connect` reports a wrong user, password or database at once. A server that can not be reached is tried for 30
   seconds, and the error says why it did not work. A pool of your own waits as long as its `connection_timeout`.
-* A connection that comes out of the pool has two seconds to answer. Otherwise it is replaced.
+* A connection that comes out of the pool has two seconds to answer, or it is replaced. One that was used within the last
+  10 milliseconds does not have to answer (`Manager::check_after`). When it broke in this short time, the next statement
+  fails. It is not repeated, since it may have run.
 * Do not set `min_idle(Some(0))` for a pool: when a connection breaks, `r2d2` does not tell the threads that wait for one
   that there is room for another, so that they wait for the whole `connection_timeout`.
 * When the network breaks in the middle of a statement, the answer never comes. `Manager` therefore asks the server
@@ -64,6 +66,8 @@ Repo::new(pool).start();                                    // or .start_as(:ana
 | `repo` | The name of the database, for `Repo::start_as`. Default `:default` |
 | `identity_index_names` | The names of the unique indexes, `[unique_title: "posts_title_key"]`. Default `{table}_{identity}_index`, as in AshPostgres |
 | `constraints` | What to report for violations of constraints, by their names: `[score_is_positive: [fields: [:score], message: "must be positive"]]`. Both are optional |
+| `migrate?` | Whether [migrations](migrations.md) are generated for the table. Default `true` |
+| `references` | What foreign keys do, `[author: [on_delete: :delete]]`, see [migrations](migrations.md) |
 
 The names of columns are those of the attributes, or their `source`.
 
@@ -133,6 +137,11 @@ identity with a `:ci_string` needs `citext`, though, since a unique index on a `
 * Transactions, with a `timeout`, see below.
 * Tenants by attribute.
 * Conditions on related records, see below, and loading them.
+* Loading related records with a limit, offset, sort, page or `distinct` for each source record. All source records share
+  one statement with a lateral join, which only reads the records that are needed.
+* Aggregates over relationships, and over unrelated resources: loaded, in filters and sorts, and in policies. Loaded ones
+  are only computed for the records of the page, and those over the same records together.
+* `distinct` and `distinct_sort`.
 
 An expression that has no translation is an error in a filter or sort. It is never left out, also not in the filters
 of policies. Calculations, and the values of atomic updates, can be anything: they are evaluated in memory when there
@@ -140,6 +149,12 @@ is no translation. An atomic update locks and reads the records for that, and wr
 it is as safe, but slower. The same happens when an attribute has constraints that are checked with the value, and for
 filters that raise an error, as with `authorize_with: :error`: all records that match the rest of the filter are read
 then, also when there is a limit.
+
+An aggregate that has no translation is computed in memory when it is loaded, from all records that it is about, and is an
+error in a filter or sort. These are aggregates over a relationship that is manual or temporal, or over one in another
+database, custom ones, those over a loaded calculation that is not an integer, `min` and `max` of a `:ci_string`, a
+duration, a map or a list, `count` with `uniq?` of a duration or a map, and `list` of lists. In the same way, limits of a
+relationship to another database apply in memory, after all of its records were read.
 
 About writes:
 
@@ -211,9 +226,9 @@ This gets slow when there are many of them. A condition that compares them with 
 
 ## What is not supported
 
-Aggregates over relationships, lateral joins, `distinct`, combination queries, tenants by schema, temporal resources,
-fragments of SQL, extensions with functions or operators, and migrations. Using them is an error. Of a resource with
-`strategy :context`, reading in a tenant and every write are errors, also with `global? true`.
+Combination queries, tenants by schema, temporal resources, fragments of SQL, and extensions with functions or operators.
+`distinct` by a duration, together with a row lock, or with a filter that raises errors. Using them is an error. Of a
+resource with `strategy :context`, reading in a tenant and every write are errors, also with `global? true`.
 
 A statement can have 65,535 values, and conditions can nest about 1000 levels deep. A list on the right side of `in`
 is one value.
@@ -316,7 +331,7 @@ any case. With two databases in PostgreSQL (`repo`), either order can commit hal
 `CreateTable::new(Post).run()?` creates the table of a resource with its primary key and the unique indexes of its
 identities, and `Postgres::drop_table(Post)?` removes it. `CreateTable::statements` returns the SQL. This is **not a
 migration system**: it does not change a table that exists, and does not know foreign keys, defaults or other indexes.
-Use a tool for migrations for everything that has data.
+Use [migrations](migrations.md) for everything that has data.
 
 ## Running the tests
 

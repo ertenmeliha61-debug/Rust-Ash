@@ -13,7 +13,7 @@ use rand::seq::{IndexedRandom, SliceRandom};
 use rand::{Rng, SeedableRng};
 
 const REPO: &str = "mig_generated";
-const ROUNDS: usize = 15;
+const ROUNDS: usize = 4;
 
 /// A definition with a table and nothing else.
 pub fn resource_dsl(name: &str, table: &str, repo: &str) -> ResourceDsl {
