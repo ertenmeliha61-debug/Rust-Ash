@@ -84,13 +84,10 @@ wait: `tokio::task::spawn_blocking(|| ...).await`. See `docs/async.md`, or "Asyn
 crate `ash_postgres`
 ```
 
-Before that, tokio prints a message of its own: "Cannot start a runtime from within a runtime. This happens because a
-function (like `block_on`) attempted to block the current thread while the thread is being used to drive asynchronous
-tasks." With `panic = "abort"`, this is the only one.
-
-Do not rely on the panic to find such calls. It does not come when Ash happens to wait for a thread of its own, as for a
-read with a `timeout`, nor when a pool is built for `Repo::new`, nor in other runtimes than the one of tokio. These
-calls block the thread, like the ones in memory.
+Do not rely on the panic alone to find such calls. It does not come when a pool is built for `Repo::new`, when a record
+in memory loads related ones from PostgreSQL in a thread of Ash, for a read with a `timeout` inside of
+`tokio::task::unconstrained`, nor in other runtimes than the one of tokio. These calls block the thread, like the ones in
+memory.
 
 ## One closure for what belongs together
 

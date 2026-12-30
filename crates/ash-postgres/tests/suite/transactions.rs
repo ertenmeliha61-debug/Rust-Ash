@@ -4,6 +4,7 @@ use crate::needs_database;
 use crate::support::*;
 use ash::data_layer::{self, DataLayer, LockType, TransactionOutcome, TransactionReason};
 use ash::error::TypeError;
+use ash::page::PageOpts;
 use ash::prelude::*;
 use ash::process::Task;
 use ash::resource::BulkStrategy;
@@ -1264,8 +1265,23 @@ fn a_call_from_async_code_only_panics() {
         assert!(message.contains("`tokio::task::spawn_blocking(|| ...).await`"), "{message}");
     };
     let read = || drop(ash::read(Async, ()).unwrap());
+    // Ash would do these in threads of its own.
+    let limited = || drop(ash::read(Async, opts! { timeout: 5_000 }).unwrap());
+    let counted = || {
+        let page = PageOpts { limit: Some(1), count: Some(true), ..Default::default() };
+        drop(ash::read(Async, opts! { page: page }).unwrap());
+    };
+    // Nothing else is printed, such as the message of tokio.
+    let printed = Arc::new(Mutex::new(vec![]));
+    let printer = printed.clone();
+    std::panic::set_hook(Box::new(move |panic| {
+        let text = panic.payload().downcast_ref::<&str>().map(|text| (*text).to_owned());
+        printer.lock().unwrap().push(text.unwrap_or_else(|| panic.to_string()));
+    }));
     let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
     runtime.block_on(async {
+        panics(&limited);
+        panics(&counted);
         // More often than there are connections, which are not lost.
         for _ in 0..5 {
             panics(&read);
@@ -1275,7 +1291,14 @@ fn a_call_from_async_code_only_panics() {
         panics(&|| drop(Repo::connect("host=127.0.0.1 port=1")));
         // This closes the connections of the one before.
         repo().start_as("async_calls");
+        // The task can still do what it could do before.
+        assert!(tokio::task::coop::has_budget_remaining());
     });
+    // Without a budget, it is still noticed.
+    runtime.block_on(tokio::task::unconstrained(async { panics(&read) }));
+    let printed: Vec<String> = std::mem::take(&mut printed.lock().unwrap());
+    let of_tokio = printed.iter().filter(|text| text.starts_with("Cannot start a runtime"));
+    assert_eq!((printed.len(), of_tokio.count()), (20, 1), "{printed:?}");
     // In the middle of a transaction.
     let result = transact(Async, || {
         ash::create_input(Async, map! { value: 1 }, ())?;
@@ -1285,7 +1308,9 @@ fn a_call_from_async_code_only_panics() {
     });
     assert_error(result, "undone");
     // Threads for blocking code can wait.
-    runtime.block_on(async { tokio::task::spawn_blocking(read).await.unwrap() });
+    for call in [read as fn(), limited, counted] {
+        runtime.block_on(async { tokio::task::spawn_blocking(call).await.unwrap() });
+    }
     assert!(values(Async, "value").is_empty());
 }
 

@@ -14,9 +14,11 @@ use std::ops::DerefMut;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock};
+use std::task::{Context, Poll, Waker};
 use std::thread;
 use std::time::{Duration, Instant};
 use tokio::runtime::{Builder, Handle, Runtime};
+use tokio::task::coop::poll_proceed;
 
 /// How long a connection can have been unused before it has to answer, see [`Manager::check_after`].
 ///
@@ -199,18 +201,42 @@ impl Drop for Connection {
 pub(crate) fn check_can_wait() {
     static RUNTIME: LazyLock<Option<Runtime>> =
         LazyLock::new(|| Builder::new_current_thread().build().ok());
-    // The threads of `spawn_blocking` have a handle as well, but they can wait. Tokio only tells who
-    // tries it, with a panic that says nothing about Ash. It is printed before this one.
-    if Handle::try_current().is_ok()
-        && let Some(runtime) = &*RUNTIME
-        && catch_unwind(AssertUnwindSafe(|| runtime.block_on(async {}))).is_err()
-    {
+    if Handle::try_current().is_err() {
+        return;
+    }
+    // Tokio itself only tells who tries to wait, with a panic that says nothing about Ash. That is for
+    // what `is_in_async_code` does not notice.
+    let can_not_wait =
+        |runtime: &Runtime| catch_unwind(AssertUnwindSafe(|| runtime.block_on(async {}))).is_err();
+    if is_in_async_code() || RUNTIME.as_ref().is_some_and(can_not_wait) {
         panic!(
             "Ash was called from async code. Its calls block the thread, which async code can not do. \
              Run them in a thread that can wait: `tokio::task::spawn_blocking(|| ...).await`. See \
              `docs/async.md`, or \"Async programs\" in the documentation of the crate `ash_postgres`"
         );
     }
+}
+/// Whether tokio is running async code in this thread. The threads of `spawn_blocking` have a handle to
+/// the runtime as well, but only async code has a budget: it can do a number of things before it has to
+/// let others run. This takes from it until nothing is left, and puts everything back.
+///
+/// `tokio::task::unconstrained` has no budget, and is not noticed.
+pub(crate) fn is_in_async_code() -> bool {
+    /// The budget is 128 now.
+    const MORE_THAN_THE_BUDGET: usize = 512;
+    if Handle::try_current().is_err() {
+        return false;
+    }
+    let mut context = Context::from_waker(Waker::noop());
+    // When this is dropped, the budget is what it was before.
+    let Poll::Ready(_before) = poll_proceed(&mut context) else { return true };
+    (0..MORE_THAN_THE_BUDGET).any(|_| match poll_proceed(&mut context) {
+        Poll::Ready(taken) => {
+            taken.made_progress();
+            false
+        }
+        Poll::Pending => true,
+    })
 }
 /// Why a connection could not be opened, or is not usable any more.
 #[derive(Debug)]

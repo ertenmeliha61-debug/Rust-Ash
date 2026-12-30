@@ -190,12 +190,14 @@ impl DataLayer for Postgres {
             | Feature::BulkCreate
             | Feature::Transact
             | Feature::Timeout
-            | Feature::AsyncEngine
             | Feature::Calculate
             | Feature::ExpressionCalculation
             | Feature::ExpressionCalculationSort
             | Feature::CompositePrimaryKey
             | Feature::QueryAggregate(_) => true,
+            // A call from async code stays in its thread, where it panics. In a thread of Ash, nobody
+            // would notice that async code waits for it.
+            Feature::AsyncEngine => !repo::is_in_async_code(),
             Feature::FilterExists | Feature::ExistsUnrelated | Feature::ThroughRelationship => true,
             // Which of them have no translation is only known for the whole query. Loaded ones are
             // computed in memory then.
