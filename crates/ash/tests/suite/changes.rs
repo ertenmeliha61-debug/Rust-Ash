@@ -1083,8 +1083,8 @@ mod cascades_through_several_levels {
 mod cascades_in_time {
     use super::*;
     use ash::AsOf;
+    use ash::UtcDateTime;
     use ash::value::Range;
-    use chrono::{DateTime, Utc};
 
     resource! {
         pub Parent, name: "ChangesTest.TemporalParent", domain: TestDomain, data_layer: Ets;
@@ -1119,7 +1119,7 @@ mod cascades_in_time {
         actions { defaults [:read, :destroy, create: [:id, :parent_id]] }
     }
 
-    fn at(date: &str) -> DateTime<Utc> {
+    fn at(date: &str) -> UtcDateTime {
         format!("{date}T00:00:00Z").parse().unwrap()
     }
     /// How many records there were in the middle of each of the first months.

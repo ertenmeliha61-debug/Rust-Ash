@@ -1,9 +1,9 @@
 //! When a version of a temporal resource was written, next to the time it applies to.
 
 use super::{TemporalDomain, utc};
+use ash::UtcDateTime;
 use ash::prelude::*;
 use ash::types::TypeRef;
-use chrono::{DateTime, Utc};
 
 resource! {
     pub TemporalRecorded, domain: TemporalDomain, data_layer: Ets;
@@ -40,10 +40,10 @@ resource! {
     }
 }
 
-fn past() -> DateTime<Utc> {
+fn past() -> UtcDateTime {
     utc("2020-06-15T12:00:00.000000Z")
 }
-fn later() -> DateTime<Utc> {
+fn later() -> UtcDateTime {
     utc("2021-06-15T12:00:00.000000Z")
 }
 fn create(opts: Opts) -> Record {

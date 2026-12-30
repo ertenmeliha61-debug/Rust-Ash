@@ -16,7 +16,6 @@ use crate::sort::{Sort, SortItem};
 use crate::temporal::AsOf;
 use crate::tracer::TracerRef;
 use crate::{Domain, Expr, Map, Opts, Query, Resource, Result, Value, atom};
-use chrono::{DateTime, Utc};
 use std::borrow::Cow;
 use std::sync::Arc;
 
@@ -36,7 +35,7 @@ pub struct CalcScope {
     /// The context of the query.
     pub source_context: Map,
     /// The instant that `now()` and similar functions refer to.
-    pub as_of: Option<DateTime<Utc>>,
+    pub as_of: Option<crate::UtcDateTime>,
     /// Whether this may skip authorization although the domain requires it, since Ash reads for
     /// itself, or only looks at the result and never runs it.
     pub internal: bool,

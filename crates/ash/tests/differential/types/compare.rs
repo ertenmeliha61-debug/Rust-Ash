@@ -328,7 +328,6 @@ fn plain_description(description: &Json) -> Vec<String> {
     for zero in ["-0.0", "-0"] {
         text = text.replace(&format!("(\"{zero}\")"), &format!("(\"{}\")", &zero[1..]));
     }
-    text = text.replace("[+10000", "[10000");
     text = text.replace("#DateTime<10000", "~U[10000").replace("Z>", "Z]");
     for default in LIST_DEFAULTS {
         text = text.replace(default, "");
@@ -365,8 +364,6 @@ fn temporal_text(value: &Json) -> Json {
     match value {
         Json::Array(items) => items.iter().map(temporal_text).collect(),
         // Rust has no negative zero.
-        // Elixir writes the year 10000 without a sign, and can not read it.
-        Json::String(text) if text.starts_with("+10000-") => json!(text[1..]),
         Json::String(text)
             if text.starts_with("-0") && text.trim_matches(['-', '0', '.']).is_empty() =>
         {
@@ -673,6 +670,10 @@ pub fn values(input: &Json, _: usize, expected: &Json, report: &mut Report) {
             let accepted = ["vector", "keyword", "Settings", "union", "Shape", "one_of"];
             let is_struct = value().contains("{\"s\":") || types.contains("{\"type\":\"Ash.Type");
             if loses_errors(input_value, expected, result) {
+                continue;
+            }
+            // There, a range that includes the last day ends in the year 10000.
+            if expected.to_string().contains("10000-01-01") {
                 continue;
             }
             // Neither have the items of maps, or the ones with equal positions, a defined order.

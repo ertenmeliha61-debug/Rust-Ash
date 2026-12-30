@@ -1,5 +1,6 @@
 //! Tests of actions on temporal resources, with the ETS data layer.
 
+use ash::UtcDateTime;
 use ash::data_layer;
 use ash::data_layer::ets::Ets;
 use ash::prelude::*;
@@ -7,7 +8,8 @@ use ash::resource::BulkStrategy::{self, Atomic, AtomicBatches, Stream};
 use ash::resource::calculation::Calculation;
 use ash::value::{Bounds, Range};
 use ash::{AsOf, CalculationContext};
-use chrono::{DateTime, NaiveDate, SubsecRound, TimeDelta, Utc};
+use jiff::SignedDuration;
+use jiff::civil::Date;
 use parking_lot::Mutex;
 
 domain! {
@@ -101,8 +103,8 @@ impl ash::resource::preparation::Preparation for CaptureAsOf {
     }
 }
 
-fn at(date: &str) -> DateTime<Utc> {
-    date.parse::<NaiveDate>().unwrap().and_time(Default::default()).and_utc()
+fn at(date: &str) -> UtcDateTime {
+    UtcDateTime::from_civil(date.parse::<Date>().unwrap().into())
 }
 fn period(lower: &str, upper: &str) -> Range {
     Range::new(at(lower), at(upper))
@@ -148,10 +150,10 @@ fn range_of(record: &Record) -> &Range {
         other => panic!("not a period: {other:?}"),
     }
 }
-fn lower(record: &Record) -> DateTime<Utc> {
-    <DateTime<Utc> as ash::FromValue>::from_value(range_of(record).lower.clone().unwrap()).unwrap()
+fn lower(record: &Record) -> UtcDateTime {
+    <UtcDateTime as ash::FromValue>::from_value(range_of(record).lower.clone().unwrap()).unwrap()
 }
-fn written_as_of(record: &Record) -> DateTime<Utc> {
+fn written_as_of(record: &Record) -> UtcDateTime {
     match record.get_metadata("as_of") {
         Some(Value::DateTime(instant)) => *instant,
         other => panic!("the record does not know when it was written: {other:?}"),
@@ -240,7 +242,7 @@ mod reads {
             AsOf::from(period("2020-06-01", "2020-09-01")),
             AsOf::from(Range::default()),
             AsOf::Value("the day before yesterday".into()),
-            AsOf::Value(at("2020-06-01").date_naive().into()),
+            AsOf::Value(at("2020-06-01").date().into()),
         ] {
             let query = Query::new(Versioned::resource()).as_of(as_of);
             let error = ash::read(query, ()).unwrap_err();
@@ -272,7 +274,7 @@ mod creates {
         assert_eq!(names_at("2020-06-01"), ["a"]);
         assert_eq!(names_at("2020-05-31"), [""; 0]);
 
-        let before = Utc::now().trunc_subsecs(0);
+        let before = UtcDateTime::now().truncate_to_seconds();
         let record = ash::create_input(Versioned, map! { id: 2, name: "b" }, ()).unwrap();
         assert!(lower(&record) >= before && range_of(&record).upper.is_none());
         assert_eq!(range_of(&seed(3, "c", early())), &early());
@@ -399,7 +401,7 @@ mod updates {
     #[test]
     fn are_made_now_by_default() {
         let record = seed(1, "first", open());
-        let before = Utc::now().trunc_subsecs(0);
+        let before = UtcDateTime::now().truncate_to_seconds();
         let updated = ash::update_input(&record, map! { name: "second" }, ()).unwrap();
         assert!(lower(&updated) >= before && range_of(&updated).upper.is_none());
         assert_eq!(names_at("2021-06-01"), ["first"]);
@@ -515,7 +517,7 @@ mod instants {
         let changeset = Changeset::for_destroy(&other, "destroy", (), ());
         let destroyed = ash::destroy(changeset, opts! { return_destroyed: true }).unwrap().unwrap();
         let as_of = written_as_of(&destroyed);
-        let before = opts! { as_of: as_of - TimeDelta::seconds(1) };
+        let before = opts! { as_of: as_of - SignedDuration::from_secs(1) };
         let ended = ash::get(Versioned, 2, before).unwrap();
         assert_eq!(range_of(&ended).upper, Some(as_of.into()));
     }
@@ -568,10 +570,10 @@ mod instants {
             }
             let destroyed = succeeded(ash::bulk_destroy(query, "destroy", (), bulk_opts(strategy)));
             let as_of = one_instant(&destroyed);
-            let before = opts! { as_of: as_of - TimeDelta::seconds(1) };
+            let before = opts! { as_of: as_of - SignedDuration::from_secs(1) };
             for id in [1, 2] {
                 let ended = ash::get(Versioned, id, before.clone()).unwrap();
-                assert_eq!(range_of(&ended).upper, Some(as_of.trunc_subsecs(0).into()));
+                assert_eq!(range_of(&ended).upper, Some(as_of.truncate_to_seconds().into()));
             }
         }
     }
@@ -590,7 +592,7 @@ mod instants {
         assert_eq!(captured, Some(AsOf::Instant(written_as_of(&destroyed[0]))));
     }
 
-    fn precise_names_at(instant: DateTime<Utc>) -> Vec<String> {
+    fn precise_names_at(instant: UtcDateTime) -> Vec<String> {
         names(&read(Query::new(Precise::resource()).as_of(instant)))
     }
     fn rename(record: &Record, name: &str) -> Record {
@@ -600,11 +602,11 @@ mod instants {
     /// The instant that a record was read or written at is not when it is written to.
     #[test]
     fn writes_are_made_now_whatever_record_they_are_given() {
-        let get = |as_of: Option<DateTime<Utc>>| {
+        let get = |as_of: Option<UtcDateTime>| {
             let opts = as_of.map_or(Opts::new(), |as_of| Opts::new().as_of(as_of));
             ash::get(Precise, 1, opts).unwrap()
         };
-        let given: [fn(&dyn Fn(Option<DateTime<Utc>>) -> Record, Record) -> Record; 4] = [
+        let given: [fn(&dyn Fn(Option<UtcDateTime>) -> Record, Record) -> Record; 4] = [
             |_, created| created,
             |_, created| rename(&created, "b"),
             |get, _| {

@@ -312,7 +312,7 @@ fn values_are_converted_where_they_can_be() {
     );
     place.change_to(&[After.into()]);
     let record = ash::read(After, ()).unwrap().into_records().remove(0);
-    let day = chrono::NaiveDate::from_ymd_opt(2024, 5, 6).unwrap();
+    let day = jiff::civil::date(2024, 5, 6);
     assert_eq!((&record["text_number"], &record["number_text"]), (&12.into(), &"13".into()));
     assert_eq!((&record["day"], record["json"].field("a")), (&day.into(), 1.into()));
     assert_eq!(record["id_text"], "6b2f5a0e-93c3-4a6f-8a52-000000000001".into());

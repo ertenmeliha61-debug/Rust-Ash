@@ -1,9 +1,13 @@
 //! `Debug` renders values like Elixir's `inspect/1`; `Display` like `to_string/1`.
 
-use super::{Encrypted, Hmac, Opaque, Range, Record, StructValue, Union, Value, decimal};
+use super::datetime::nanoseconds;
+use super::{
+    Encrypted, Hmac, Opaque, Range, Record, StructValue, Union, UtcDateTime, Value, decimal,
+};
 use crate::process::with_stack_for_value;
 use crate::query::{Aggregate, QueryCalculation};
 use crate::{Atom, Keyword, atom};
+use jiff::civil;
 use std::cell::Cell;
 use std::fmt::{self, Write as _};
 
@@ -160,23 +164,26 @@ pub(crate) fn shortest_float(value: f64) -> String {
 }
 
 /// ISO 8601 with microseconds only when they are present, like `DateTime.to_iso8601/1`.
-pub(crate) fn format_datetime(value: &chrono::DateTime<chrono::Utc>) -> String {
-    format!("{}Z", format_naive(&value.naive_utc(), 'T'))
+pub(crate) fn format_datetime(value: &UtcDateTime) -> String {
+    format!("{}Z", format_naive(&value.civil(), 'T'))
 }
-pub(crate) fn format_naive(value: &chrono::NaiveDateTime, separator: char) -> String {
-    format!("{}{}{}", value.date().format("%Y-%m-%d"), separator, format_time(&value.time()))
+/// Four digits for the year, also when it is negative.
+pub(crate) fn format_date(value: civil::Date) -> String {
+    let sign = if value.year() < 0 { "-" } else { "" };
+    format!("{sign}{:04}-{:02}-{:02}", value.year().unsigned_abs(), value.month(), value.day())
+}
+pub(crate) fn format_naive(value: &civil::DateTime, separator: char) -> String {
+    format!("{}{}{}", format_date(value.date()), separator, format_time(&value.time()))
 }
 /// ISO 8601 with microseconds, also when there are none.
-pub(crate) fn format_time_usec(value: &chrono::NaiveTime) -> String {
-    value.format("%H:%M:%S%.6f").to_string()
+pub(crate) fn format_time_usec(value: &civil::Time) -> String {
+    format!("{}.{:06}", format_seconds(value), nanoseconds(*value) / 1000)
 }
-pub(crate) fn format_time(value: &chrono::NaiveTime) -> String {
-    use chrono::Timelike;
-    if value.nanosecond() / 1000 == 0 {
-        value.format("%H:%M:%S").to_string()
-    } else {
-        value.format("%H:%M:%S%.6f").to_string()
-    }
+fn format_seconds(value: &civil::Time) -> String {
+    format!("{:02}:{:02}:{:02}", value.hour(), value.minute(), value.second())
+}
+pub(crate) fn format_time(value: &civil::Time) -> String {
+    if nanoseconds(*value) / 1000 == 0 { format_seconds(value) } else { format_time_usec(value) }
 }
 
 impl fmt::Debug for Value {
@@ -214,10 +221,10 @@ impl Value {
                 inspect_str(f, s.as_str())?;
                 f.write_str(">")
             }
-            Value::Date(d) => write!(f, "~D[{d}]"),
+            Value::Date(d) => write!(f, "~D[{}]", format_date(*d)),
             Value::Time(t) => write!(f, "~T[{}]", format_time(t)),
             Value::NaiveDateTime(d) => write!(f, "~N[{}]", format_naive(d, ' ')),
-            Value::DateTime(d) => write!(f, "~U[{}Z]", format_naive(&d.naive_utc(), ' ')),
+            Value::DateTime(d) => write!(f, "~U[{}Z]", format_naive(&d.civil(), ' ')),
             Value::Duration(d) => write!(f, "{d:?}"),
             Value::List(l) => match pairs(l) {
                 Some(pairs) => write!(f, "{pairs:?}"),
@@ -313,12 +320,12 @@ impl fmt::Display for Value {
             Value::Str(s) => f.write_str(s),
             Value::CiString(s) => f.write_str(s.as_str()),
             Value::Decimal(d) => f.write_str(&decimal::to_string(d)),
-            Value::Date(d) => write!(f, "{d}"),
+            Value::Date(d) => f.write_str(&format_date(*d)),
             Value::Time(t) => f.write_str(&format_time(t)),
             Value::Float(v) => f.write_str(&shortest_float(*v)),
             Value::Duration(d) => write!(f, "{d}"),
             Value::NaiveDateTime(d) => f.write_str(&format_naive(d, ' ')),
-            Value::DateTime(d) => write!(f, "{}Z", format_naive(&d.naive_utc(), ' ')),
+            Value::DateTime(d) => write!(f, "{}Z", format_naive(&d.civil(), ' ')),
             other => write!(f, "{other:?}"),
         }
     }

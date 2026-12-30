@@ -94,7 +94,6 @@ use crate::resource::change::{AtomicValidation, AtomicValue};
 use crate::resource::{Action, ActionType, UpsertFields};
 use crate::temporal::AsOf;
 use crate::{Atom, Domain, Map, Record, Resource, Result, Value};
-use chrono::{DateTime, Utc};
 use indexmap::IndexMap;
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -364,9 +363,9 @@ pub struct PrivateContext {
     /// Do not raise when the domain requires an actor and there is none.
     pub skip_requiring_actor: bool,
     /// The one `now` of a bulk write to a temporal resource.
-    pub temporal_now: Option<DateTime<Utc>>,
+    pub temporal_now: Option<crate::UtcDateTime>,
     /// The `now` a temporal write was pinned to, stored in its `recorded_at` attribute.
-    pub temporal_recorded_at: Option<DateTime<Utc>>,
+    pub temporal_recorded_at: Option<crate::UtcDateTime>,
     /// The create action that produced the records that are loaded on.
     pub just_created_by_action: Option<Atom>,
     pub bulk_create: Option<BulkPosition>,

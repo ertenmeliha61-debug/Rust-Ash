@@ -166,11 +166,11 @@ mod atomic_set {
         assert_eq!(post.value("title"), Value::from("Test"));
         assert_eq!(post.value("counter"), Value::from(10));
 
-        let before = chrono::Utc::now();
+        let before = ash::UtcDateTime::now();
         let post = create(new("create_with_now"));
         let created_at = post.value("created_at");
         assert!(Value::from(before) <= created_at, "{created_at:?}");
-        assert!(created_at <= Value::from(chrono::Utc::now()), "{created_at:?}");
+        assert!(created_at <= Value::from(ash::UtcDateTime::now()), "{created_at:?}");
     }
 
     #[test]

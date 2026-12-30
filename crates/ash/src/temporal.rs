@@ -4,27 +4,26 @@ use crate::expr::Expr;
 use crate::filter::functions;
 use crate::types;
 use crate::value::Range;
-use crate::{Action, AshError, Atom, ErrorKind, Keyword, Resource, Result, Value};
-use chrono::{DateTime, SubsecRound, Utc};
+use crate::{Action, AshError, Atom, ErrorKind, Keyword, Resource, Result, UtcDateTime, Value};
 use std::sync::Arc;
 
 /// The current time with microsecond precision.
-pub fn utc_now() -> DateTime<Utc> {
-    Utc::now().trunc_subsecs(6)
+pub fn utc_now() -> UtcDateTime {
+    UtcDateTime::now().truncate_to_microseconds()
 }
 
 /// The point in time, or for writes the period, that an action applies to.
 #[derive(Clone, Debug, PartialEq)]
 pub enum AsOf {
     Now,
-    Instant(DateTime<Utc>),
+    Instant(UtcDateTime),
     /// Writes only.
     Range(Range),
     /// Anything else that the period attribute can cast.
     Value(Value),
 }
-impl From<DateTime<Utc>> for AsOf {
-    fn from(value: DateTime<Utc>) -> Self {
+impl From<UtcDateTime> for AsOf {
+    fn from(value: UtcDateTime) -> Self {
         AsOf::Instant(value)
     }
 }
@@ -61,7 +60,7 @@ impl AsOf {
     }
     /// The instant a read answers at (`Ash.Temporal.resolve_read_as_of/1`). Fails for anything that
     /// names no instant.
-    pub fn read_instant(&self) -> Result<DateTime<Utc>> {
+    pub fn read_instant(&self) -> Result<UtcDateTime> {
         match self {
             AsOf::Now => Ok(utc_now()),
             AsOf::Instant(instant) => Ok(*instant),
@@ -186,7 +185,7 @@ pub fn is_relative_time_function(expr: &Expr) -> bool {
 }
 /// Replaces a function of the current time with its result at `as_of`. Other expressions are
 /// returned unchanged; their children are not visited.
-pub fn anchor_relative_time(expr: &Expr, as_of: Option<DateTime<Utc>>) -> Result<Expr> {
+pub fn anchor_relative_time(expr: &Expr, as_of: Option<UtcDateTime>) -> Result<Expr> {
     let (Some(as_of), Expr::Function(function)) = (as_of, expr) else { return Ok(expr.clone()) };
     functions::anchor_relative_time(function.func.name(), &function.args, as_of)
         .unwrap_or_else(|| Ok(expr.clone()))

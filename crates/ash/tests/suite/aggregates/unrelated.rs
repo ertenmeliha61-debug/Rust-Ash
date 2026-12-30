@@ -2,8 +2,8 @@
 
 use super::*;
 use crate::support::id;
+use ash::UtcDateTime;
 use ash::sort::SortOrder::Desc;
-use chrono::{DateTime, Utc};
 
 domain! { pub UnrelatedDomain; resources { allow_unregistered? true } }
 
@@ -130,7 +130,7 @@ fn profile(name: &str, age: i64, active: bool) -> Record {
     create(UnrelatedProfile::resource(), map! { name: name, age: age, active: active })
 }
 fn report(title: &str, author: &str, score: i64, hour: u32) {
-    let made_at: DateTime<Utc> = format!("2024-01-01T{hour}:00:00Z").parse().unwrap();
+    let made_at: UtcDateTime = format!("2024-01-01T{hour}:00:00Z").parse().unwrap();
     let input = map! { title: title, author_name: author, score: score, made_at: made_at };
     create(UnrelatedReport::resource(), input);
 }

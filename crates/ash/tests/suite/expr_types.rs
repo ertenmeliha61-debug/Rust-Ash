@@ -1,5 +1,6 @@
 //! Tests for the types that functions and operators take their arguments as.
 
+use ash::UtcDateTime;
 use ash::data_layer::ets::Ets;
 use ash::expr::function::{ArgType, Evaluated, build, builtin, try_cast_arguments};
 use ash::expr::{CustomExpression, Function, FunctionExpr, Operator};
@@ -11,7 +12,7 @@ use ash::types::resolver::{
     determine_types_with_operand_types,
 };
 use ash::value::{CiString, Duration, Range};
-use chrono::{DateTime, NaiveDate, NaiveDateTime, NaiveTime, Utc};
+use jiff::civil::{Date, DateTime, Time};
 
 new_type! { Level, subtype_of: :integer }
 
@@ -63,13 +64,13 @@ fn inner(attribute: &str) -> TypeInfo {
     let attribute = Booking::resource().attribute(Atom::new(attribute)).unwrap();
     ash::types::type_parameter(&attribute.type_, &attribute.constraints).unwrap()
 }
-fn date(text: &str) -> NaiveDate {
+fn date(text: &str) -> Date {
     text.parse().unwrap()
 }
-fn naive(text: &str) -> NaiveDateTime {
+fn naive(text: &str) -> DateTime {
     text.parse().unwrap()
 }
-fn utc(text: &str) -> DateTime<Utc> {
+fn utc(text: &str) -> UtcDateTime {
     text.parse().unwrap()
 }
 
@@ -327,7 +328,7 @@ mod signatures {
     fn constraints_of_types_apply() {
         let instant = utc(INSTANT);
         let seconds = utc("2026-06-15T20:00:00Z");
-        let time: NaiveTime = "20:00:00.123456".parse().unwrap();
+        let time: Time = "20:00:00.123456".parse().unwrap();
         let declared = |constraints: Keyword| ArgType::from(("datetime", constraints));
         let cast = |type_: ArgType, value: Expr| super::signatures::cast(type_, value, false);
         assert_eq!(cast("utc_datetime_usec".into(), instant.into()), Some(instant.into()));

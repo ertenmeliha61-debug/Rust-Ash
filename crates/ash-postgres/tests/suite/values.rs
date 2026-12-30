@@ -37,7 +37,7 @@ sample!(InMemory, Ets, ets { private? true });
 fn comparisons_mean_the_same_as_in_ash() {
     needs_database!();
     create_table(Sample);
-    let at = |text: &str| -> chrono::DateTime<chrono::Utc> { text.parse().unwrap() };
+    let at = |text: &str| -> ash::UtcDateTime { text.parse().unwrap() };
     let owner = "6b2f5a0e-93c3-4a6f-8a52-00000000000a";
     let input = map! {
         int: 5, float: 0.1 + 0.2, decimal: "1.50", text: "Straße", ci: "HeLLo",
@@ -169,38 +169,4 @@ fn numbers_in_maps_stay_what_they_are() {
     }
     let found = |filter: Expr| ash::count(Query::new(Document).filter(filter), ()).unwrap();
     assert_eq!(found(expr!(data[:numbers][3] == 1e16 and data[:numbers][-4] == 1.0)), 1);
-}
-
-#[test]
-fn leap_seconds_are_refused_before_anything_is_written() {
-    needs_database!();
-    resource! {
-        pub Appointment, domain: Values, data_layer: Postgres;
-        postgres { table "values_appointments" }
-        attributes {
-            uuid_primary_key :id
-            attribute :time, :time, public?: true
-            attribute :time_usec, :time_usec, public?: true
-            attribute :at, :utc_datetime, public?: true
-            attribute :at_usec, :utc_datetime_usec, public?: true
-            attribute :naive, :naive_datetime, public?: true
-            attribute :times, {:array, :time}, public?: true
-        }
-        actions { defaults [:read, create: :*] }
-    }
-    create_table(Appointment);
-    let time: chrono::NaiveTime = "23:59:60".parse().unwrap();
-    let naive = chrono::NaiveDate::from_ymd_opt(2016, 12, 31).unwrap().and_time(time);
-    for (name, value) in [
-        ("time", Value::from(time)),
-        ("time_usec", time.into()),
-        ("at", naive.and_utc().into()),
-        ("at_usec", naive.and_utc().into()),
-        ("naive", naive.into()),
-        ("times", list![time]),
-    ] {
-        let created = ash::create_input(Appointment, map! { (name): value }, ());
-        assert_error(created, "PostgreSQL can not store a leap second");
-    }
-    assert!(ash::read(Appointment, ()).unwrap().into_records().is_empty());
 }

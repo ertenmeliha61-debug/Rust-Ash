@@ -1,7 +1,10 @@
 //! Arithmetic on durations, with the semantics of Elixir's `Duration` and `shift` functions.
 
+use super::UtcDateTime;
+use super::datetime::{from_seconds_of_day, nanoseconds, seconds_of_day};
 use super::{Duration, iso8601};
-use chrono::{DateTime, Months, NaiveDate, NaiveDateTime, NaiveTime, TimeDelta, Timelike, Utc};
+use jiff::civil::{Date, DateTime, Time};
+use jiff::{SignedDuration, Span};
 use std::cmp::Ordering;
 use std::fmt;
 
@@ -95,34 +98,35 @@ impl Duration {
 
     /// `Date.shift/2`: months first, clamped to the end of the month, then days. `None` when
     /// units smaller than days are used, or when the result is out of range.
-    pub fn shift_date(&self, date: NaiveDate) -> Option<NaiveDate> {
+    pub fn shift_date(&self, date: Date) -> Option<Date> {
         if self.has_time() {
             return None;
         }
-        shift_months(date, self.total_months())?
-            .checked_add_signed(TimeDelta::try_days(self.total_days().try_into().ok()?)?)
+        let days = Span::new().try_days(i64::try_from(self.total_days()).ok()?).ok()?;
+        shift_months(date, self.total_months())?.checked_add(days).ok()
     }
     /// `NaiveDateTime.shift/2`
-    pub fn shift_naive_datetime(&self, datetime: NaiveDateTime) -> Option<NaiveDateTime> {
-        let shifted = shift_months(datetime.date(), self.total_months())?.and_time(datetime.time());
+    pub fn shift_naive_datetime(&self, datetime: DateTime) -> Option<DateTime> {
+        let shifted =
+            shift_months(datetime.date(), self.total_months())?.to_datetime(datetime.time());
         let microseconds = self.total_days() * MICROSECONDS_PER_DAY + self.time_microseconds();
-        shifted.checked_add_signed(time_delta(microseconds)?)
+        shifted.checked_add(SignedDuration::try_from_micros_i128(microseconds)?).ok()
     }
     /// `DateTime.shift/2`
-    pub fn shift_datetime(&self, datetime: DateTime<Utc>) -> Option<DateTime<Utc>> {
-        self.shift_naive_datetime(datetime.naive_utc()).map(|naive| naive.and_utc())
+    pub fn shift_datetime(&self, datetime: UtcDateTime) -> Option<UtcDateTime> {
+        self.shift_naive_datetime(datetime.civil()).map(UtcDateTime::from_civil)
     }
     /// `Time.shift/2`, which wraps around at midnight. `None` when days or larger units are used.
-    pub fn shift_time(&self, time: NaiveTime) -> Option<NaiveTime> {
+    pub fn shift_time(&self, time: Time) -> Option<Time> {
         if self.has_date() {
             return None;
         }
-        let current = i128::from(time.num_seconds_from_midnight()) * MICROSECONDS_PER_SECOND
-            + i128::from(time.nanosecond() / 1000);
+        let current = i128::from(seconds_of_day(time)) * MICROSECONDS_PER_SECOND
+            + i128::from(nanoseconds(time) / 1000);
         let shifted = (current + self.time_microseconds()).rem_euclid(MICROSECONDS_PER_DAY);
         let seconds = u32::try_from(shifted / MICROSECONDS_PER_SECOND).ok()?;
         let nanoseconds = u32::try_from(shifted % MICROSECONDS_PER_SECOND).ok()? * 1000;
-        NaiveTime::from_num_seconds_from_midnight_opt(seconds, nanoseconds)
+        from_seconds_of_day(seconds, nanoseconds)
     }
 
     /// `Duration.from_iso8601/1`
@@ -136,14 +140,9 @@ impl Duration {
 }
 
 /// Moves a date by months, clamped to the last day of the month.
-fn shift_months(date: NaiveDate, months: i128) -> Option<NaiveDate> {
-    let count = Months::new(u32::try_from(months.unsigned_abs()).ok()?);
-    if months < 0 { date.checked_sub_months(count) } else { date.checked_add_months(count) }
-}
-fn time_delta(microseconds: i128) -> Option<TimeDelta> {
-    let seconds = i64::try_from(microseconds.div_euclid(MICROSECONDS_PER_SECOND)).ok()?;
-    let rest = u32::try_from(microseconds.rem_euclid(MICROSECONDS_PER_SECOND)).ok()?;
-    TimeDelta::new(seconds, rest * 1000)
+fn shift_months(date: Date, months: i128) -> Option<Date> {
+    let months = Span::new().try_months(i64::try_from(months).ok()?).ok()?;
+    date.checked_add(months).ok()
 }
 
 impl fmt::Debug for Duration {
@@ -183,7 +182,7 @@ mod tests {
     fn of(amount: i64, unit: &str) -> Duration {
         Duration::of(amount, unit).unwrap()
     }
-    fn date(input: &str) -> NaiveDate {
+    fn date(input: &str) -> Date {
         iso8601::parse_date(input).unwrap()
     }
 
@@ -203,8 +202,8 @@ mod tests {
         let start = iso8601::parse_datetime("2024-01-31T23:59:59.5Z").unwrap();
         let shifted = of(1, "month").add(&of(1500, "millisecond")).unwrap().shift_datetime(start);
         assert_eq!(shifted, iso8601::parse_datetime("2024-03-01T00:00:01Z"));
-        let time = NaiveTime::from_hms_opt(23, 30, 0).unwrap();
-        assert_eq!(of(45, "minute").shift_time(time), NaiveTime::from_hms_opt(0, 15, 0));
+        let time = jiff::civil::time(23, 30, 0, 0);
+        assert_eq!(of(45, "minute").shift_time(time), Some(jiff::civil::time(0, 15, 0, 0)));
         assert_eq!(of(-24, "hour").shift_time(time), Some(time));
         assert_eq!(of(1, "day").shift_time(time), None);
     }

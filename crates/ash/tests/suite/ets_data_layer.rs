@@ -1,5 +1,6 @@
 //! Tests of the ETS data layer on its own, without running actions.
 
+use ash::UtcDateTime;
 use ash::data_layer::ets::Ets;
 use ash::data_layer::{
     self, BulkCreateOptions, BulkUpdateOptions, DlResult, Feature, TransactionReason, Upserted,
@@ -9,7 +10,6 @@ use ash::prelude::*;
 use ash::resource::*;
 use ash::value::Range;
 use ash::{AsOf, ErrorKind};
-use chrono::{DateTime, TimeZone, Utc};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Barrier, LazyLock};
@@ -948,8 +948,8 @@ static PRICE: LazyLock<Resource> = LazyLock::new(|| {
         .build()
         .unwrap()
 });
-fn year(year: i32) -> DateTime<Utc> {
-    Utc.with_ymd_and_hms(year, 1, 1, 0, 0, 0).unwrap()
+fn year(year: i32) -> UtcDateTime {
+    format!("{year}-01-01T00:00:00Z").parse().unwrap()
 }
 fn years(lower: i32, upper: Option<i32>) -> Range {
     Range::new(year(lower), upper.map(year))

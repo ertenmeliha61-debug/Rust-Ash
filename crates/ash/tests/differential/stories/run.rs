@@ -5,6 +5,7 @@ use super::worlds;
 use crate::reading::Layer;
 use crate::reading::codec::*;
 use crate::reading::run as requests;
+use ash::UtcDateTime;
 use ash::bulk::BulkStatus;
 use ash::data_layer::{self, ets::Ets, mnesia::Mnesia};
 use ash::load::LoadedOpts;
@@ -12,7 +13,6 @@ use ash::opts::BulkTransaction;
 use ash::prelude::*;
 use ash::resource::{BulkStrategy, MultitenancyStrategy, UpsertFields};
 use ash::{ActionInput, AsOf, BulkResult, BulkTarget, Domain, Subject};
-use chrono::{DateTime, Utc};
 use serde_json::{Map as Object, Value as Json, json};
 use std::collections::BTreeMap;
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
@@ -122,7 +122,7 @@ fn clear(resource: Resource) {
     }
 }
 /// Between them, and long before and after, records are read to see everything that is stored.
-fn instants() -> Vec<DateTime<Utc>> {
+fn instants() -> Vec<UtcDateTime> {
     let mut dates: Vec<String> =
         ["1990-01-01T00", "2020-06-15T06", "2095-01-01T00"].map(Into::into).into();
     let months = (2020..=2021).flat_map(|year| (1..=12).map(move |month| (year, month)));
@@ -136,7 +136,7 @@ fn snapshot(resources: &[Resource]) -> Snapshot {
     let mut all = Snapshot::new();
     for resource in resources.iter().copied() {
         let mut records = BTreeMap::new();
-        let instants: Vec<Option<DateTime<Utc>>> = match resource.is_temporal() {
+        let instants: Vec<Option<UtcDateTime>> = match resource.is_temporal() {
             true => instants.iter().copied().map(Some).collect(),
             false => vec![None],
         };
@@ -166,11 +166,7 @@ fn snapshot(resources: &[Resource]) -> Snapshot {
     all
 }
 /// What a data layer finds without any filter.
-fn stored(
-    resource: Resource,
-    tenant: Option<&Value>,
-    instant: Option<DateTime<Utc>>,
-) -> Vec<Record> {
+fn stored(resource: Resource, tenant: Option<&Value>, instant: Option<UtcDateTime>) -> Vec<Record> {
     let query = data_layer::resource_to_query(resource, None);
     let read = || {
         let mut query = data_layer::set_context(resource, query, &Map::new())?;

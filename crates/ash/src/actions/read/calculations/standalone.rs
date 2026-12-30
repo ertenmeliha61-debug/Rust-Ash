@@ -68,7 +68,7 @@ struct Standalone<'a> {
     definition: &'a Arc<CalculationDef>,
     record: Record,
     context: CalculationContext,
-    as_of: Option<chrono::DateTime<chrono::Utc>>,
+    as_of: Option<crate::UtcDateTime>,
     reuse_values: bool,
     opts: Opts,
     query: Query,

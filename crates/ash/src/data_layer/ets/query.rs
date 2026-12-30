@@ -16,7 +16,6 @@ use crate::sort::Sort;
 use crate::sort::runtime::{runtime_distinct, runtime_sort_keeping_values, sort_by_kept_values};
 use crate::types::{self, TypeRef};
 use crate::{AshError, Atom, Domain, Expr, Keyword, Map, Query, Record, Resource, Value};
-use chrono::{DateTime, Utc};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
@@ -33,7 +32,7 @@ pub struct EtsQuery {
     pub offset: usize,
     pub select: Option<Vec<Atom>>,
     pub tenant: Option<Value>,
-    pub as_of: Option<DateTime<Utc>>,
+    pub as_of: Option<crate::UtcDateTime>,
     pub context: Map,
     pub aggregates: Vec<Aggregate>,
     pub calculations: Vec<(QueryCalculation, Expr)>,

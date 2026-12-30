@@ -7,7 +7,7 @@
 //! and can hold the values of any field.
 //!
 //! An encrypted keyset is only valid for the resource, the read action, the sort and the tenant that it
-//! was made for, see [`Binding`]. Otherwise a client could use the one of a sort by a hidden field in a sort by a
+//! was made for, see `binding.rs`. Otherwise a client could use the one of a sort by a hidden field in a sort by a
 //! field that it can write, and find the hidden value with a few pages.
 //!
 //! When the records of a page are sorted by a field that may be hidden from the actor, a changed

@@ -2,7 +2,7 @@
 
 use super::{Duration, Value};
 use crate::atom;
-use chrono::{Datelike, NaiveDate, NaiveTime, Timelike, Utc};
+use jiff::civil::{Date, Time};
 
 impl Value {
     /// The field of a date, time, duration, decimal, case insensitive string, range or union, by the
@@ -22,12 +22,9 @@ impl Value {
             Value::NaiveDateTime(datetime) => {
                 date_field(datetime.date(), name).or(|| time_field(datetime.time(), name))
             }
-            Value::DateTime(datetime) => {
-                let datetime = datetime.with_timezone(&Utc).naive_utc();
-                date_field(datetime.date(), name)
-                    .or(|| time_field(datetime.time(), name))
-                    .or(|| time_zone(name))
-            }
+            Value::DateTime(datetime) => date_field(datetime.date(), name)
+                .or(|| time_field(datetime.time(), name))
+                .or(|| time_zone(name)),
             Value::Duration(duration) => duration_field(duration, name),
             Value::Decimal(decimal) => {
                 let (coefficient, scale) = decimal.as_bigint_and_exponent();
@@ -65,7 +62,7 @@ impl Value {
         if self.is_nil() { other() } else { self }
     }
 }
-fn date_field(date: NaiveDate, name: &str) -> Value {
+fn date_field(date: Date, name: &str) -> Value {
     match name {
         "year" => date.year().into(),
         "month" => date.month().into(),
@@ -74,14 +71,14 @@ fn date_field(date: NaiveDate, name: &str) -> Value {
         _ => Value::Nil,
     }
 }
-fn time_field(time: NaiveTime, name: &str) -> Value {
+fn time_field(time: Time, name: &str) -> Value {
     match name {
         "hour" => time.hour().into(),
         "minute" => time.minute().into(),
         "second" => time.second().into(),
         // Times do not know their precision.
         "microsecond" => {
-            let microsecond = time.nanosecond() / 1000;
+            let microsecond = time.subsec_nanosecond() / 1000;
             let precision = if microsecond == 0 { 0 } else { 6 };
             Value::tuple([Value::from(microsecond), precision.into()])
         }

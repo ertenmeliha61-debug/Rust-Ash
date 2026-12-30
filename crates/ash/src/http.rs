@@ -209,7 +209,7 @@ mod tests {
         request.set_actor(marty());
         request.set_tenant("acme");
         request.set_context(map! { shared: map! { locale: "en" } });
-        let instant = "2020-01-01T00:00:00Z".parse::<chrono::DateTime<chrono::Utc>>().unwrap();
+        let instant = "2020-01-01T00:00:00Z".parse::<crate::UtcDateTime>().unwrap();
         request.set_as_of(instant);
         let (parts, _body) = request.into_parts();
 

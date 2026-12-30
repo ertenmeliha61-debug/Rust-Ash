@@ -1,9 +1,10 @@
 //! Random values and expressions.
 
+use ash::UtcDateTime;
 use ash::prelude::*;
 use ash::sort::SortOrder;
 use ash::value::decimal;
-use chrono::{NaiveDate, NaiveTime, Timelike};
+use jiff::{SignedDuration, civil};
 use rand::rngs::StdRng;
 use rand::seq::IndexedRandom;
 use rand::{Rng, SeedableRng};
@@ -152,13 +153,13 @@ impl Generator {
             Symbol => Value::atom(self.pick(&["a", "b", "c"])),
             Date => self.date().into(),
             Time => self.time().into(),
-            At => self.date().and_time(self.time()).and_utc().into(),
+            At => UtcDateTime::from_civil(self.date().to_datetime(self.time())).into(),
             AtUsec => {
                 let micros = self.pick(&[0, 1, 500_000, 999_999]);
-                let time = self.time().with_nanosecond(micros * 1000).unwrap();
-                self.date().and_time(time).and_utc().into()
+                let at = self.date().to_datetime(self.time()) + SignedDuration::from_micros(micros);
+                UtcDateTime::from_civil(at).into()
             }
-            Naive => self.date().and_time(self.time()).into(),
+            Naive => self.date().to_datetime(self.time()).into(),
             Kind::Duration => {
                 let (amount, unit) = (self.0.random_range(-3..4), self.pick(UNITS));
                 ash::value::Duration::of(amount, unit).unwrap().into()
@@ -170,11 +171,11 @@ impl Generator {
             }
         }
     }
-    fn date(&mut self) -> NaiveDate {
+    fn date(&mut self) -> civil::Date {
         let dates = ["2024-02-29", "2024-01-31", "2023-12-31", "1969-12-31", "2024-03-01"];
         self.pick(&dates).parse().unwrap()
     }
-    fn time(&mut self) -> NaiveTime {
+    fn time(&mut self) -> civil::Time {
         self.pick(&["00:00:00", "12:30:00", "23:59:59"]).parse().unwrap()
     }
     pub fn value_or_nil(&mut self, kind: Kind) -> Value {

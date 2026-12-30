@@ -6,7 +6,6 @@ use ash::expr::Template;
 use ash::page::{Page, PageType, Results};
 use ash::prelude::*;
 use ash::value::{Bounds, CiString, Range};
-use chrono::{Datelike, SecondsFormat, Timelike};
 use serde_json::{Map as JsonMap, Value as Json, json};
 use std::sync::LazyLock;
 
@@ -138,11 +137,11 @@ pub fn encode(value: &Value) -> Json {
         Value::Date(value) if (2026..=2080).contains(&value.year()) => json!({ "date": "today" }),
         Value::Date(value) => json!({ "date": value.to_string() }),
         // Calculated from the current time
-        Value::DateTime(value) if (2026..=2080).contains(&value.year()) => json!({ "dt": "now" }),
+        Value::DateTime(value) if (2026..=2080).contains(&value.date().year()) => {
+            json!({ "dt": "now" })
+        }
         Value::DateTime(value) => {
-            let format =
-                if value.nanosecond() == 0 { SecondsFormat::Secs } else { SecondsFormat::Micros };
-            json!({ "dt": value.to_rfc3339_opts(format, true) })
+            json!({ "dt": value.to_string() })
         }
         Value::Range(range) if range.empty => json!({ "range": [] }),
         Value::Range(range) => {

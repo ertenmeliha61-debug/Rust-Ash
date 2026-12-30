@@ -1,6 +1,7 @@
 //! Tests for filtering, evaluating and sorting of records in memory. Related data is put on the
 //! records by hand, so nothing is loaded.
 
+use ash::UtcDateTime;
 use ash::data_layer::{DataLayer, DlQuery, Feature};
 use ash::expr::function::Evaluated;
 use ash::expr::{EvalOpts, eval, eval_records};
@@ -9,7 +10,6 @@ use ash::prelude::*;
 use ash::resource::{Attribute, Relationship, ResourceDsl};
 use ash::sort::runtime::{runtime_distinct, runtime_sort};
 use ash::sort::{SortItem, SortOrder};
-use chrono::{DateTime, Utc};
 use indexmap::IndexMap;
 use std::sync::LazyLock;
 
@@ -239,7 +239,7 @@ fn related_records_with_join_filters() {
 fn as_of_keeps_records_whose_period_holds_the_instant() {
     use ash::resource::Temporal;
     use ash::value::Range;
-    let at = |year: i32| format!("{year}-01-01T00:00:00Z").parse::<DateTime<Utc>>().unwrap();
+    let at = |year: i32| format!("{year}-01-01T00:00:00Z").parse::<UtcDateTime>().unwrap();
     let versioned = define("FilterRuntime.Versioned")
         .tap(|dsl| dsl.temporal = Some(Temporal::default()))
         .build()

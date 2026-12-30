@@ -1,6 +1,7 @@
 //! Settings of resources, actions and options that decide how a changeset is built: the time a
 //! write applies to, upsert fields, identities, and when changes and validations run.
 
+use ash::UtcDateTime;
 use ash::prelude::*;
 use ash::resource::UpsertFields;
 use ash::resource::change::{AtomicChange, Change};
@@ -10,7 +11,6 @@ use ash::tracer::{SpanType, TracerRef};
 use ash::types::Atomic;
 use ash::value::{Range, iso8601};
 use ash::{AsOf, SubjectRef};
-use chrono::{DateTime, Utc};
 
 domain! {
     pub TestDomain, name: "ChangesetOptionsTest.Domain", validate_config_inclusion?: false;
@@ -171,7 +171,7 @@ resource! {
     }
 }
 
-fn at(text: &str) -> DateTime<Utc> {
+fn at(text: &str) -> UtcDateTime {
     iso8601::parse_datetime(text).unwrap()
 }
 fn create(changeset: Changeset) -> Record {
@@ -184,7 +184,7 @@ fn text(value: Value) -> String {
 mod as_of {
     use super::*;
 
-    fn instant() -> DateTime<Utc> {
+    fn instant() -> UtcDateTime {
         at("2020-06-15T12:00:00.000000Z")
     }
     fn new(opts: Opts) -> Changeset {

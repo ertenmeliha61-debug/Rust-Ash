@@ -21,8 +21,15 @@ ash = { path = "crates/ash", version = "0.1.0" }
 ash-macros = { path = "crates/ash-macros", version = "0.1.0" }
 ash-sat = { path = "crates/ash-sat", version = "0.1.0" }
 reactor = { path = "crates/reactor", version = "0.1.0", package = "ash-reactor" }
-chrono = { version = "0.4", features = ["serde"] }
-chrono-tz = "0.10"
+# The timezones of the system, and the ones that are compiled in when it has none.
+jiff = { version = "1.1", default-features = false, features = [
+    "std",
+    "serde",
+    "tzdb-zoneinfo",
+    "tzdb-concatenated",
+    "tzdb-bundle-always",
+    "perf-inline",
+] }
 bigdecimal = { version = "0.4", features = ["serde"] }
 indexmap = { version = "2", features = ["serde"] }
 regex = "1"

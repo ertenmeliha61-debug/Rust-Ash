@@ -5,8 +5,11 @@ use crate::expr::arithmetic::shift;
 use crate::expr::function::Evaluated;
 use crate::expr::{Function, FunctionExpr};
 use crate::value::Duration;
+use crate::value::UtcDateTime;
+use crate::value::datetime::{from_wall, on_wall, time_zone};
 use crate::{AshError, Atom, Expr, Result, Value, atom, signatures};
-use chrono::{DateTime, NaiveDate, NaiveTime, TimeZone, Utc};
+use jiff::civil;
+use jiff::tz::TimeZone;
 use std::sync::Arc;
 
 /// Adds a number of `unit`s, such as `day`, to a date, time or datetime. Months and years are
@@ -109,7 +112,7 @@ impl Function for Today {
         false
     }
     fn evaluate(&self, _args: &[Value], _call: &FunctionExpr) -> Result<Evaluated> {
-        Ok(crate::temporal::utc_now().date_naive().into())
+        Ok(crate::temporal::utc_now().date().into())
     }
     fn can_return_nil(&self, _args: &[Expr]) -> bool {
         false
@@ -130,7 +133,7 @@ impl Function for DateAdd {
         match args {
             // Units smaller than a day are added to the start of the day.
             [Value::Date(date), amount @ ..] if amount.len() == 2 => {
-                let start = Value::from(date.and_time(NaiveTime::MIN));
+                let start = Value::from(civil::DateTime::from(*date));
                 Ok(match shift_by(&start, amount, false)? {
                     Evaluated::Known(Value::NaiveDateTime(shifted)) => shifted.date().into(),
                     other => other,
@@ -172,21 +175,22 @@ impl Function for DateTimeAdd {
 /// starts, in UTC or in another timezone.
 pub struct StartOfDay;
 impl StartOfDay {
-    fn in_timezone(date: impl FnOnce(chrono_tz::Tz) -> NaiveDate, name: &str) -> Result<Value> {
-        let timezone: chrono_tz::Tz = name.parse().map_err(|_| {
+    fn in_timezone(
+        date: impl FnOnce(&TimeZone) -> Option<civil::Date>,
+        name: &str,
+    ) -> Result<Value> {
+        let timezone = time_zone(name).ok_or_else(|| {
             AshError::unknown(format!(
                 "cannot shift to {name:?} time zone, reason: :time_zone_not_found"
             ))
         })?;
-        let midnight = date(timezone).and_time(NaiveTime::MIN);
         // Where clocks change at midnight, the day starts after the gap.
-        let start = timezone.from_local_datetime(&midnight).earliest().or_else(|| {
-            let after = midnight + chrono::TimeDelta::hours(1);
-            timezone.from_local_datetime(&after).earliest()
-        });
-        start
-            .map(|start| start.with_timezone(&Utc).into())
-            .ok_or_else(|| AshError::unknown(format!("{midnight} does not exist in {name}")))
+        date(&timezone)
+            .and_then(|date| from_wall(date.into(), &timezone))
+            .map(Value::from)
+            .ok_or_else(|| {
+                AshError::unknown(format!("the start of the day in {name} is out of range"))
+            })
     }
 }
 impl Function for StartOfDay {
@@ -200,16 +204,17 @@ impl Function for StartOfDay {
         atom!("start_of_day")
     }
     fn evaluate(&self, args: &[Value], _call: &FunctionExpr) -> Result<Evaluated> {
-        let start = |date: NaiveDate| date.and_time(NaiveTime::MIN).and_utc();
+        let start = |date: civil::Date| UtcDateTime::from_civil(date.into());
         Ok(match args {
-            [Value::DateTime(datetime)] => start(datetime.date_naive()).into(),
+            [Value::DateTime(datetime)] => start(datetime.date()).into(),
             [Value::Date(date)] => start(*date).into(),
             [Value::DateTime(datetime), timezone] => {
-                let date = |timezone| datetime.with_timezone(&timezone).date_naive();
+                let date = |timezone: &TimeZone| Some(on_wall(*datetime, timezone)?.date());
                 StartOfDay::in_timezone(date, timezone.as_str().unwrap_or_default())?.into()
             }
             [Value::Date(date), timezone] => {
-                StartOfDay::in_timezone(|_| *date, timezone.as_str().unwrap_or_default())?.into()
+                StartOfDay::in_timezone(|_| Some(*date), timezone.as_str().unwrap_or_default())?
+                    .into()
             }
             _ => Evaluated::Unknown,
         })
@@ -228,12 +233,12 @@ pub(crate) fn is_relative_time_function(name: Atom) -> bool {
 pub(crate) fn anchor_relative_time(
     name: Atom,
     args: &[Expr],
-    as_of: DateTime<Utc>,
+    as_of: UtcDateTime,
 ) -> Option<Result<Expr>> {
     let negate = name == atom!("ago");
     match (name.as_str(), args) {
         ("now", []) => Some(Ok(as_of.into())),
-        ("today", []) => Some(Ok(as_of.date_naive().into())),
+        ("today", []) => Some(Ok(as_of.date().into())),
         ("ago" | "from_now", [_] | [_, _]) => {
             let values: Option<Vec<Value>> = args.iter().map(Expr::to_value).collect();
             if let Some(values) = values.filter(|values| duration_from(values).is_some()) {

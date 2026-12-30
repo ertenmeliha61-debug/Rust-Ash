@@ -22,11 +22,11 @@ mod expressions {
         assert_eq!(expr!({:a, 1}), Expr::Value(Value::tuple([Value::atom("a"), Value::from(1)])));
         assert_eq!(
             expr!(~D[2020-01-31]),
-            Expr::from("2020-01-31".parse::<chrono::NaiveDate>().unwrap())
+            Expr::from("2020-01-31".parse::<jiff::civil::Date>().unwrap())
         );
         assert_eq!(
             expr!(~U[2020-01-31 10:20:30Z]),
-            Expr::from("2020-01-31T10:20:30Z".parse::<chrono::DateTime<chrono::Utc>>().unwrap())
+            Expr::from("2020-01-31T10:20:30Z".parse::<ash::UtcDateTime>().unwrap())
         );
         assert_eq!(expr!(~w(a b)a), Expr::Value(list![atom!("a"), atom!("b")]));
     }

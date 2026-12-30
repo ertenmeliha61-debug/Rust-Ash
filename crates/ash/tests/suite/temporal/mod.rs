@@ -7,12 +7,12 @@ mod recorded_at;
 mod relative_time;
 mod unrelated_exists;
 
+use ash::UtcDateTime;
 use ash::data_layer::ets::Ets;
 use ash::expr::Expr;
 use ash::prelude::*;
 use ash::temporal::{self, AsOf};
 use ash::value::{Bounds, Duration, Range, iso8601};
-use chrono::{DateTime, Timelike, Utc};
 
 domain! {
     pub TemporalDomain;
@@ -47,13 +47,13 @@ resource! {
     attributes { uuid_primary_key :id }
 }
 
-fn utc(text: &str) -> DateTime<Utc> {
+fn utc(text: &str) -> UtcDateTime {
     iso8601::parse_datetime(text).unwrap()
 }
-fn instant() -> DateTime<Utc> {
+fn instant() -> UtcDateTime {
     utc("2020-06-15T12:30:45.123456Z")
 }
-fn whole_second() -> DateTime<Utc> {
+fn whole_second() -> UtcDateTime {
     utc("2020-06-15T12:30:45Z")
 }
 fn versioned() -> Resource {
@@ -92,7 +92,7 @@ mod writes {
         let write = |as_of: AsOf| temporal::write_instant(versioned(), &as_of);
         assert_eq!(write(instant().into()), Some(whole_second().into()));
         let Some(Value::DateTime(now)) = write(AsOf::Now) else { panic!("not an instant") };
-        assert_eq!(now.nanosecond(), 0);
+        assert_eq!(now.subsec_nanosecond(), 0);
         assert_eq!(write(AsOf::Value("2020-06-15".into())), None);
         assert_eq!(write(AsOf::Value(Value::Nil)), None);
         assert_eq!(temporal::write_instant(TemporalPlain::resource(), &AsOf::Now), None);
@@ -117,7 +117,7 @@ mod writes {
         assert_eq!(cast(versioned(), instant().into()), whole_second().into());
         assert_eq!(cast(TemporalPlain::resource(), instant().into()), instant().into());
         let AsOf::Instant(now) = cast(versioned(), AsOf::Now) else { panic!("not an instant") };
-        assert_eq!(now.nanosecond(), 0);
+        assert_eq!(now.subsec_nanosecond(), 0);
         let changeset = Changeset::new(versioned()).as_of(instant());
         assert_eq!(changeset.as_of, Some(whole_second().into()));
         let invalid = AsOf::Value("nope".into());
@@ -159,7 +159,7 @@ mod anchoring {
         let two_hours = Duration::of(2, "hour").unwrap();
         for (expr, expected) in [
             (expr!(now()), Expr::from(instant())),
-            (expr!(today()), instant().date_naive().into()),
+            (expr!(today()), instant().date().into()),
             (expr!(ago(1, :day)), utc("2020-06-14T12:30:45.123456Z").into()),
             (expr!(from_now(1, :day)), utc("2020-06-16T12:30:45.123456Z").into()),
             (expr!(ago(^two_hours)), utc("2020-06-15T10:30:45.123456Z").into()),

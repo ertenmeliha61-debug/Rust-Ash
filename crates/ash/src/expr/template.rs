@@ -7,7 +7,6 @@ use crate::process::with_stack;
 use crate::query::QueryCalculation;
 use crate::resource::calculation::builtins::Expression;
 use crate::{AsOf, AshError, Atom, Changeset, Keyword, Map, Result, Value, atom};
-use chrono::{DateTime, Utc};
 use std::sync::Arc;
 
 /// Where the values of templates come from. Templates without a source are left alone when the
@@ -23,7 +22,7 @@ pub struct TemplateOpts<'a> {
     /// For `atomic_ref`.
     pub changeset: Option<&'a Changeset>,
     /// Replaces `now()` and friends. Defaults to the `as_of` that is shared by the context.
-    pub as_of: Option<DateTime<Utc>>,
+    pub as_of: Option<crate::UtcDateTime>,
 }
 impl TemplateOpts<'_> {
     /// Looks up the `as_of` of the context.

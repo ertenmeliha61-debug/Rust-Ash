@@ -422,5 +422,5 @@ pub fn datetime(text: &str) -> Value {
     ash::value::iso8601::parse_datetime(&text.replace(' ', "T")).unwrap().into()
 }
 pub fn today() -> Value {
-    Value::Date(chrono::Utc::now().date_naive())
+    Value::Date(ash::UtcDateTime::now().date())
 }

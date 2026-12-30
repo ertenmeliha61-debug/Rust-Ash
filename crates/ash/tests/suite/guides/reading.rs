@@ -95,7 +95,7 @@ resource! {
 }
 
 fn day(day: u32) -> Value {
-    format!("2024-01-{day:02}T00:00:00Z").parse::<chrono::DateTime<chrono::Utc>>().unwrap().into()
+    format!("2024-01-{day:02}T00:00:00Z").parse::<ash::UtcDateTime>().unwrap().into()
 }
 /// The posts "1" to "5" of a verified author, of which "4" is a draft and "5" is archived.
 fn seed() -> Record {

@@ -2,11 +2,12 @@
 //! a `resolution` and an `anchor` divide the values into.
 
 use super::range::base_type;
-use crate::value::Duration;
+use crate::value::datetime::{from_wall, on_wall};
+use crate::value::{Duration, UtcDateTime, datetime};
 use crate::{Keyword, Value, types};
-use chrono::offset::LocalResult;
-use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, Offset, TimeDelta, TimeZone, Utc};
-use chrono_tz::Tz;
+use jiff::civil::{self, DateTime};
+use jiff::tz::TimeZone;
+use jiff::{SignedDuration, Span};
 
 pub(super) const DAY: i128 = 86_400_000_000;
 
@@ -46,10 +47,10 @@ impl Base {
             Base::DateTime { microseconds: false } | Base::NaiveDatetime => duration(1, "second"),
         }
     }
-    fn to_value(self, naive: NaiveDateTime) -> Value {
+    fn to_value(self, naive: DateTime) -> Value {
         match self {
             Base::Date => naive.date().into(),
-            Base::DateTime { .. } => naive.and_utc().into(),
+            Base::DateTime { .. } => UtcDateTime::from_civil(naive).into(),
             _ => naive.into(),
         }
     }
@@ -90,17 +91,19 @@ pub(super) fn follows_wall_clock(duration: &Duration) -> bool {
 }
 
 /// The instant and timezone of an anchor of the form `{datetime, "Europe/Berlin"}`.
-pub(super) fn zoned(anchor: &Value) -> Option<(DateTime<Utc>, Tz)> {
+pub(super) fn zoned(anchor: &Value) -> Option<(UtcDateTime, TimeZone)> {
     match anchor.as_tuple()? {
-        [Value::DateTime(datetime), Value::Str(zone)] => Some((*datetime, zone.parse().ok()?)),
+        [Value::DateTime(datetime), Value::Str(zone)] => {
+            Some((*datetime, datetime::time_zone(zone)?))
+        }
         _ => None,
     }
 }
-fn to_naive(value: &Value) -> Option<NaiveDateTime> {
+fn to_naive(value: &Value) -> Option<DateTime> {
     match value {
-        Value::Date(date) => Some(date.and_time(Default::default())),
+        Value::Date(date) => Some((*date).into()),
         Value::NaiveDateTime(naive) => Some(*naive),
-        Value::DateTime(datetime) => Some(datetime.naive_utc()),
+        Value::DateTime(datetime) => Some(datetime.civil()),
         _ => None,
     }
 }
@@ -110,7 +113,7 @@ pub(super) struct Grid {
     pub(super) base: Base,
     step: Option<Step>,
     anchor: Option<Value>,
-    zone: Option<Tz>,
+    zone: Option<TimeZone>,
 }
 impl Grid {
     pub(super) fn of(constraints: &Keyword) -> Option<Self> {
@@ -142,9 +145,9 @@ impl Grid {
             _ => return None,
         };
         let naive = to_naive(value)?;
-        let next = match self.zone {
+        let next = match &self.zone {
             None => step_on(naive, &duration)?,
-            Some(zone) => from_wall(step_on(on_wall(naive, zone)?, &duration)?, zone)?,
+            Some(zone) => utc(step_on(wall(naive, zone)?, &duration)?, zone)?,
         };
         Some(self.base.to_value(next))
     }
@@ -162,14 +165,14 @@ impl Grid {
         };
         let anchor = match &self.anchor {
             Some(anchor) => to_naive(anchor)?,
-            None => NaiveDate::from_ymd_opt(1, 1, 1)?.and_time(Default::default()),
+            None => civil::date(1, 1, 1).into(),
         };
         let naive = to_naive(value)?;
-        let start = match self.zone {
+        let start = match &self.zone {
             None => floor_naive(naive, anchor, &duration)?,
             Some(zone) => {
-                let start = floor_naive(on_wall(naive, zone)?, on_wall(anchor, zone)?, &duration)?;
-                from_wall(start, zone)?
+                let start = floor_naive(wall(naive, zone)?, wall(anchor, zone)?, &duration)?;
+                utc(start, zone)?
             }
         };
         Some(self.base.to_value(start))
@@ -180,20 +183,17 @@ impl Grid {
     }
 }
 
-fn shift_months(value: NaiveDateTime, months: i128) -> Option<NaiveDateTime> {
+fn shift_months(value: DateTime, months: i128) -> Option<DateTime> {
     let month = i64::try_from(months).ok()?;
     Duration { month, ..Default::default() }.shift_naive_datetime(value)
 }
-fn add_microseconds(value: NaiveDateTime, microseconds: i128) -> Option<NaiveDateTime> {
-    let seconds = i64::try_from(microseconds.div_euclid(1_000_000)).ok()?;
-    let nanoseconds = u32::try_from(microseconds.rem_euclid(1_000_000)).ok()? * 1000;
-    value.checked_add_signed(TimeDelta::new(seconds, nanoseconds)?)
+fn add_microseconds(value: DateTime, microseconds: i128) -> Option<DateTime> {
+    value.checked_add(SignedDuration::try_from_micros_i128(microseconds)?).ok()
 }
-fn microseconds_since(anchor: NaiveDateTime, value: NaiveDateTime) -> i128 {
-    let delta = value - anchor;
-    i128::from(delta.num_seconds()) * 1_000_000 + i128::from(delta.subsec_nanos() / 1000)
+fn microseconds_since(anchor: DateTime, value: DateTime) -> i128 {
+    value.duration_since(anchor).as_micros()
 }
-fn step_on(value: NaiveDateTime, step: &Duration) -> Option<NaiveDateTime> {
+fn step_on(value: DateTime, step: &Duration) -> Option<DateTime> {
     if is_calendar(step) {
         shift_months(value, step.total_months())
     } else {
@@ -201,14 +201,9 @@ fn step_on(value: NaiveDateTime, step: &Duration) -> Option<NaiveDateTime> {
     }
 }
 /// Counts from the anchor instead of from period to period, so that months keep their day.
-fn floor_naive(
-    value: NaiveDateTime,
-    anchor: NaiveDateTime,
-    step: &Duration,
-) -> Option<NaiveDateTime> {
+fn floor_naive(value: DateTime, anchor: DateTime, step: &Duration) -> Option<DateTime> {
     if is_calendar(step) {
-        let year_month =
-            |date: NaiveDateTime| i128::from(date.year()) * 12 + i128::from(date.month());
+        let year_month = |date: DateTime| i128::from(date.year()) * 12 + i128::from(date.month());
         let mut months = year_month(value) - year_month(anchor);
         if shift_months(anchor, months)? > value {
             months -= 1;
@@ -222,42 +217,23 @@ fn floor_naive(
 }
 
 /// The time that the clocks of a timezone show at a UTC time. `None` when it is out of range.
-fn on_wall(utc: NaiveDateTime, zone: Tz) -> Option<NaiveDateTime> {
-    utc.checked_add_offset(zone.offset_from_utc_datetime(&utc).fix())
+fn wall(utc: DateTime, zone: &TimeZone) -> Option<DateTime> {
+    on_wall(UtcDateTime::from_civil(utc), zone)
 }
-/// The UTC time at which the clocks of a timezone show `wall`: the first of two, and the end of the
-/// gap when they skip it.
-fn from_wall(wall: NaiveDateTime, zone: Tz) -> Option<NaiveDateTime> {
-    match zone.from_local_datetime(&wall) {
-        LocalResult::Single(datetime) | LocalResult::Ambiguous(datetime, _) => {
-            Some(datetime.naive_utc())
-        }
-        LocalResult::None => {
-            // Search for the second at which the clocks jump over `wall`.
-            let mut before = wall.checked_sub_signed(TimeDelta::hours(26))?;
-            let mut after = wall.checked_add_signed(TimeDelta::hours(26))?;
-            while after - before > TimeDelta::seconds(1) {
-                let middle = before + TimeDelta::seconds((after - before).num_seconds() / 2);
-                if on_wall(middle, zone)? > wall {
-                    after = middle;
-                } else {
-                    before = middle;
-                }
-            }
-            Some(after)
-        }
-    }
+/// The UTC time at which the clocks of a timezone show `wall`, see [`from_wall`].
+fn utc(wall: DateTime, zone: &TimeZone) -> Option<DateTime> {
+    from_wall(wall, zone).map(UtcDateTime::civil)
 }
 /// Whether the time of day of `instant` is skipped or repeated on some day of the year before or
 /// after it.
-pub(super) fn time_is_in_a_transition(instant: DateTime<Utc>, zone: Tz) -> bool {
-    let Some(wall) = on_wall(instant.naive_utc(), zone) else { return true };
+pub(super) fn time_is_in_a_transition(instant: UtcDateTime, zone: &TimeZone) -> bool {
+    let Some(wall) = on_wall(instant, zone) else { return true };
     (-366..=366).any(|days| {
-        let Some(day) = wall.checked_add_signed(TimeDelta::days(days)) else { return true };
-        !matches!(zone.from_local_datetime(&day), LocalResult::Single(_))
+        let day = wall.checked_add(Span::new().days(days));
+        day.map_or(true, |day| zone.to_ambiguous_timestamp(day).is_ambiguous())
     })
 }
-/// The time of day that the clocks of a timezone show.
-pub(super) fn time_on_wall(instant: DateTime<Utc>, zone: Tz) -> chrono::NaiveTime {
-    zone.from_utc_datetime(&instant.naive_utc()).time()
+/// What the clocks of a timezone show, or those in UTC when that is out of range.
+pub(super) fn shown(instant: UtcDateTime, zone: &TimeZone) -> DateTime {
+    on_wall(instant, zone).unwrap_or(instant.civil())
 }

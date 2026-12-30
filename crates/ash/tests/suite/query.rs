@@ -644,7 +644,7 @@ mod parts {
 
     #[test]
     fn time_travel_is_shared_with_related_reads() {
-        let instant: chrono::DateTime<chrono::Utc> = "2024-01-01T00:00:00Z".parse().unwrap();
+        let instant: ash::UtcDateTime = "2024-01-01T00:00:00Z".parse().unwrap();
         let query = user().as_of(instant);
         assert_eq!(query.as_of, Some(ash::AsOf::Instant(instant)));
         let shared = query.context.get_atom("shared").and_then(Value::as_map).unwrap();

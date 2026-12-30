@@ -8,7 +8,7 @@ use ash::types::builtin::{
 use ash::value::{Bounds, Duration, Range, Vector, iso8601};
 use ash::{Atom, Keyword, Map, Record, Value};
 use bigdecimal::BigDecimal;
-use chrono::{SecondsFormat, Timelike};
+use jiff::civil::{Date, Time};
 use serde_json::{Value as Json, json};
 
 pub fn hex(bytes: &[u8]) -> String {
@@ -163,15 +163,13 @@ fn record(value: &Record) -> Json {
     let fields: Vec<_> = names.map(|name| (name, value[name.as_str()].clone())).collect();
     instance(value.resource.name(), fields.iter().map(|(name, value)| (name, value)))
 }
-fn time(value: impl Timelike + std::fmt::Display) -> String {
-    let text = value.to_string();
-    let seconds = text.split_once('.').map_or(&*text, |(seconds, _)| seconds);
-    format!("{seconds}.{:06}", value.nanosecond() / 1000)
+fn time(value: Time) -> String {
+    let micros = value.subsec_nanosecond() / 1000;
+    format!("{:02}:{:02}:{:02}.{micros:06}", value.hour(), value.minute(), value.second())
 }
 
-/// Elixir writes the year 10000 without a sign.
-fn year(text: String) -> String {
-    text.trim_start_matches('+').to_owned()
+fn date(value: Date) -> String {
+    Value::Date(value).to_string()
 }
 
 pub fn encode(value: &Value) -> Json {
@@ -189,13 +187,13 @@ pub fn encode(value: &Value) -> Json {
         Value::Str(value) => json!(&**value),
         Value::Binary(value) => text_or_bytes(value),
         Value::CiString(value) => json!({ "ci": value.as_str() }),
-        Value::Date(value) => json!({ "date": year(value.to_string()) }),
+        Value::Date(value) => json!({ "date": date(*value) }),
         Value::Time(value) => json!({ "time": time(*value) }),
         Value::NaiveDateTime(value) => {
-            json!({ "ndt": year(format!("{}T{}", value.date(), time(value.time()))) })
+            json!({ "ndt": format!("{}T{}", date(value.date()), time(value.time())) })
         }
         Value::DateTime(value) => {
-            json!({ "dt": year(value.to_rfc3339_opts(SecondsFormat::Micros, true)) })
+            json!({ "dt": format!("{}T{}Z", date(value.date()), time(value.time())) })
         }
         Value::Duration(d) => {
             let (microseconds, precision) = d.microsecond;

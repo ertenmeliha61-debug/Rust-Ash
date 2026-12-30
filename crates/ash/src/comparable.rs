@@ -335,7 +335,7 @@ mod tests {
         });
         register("ComparableTest.Wildcard", "ComparableTest.Specific", |_, _| Ordering::Equal);
         let wildcard = |value: i32| wrap("ComparableTest.Wildcard", value.into());
-        let day = Value::from(chrono::NaiveDate::from_ymd_opt(2026, 12, 3).unwrap());
+        let day = Value::from(jiff::civil::date(2026, 12, 3));
         check(wrap("ComparableTest.Wildcard", day.clone()), day, Ordering::Equal);
         check(wildcard(1), 1, Ordering::Equal);
         check(wildcard(1), 2, Ordering::Less);

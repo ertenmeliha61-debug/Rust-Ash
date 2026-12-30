@@ -3,7 +3,6 @@
 use super::*;
 use ash::types::StorageType;
 use ash::{atom, map};
-use chrono::NaiveTime;
 
 fn time(text: &str) -> Value {
     iso8601::parse_time(text).unwrap().into()
@@ -112,13 +111,14 @@ fn input_is_limited_to_the_years_of_the_calendar() {
         assert!(cast(type_, parts(10_000), &kw! {}).is_err(), "{type_}");
         assert!(cast(type_, "+10000-01-01T00:00:00Z", &kw! {}).is_err(), "{type_}");
     }
-    let next_year = cast("datetime", "9999-12-31T23:59:59-01:00", &kw! {}).unwrap();
-    assert_eq!(next_year.to_string(), "+10000-01-01 00:59:59Z");
-    // Later dates can be calculated, and stored
-    let later = chrono::NaiveDate::from_ymd_opt(10_000, 1, 1).unwrap();
-    let dumped = Value::from(dump_embedded("date", later, &kw! {}).unwrap().to_json());
-    assert_eq!(dumped, "+10000-01-01".into());
-    assert_eq!(load_embedded("date", dumped, &kw! {}), Ok(later.into()));
+    // Many databases have this for "forever".
+    let last = cast("datetime", "9999-12-31T23:59:59Z", &kw! {}).unwrap();
+    assert_eq!(last.to_string(), "9999-12-31 23:59:59Z");
+    assert!(cast("datetime", "9999-12-31T23:59:59-01:00", &kw! {}).is_err());
+    let first = jiff::civil::date(-9999, 1, 1);
+    let dumped = Value::from(dump_embedded("date", first, &kw! {}).unwrap().to_json());
+    assert_eq!(dumped, "-9999-01-01".into());
+    assert_eq!(load_embedded("date", dumped, &kw! {}), Ok(first.into()));
 }
 
 #[test]
@@ -170,7 +170,7 @@ fn precision_of_the_aliases() {
 fn embedded_values_can_be_read_back() {
     for (type_, value) in [
         ("date", date("2020-01-31")),
-        ("time", NaiveTime::from_hms_opt(8, 30, 0).unwrap().into()),
+        ("time", jiff::civil::time(8, 30, 0, 0).into()),
         ("naive_datetime", naive("2020-01-31T08:30:00")),
         ("utc_datetime_usec", utc("2020-01-31T08:30:00.5Z")),
         ("decimal", decimal("1.50")),

@@ -245,7 +245,7 @@ fn now_is_the_instant_that_is_read() {
     setup();
     seed(Gated, map! {});
     let count = |as_of: &str| {
-        let as_of: chrono::DateTime<chrono::Utc> = as_of.parse().unwrap();
+        let as_of: ash::UtcDateTime = as_of.parse().unwrap();
         let query = Query::from(Gated).for_read("read", (), opts! { actor: "me", as_of: as_of });
         ash::read(query, opts! { authorize: true }).unwrap().len()
     };

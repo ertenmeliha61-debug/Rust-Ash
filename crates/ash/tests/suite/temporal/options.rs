@@ -3,9 +3,9 @@
 use super::{TemporalDomain, instant, utc};
 use crate::support::{assert_error, see, seen};
 use ash::AsOf;
+use ash::UtcDateTime;
 use ash::can::CanOutcome;
 use ash::prelude::*;
-use chrono::{DateTime, Utc};
 
 resource! {
     pub TemporalThing, domain: TemporalDomain, data_layer: Ets;
@@ -73,17 +73,17 @@ fn generic_actions() {
 fn defaults_of_timestamps() {
     let created = ash::create_input(TemporalThing::resource(), map! {}, opts! { as_of: instant() });
     assert_eq!(created.unwrap()["inserted_at"], instant().into());
-    let before = Utc::now();
-    assert!(thing().get_as::<DateTime<Utc>>("inserted_at").unwrap() >= before);
+    let before = UtcDateTime::now();
+    assert!(thing().get_as::<UtcDateTime>("inserted_at").unwrap() >= before);
 }
 
 mod policies {
     use super::*;
 
-    fn early() -> DateTime<Utc> {
+    fn early() -> UtcDateTime {
         utc("2026-01-15T00:00:00Z")
     }
-    fn late() -> DateTime<Utc> {
+    fn late() -> UtcDateTime {
         utc("2026-05-01T00:00:00Z")
     }
 
@@ -91,7 +91,7 @@ mod policies {
     fn are_evaluated_at_the_instant() {
         let trusted = opts! { authorize: false };
         ash::create_input(TemporalGated::resource(), map! { name: "x" }, trusted).unwrap();
-        let read = |as_of: DateTime<Utc>| {
+        let read = |as_of: UtcDateTime| {
             let opts = opts! { actor: map! { id: 1 }, as_of: as_of };
             let query = TemporalGated::query().for_read("read", (), opts);
             ash::read(query, opts! { authorize: true })
@@ -99,7 +99,7 @@ mod policies {
         assert_eq!(read(early()).unwrap().len(), 1);
         assert_eq!(read(late()).unwrap_err().class(), ErrorClass::Forbidden);
 
-        let ask = |as_of: DateTime<Utc>| {
+        let ask = |as_of: UtcDateTime| {
             let opts = opts! { as_of: as_of, alter_source: true };
             ash::can_outcome((TemporalGated::resource(), "read"), map! { id: 1 }, opts).unwrap()
         };
@@ -113,7 +113,7 @@ mod policies {
         let can = |actor: Value| {
             ash::can((TemporalGated::resource(), "read"), actor, opts! { as_of: early() })
         };
-        let actor = |as_of: DateTime<Utc>| thing().with_metadata(map! { as_of: as_of });
+        let actor = |as_of: UtcDateTime| thing().with_metadata(map! { as_of: as_of });
         assert!(can(actor(early()).into()).unwrap());
         assert!(can(map! { id: 1 }.into()).unwrap());
         assert_error::<bool>(can(actor(late()).into()), "Mismatched `as_of`");

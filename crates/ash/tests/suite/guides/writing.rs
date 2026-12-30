@@ -191,9 +191,9 @@ mod tickets {
 
     #[test]
     fn updating_records_with_distinct_inputs() {
-        use chrono::SubsecRound;
         let [first, second, third, gone, lost] = ["1", "2", "3", "4", "5"].map(open);
-        let tomorrow = (chrono::Utc::now() + chrono::Duration::days(1)).trunc_subsecs(6);
+        let tomorrow = (ash::UtcDateTime::now() + jiff::SignedDuration::from_hours(24))
+            .truncate_to_microseconds();
         let result = ash::update_many(
             [
                 (Value::from(&first), map! { status: atom!("closed") }),

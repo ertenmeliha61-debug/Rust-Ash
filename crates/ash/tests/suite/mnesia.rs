@@ -1,9 +1,9 @@
 //! Tests of actions on the Mnesia data layer.
 
+use ash::UtcDateTime;
 use ash::data_layer::mnesia::Mnesia;
 use ash::prelude::*;
 use ash::resource::UpsertFields;
-use chrono::{DateTime, Utc};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc;
 use std::sync::{Arc, Barrier};
@@ -55,10 +55,10 @@ fn names(records: &[Record]) -> Vec<String> {
 fn john() -> Map {
     map! { name: "John", age: 30, title: "Developer", roles: list![atom!("admin"), atom!("user")] }
 }
-fn seconds_ago(seconds: i64) -> DateTime<Utc> {
-    ash::temporal::utc_now() - chrono::Duration::seconds(seconds)
+fn seconds_ago(seconds: i64) -> UtcDateTime {
+    ash::temporal::utc_now() - jiff::SignedDuration::from_secs(seconds)
 }
-fn updated_at(record: &Record) -> DateTime<Utc> {
+fn updated_at(record: &Record) -> UtcDateTime {
     record.get_as("updated_at").unwrap()
 }
 

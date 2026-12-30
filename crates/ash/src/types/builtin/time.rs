@@ -1,8 +1,8 @@
-use super::calendar::truncate;
 use super::precision::{fixed_precision, has_microseconds, init_precision, precision_spec};
 use super::*;
 use crate::generator::Gen;
 use crate::types::{Atomic, ConstraintSpec, NewType};
+use crate::value::datetime::Truncate;
 use crate::value::display;
 
 /// `:time`, with second precision by default.
@@ -26,7 +26,7 @@ impl Type for TimeType {
     }
     fn cast_input(&self, value: Value, constraints: &Keyword) -> TypeResult {
         match calendar::cast_time(&value) {
-            Some(time) => Ok(time.map(|time| truncate(time, has_microseconds(constraints))).into()),
+            Some(time) => Ok(time.map(|time| time.truncate(has_microseconds(constraints))).into()),
             None => Err(TypeError::Invalid),
         }
     }
@@ -45,7 +45,7 @@ impl Type for TimeType {
     fn dump_to_native(&self, value: Value, constraints: &Keyword) -> TypeResult {
         match value {
             Value::Nil => Ok(value),
-            Value::Time(time) => Ok(truncate(time, has_microseconds(constraints)).into()),
+            Value::Time(time) => Ok(time.truncate(has_microseconds(constraints)).into()),
             _ => Err(TypeError::Invalid),
         }
     }
@@ -64,7 +64,7 @@ impl Type for TimeType {
     }
     fn generator(&self, constraints: &Keyword) -> Option<Gen> {
         let precise = has_microseconds(constraints);
-        Some(Gen::new(move |_| truncate(crate::temporal::utc_now().time(), precise).into()))
+        Some(Gen::new(move |_| crate::temporal::utc_now().time().truncate(precise).into()))
     }
 }
 

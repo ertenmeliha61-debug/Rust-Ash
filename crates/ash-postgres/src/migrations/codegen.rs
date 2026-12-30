@@ -7,8 +7,8 @@ use super::renames::{Decisions, Resolver};
 use super::snapshot;
 use ash::error::Result;
 use ash::{AshError, Atom, Domain};
-use chrono::Utc;
 use indexmap::IndexMap;
+use jiff::Timestamp;
 use std::path::{Path, PathBuf};
 
 const HEADER: &str = "Written by `cargo ash codegen`. Read it before it runs, and change what does \
@@ -230,7 +230,7 @@ pub(crate) const SEVERAL_REPOS: &str =
 
 /// The current time, but always after the other migrations.
 fn next_version(known: &[Migration]) -> i64 {
-    let now = Utc::now().format("%Y%m%d%H%M%S").to_string().parse().unwrap_or(0);
+    let now = Timestamp::now().strftime("%Y%m%d%H%M%S").to_string().parse().unwrap_or(0);
     known.last().map_or(now, |last| now.max(last.version + 1))
 }
 

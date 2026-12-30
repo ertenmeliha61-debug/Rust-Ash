@@ -147,9 +147,9 @@ impl ManualRead for ReadEverything {
     }
 }
 /// A day of 2020.
-pub fn at(day: &Json) -> chrono::DateTime<chrono::Utc> {
-    let first = chrono::DateTime::parse_from_rfc3339("2020-01-01T00:00:00Z").unwrap();
-    first.to_utc() + chrono::TimeDelta::days(day.as_i64().expect("a day"))
+pub fn at(day: &Json) -> ash::UtcDateTime {
+    let first: ash::UtcDateTime = "2020-01-01T00:00:00Z".parse().unwrap();
+    first + jiff::SignedDuration::from_hours(24 * day.as_i64().expect("a day"))
 }
 pub fn signals() -> &'static SignalsDef {
     static SIGNALS: OnceLock<&'static SignalsDef> = OnceLock::new();

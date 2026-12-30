@@ -254,14 +254,19 @@ fn length_of_strings() {
 /// The local time in a time zone, as in the guide about expressions.
 mod time_zones {
     use super::*;
-    use chrono::{DateTime, NaiveDateTime, TimeDelta, Utc};
+    use ash::UtcDateTime;
+    use jiff::civil::DateTime;
+    use jiff::tz::TimeZone;
+    use jiff::{SignedDuration, Timestamp};
 
     /// `at_zone(datetime, time_zone)`
     struct AtZone;
-    fn at_zone(args: &[Value]) -> Option<NaiveDateTime> {
-        let zone: chrono_tz::Tz = args[1].as_str()?.parse().ok()?;
+    fn at_zone(args: &[Value]) -> Option<DateTime> {
+        let zone = TimeZone::get(args[1].as_str()?).ok()?;
         match &args[0] {
-            Value::DateTime(datetime) => Some(datetime.with_timezone(&zone).naive_local()),
+            Value::DateTime(datetime) => {
+                Some(zone.to_datetime(Timestamp::try_from(*datetime).ok()?))
+            }
             _ => None,
         }
     }
@@ -320,9 +325,9 @@ mod time_zones {
         let seed = |resource: Resource, input: Map| ash::seed::seed(resource, input, ()).unwrap();
         let zone = "Pacific/Auckland";
         let venue = seed(Venue::resource(), map! { time_zone: zone });
-        let now = Utc::now();
-        let local = |at: DateTime<Utc>| at_zone(&[at.into(), zone.into()]).unwrap();
-        for (name, starts_at) in [("now", now), ("later", now + TimeDelta::days(2))] {
+        let now = UtcDateTime::now();
+        let local = |at: UtcDateTime| at_zone(&[at.into(), zone.into()]).unwrap();
+        for (name, starts_at) in [("now", now), ("later", now + SignedDuration::from_hours(48))] {
             let input = map! {
                 name: name,
                 starts_at: starts_at,
@@ -333,8 +338,8 @@ mod time_zones {
         }
 
         let loaded = ash::load(venue, ["local_now", "local_today"], ()).unwrap();
-        let shown: NaiveDateTime = loaded.get_as("local_now").unwrap();
-        assert!((shown - local(now)).num_minutes() < 5);
+        let shown: DateTime = loaded.get_as("local_now").unwrap();
+        assert!(shown.duration_since(local(now)).as_mins() < 5);
         assert!(matches!(loaded["local_today"], Value::Date(_)));
 
         let names = |query: Query| {
@@ -342,13 +347,13 @@ mod time_zones {
             events.iter().map(|event| event["name"].to_string()).collect::<Vec<_>>()
         };
         let events = || Query::new(Event::resource());
-        if local(now).date() == local(Utc::now()).date() {
+        if local(now).date() == local(UtcDateTime::now()).date() {
             assert_eq!(names(events().for_read("today", (), ())), ["now"]);
         }
         let after = expr!(local_deadline > at_zone(from_now(1, :day), venue.time_zone));
         assert_eq!(names(events().filter(after)), ["later"]);
         let starts = ash::read(events().load("local_starts_at").sort("starts_at"), ()).unwrap();
-        let first: NaiveDateTime = starts[0].get_as("local_starts_at").unwrap();
-        assert!((first - local(now)).num_seconds().abs() <= 1);
+        let first: DateTime = starts[0].get_as("local_starts_at").unwrap();
+        assert!(first.duration_since(local(now)).as_secs().abs() <= 1);
     }
 }

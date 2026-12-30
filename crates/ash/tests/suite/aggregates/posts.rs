@@ -2,10 +2,10 @@
 
 use super::*;
 use crate::support::{assert_error, id};
+use ash::UtcDateTime;
 use ash::actions::read::{CalcScope, add_aggregate_context};
 use ash::query::Aggregate;
 use ash::sort::SortOrder;
-use chrono::{DateTime, Utc};
 
 domain! { pub AggDomain; resources { allow_unregistered? true } }
 
@@ -168,7 +168,7 @@ fn comments(thing: &str) -> Query {
 fn load(post: &Record, fields: &str, opts: Opts) -> Value {
     ash::load(post.clone(), fields, opts).unwrap().value(fields)
 }
-fn time(text: &str) -> DateTime<Utc> {
+fn time(text: &str) -> UtcDateTime {
     text.parse().unwrap()
 }
 const EARLY: &str = "2020-12-31T23:00:00Z";

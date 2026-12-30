@@ -12,7 +12,6 @@ use crate::expr::EvalOpts;
 use crate::expr::eval::is_resolved;
 use crate::expr::function::Evaluated;
 use crate::{Atom, Domain, Expr, Record, Resource, Result, Value};
-use chrono::{DateTime, Utc};
 use evaluator::{Evaluator, Parents, Resolved, Scope};
 use indexmap::IndexMap;
 use loading::LoadContext;
@@ -154,7 +153,7 @@ pub(crate) fn load_for_eval(
 pub fn as_of_matches(
     mut records: Vec<Record>,
     resource: Resource,
-    as_of: Option<DateTime<Utc>>,
+    as_of: Option<crate::UtcDateTime>,
 ) -> Vec<Record> {
     if let (Some(as_of), Some(attribute)) = (as_of, resource.temporal_attribute()) {
         let as_of = Value::from(as_of);

@@ -285,9 +285,10 @@ for the last digits of quotients: `not (price / 3 == other)` can match here, and
 * `null` in a column with JSON is `nil`, like `NULL`. Ash only writes `NULL`.
 * An `:hmac` can only be compared with values that are hashed first, and with others that have the same key.
 * Durations are read as months, days and seconds: an hour becomes 3600 seconds.
-* A text can not contain the character `\0`, and a time no leap second (`23:59:60`). Dates start in the year -4713.
+* A text can not contain the character `\0`. Dates that are written start in the year -4713. PostgreSQL has later ones than
+  the year 9999, but reading them is an error.
 * A float that gets too large or too small in an expression is an error, and so is an interval or a date. In memory,
-  small floats become zero, and dates can have any year.
+  small floats become zero, and dates can have years before that.
 * A custom type is compared and sorted by what it stores.
 * A wide `or` of conditions about related records can be slow, because PostgreSQL compiles such a statement first (JIT).
   With `jit=off`, for example by `ALTER ROLE .. SET jit = off`, 60 `exists` took 27 ms instead of 3.5 s.

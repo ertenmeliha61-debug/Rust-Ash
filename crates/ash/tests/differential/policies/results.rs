@@ -3,7 +3,6 @@
 use ash::page::{Page, Results};
 use ash::prelude::*;
 use ash::{AshError, Record, Value};
-use chrono::Datelike;
 use serde_json::{Value as Json, json};
 
 fn name(atom: &Atom) -> String {
@@ -26,8 +25,8 @@ pub fn value(value: &Value) -> Json {
         Value::Atom(atom) => json!({ "a": name(atom) }),
         Value::Decimal(value) => json!({ "d": value.normalized().to_plain_string() }),
         // The time of the test is not the same on both sides.
-        Value::DateTime(at) if at.year() > 2024 => json!({ "at": "now" }),
-        Value::DateTime(at) => json!({ "at": at.date_naive().to_string() }),
+        Value::DateTime(at) if at.date().year() > 2024 => json!({ "at": "now" }),
+        Value::DateTime(at) => json!({ "at": at.date().to_string() }),
         Value::Range(range) => {
             let bound = |bound: &Option<Value>| match bound {
                 Some(bound) => self::value(bound),

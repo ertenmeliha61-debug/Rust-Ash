@@ -889,7 +889,7 @@ unless the resource supports global multitenancy."
     }
     /// The instant that a write to a temporal resource is recorded at: the time of the write itself,
     /// not the one it applies to.
-    pub(crate) fn temporal_recorded_at(&self) -> DateTime<Utc> {
+    pub(crate) fn temporal_recorded_at(&self) -> crate::UtcDateTime {
         self.private.temporal_recorded_at.unwrap_or_else(crate::temporal::utc_now)
     }
     /// The value of a default. The current time is the one that the write applies to.

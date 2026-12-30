@@ -1,8 +1,10 @@
 //! Tests for reading with functions in filters, base filters, and filters on embedded values.
 
+use ash::UtcDateTime;
 use ash::prelude::*;
 use ash::value::{CiString, Duration};
-use chrono::{DateTime, NaiveDateTime, TimeDelta, Utc};
+use jiff::SignedDuration;
+use jiff::civil::DateTime;
 
 domain! {
     pub Posts;
@@ -243,13 +245,13 @@ fn in_compares_the_meaning_of_values() {
 mod times {
     use super::*;
 
-    fn at(text: &str) -> DateTime<Utc> {
+    fn at(text: &str) -> UtcDateTime {
         text.parse().unwrap()
     }
-    fn naive(text: &str) -> NaiveDateTime {
+    fn naive(text: &str) -> DateTime {
         text.parse().unwrap()
     }
-    fn approved(title: &str, at: DateTime<Utc>) {
+    fn approved(title: &str, at: UtcDateTime) {
         create(Post, map! { title: title, approved_at: at });
     }
 
@@ -262,10 +264,10 @@ mod times {
     }
     #[test]
     fn relative_to_now() {
-        let now = Utc::now();
-        approved("last week", now - TimeDelta::days(7));
-        approved("last month", now - TimeDelta::days(28));
-        approved("next week", now + TimeDelta::days(7));
+        let now = UtcDateTime::now();
+        approved("last week", now - SignedDuration::from_hours(168));
+        approved("last month", now - SignedDuration::from_hours(672));
+        approved("next week", now + SignedDuration::from_hours(168));
         assert_eq!(titles(expr!(approved_at > ago(2, :week))), ["last week", "next week"]);
         assert_eq!(titles(expr!(approved_at > now())), ["next week"]);
         assert_eq!(titles(expr!(approved_at > from_now(2, :day))), ["next week"]);
@@ -277,7 +279,7 @@ mod times {
     fn start_of_day_in_a_timezone() {
         let start = at("2025-04-09T12:00:00Z");
         approved("one", start);
-        approved("two", start - TimeDelta::seconds(1));
+        approved("two", start - SignedDuration::from_secs(1));
         let zone = "Pacific/Auckland";
         assert_eq!(titles(expr!(approved_at >= start_of_day(^start, "Pacific/Auckland"))), ["one"]);
         assert_eq!(titles(expr!(approved_at < start_of_day(^start, ^zone))), ["two"]);

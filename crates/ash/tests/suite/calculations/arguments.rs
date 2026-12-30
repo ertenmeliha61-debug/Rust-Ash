@@ -271,7 +271,7 @@ fn expressions_for_lists() {
 fn literals_are_normalized() {
     setup();
     let query = CalcArgPost::query();
-    let cutoff = || CUTOFF.parse::<chrono::DateTime<chrono::Utc>>().unwrap();
+    let cutoff = || CUTOFF.parse::<ash::UtcDateTime>().unwrap();
     for filter in [
         expr!(titled_after?(title: " match ", after: cutoff_calc)),
         expr!(titled_after?(title: " match ", after: ^cutoff())),

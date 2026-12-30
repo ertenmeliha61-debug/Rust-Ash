@@ -283,7 +283,7 @@ pub fn set_tenant(resource: Resource, query: DlQuery, tenant: &Value) -> DlResul
 pub fn set_as_of(
     resource: Resource,
     query: DlQuery,
-    as_of: chrono::DateTime<chrono::Utc>,
+    as_of: crate::UtcDateTime,
 ) -> DlResult<DlQuery> {
     resource.data_layer().set_as_of(resource, query, as_of)
 }

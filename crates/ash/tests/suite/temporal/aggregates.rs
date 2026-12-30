@@ -28,7 +28,7 @@ fn setup() {
         ash::create_input(TemporalShow::resource(), input, ()).unwrap();
     }
 }
-fn as_of() -> chrono::DateTime<chrono::Utc> {
+fn as_of() -> ash::UtcDateTime {
     utc("2026-06-15T20:00:00Z")
 }
 

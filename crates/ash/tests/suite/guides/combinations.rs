@@ -1,10 +1,11 @@
 //! `documentation/topics/advanced/combination-queries.md`
 
 use super::*;
+use ash::UtcDateTime;
 use ash::expr::calc;
 use ash::query::{Combination, QueryCalculation};
 use ash::sort::{SortInputItem, SortOrder};
-use chrono::{TimeDelta, Utc};
+use jiff::SignedDuration;
 
 resource! {
     pub User, domain: Guides, data_layer: Ets;
@@ -171,12 +172,12 @@ fn search_across_fields() {
 
 #[test]
 fn intersections() {
-    let now = Utc::now();
+    let now = UtcDateTime::now();
     for (name, role, days) in [("a", "admin", 1), ("b", "admin", 60), ("c", "user", 1)] {
-        let last_login = now - TimeDelta::days(days);
+        let last_login = now - SignedDuration::from_hours(24 * days);
         create(User, map! { name: name, role: role, last_login: last_login });
     }
-    let one_month_ago = now - TimeDelta::days(30);
+    let one_month_ago = now - SignedDuration::from_hours(720);
     let query = users().combination_of(vec![
         Combination::base().filter(expr!(role == "admin")),
         Combination::intersect().filter(expr!(last_login > ^one_month_ago)),

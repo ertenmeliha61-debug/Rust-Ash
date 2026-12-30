@@ -1,8 +1,9 @@
 //! `documentation/topics/reference/expressions.md`
 
 use super::*;
+use ash::UtcDateTime;
 use ash::error::ErrorKind::InvalidAttribute;
-use chrono::{TimeDelta, Utc};
+use jiff::SignedDuration;
 
 resource! {
     pub Employee, domain: Guides, data_layer: Ets;
@@ -152,7 +153,7 @@ fn values() {
 #[test]
 fn functions() {
     let value = Value::from(map! { foo: map! { ("bar"): 1 } });
-    let datetime = Utc::now();
+    let datetime = UtcDateTime::now();
     let day = ash::value::Duration::of(1, "day").unwrap();
     for (expr, expected) in [
         (expr!(if true { 1 } else { 2 }), Value::from(1)),
@@ -205,11 +206,11 @@ fn inline_aggregates() {
     }
     create(Profile, map! { name: "fred" });
     create(Profile, map! { name: "george" });
-    let now = Utc::now();
+    let now = UtcDateTime::now();
     for (title, author, score, age) in [
-        ("old", "fred", 2, TimeDelta::days(30)),
-        ("new", "fred", 3, TimeDelta::days(1)),
-        ("other", "george", 5, TimeDelta::zero()),
+        ("old", "fred", 2, SignedDuration::from_hours(720)),
+        ("new", "fred", 3, SignedDuration::from_hours(24)),
+        ("other", "george", 5, SignedDuration::ZERO),
     ] {
         let input = map! {
             title: title, author_name: author, score: score, inserted_at: now - age

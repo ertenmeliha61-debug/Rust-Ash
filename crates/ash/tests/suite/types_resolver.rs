@@ -311,7 +311,7 @@ fn times_and_durations() {
     }
     expect(expr!(half + whole), None, ["duration", "duration"], "duration");
     // The result tells what a value is that is only known later
-    let today = || expr!(date - lazy(|| chrono::Utc::now().date_naive()));
+    let today = || expr!(date - lazy(|| ash::UtcDateTime::now().date()));
     expect(today(), Some(known("integer")), ["date", "date"], "integer");
     expect(today(), Some(known("date")), ["date", "duration"], "date");
 }

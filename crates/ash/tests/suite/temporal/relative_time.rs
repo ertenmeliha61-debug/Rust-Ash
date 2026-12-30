@@ -1,12 +1,12 @@
 //! `now()`, `ago(..)` and so on are relative to the instant of a read or calculation.
 
 use super::{TemporalDomain, utc};
+use ash::UtcDateTime;
 use ash::expr::CustomExpression;
 use ash::prelude::*;
 use ash::resource::calculation::Calculation;
 use ash::value::Duration;
 use ash::{CalculationContext, Keyword, TypeRef};
-use chrono::{DateTime, Utc};
 
 /// Returns an attribute, but not with an expression.
 struct Copied(&'static str);
@@ -48,7 +48,9 @@ impl CustomExpression for HoursLater {
 }
 fn hours_later(args: &[Value]) -> Value {
     match (&args[0], args[1].as_int()) {
-        (Value::DateTime(at), Some(hours)) => (*at + chrono::Duration::hours(hours as i64)).into(),
+        (Value::DateTime(at), Some(hours)) => {
+            (*at + jiff::SignedDuration::from_hours(hours as i64)).into()
+        }
         _ => Value::Nil,
     }
 }
@@ -83,17 +85,17 @@ resource! {
     }
 }
 
-fn as_of() -> DateTime<Utc> {
+fn as_of() -> UtcDateTime {
     utc("2026-06-16T02:00:00Z")
 }
-fn day_before() -> DateTime<Utc> {
+fn day_before() -> UtcDateTime {
     utc("2026-06-15T02:00:00Z")
 }
 fn event() -> Record {
     let dur = Duration { hour: 2, minute: 30, ..Default::default() };
     ash::create_input(TemporalEvent::resource(), map! { days: 1, dur: dur }, ()).unwrap()
 }
-fn loaded(name: &str, as_of: DateTime<Utc>) -> DateTime<Utc> {
+fn loaded(name: &str, as_of: UtcDateTime) -> UtcDateTime {
     let query = TemporalEvent::query().load(name).as_of(as_of);
     ash::read_one(query, ()).unwrap().unwrap().get_as(name).unwrap()
 }
@@ -117,7 +119,7 @@ fn in_custom_expressions() {
         assert_eq!(ash::calculate(TemporalEvent::resource(), name, opts).unwrap(), later().into());
     }
     let query = TemporalEvent::query().load("later_date").as_of(as_of());
-    let tomorrow = as_of().date_naive().succ_opt().unwrap();
+    let tomorrow = as_of().date().tomorrow().unwrap();
     assert_eq!(ash::read_one(query, ()).unwrap().unwrap()["later_date"], tomorrow.into());
     let opts = opts! { as_of: as_of(), refs: map! { days: 1 } };
     assert_eq!(ash::calculate(TemporalEvent::resource(), "later", opts).unwrap(), later().into());
@@ -160,10 +162,10 @@ fn in_expressions_that_run_in_memory() {
     assert_eq!(loaded("now_at_runtime", precise), precise);
     assert_eq!(loaded("day_ago_at_runtime", precise), utc("2026-06-15T02:00:00.123456Z"));
     let days_ago = loaded("days_ago_at_runtime", precise);
-    assert_eq!(days_ago.timestamp(), day_before().timestamp());
+    assert_eq!(days_ago.as_second(), day_before().as_second());
     let event = ash::read_one(TemporalEvent::query().load("now_at_runtime"), ()).unwrap().unwrap();
-    let now: DateTime<Utc> = event.get_as("now_at_runtime").unwrap();
-    assert!((Utc::now() - now).num_seconds().abs() < 5);
+    let now: UtcDateTime = event.get_as("now_at_runtime").unwrap();
+    assert!(UtcDateTime::now().duration_since(now).as_secs().abs() < 5);
 }
 
 mod calculated_on_their_own {
@@ -177,7 +179,7 @@ mod calculated_on_their_own {
     fn without_a_record() {
         let at = || opts! { as_of: as_of() };
         assert_eq!(calculate("current_time", at()), as_of().into());
-        assert_eq!(calculate("current_date", at()), as_of().date_naive().into());
+        assert_eq!(calculate("current_date", at()), as_of().date().into());
         assert_eq!(calculate("day_ago", at()), day_before().into());
         assert_eq!(calculate("days_ago", at().refs(map! { days: 1 })), day_before().into());
         assert_eq!(calculate("seen_as_of", at()), as_of().into());
@@ -202,7 +204,7 @@ mod calculated_on_their_own {
 
     #[test]
     fn records_know_their_instant() {
-        let read_at = |instant: DateTime<Utc>| event().with_metadata(map! { as_of: instant });
+        let read_at = |instant: UtcDateTime| event().with_metadata(map! { as_of: instant });
         let opts = opts! { record: read_at(as_of()) };
         assert_eq!(calculate("current_time", opts), as_of().into());
         let opts = opts! { record: read_at(day_before()), as_of: as_of() };
@@ -212,9 +214,9 @@ mod calculated_on_their_own {
     #[test]
     fn at_the_current_time() {
         for opts in [opts! {}, opts! { as_of: ash::AsOf::Now }, opts! { record: event() }] {
-            let before = Utc::now();
+            let before = UtcDateTime::now();
             let now = calculate("current_time", opts);
-            assert!(now >= before.into() && now <= Utc::now().into());
+            assert!(now >= before.into() && now <= UtcDateTime::now().into());
         }
     }
 }

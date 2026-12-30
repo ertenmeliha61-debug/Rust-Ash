@@ -94,7 +94,7 @@ impl Change for ProcessOrder {
                 Ok(changeset)
             })
             .before_action(|changeset| {
-                changeset.change_attribute("processed_at", chrono::Utc::now())
+                changeset.change_attribute("processed_at", ash::UtcDateTime::now())
             })
             .after_action(|_, result| {
                 see("update stock levels");

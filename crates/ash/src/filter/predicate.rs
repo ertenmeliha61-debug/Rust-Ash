@@ -176,7 +176,7 @@ pub fn simplify(operator: &OperatorExpr) -> Option<Expr> {
 fn next_value(value: &Expr) -> Option<Value> {
     match value.as_value()? {
         Value::Int(i) => i.checked_add(1).map(Value::Int),
-        Value::Date(date) => date.succ_opt().map(Value::Date),
+        Value::Date(date) => date.tomorrow().ok().map(Value::Date),
         _ => None,
     }
 }

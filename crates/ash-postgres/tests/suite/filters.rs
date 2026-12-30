@@ -298,8 +298,8 @@ fn values_of_other_types_and_out_of_range_can_be_compared() {
     check(both, expr!(decimal == "1.50"), &["one"]);
     check(both, expr!(flag == "true"), &["one"]);
     check(both, expr!(flag != "abc"), &["one"]);
-    let old = chrono::NaiveDate::from_ymd_opt(-9000, 1, 1).unwrap();
-    let old_time = old.and_hms_opt(1, 2, 3).unwrap().and_utc();
+    let old = jiff::civil::date(-9000, 1, 1);
+    let old_time = ash::UtcDateTime::from_civil(old.at(1, 2, 3, 0));
     check(both, expr!(date > ^old), &["one"]);
     check(both, expr!(date != ^old and not (date in [^old])), &["one"]);
     check(both, expr!(at < ^old_time), &[]);

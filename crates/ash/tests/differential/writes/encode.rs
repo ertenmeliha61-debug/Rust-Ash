@@ -5,7 +5,6 @@ use ash::notifier::Notification;
 use ash::prelude::*;
 use ash::resource::ActionType;
 use ash::value::RecordState;
-use chrono::{Datelike, SecondsFormat, Timelike};
 use serde_json::{Map as Object, Value as Json, json};
 
 pub fn value(value: &Value) -> Json {
@@ -21,11 +20,9 @@ pub fn value(value: &Value) -> Json {
         Value::Decimal(value) => json!({"$dec": value.to_plain_string()}),
         Value::CiString(value) => json!({"$ci": value.as_str()}),
         Value::Date(value) => json!({"$date": value.to_string()}),
-        Value::DateTime(value) if value.year() > 2025 => json!("$now"),
+        Value::DateTime(value) if value.date().year() > 2025 => json!("$now"),
         Value::DateTime(value) => {
-            let format =
-                if value.nanosecond() == 0 { SecondsFormat::Secs } else { SecondsFormat::Micros };
-            json!({"$at": value.to_rfc3339_opts(format, true)})
+            json!({"$at": value.to_string()})
         }
         Value::Union(union) => {
             json!({"$union": [format!(":{}", union.type_name), self::value(&union.value)]})

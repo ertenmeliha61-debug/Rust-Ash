@@ -1,7 +1,10 @@
 //! ISO 8601 as Elixir's calendar modules read and write it.
 
 use super::Duration;
-use chrono::{DateTime, NaiveDate, NaiveDateTime, NaiveTime, TimeDelta, Utc};
+use super::UtcDateTime;
+use super::datetime::{date, time};
+use jiff::SignedDuration;
+use jiff::civil::{Date, DateTime, Time};
 
 /// Splits `count` ascii digits off the front.
 fn digits(input: &str, count: usize) -> Option<(u32, &str)> {
@@ -12,31 +15,26 @@ fn digits(input: &str, count: usize) -> Option<(u32, &str)> {
     Some((head.parse().ok()?, rest))
 }
 
-/// Years have four digits. Later ones are written like `+10000`, which Elixir can not read, so that
-/// everything that is written can be read.
-fn date_prefix(input: &str) -> Option<(NaiveDate, &str)> {
-    let (sign, input) = match input.as_bytes().first()? {
-        b'-' => (-1, &input[1..]),
-        b'+' => (1, &input[1..]),
-        _ => (0, input),
+/// Years have four digits.
+fn date_prefix(input: &str) -> Option<(Date, &str)> {
+    let (is_negative, input) = match input.as_bytes().first()? {
+        b'-' => (true, &input[1..]),
+        b'+' => (false, &input[1..]),
+        _ => (false, input),
     };
-    let len = input.bytes().take_while(u8::is_ascii_digit).count();
-    if len != 4 && (sign == 0 || !(5..=6).contains(&len)) {
-        return None;
-    }
-    let (year, rest) = digits(input, len)?;
-    let year = if sign < 0 { -(year as i32) } else { year as i32 };
+    let (year, rest) = digits(input, 4)?;
+    let year = if is_negative { -(year as i32) } else { year as i32 };
     let (month, rest) = digits(rest.strip_prefix('-')?, 2)?;
     let (day, rest) = digits(rest.strip_prefix('-')?, 2)?;
-    Some((NaiveDate::from_ymd_opt(year, month, day)?, rest))
+    Some((date(year, month, day)?, rest))
 }
 
-fn time_prefix(input: &str) -> Option<(NaiveTime, &str)> {
+fn time_prefix(input: &str) -> Option<(Time, &str)> {
     let (hour, rest) = digits(input, 2)?;
     let (minute, rest) = digits(rest.strip_prefix(':')?, 2)?;
     let (second, rest) = digits(rest.strip_prefix(':')?, 2)?;
     let (microsecond, _, rest) = fraction(rest)?;
-    Some((NaiveTime::from_hms_micro_opt(hour, minute, second, microsecond)?, rest))
+    Some((time(hour, minute, second, microsecond)?, rest))
 }
 
 /// An optional fraction of a second, as microseconds and the number of digits (at most 6).
@@ -75,29 +73,38 @@ fn offset(input: &str) -> Option<Option<i64>> {
     Some(Some(sign * seconds))
 }
 
-fn naive_and_offset(input: &str) -> Option<(NaiveDateTime, Option<i64>)> {
+fn naive_and_offset(input: &str) -> Option<(DateTime, Option<i64>)> {
     let (date, rest) = date_prefix(input)?;
     let (time, rest) = time_prefix(rest.strip_prefix(['T', ' '])?)?;
-    Some((date.and_time(time), offset(rest)?))
+    Some((date.to_datetime(time), offset(rest)?))
 }
 
 /// `Date.from_iso8601/1`
-pub fn parse_date(input: &str) -> Option<NaiveDate> {
+pub fn parse_date(input: &str) -> Option<Date> {
     date_prefix(input).filter(|(_, rest)| rest.is_empty()).map(|(date, _)| date)
 }
 /// `Time.from_iso8601/1`. An offset is accepted and ignored.
-pub fn parse_time(input: &str) -> Option<NaiveTime> {
+pub fn parse_time(input: &str) -> Option<Time> {
     let (time, rest) = time_prefix(input.strip_prefix('T').unwrap_or(input))?;
     offset(rest).map(|_| time)
 }
 /// `NaiveDateTime.from_iso8601/1`. An offset is accepted and ignored.
-pub fn parse_naive_datetime(input: &str) -> Option<NaiveDateTime> {
+pub fn parse_naive_datetime(input: &str) -> Option<DateTime> {
     naive_and_offset(input).map(|(naive, _)| naive)
 }
 /// `DateTime.from_iso8601/1`, converted to UTC. The offset is required.
-pub fn parse_datetime(input: &str) -> Option<DateTime<Utc>> {
+pub fn parse_datetime(input: &str) -> Option<UtcDateTime> {
     let (naive, offset) = naive_and_offset(input)?;
-    Some(naive.checked_sub_signed(TimeDelta::seconds(offset?))?.and_utc())
+    in_utc(naive, offset?)
+}
+/// Like [`parse_datetime`], but in UTC when there is no offset.
+pub(crate) fn parse_datetime_or_utc(input: &str) -> Option<UtcDateTime> {
+    let (naive, offset) = naive_and_offset(input)?;
+    in_utc(naive, offset.unwrap_or(0))
+}
+/// `None` when it is out of range.
+fn in_utc(datetime: DateTime, offset: i64) -> Option<UtcDateTime> {
+    UtcDateTime::from_civil(datetime).checked_sub(SignedDuration::from_secs(offset))
 }
 
 /// `Duration.from_iso8601/1`: `P1Y2M3W4DT5H6M7.8S`. The whole duration and every component can have
@@ -216,11 +223,11 @@ mod tests {
 
     #[test]
     fn datetimes() {
-        let utc = |s: &str| parse_datetime(s).map(|d| d.to_rfc3339());
-        assert_eq!(utc("2015-01-23T23:50:07Z").unwrap(), "2015-01-23T23:50:07+00:00");
-        assert_eq!(utc("2015-01-23 23:50:07.123+02:30").unwrap(), "2015-01-23T21:20:07.123+00:00");
-        assert_eq!(utc("2015-01-23T23:50:07,123-0230").unwrap(), "2015-01-24T02:20:07.123+00:00");
-        assert_eq!(utc("2015-01-23T23:50:07+02").unwrap(), "2015-01-23T21:50:07+00:00");
+        let utc = |s: &str| parse_datetime(s).map(|d| d.to_string());
+        assert_eq!(utc("2015-01-23T23:50:07Z").unwrap(), "2015-01-23T23:50:07Z");
+        assert_eq!(utc("2015-01-23 23:50:07.123+02:30").unwrap(), "2015-01-23T21:20:07.123000Z");
+        assert_eq!(utc("2015-01-23T23:50:07,123-0230").unwrap(), "2015-01-24T02:20:07.123000Z");
+        assert_eq!(utc("2015-01-23T23:50:07+02").unwrap(), "2015-01-23T21:50:07Z");
         for invalid in [
             "2015-01-23T23:50:07",
             "2015-01-23P23:50:07Z",
@@ -238,19 +245,18 @@ mod tests {
 
     #[test]
     fn dates_and_times() {
-        assert_eq!(parse_date("2015-01-23"), NaiveDate::from_ymd_opt(2015, 1, 23));
+        assert_eq!(parse_date("2015-01-23"), date(2015, 1, 23));
         assert_eq!(parse_date("2015-02-29"), None);
         assert_eq!(parse_date("2015-01-23T"), None);
-        assert_eq!(parse_date("-0001-01-23"), NaiveDate::from_ymd_opt(-1, 1, 23));
-        assert_eq!(parse_date("+12015-01-23"), NaiveDate::from_ymd_opt(12015, 1, 23));
-        for invalid in ["12015-01-23", "+015-01-23", "+1234567-01-23", "é15-01-23", ""] {
+        assert_eq!(parse_date("-0001-01-23"), date(-1, 1, 23));
+        assert_eq!(parse_date("+2015-01-23"), date(2015, 1, 23));
+        for invalid in
+            ["12015-01-23", "+12015-01-23", "+015-01-23", "+1234567-01-23", "é15-01-23", ""]
+        {
             assert_eq!(parse_date(invalid), None, "{invalid}");
         }
-        assert_eq!(parse_time("T23:50:07"), NaiveTime::from_hms_opt(23, 50, 7));
-        assert_eq!(
-            parse_time("23:50:07.1234567Z"),
-            NaiveTime::from_hms_micro_opt(23, 50, 7, 123_456)
-        );
+        assert_eq!(parse_time("T23:50:07"), time(23, 50, 7, 0));
+        assert_eq!(parse_time("23:50:07.1234567Z"), time(23, 50, 7, 123_456));
         assert_eq!(parse_time("23:50"), None);
         assert_eq!(parse_time("24:00:00"), None);
     }

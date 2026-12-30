@@ -2,10 +2,11 @@
 
 use super::function::Evaluated;
 use super::operator::Operator;
+use crate::value::UtcDateTime;
+use crate::value::datetime::{day_number, nanoseconds, seconds_of_day};
 use crate::value::{CiString, Duration, decimal};
 use crate::{AshError, Result, Value};
 use bigdecimal::BigDecimal;
-use chrono::Timelike;
 
 pub(super) fn invalid_arithmetic() -> AshError {
     AshError::unknown("bad argument in arithmetic expression")
@@ -117,12 +118,12 @@ fn difference(left: &Value, right: &Value) -> Evaluated {
     let date = |value: &Value| match value {
         Value::Date(date) => Some(*date),
         Value::NaiveDateTime(datetime) => Some(datetime.date()),
-        Value::DateTime(datetime) => Some(datetime.date_naive()),
+        Value::DateTime(datetime) => Some(datetime.date()),
         _ => None,
     };
     let seconds = |value: &Value| match value {
-        Value::NaiveDateTime(datetime) => Some(datetime.and_utc().timestamp()),
-        Value::DateTime(datetime) => Some(datetime.timestamp()),
+        Value::NaiveDateTime(datetime) => Some(UtcDateTime::from_civil(*datetime).as_second()),
+        Value::DateTime(datetime) => Some(datetime.as_second()),
         _ => None,
     };
     let time_of_day = |value: &Value| {
@@ -132,18 +133,18 @@ fn difference(left: &Value, right: &Value) -> Evaluated {
             Value::DateTime(datetime) => datetime.time(),
             _ => return None,
         };
-        let seconds = i64::from(time.num_seconds_from_midnight());
-        Some(seconds * 1_000_000 + i64::from(time.nanosecond() / 1000))
+        let seconds = i64::from(seconds_of_day(time));
+        Some(seconds * 1_000_000 + i64::from(nanoseconds(time) / 1000))
     };
     let result = match (left, right) {
         (Value::Date(left), right) => {
-            date(right).map(|right| left.signed_duration_since(right).num_days())
+            date(right).map(|right| i64::from(day_number(*left) - day_number(right)))
         }
         (Value::Time(_), right) => time_of_day(left)
             .zip(time_of_day(right))
             .map(|(left, right)| (left - right).div_euclid(1_000_000)),
         (Value::DateTime(left), Value::DateTime(right)) => {
-            let microseconds = left.timestamp_micros() - right.timestamp_micros();
+            let microseconds = left.as_microsecond() - right.as_microsecond();
             Some(microseconds.div_euclid(1_000_000))
         }
         (left, right) => match (seconds(left), seconds(right)) {

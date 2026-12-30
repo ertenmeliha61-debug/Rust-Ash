@@ -1,11 +1,11 @@
 //! Tests of actions on the ETS data layer.
 
+use ash::UtcDateTime;
 use ash::config::{self, LogLevel};
 use ash::data_layer::ets::Ets;
 use ash::data_layer::{self, Feature};
 use ash::prelude::*;
 use ash::resource::{BulkStrategy, UpsertFields};
-use chrono::{DateTime, Utc};
 use parking_lot::Mutex;
 use std::sync::mpsc;
 use std::sync::{Arc, Barrier};
@@ -108,10 +108,10 @@ fn read(query: impl Into<Query>) -> Vec<Record> {
 fn names(records: &[Record]) -> Vec<String> {
     records.iter().map(|record| record["name"].to_string()).collect()
 }
-fn seconds_ago(seconds: i64) -> DateTime<Utc> {
-    ash::temporal::utc_now() - chrono::Duration::seconds(seconds)
+fn seconds_ago(seconds: i64) -> UtcDateTime {
+    ash::temporal::utc_now() - jiff::SignedDuration::from_secs(seconds)
 }
-fn updated_at(record: &Record) -> DateTime<Utc> {
+fn updated_at(record: &Record) -> UtcDateTime {
     record.get_as("updated_at").unwrap()
 }
 

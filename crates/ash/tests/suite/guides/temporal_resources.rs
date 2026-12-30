@@ -1,10 +1,10 @@
 //! `documentation/topics/advanced/temporal-resources.md` and `usage-rules/temporal.md`
 
 use super::*;
+use ash::UtcDateTime;
 use ash::resource::ResourceDsl;
 use ash::resource::change::Change;
 use ash::value::{Bounds, Range};
-use chrono::{DateTime, Utc};
 
 struct Slugify;
 impl Change for Slugify {
@@ -89,7 +89,7 @@ resource! {
     }
 }
 
-fn utc(date: &str) -> DateTime<Utc> {
+fn utc(date: &str) -> UtcDateTime {
     format!("{date}T00:00:00Z").parse().unwrap()
 }
 fn new(id: i64, plan: &str, date: &str) -> Record {
@@ -194,12 +194,12 @@ fn now_is_anchored() {
 }
 #[test]
 fn updates_split_the_period() {
-    let before = Utc::now();
+    let before = UtcDateTime::now();
     let bronze = new(1, "bronze", "2026-01-01");
     assert_eq!(period(&bronze), Range::new(utc("2026-01-01"), ()));
     // Defaults share the instant of the write, and `recorded_at` is the actual time
     assert_eq!(bronze["inserted_at"], utc("2026-01-01").into());
-    assert!(bronze["recorded_at"] >= Value::from(before - chrono::Duration::seconds(1)));
+    assert!(bronze["recorded_at"] >= Value::from(before - jiff::SignedDuration::from_secs(1)));
 
     // "as of" March 1, change the plan: history before March 1 is preserved
     let gold = change_plan(&bronze, "Gold", opts! { as_of: utc("2026-03-01") }).unwrap();

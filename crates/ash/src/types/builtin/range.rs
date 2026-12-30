@@ -5,7 +5,6 @@ use crate::generator::Gen;
 use crate::gettext::error_message;
 use crate::types::{self, ConstraintFn, ConstraintKind, ConstraintSpec};
 use crate::value::{Bounds, Range};
-use chrono::Datelike;
 use std::cmp::Ordering;
 use std::sync::Arc;
 
@@ -328,7 +327,7 @@ fn cast_anchor(anchor: Value, step: Step, constraints: &Keyword) -> TypeResult {
         };
     }
     let zoned = grid::zoned(&anchor);
-    let given = zoned.map_or_else(|| anchor.clone(), |(instant, _)| instant.into());
+    let given = zoned.as_ref().map_or_else(|| anchor.clone(), |(instant, _)| (*instant).into());
     let cast = cast_value(Some(given.clone()), constraints).ok_or_else(|| {
         TypeError::message(format!("the anchor {anchor:?} is not a value of the inner type"))
     })?;
@@ -342,11 +341,11 @@ fn cast_anchor(anchor: Value, step: Step, constraints: &Keyword) -> TypeResult {
         )
         .into());
     }
-    let day = match (&cast, zoned) {
-        (_, Some((instant, zone))) => instant.with_timezone(&zone).day(),
+    let day = match (&cast, &zoned) {
+        (_, Some((instant, zone))) => grid::shown(*instant, zone).day(),
         (Value::Date(date), _) => date.day(),
         (Value::NaiveDateTime(naive), _) => naive.day(),
-        (Value::DateTime(datetime), _) => datetime.day(),
+        (Value::DateTime(datetime), _) => datetime.date().day(),
         _ => 1,
     };
     if calendar && day > 28 {
@@ -357,20 +356,21 @@ fn cast_anchor(anchor: Value, step: Step, constraints: &Keyword) -> TypeResult {
         .into());
     }
     let (Some((instant, zone)), Step::Duration(step)) = (zoned, step) else { return Ok(cast) };
+    let name = zone.iana_name().unwrap_or_default();
     if !grid::follows_wall_clock(&step) {
         return Ok(anchor);
     }
     if !calendar && grid::microseconds(&step) % grid::DAY != 0 {
         return Err(format!(
-            "a resolution of a day or longer on an anchor in {zone} is a whole number of days, \
+            "a resolution of a day or longer on an anchor in {name} is a whole number of days, \
              got: {step:?}"
         )
         .into());
     }
-    if grid::time_is_in_a_transition(instant, zone) {
-        let time = Value::from(grid::time_on_wall(instant, zone));
+    if grid::time_is_in_a_transition(instant, &zone) {
+        let time = Value::from(grid::shown(instant, &zone).time());
         return Err(format!(
-            "the anchor's time of day, {time}, falls in a gap or an overlap of {zone}"
+            "the anchor's time of day, {time}, falls in a gap or an overlap of {name}"
         )
         .into());
     }

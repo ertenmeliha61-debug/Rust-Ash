@@ -3,9 +3,13 @@
 //! Only plain data can be encoded: no functions, expressions, definitions or records. Decoding
 //! never panics, never allocates more than the input justifies, and never creates atoms.
 
+use crate::value::UtcDateTime;
+use crate::value::datetime::{
+    day_number, from_day_number, from_seconds_of_day, nanoseconds, seconds_of_day,
+};
 use crate::value::{Bounds, CiString, Duration, Range, StructValue, Union, Vector, decimal};
 use crate::{Atom, Keyword, Map, Value};
-use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, NaiveTime, Timelike};
+use jiff::civil::{Date, Time};
 
 const MAX_DEPTH: usize = 32;
 
@@ -35,9 +39,9 @@ pub(super) fn write_bytes(bytes: &[u8], out: &mut Vec<u8>) {
     write_uint(bytes.len() as u128, out);
     out.extend_from_slice(bytes);
 }
-fn write_time(time: NaiveTime, out: &mut Vec<u8>) {
-    write_uint(time.num_seconds_from_midnight().into(), out);
-    write_uint(time.nanosecond().into(), out);
+fn write_time(time: Time, out: &mut Vec<u8>) {
+    write_uint(seconds_of_day(time).into(), out);
+    write_uint(nanoseconds(time).into(), out);
 }
 fn write_all<'a>(items: impl ExactSizeIterator<Item = &'a Value>, out: &mut Vec<u8>) -> bool {
     write_uint(items.len() as u128, out);
@@ -81,7 +85,7 @@ fn write(value: &Value, out: &mut Vec<u8>) -> bool {
         }
         Value::Date(value) => {
             tag(10);
-            write_int(value.num_days_from_ce().into(), out);
+            write_int(day_number(*value).into(), out);
         }
         Value::Time(value) => {
             tag(11);
@@ -89,13 +93,13 @@ fn write(value: &Value, out: &mut Vec<u8>) -> bool {
         }
         Value::NaiveDateTime(value) => {
             tag(12);
-            write_int(value.date().num_days_from_ce().into(), out);
+            write_int(day_number(value.date()).into(), out);
             write_time(value.time(), out);
         }
         Value::DateTime(value) => {
             tag(13);
-            write_int(value.timestamp().into(), out);
-            write_uint(value.timestamp_subsec_nanos().into(), out);
+            write_int(value.as_second().into(), out);
+            write_uint(value.subsec_nanosecond().into(), out);
         }
         Value::Duration(value) => {
             tag(14);
@@ -206,12 +210,12 @@ impl<'a> Reader<'a> {
     fn atom(&mut self) -> Option<Atom> {
         Atom::existing(self.text()?)
     }
-    fn date(&mut self) -> Option<NaiveDate> {
-        NaiveDate::from_num_days_from_ce_opt(self.small()?)
+    fn date(&mut self) -> Option<Date> {
+        from_day_number(self.small()?)
     }
-    fn time(&mut self) -> Option<NaiveTime> {
+    fn time(&mut self) -> Option<Time> {
         let seconds = u32::try_from(self.uint()?).ok()?;
-        NaiveTime::from_num_seconds_from_midnight_opt(seconds, u32::try_from(self.uint()?).ok()?)
+        from_seconds_of_day(seconds, u32::try_from(self.uint()?).ok()?)
     }
     fn values(&mut self, depth: usize) -> Option<Vec<Value>> {
         (0..self.count()?).map(|_| self.value(depth)).collect()
@@ -238,11 +242,11 @@ impl<'a> Reader<'a> {
             9 => Value::from(CiString::new(self.text()?)),
             10 => Value::Date(self.date()?),
             11 => Value::Time(self.time()?),
-            12 => Value::NaiveDateTime(NaiveDateTime::new(self.date()?, self.time()?)),
+            12 => Value::NaiveDateTime(self.date()?.to_datetime(self.time()?)),
             13 => {
                 let seconds = self.small()?;
                 let nanoseconds = u32::try_from(self.uint()?).ok()?;
-                Value::DateTime(DateTime::from_timestamp(seconds, nanoseconds)?)
+                Value::DateTime(UtcDateTime::from_unix(seconds, nanoseconds)?)
             }
             14 => Value::from(Duration {
                 year: self.small()?,

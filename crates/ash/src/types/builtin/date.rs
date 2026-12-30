@@ -20,7 +20,7 @@ impl Type for DateType {
         matches!(value, Value::Date(_))
     }
     fn cast_input(&self, value: Value, _constraints: &Keyword) -> TypeResult {
-        calendar::checked_input(value, cast)
+        cast(value)
     }
     fn cast_stored(&self, value: Value, constraints: &Keyword) -> TypeResult {
         match value {
@@ -44,6 +44,6 @@ impl Type for DateType {
         Ok(Atomic::Atomic(value))
     }
     fn generator(&self, _constraints: &Keyword) -> Option<Gen> {
-        Some(Gen::new(|_| crate::temporal::utc_now().date_naive().into()))
+        Some(Gen::new(|_| crate::temporal::utc_now().date().into()))
     }
 }

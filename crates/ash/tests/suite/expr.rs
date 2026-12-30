@@ -1,11 +1,12 @@
 //! Tests for the evaluation of expressions: operators, functions and templates.
 
+use ash::UtcDateTime;
 use ash::expr::function::{Evaluated, builtin};
 use ash::expr::{EvalOpts, FunctionExpr, Operator, TemplateOpts, eval, fill_template, template};
 use ash::prelude::*;
 use ash::value::{Bounds, CiString, Duration, Range};
 use bigdecimal::BigDecimal;
-use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, Utc};
+use jiff::civil::{Date, DateTime};
 
 fn known(expr: Expr) -> Value {
     match eval(&expr, &EvalOpts::default()) {
@@ -41,13 +42,13 @@ fn ci(text: &str) -> Value {
     Value::from(CiString::new(text))
 }
 fn date(text: &str) -> Value {
-    Value::from(text.parse::<NaiveDate>().unwrap())
+    Value::from(text.parse::<Date>().unwrap())
 }
 fn datetime(text: &str) -> Value {
-    Value::from(text.parse::<DateTime<Utc>>().unwrap())
+    Value::from(text.parse::<UtcDateTime>().unwrap())
 }
 fn naive(text: &str) -> Value {
-    Value::from(text.parse::<NaiveDateTime>().unwrap())
+    Value::from(text.parse::<DateTime>().unwrap())
 }
 fn duration(amount: i64, unit: &str) -> Value {
     Value::from(Duration::of(amount, unit).unwrap())
@@ -128,7 +129,7 @@ mod operators {
         assert_eq!(op("+", year.clone(), parse("P5M")), parse("P1Y5M"));
         assert_eq!(op("-", year.clone(), parse("P5M")), parse("P1Y-5M"));
         assert_eq!(op("*", year.clone(), 2), parse("P2Y"));
-        let time = |text: &str| Value::from(text.parse::<chrono::NaiveTime>().unwrap());
+        let time = |text: &str| Value::from(text.parse::<jiff::civil::Time>().unwrap());
         for (before, duration, after) in [
             (date("2024-03-01"), &year, date("2025-03-01")),
             (datetime("2024-03-01T10:00:00.5Z"), &year, datetime("2025-03-01T10:00:00.5Z")),
@@ -481,15 +482,15 @@ mod functions {
 
     #[test]
     fn dates() {
-        let year = Utc::now().year();
+        let year = UtcDateTime::now().date().year();
         for (name, expected) in [("ago", year - 1), ("from_now", year + 1)] {
             for args in [vec![1.into(), atom!("year").into()], vec![duration(1, "year")]] {
                 let Value::DateTime(shifted) = call(name, args) else { panic!() };
-                assert_eq!(shifted.year(), expected);
+                assert_eq!(shifted.date().year(), expected);
             }
         }
         assert!(matches!(call("now", []), Value::DateTime(_)));
-        assert_eq!(call("today", []), Value::from(Utc::now().date_naive()));
+        assert_eq!(call("today", []), Value::from(UtcDateTime::now().date()));
         let day = atom!("day");
         assert_eq!(
             call("date_add", [date("2024-01-31"), 1.into(), atom!("month").into()]),
@@ -650,15 +651,18 @@ mod expressions {
     }
     #[test]
     fn paths_into_dates_and_other_values() {
-        let day = NaiveDate::from_ymd_opt(2024, 2, 29).unwrap();
+        let day = jiff::civil::date(2024, 2, 29);
         assert_eq!(known(expr!((^day)[:year])), Value::from(2024));
         assert_eq!(known(expr!((^day)["month"])), Value::from(2));
         assert_eq!(known(expr!((^day)[:hour])), NIL);
-        let at = day.and_hms_micro_opt(10, 11, 12, 345).unwrap();
+        let at = day.at(10, 11, 12, 345_000);
         assert_eq!(known(expr!((^at)[:day])), Value::from(29));
         assert_eq!(known(expr!((^at)[:microsecond])), Value::tuple([345, 6]));
         assert_eq!(known(expr!((^at)[:time_zone])), NIL);
-        assert_eq!(known(expr!((^at.and_utc())[:time_zone])), Value::from("Etc/UTC"));
+        assert_eq!(
+            known(expr!((^UtcDateTime::from_civil(at))[:time_zone])),
+            Value::from("Etc/UTC")
+        );
         assert_eq!(known(expr!((^at.time())[:minute])), Value::from(11));
         let duration = ash::value::Duration { week: 2, ..Default::default() };
         assert_eq!(known(expr!((^duration)[:week])), Value::from(2));
@@ -928,7 +932,7 @@ mod templates {
     }
     #[test]
     fn relative_time_is_anchored() {
-        let as_of = "2024-01-31T10:00:00Z".parse::<DateTime<Utc>>().unwrap();
+        let as_of = "2024-01-31T10:00:00Z".parse::<UtcDateTime>().unwrap();
         let opts = TemplateOpts { as_of: Some(as_of), ..Default::default() };
         let fill = |expr: Expr| fill_template(&expr, &opts).unwrap();
         assert_eq!(fill(expr!(now())), Expr::from(as_of));

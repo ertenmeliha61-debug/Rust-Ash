@@ -2,13 +2,13 @@
 
 use super::*;
 use ash::Domain as DomainRef;
+use ash::UtcDateTime;
 use ash::data_layer::ets::Ets;
 use ash::data_layer::{DataLayer, DlQuery, DlResult, Feature, LateralJoinLink};
 use ash::policy::*;
 use ash::query::DataLayerQueryOpts;
 use ash::resource::BulkStrategy;
 use ash::sort::Sort;
-use chrono::{DateTime, Utc};
 use std::cell::Cell;
 
 domain! {
@@ -592,7 +592,7 @@ fn filters_on_records_respect_tenants() {
     assert_eq!(ids(read(query, all)), sorted_ids(&[&allowed]));
 }
 
-fn date(text: &str) -> DateTime<Utc> {
+fn date(text: &str) -> UtcDateTime {
     text.parse().unwrap()
 }
 
@@ -600,7 +600,7 @@ fn date(text: &str) -> DateTime<Utc> {
 fn filters_on_records_respect_time_travel() {
     let (then, later) = (date("2020-06-01T00:00:00Z"), date("2021-06-01T00:00:00Z"));
     let between = date("2020-09-01T00:00:00Z");
-    let at = |time: DateTime<Utc>| opts! { as_of: time, authorize: false };
+    let at = |time: UtcDateTime| opts! { as_of: time, authorize: false };
     for (id, shown_first) in [(1, false), (2, true)] {
         let body = |shown: bool| if shown { "shown" } else { "hidden" };
         let input = map! {

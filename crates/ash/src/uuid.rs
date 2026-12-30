@@ -1,6 +1,6 @@
 //! UUID generation (`Ash.UUID` and `Ash.UUIDv7`). UUIDs are strings, like in Ash.
 
-use chrono::{DateTime, Utc};
+use crate::UtcDateTime;
 use rand::RngCore;
 use uuid::{Builder, Uuid};
 
@@ -14,14 +14,14 @@ pub fn generate_v7() -> String {
 }
 /// A version 7 UUID with the given timestamp, for example to migrate records while keeping their
 /// order of creation.
-pub fn generate_v7_at(timestamp: DateTime<Utc>) -> String {
-    let nanoseconds = timestamp.timestamp_subsec_nanos() % 1_000_000;
+pub fn generate_v7_at(timestamp: UtcDateTime) -> String {
+    let nanoseconds = timestamp.subsec_nanosecond() % 1_000_000;
     let mut random = [0; 10];
     rand::rng().fill_bytes(&mut random);
     // The first 12 bits after the version hold the fraction of the millisecond.
     let fraction = (u64::from(nanoseconds) * 4096 / 1_000_000) as u16;
     random[..2].copy_from_slice(&fraction.to_be_bytes());
-    let milliseconds = u64::try_from(timestamp.timestamp_millis()).unwrap_or(0);
+    let milliseconds = u64::try_from(timestamp.as_millisecond()).unwrap_or(0);
     Builder::from_unix_timestamp_millis(milliseconds, &random).into_uuid().to_string()
 }
 /// The timestamp of a version 7 UUID in milliseconds. `None` for any other UUID.
@@ -95,9 +95,9 @@ mod tests {
         let at = parse_datetime("2024-01-01T00:00:00.123456Z").unwrap();
         let uuid = generate_v7_at(at);
         assert_eq!(version(&uuid), '7');
-        assert_eq!(extract_timestamp(&uuid), Some(at.timestamp_millis()));
+        assert_eq!(extract_timestamp(&uuid), Some(at.as_millisecond()));
         assert!(uuid.starts_with("018cc251-f47b-7"), "{uuid}");
-        let later = at + chrono::TimeDelta::microseconds(1);
+        let later = at + jiff::SignedDuration::from_micros(1);
         assert!(generate_v7_at(later) > uuid);
         let years = ["2023", "2024", "2025"];
         let uuids = years.map(|year| {

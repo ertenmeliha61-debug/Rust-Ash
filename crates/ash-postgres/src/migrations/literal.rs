@@ -6,7 +6,7 @@ use crate::param::{Param, Raw};
 use crate::types::SqlType;
 use ash::Value;
 use bytes::BytesMut;
-use chrono::{Datelike, NaiveDate, NaiveDateTime, NaiveTime};
+use jiff::civil::{Date, DateTime, Time};
 use postgres::types::{FromSql, ToSql};
 
 /// A text in single quotes, like `quote_literal` does it. It means the same with every value of
@@ -61,10 +61,10 @@ fn written(param: &Param) -> Result<Option<String>, String> {
         (Value::Str(value), _) => value.to_string(),
         (Value::Binary(value), SqlType::Uuid) => uuid(&value),
         (Value::Binary(value), _) => format!("\\x{}", hex(&value)),
-        (Value::Date(value), _) => in_era(&value, String::new()),
-        (Value::Time(value), _) => time(&value),
-        (Value::NaiveDateTime(value), _) => datetime(&value),
-        (Value::DateTime(value), _) => datetime(&value.naive_utc()),
+        (Value::Date(value), _) => in_era(value, String::new()),
+        (Value::Time(value), _) => time(value),
+        (Value::NaiveDateTime(value), _) => datetime(value),
+        (Value::DateTime(value), _) => datetime(value.civil()),
         (Value::List(items), SqlType::Array(inner)) => array(&items, inner)?,
         (value, _) => return Err(format!("a value of the kind {} has no literal", value.kind())),
     }))
@@ -87,14 +87,18 @@ fn uuid(bytes: &[u8]) -> String {
     let parts = [(0, 8), (8, 12), (12, 16), (16, 20), (20, 32)];
     parts.map(|(start, end)| digits.get(start..end).unwrap_or_default()).join("-")
 }
-fn time(time: &NaiveTime) -> String {
-    time.format("%H:%M:%S%.f").to_string()
+fn time(time: Time) -> String {
+    let whole = format!("{:02}:{:02}:{:02}", time.hour(), time.minute(), time.second());
+    match time.subsec_nanosecond() / 1000 {
+        0 => whole,
+        micros => format!("{whole}.{micros:06}"),
+    }
 }
-fn datetime(datetime: &NaiveDateTime) -> String {
-    in_era(&datetime.date(), format!(" {}", time(&datetime.time())))
+fn datetime(datetime: DateTime) -> String {
+    in_era(datetime.date(), format!(" {}", time(datetime.time())))
 }
 /// There is no year 0 in PostgreSQL.
-fn in_era(date: &NaiveDate, time: String) -> String {
+fn in_era(date: Date, time: String) -> String {
     let (year, era) = match date.year() {
         year if year > 0 => (year, ""),
         year => (1 - year, " BC"),
@@ -118,12 +122,12 @@ fn interval(raw: &[u8]) -> Result<String, String> {
 pub(super) mod tests {
     use super::*;
     use ash::value::{Duration, decimal};
-    use ash::{list, map};
+    use ash::{UtcDateTime, list, map};
 
     /// Values of all types, with the texts that end up in a migration.
     pub fn samples() -> Vec<(SqlType, Value, &'static str)> {
-        let date = |year| NaiveDate::from_ymd_opt(year, 3, 5).unwrap();
-        let at = date(2024).and_hms_micro_opt(1, 2, 3, 45).unwrap();
+        let date = |year| Date::constant(year, 3, 5);
+        let at = date(2024).at(1, 2, 3, 45_000);
         let array = |type_| SqlType::Array(Box::new(type_));
         let number = |text| Value::from(decimal::parse(text).unwrap());
         let duration = Duration { month: -2, day: 3, microsecond: (-1, 6), ..Duration::default() };
@@ -144,13 +148,13 @@ pub(super) mod tests {
             ),
             (SqlType::Bytes, Value::binary([0, 255]), r"E'\\x00ff'::bytea"),
             (SqlType::Date, date(2024).into(), "'2024-03-05'::date"),
-            (SqlType::Date, date(12024).into(), "'12024-03-05'::date"),
+            (SqlType::Date, date(9999).into(), "'9999-03-05'::date"),
             (SqlType::Date, date(0).into(), "'0001-03-05 BC'::date"),
             (SqlType::Time, at.time().into(), "'01:02:03.000045'::time"),
             (SqlType::Naive, at.into(), "'2024-03-05 01:02:03.000045'::timestamp"),
             (
                 SqlType::Utc,
-                date(-43).and_hms_opt(4, 5, 6).unwrap().and_utc().into(),
+                UtcDateTime::from_civil(date(-43).at(4, 5, 6, 0)).into(),
                 "'0044-03-05 04:05:06 BC'::timestamp",
             ),
             (SqlType::Interval, duration.into(), "'-2 months 3 days -0.000001 seconds'::interval"),
@@ -180,7 +184,7 @@ pub(super) mod tests {
             assert_eq!(of(&Param::new(&value, &type_).unwrap()).unwrap(), expected, "{value:?}");
         }
         assert_eq!(of(&Param::null(SqlType::Int)).unwrap(), "NULL::bigint");
-        let before = NaiveDate::from_ymd_opt(-9000, 1, 1).unwrap();
+        let before = Date::constant(-9000, 1, 1);
         let before = Param::before_everything(&before.into(), &SqlType::Date).unwrap();
         assert_eq!(of(&before).unwrap(), "'-infinity'::date");
     }

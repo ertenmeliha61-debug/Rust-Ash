@@ -49,9 +49,13 @@ defaults, order of operations and error messages follow it unless this guide say
   function that is not registered with this arity is invalid. Elixir loads any known name, and fails when it is called.
 * The anchor of a range in a timezone is a `{datetime, "Europe/Berlin"}` tuple, since datetimes are UTC.
 * Invalid constraints are an `InvalidDsl` error, with the text of `Spark.Options`.
-* The text of dates has years from -9999 to 9999, as in Elixir. Calculated ones can go beyond that, and
-  are written like `+10000-01-01`. Times do not know their precision: only the types with microseconds
-  write them when they are zero.
+* Dates and times are those of the crate `jiff`, and datetimes in UTC are an `ash::UtcDateTime`, which can also hold
+  `9999-12-31T23:59:59Z`. Years go from -9999 to 9999. In Elixir, calculated ones can go beyond that. Here, that is an
+  error, and a range that includes the last day has no end. Times do not know their precision: only the types with
+  microseconds write them when they are zero.
+* The rules of timezones are those of the system, or the ones that were compiled in when it has none. They can only
+  tell what clocks show until two hours before the end of 9999-12-30 in UTC. `start_of_day` of a day that a timezone has
+  skipped is the start of the next one.
 * Decimals follow Elixir's library: text can have 34 significant digits and an exponent from -6144 to 6144,
   and results are rounded to 34 digits, half up. There is no infinity, NaN or negative zero. The ones
   with the same value, such as `1.5` and `1.50`, are equal everywhere, also in maps and structs.

@@ -41,10 +41,10 @@ from_simple! {
     Arc<str> => |v| Value::Str(v),
     char => |v| Value::str(v.to_string()),
     CiString => |v| Value::CiString(Arc::new(v)),
-    NaiveDate => |v| Value::Date(v),
-    NaiveTime => |v| Value::Time(v),
-    NaiveDateTime => |v| Value::NaiveDateTime(v),
-    DateTime<Utc> => |v| Value::DateTime(v),
+    civil::Date => |v| Value::Date(v),
+    civil::Time => |v| Value::Time(v),
+    civil::DateTime => |v| Value::NaiveDateTime(v),
+    UtcDateTime => |v| Value::DateTime(v),
     Duration => |v| Value::Duration(Arc::new(v)),
     uuid::Uuid => |v| Value::str(v.to_string()),
     Map => |v| Value::Map(Arc::new(v)),
@@ -132,10 +132,10 @@ into_simple! {
     Atom: "an atom" => Value::Atom(a) => a;
     BigDecimal: "a decimal" => Value::Decimal(d) => (*d).clone(), Value::Int(i) => BigDecimal::from(i);
     CiString: "a case insensitive string" => Value::CiString(s) => (*s).clone(), Value::Str(s) => CiString::new(s.to_string());
-    NaiveDate: "a date" => Value::Date(d) => d;
-    NaiveTime: "a time" => Value::Time(d) => d;
-    NaiveDateTime: "a naive datetime" => Value::NaiveDateTime(d) => d;
-    DateTime<Utc>: "a datetime" => Value::DateTime(d) => d;
+    civil::Date: "a date" => Value::Date(d) => d;
+    civil::Time: "a time" => Value::Time(d) => d;
+    civil::DateTime: "a naive datetime" => Value::NaiveDateTime(d) => d;
+    UtcDateTime: "a datetime" => Value::DateTime(d) => d;
     Duration: "a duration" => Value::Duration(d) => *d;
     Map: "a map" => Value::Map(m) => Arc::unwrap_or_clone(m);
     Keyword: "a keyword list" => Value::Keyword(k) => Arc::unwrap_or_clone(k);
@@ -192,10 +192,10 @@ from_value_vec!(
     Atom,
     BigDecimal,
     CiString,
-    NaiveDate,
-    NaiveTime,
-    NaiveDateTime,
-    DateTime<Utc>,
+    civil::Date,
+    civil::Time,
+    civil::DateTime,
+    UtcDateTime,
     Map,
     Record,
     uuid::Uuid,

@@ -69,7 +69,7 @@ pub fn naive_datetime(text: &str) -> Value {
     Value::NaiveDateTime(parsed(text))
 }
 pub fn datetime(text: &str) -> Value {
-    Value::DateTime(parsed::<chrono::DateTime<chrono::FixedOffset>>(text).to_utc())
+    Value::DateTime(parsed(text))
 }
 /// A resource that is only resolved when it is used, so that definitions can refer to each other.
 pub fn resource_value(resource: ResourceRef) -> Value {

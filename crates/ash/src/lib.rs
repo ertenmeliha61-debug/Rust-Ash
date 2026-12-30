@@ -203,7 +203,7 @@ pub use resource::{Action, Resource, ResourceModule, ResourceRef};
 pub use subject::{Subject, SubjectRef};
 pub use temporal::AsOf;
 pub use types::{Type, TypeRef};
-pub use value::{FromValue, Map, Record, Value, from_value, to_value};
+pub use value::{FromValue, Map, Record, UtcDateTime, Value, from_value, to_value};
 
 /// Everything that is commonly needed to define and use resources.
 pub mod prelude {
@@ -225,7 +225,6 @@ pub mod prelude {
 pub mod __private {
     pub use crate::macro_support::*;
     pub use crate::reactor::macro_support as reactor;
-    pub use chrono;
     pub use indexmap;
     pub use regex;
     pub use serde_json;

@@ -33,7 +33,7 @@ fn casts_tuples_and_maps() {
     assert_eq!(cast(input, &constraints), Ok(("bar", 2).into()));
     assert_eq!(cast(map! { ("foo"): "bar" }, &constraints), Ok(("bar", ()).into()));
     assert_eq!(cast((), &constraints), Ok(Value::Nil));
-    let date = chrono::NaiveDate::from_ymd_opt(2024, 1, 1).unwrap();
+    let date = jiff::civil::date(2024, 1, 1);
     assert_eq!(cast(date, &constraints), Err(TypeError::Invalid));
     assert_eq!(cast("x", &constraints), Err(TypeError::Invalid));
 

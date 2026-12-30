@@ -4,12 +4,13 @@
 //! and `*_recv` of the types in the source of PostgreSQL.
 
 use crate::types::SqlType;
-use ash::Value;
 use ash::value::{Duration, decimal};
+use ash::{UtcDateTime, Value};
 use bigdecimal::num_bigint::{BigInt, Sign};
 use bigdecimal::{BigDecimal, ToPrimitive};
 use bytes::{BufMut, BytesMut};
-use chrono::{NaiveDate, NaiveDateTime, NaiveTime, TimeDelta, Timelike};
+use jiff::SignedDuration;
+use jiff::civil::{Date, DateTime, Time};
 use postgres::types::{FromSql, IsNull, ToSql, Type};
 use serde_json::value::RawValue;
 use std::collections::BTreeMap;
@@ -49,13 +50,11 @@ const MAX_SCALE: i64 = 16_383;
 const MAX_INTEGER_DIGITS: i64 = 131_072;
 
 /// The day that PostgreSQL counts from.
-fn epoch() -> NaiveDate {
-    NaiveDate::from_ymd_opt(2000, 1, 1).unwrap_or_default()
-}
+const EPOCH: Date = Date::constant(2000, 1, 1);
 /// The number of the first day that PostgreSQL has, 4714-11-24 BC.
 const FIRST_DAY: i64 = -2_451_545;
-fn days(date: &NaiveDate) -> i64 {
-    date.signed_duration_since(epoch()).num_days()
+fn days(date: Date) -> i64 {
+    date.duration_since(EPOCH).as_hours() / 24
 }
 
 impl Param {
@@ -81,15 +80,15 @@ impl Param {
     /// everything else. There are none that are after them.
     pub fn before_everything(value: &Value, type_: &SqlType) -> Option<Self> {
         let value = match (type_, value) {
-            (SqlType::Date, Value::Date(date)) if days(date) < FIRST_DAY => Encoded::Date(i32::MIN),
+            (SqlType::Date, Value::Date(date)) if days(*date) < FIRST_DAY => {
+                Encoded::Date(i32::MIN)
+            }
             (SqlType::Naive, Value::NaiveDateTime(datetime))
-                if days(&datetime.date()) < FIRST_DAY =>
+                if days(datetime.date()) < FIRST_DAY =>
             {
                 Encoded::Micros(i64::MIN)
             }
-            (SqlType::Utc, Value::DateTime(datetime))
-                if days(&datetime.date_naive()) < FIRST_DAY =>
-            {
+            (SqlType::Utc, Value::DateTime(datetime)) if days(datetime.date()) < FIRST_DAY => {
                 Encoded::Micros(i64::MIN)
             }
             _ => return None,
@@ -135,18 +134,15 @@ fn encode(value: &Value, type_: &SqlType) -> Result<Encoded, String> {
         (SqlType::Bytes, Value::Binary(bytes)) => Encoded::Bytes(bytes.to_vec()),
         (SqlType::Bytes, Value::Str(text)) => Encoded::Bytes(text.as_bytes().to_vec()),
         (SqlType::Date, Value::Date(date)) => {
-            let days = i32::try_from(days(date)).ok().filter(|days| i64::from(*days) >= FIRST_DAY);
+            let days = i32::try_from(days(*date)).ok().filter(|days| i64::from(*days) >= FIRST_DAY);
             Encoded::Date(days.ok_or("is out of range for a date")?)
         }
         (SqlType::Time, Value::Time(time)) => {
-            check_leap_second(time)?;
-            let seconds = i64::from(time.num_seconds_from_midnight());
-            Encoded::Micros(seconds * 1_000_000 + i64::from(time.nanosecond() / 1000))
+            let micros = time.duration_since(Time::midnight()).as_micros();
+            Encoded::Micros(i64::try_from(micros).map_err(|_| "is out of range for a time")?)
         }
-        (SqlType::Naive, Value::NaiveDateTime(datetime)) => Encoded::Micros(micros(datetime)?),
-        (SqlType::Utc, Value::DateTime(datetime)) => {
-            Encoded::Micros(micros(&datetime.naive_utc())?)
-        }
+        (SqlType::Naive, Value::NaiveDateTime(datetime)) => Encoded::Micros(micros(*datetime)?),
+        (SqlType::Utc, Value::DateTime(datetime)) => Encoded::Micros(micros(datetime.civil())?),
         (SqlType::Interval, Value::Duration(duration)) => {
             let out_of_range = |_| "is out of range for an interval".to_owned();
             Encoded::Interval {
@@ -170,20 +166,11 @@ fn encode(value: &Value, type_: &SqlType) -> Result<Encoded, String> {
 fn mismatch(value: &Value, type_: &SqlType) -> String {
     format!("a value of the kind {} can not be stored as {}", value.kind(), type_.name())
 }
-fn micros(datetime: &NaiveDateTime) -> Result<i64, String> {
-    check_leap_second(datetime)?;
-    let start = epoch().and_time(NaiveTime::MIN);
-    let micros = datetime.signed_duration_since(start).num_microseconds();
-    micros
-        .filter(|_| days(&datetime.date()) >= FIRST_DAY)
-        .ok_or_else(|| "is out of range for a timestamp".into())
-}
-/// PostgreSQL makes the next second out of 23:59:60.
-fn check_leap_second(time: &impl Timelike) -> Result<(), String> {
-    match time.nanosecond() >= 1_000_000_000 {
-        true => Err("PostgreSQL can not store a leap second".into()),
-        false => Ok(()),
-    }
+fn micros(datetime: DateTime) -> Result<i64, String> {
+    // Rounded down.
+    let micros = datetime.duration_since(EPOCH.into()).as_nanos().div_euclid(1000);
+    let micros = i64::try_from(micros).ok().filter(|_| days(datetime.date()) >= FIRST_DAY);
+    micros.ok_or_else(|| "is out of range for a timestamp".into())
 }
 /// Writes a value as JSON, with all digits of its numbers. PostgreSQL reads them as decimals, so that
 /// floats keep a point, which tells them from integers.
@@ -393,13 +380,13 @@ fn read(raw: &[u8], type_: &SqlType) -> SqlResult<Value> {
         SqlType::Text | SqlType::CiText => Value::str(std::str::from_utf8(raw)?),
         SqlType::Uuid | SqlType::Bytes => Value::binary(raw),
         SqlType::Date => Value::Date(
-            epoch()
-                .checked_add_signed(TimeDelta::days(reader.i32()?.into()))
-                .ok_or("the date is out of range")?,
+            EPOCH
+                .checked_add(SignedDuration::from_hours(i64::from(reader.i32()?) * 24))
+                .map_err(|_| "the date is out of range")?,
         ),
         SqlType::Time => Value::Time(read_time(reader.i64()?)?),
         SqlType::Naive => Value::NaiveDateTime(read_datetime(reader.i64()?)?),
-        SqlType::Utc => Value::DateTime(read_datetime(reader.i64()?)?.and_utc()),
+        SqlType::Utc => Value::DateTime(UtcDateTime::from_civil(read_datetime(reader.i64()?)?)),
         SqlType::Interval => {
             let (micros, days, months) = (reader.i64()?, reader.i32()?, reader.i32()?);
             Value::from(Duration {
@@ -459,20 +446,18 @@ fn read_json(json: &str) -> SqlResult<Value> {
         })
     })
 }
-fn read_time(micros: i64) -> SqlResult<NaiveTime> {
-    let seconds = u32::try_from(micros / 1_000_000)?;
-    let nanos = u32::try_from(micros % 1_000_000 * 1000)?;
-    NaiveTime::from_num_seconds_from_midnight_opt(seconds, nanos)
-        .ok_or_else(|| "24:00 is not a time in Ash".into())
+fn read_time(micros: i64) -> SqlResult<Time> {
+    Time::midnight()
+        .checked_add(SignedDuration::from_micros(micros))
+        .map_err(|_| "24:00 is not a time in Ash".into())
 }
-fn read_datetime(micros: i64) -> SqlResult<NaiveDateTime> {
+fn read_datetime(micros: i64) -> SqlResult<DateTime> {
     if [i64::MIN, i64::MAX].contains(&micros) {
         return Err("infinite timestamps are not supported".into());
     }
-    epoch()
-        .and_time(NaiveTime::MIN)
-        .checked_add_signed(TimeDelta::microseconds(micros))
-        .ok_or_else(|| "the timestamp is out of range".into())
+    DateTime::from(EPOCH)
+        .checked_add(SignedDuration::from_micros(micros))
+        .map_err(|_| "the timestamp is out of range".into())
 }
 fn read_decimal(reader: &mut Reader<'_>) -> SqlResult<BigDecimal> {
     let (count, weight, sign, scale) =
@@ -537,11 +522,12 @@ mod tests {
     #[test]
     fn dates_and_times() {
         for text in ["1969-12-31", "2000-01-01", "2024-02-29", "0001-01-01", "9999-12-31"] {
-            let date: NaiveDate = text.parse().unwrap();
+            let date: Date = text.parse().unwrap();
             assert_eq!(round_trip(date, &SqlType::Date), date.into());
-            let datetime = date.and_hms_micro_opt(23, 59, 59, 999_999).unwrap();
+            let datetime = date.at(23, 59, 59, 999_999_000);
             assert_eq!(round_trip(datetime, &SqlType::Naive), datetime.into());
-            assert_eq!(round_trip(datetime.and_utc(), &SqlType::Utc), datetime.and_utc().into());
+            let utc = UtcDateTime::from_civil(datetime);
+            assert_eq!(round_trip(utc, &SqlType::Utc), utc.into());
             assert_eq!(round_trip(datetime.time(), &SqlType::Time), datetime.time().into());
         }
         let duration = Duration { year: 1, day: -3, hour: 2, ..Duration::default() };
@@ -591,14 +577,14 @@ mod tests {
 
     #[test]
     fn only_what_is_before_the_first_day_is_before_everything() {
-        let first = NaiveDate::from_ymd_opt(-4713, 11, 24).unwrap();
-        let day_before = first.pred_opt().unwrap();
-        assert_eq!(days(&first), FIRST_DAY);
+        let first = Date::constant(-4713, 11, 24);
+        let day_before = first.yesterday().unwrap();
+        assert_eq!(days(first), FIRST_DAY);
         assert_eq!(round_trip(first, &SqlType::Date), first.into());
         assert!(Param::new(&day_before.into(), &SqlType::Date).is_err());
         assert!(Param::before_everything(&first.into(), &SqlType::Date).is_none());
         assert!(Param::before_everything(&day_before.into(), &SqlType::Date).is_some());
-        let last = NaiveDate::MAX.and_hms_opt(0, 0, 0).unwrap();
+        let last = DateTime::from(Date::MAX);
         assert_eq!(round_trip(last, &SqlType::Naive), last.into());
     }
 
@@ -608,8 +594,6 @@ mod tests {
         assert!(refused((1i128 << 64).into(), SqlType::Int).contains("out of range"));
         assert!(refused("a\0b".into(), SqlType::Text).contains("null character"));
         assert!(refused(map! { a: ["\0"] }.into(), SqlType::Json).contains("null character"));
-        let leap = NaiveTime::from_num_seconds_from_midnight_opt(86_399, 1_000_000_000).unwrap();
-        assert!(refused(leap.into(), SqlType::Time).contains("leap second"));
         assert!(refused("x".into(), SqlType::Int).contains("can not be stored as bigint"));
         assert!(refused("x".into(), SqlType::Uuid).contains("can not be stored as uuid"));
         assert!(refused(decimal::parse("1e-20").unwrap().into(), SqlType::Int).contains("kind"));

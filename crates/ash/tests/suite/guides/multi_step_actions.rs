@@ -235,7 +235,7 @@ fn complete_urgent_workflow(_: &Changeset, ticket: Record) -> Result<Record> {
     let escalation = map! {
         ticket_id: ticket["id"].clone(),
         level: 1,
-        escalated_at: chrono::Utc::now(),
+        escalated_at: ash::UtcDateTime::now(),
     };
     ash::create(Changeset::for_create(Escalation, "create", escalation, ()), ())?;
     // Update ticket with external reference

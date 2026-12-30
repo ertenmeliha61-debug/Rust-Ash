@@ -1,12 +1,16 @@
 //! The binary form of stored values.
 
+use crate::value::UtcDateTime;
+use crate::value::datetime::{
+    day_number, from_day_number, from_seconds_of_day, nanoseconds, seconds_of_day,
+};
 use crate::value::{
     Bounds, Casing, CiString, Duration, Encrypted, Hmac, Range, StructValue, Union, Vector,
 };
 use crate::{Atom, Keyword, Map, Value};
 use bigdecimal::BigDecimal;
 use bigdecimal::num_bigint::BigInt;
-use chrono::{DateTime, NaiveDate, NaiveDateTime, NaiveTime, Timelike};
+use jiff::civil::{Date, Time};
 use std::sync::Arc;
 
 /// Appends values to a buffer.
@@ -62,13 +66,12 @@ impl Encoder {
     fn keyword(&mut self, keyword: &Keyword) -> Result<(), NotStorable> {
         self.fields(keyword.0.iter().map(|(name, value)| (name, value)))
     }
-    fn date(&mut self, date: &NaiveDate) {
-        use chrono::Datelike;
-        self.fixed(date.num_days_from_ce().to_le_bytes())
+    fn date(&mut self, date: Date) {
+        self.fixed(day_number(date).to_le_bytes())
     }
-    fn time(&mut self, time: &NaiveTime) {
-        self.fixed(time.num_seconds_from_midnight().to_le_bytes());
-        self.fixed(time.nanosecond().to_le_bytes());
+    fn time(&mut self, time: Time) {
+        self.fixed(seconds_of_day(time).to_le_bytes());
+        self.fixed(nanoseconds(time).to_le_bytes());
     }
 
     pub fn value(&mut self, value: &Value) -> Result<(), NotStorable> {
@@ -120,21 +123,21 @@ impl Encoder {
             }
             Value::Date(date) => {
                 self.byte(11);
-                self.date(date);
+                self.date(*date);
             }
             Value::Time(time) => {
                 self.byte(12);
-                self.time(time);
+                self.time(*time);
             }
             Value::NaiveDateTime(datetime) => {
                 self.byte(13);
-                self.date(&datetime.date());
-                self.time(&datetime.time());
+                self.date(datetime.date());
+                self.time(datetime.time());
             }
             Value::DateTime(datetime) => {
                 self.byte(14);
-                self.fixed(datetime.timestamp().to_le_bytes());
-                self.fixed(datetime.timestamp_subsec_nanos().to_le_bytes());
+                self.fixed(datetime.as_second().to_le_bytes());
+                self.fixed(datetime.subsec_nanosecond().to_le_bytes());
             }
             Value::Duration(duration) => {
                 self.byte(15);
@@ -259,13 +262,13 @@ impl<'a> Decoder<'a> {
     pub fn fields<T: FromIterator<(Atom, Value)>>(&mut self) -> Option<T> {
         (0..self.length()?).map(|_| Some((self.atom()?, self.value()?))).collect()
     }
-    fn date(&mut self) -> Option<NaiveDate> {
-        NaiveDate::from_num_days_from_ce_opt(i32::from_le_bytes(self.fixed()?))
+    fn date(&mut self) -> Option<Date> {
+        from_day_number(i32::from_le_bytes(self.fixed()?))
     }
-    fn time(&mut self) -> Option<NaiveTime> {
+    fn time(&mut self) -> Option<Time> {
         let seconds = u32::from_le_bytes(self.fixed()?);
         let nanoseconds = u32::from_le_bytes(self.fixed()?);
-        NaiveTime::from_num_seconds_from_midnight_opt(seconds, nanoseconds)
+        from_seconds_of_day(seconds, nanoseconds)
     }
     fn long(&mut self) -> Option<i64> {
         self.fixed().map(i64::from_le_bytes)
@@ -298,11 +301,11 @@ impl<'a> Decoder<'a> {
             }
             11 => Value::Date(self.date()?),
             12 => Value::Time(self.time()?),
-            13 => Value::NaiveDateTime(NaiveDateTime::new(self.date()?, self.time()?)),
+            13 => Value::NaiveDateTime(self.date()?.to_datetime(self.time()?)),
             14 => {
                 let seconds = self.long()?;
                 let nanoseconds = u32::from_le_bytes(self.fixed()?);
-                Value::DateTime(DateTime::from_timestamp(seconds, nanoseconds)?)
+                Value::DateTime(UtcDateTime::from_unix(seconds, nanoseconds)?)
             }
             15 => Duration {
                 year: self.long()?,
@@ -377,7 +380,7 @@ mod tests {
 
     #[test]
     fn values_are_read_back_as_they_were() {
-        let datetime = DateTime::from_timestamp(1_700_000_000, 123_456_000).unwrap();
+        let datetime = UtcDateTime::from_unix(1_700_000_000, 123_456_000).unwrap();
         let values = [
             Value::Nil,
             true.into(),
@@ -391,9 +394,9 @@ mod tests {
             Value::binary(vec![0, 255]),
             Value::from(CiString::with_case("ABC", Some(Casing::Lower))),
             datetime.into(),
-            datetime.date_naive().into(),
+            datetime.date().into(),
             datetime.time().into(),
-            datetime.naive_utc().into(),
+            datetime.civil().into(),
             Duration { day: -3, microsecond: (5, 6), ..Default::default() }.into(),
             list![1, list!["a"], Value::Nil],
             Value::tuple([1, 2]),

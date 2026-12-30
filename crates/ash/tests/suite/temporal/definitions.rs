@@ -61,13 +61,8 @@ fn a_period_that_is_only_named() {
     assert!(period.type_.is("Ash.Type.Range") && period.generated && !period.public);
     assert!(!period.allow_nil);
     // It is precise, so a version that is shorter than a second is not empty.
-    let at = |micros: u32| {
-        "2026-01-01T00:00:00Z"
-            .parse::<DateTime<Utc>>()
-            .unwrap()
-            .with_nanosecond(micros * 1000)
-            .unwrap()
-    };
+    let start: UtcDateTime = "2026-01-01T00:00:00Z".parse().unwrap();
+    let at = |micros| start + jiff::SignedDuration::from_micros(micros);
     let input = map! { lower: at(123_456), upper: at(654_321) };
     let range = types::cast(&period.type_, input.into(), &period.constraints).unwrap();
     assert_eq!(range, Range::new(at(123_456), at(654_321)).into());
@@ -99,7 +94,7 @@ fn a_declared_period_keeps_its_precision() {
     }
     let period = MicrosecondPeriod::resource().temporal_period().unwrap();
     assert!(period.public && period.generated);
-    let instant: DateTime<Utc> = "2026-01-01T00:00:00.123456Z".parse().unwrap();
+    let instant: UtcDateTime = "2026-01-01T00:00:00.123456Z".parse().unwrap();
     let input = map! { lower: instant, upper: () };
     let range = types::cast(&period.type_, input.into(), &period.constraints).unwrap();
     assert_eq!(range, Range::new(instant, ()).into());

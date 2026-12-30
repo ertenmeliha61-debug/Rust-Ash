@@ -472,7 +472,7 @@ mod idiomatic {
     #[test]
     fn everything_inside_of_the_action() {
         let user = ash::uuid::generate();
-        let hours_ago = |hours| chrono::Utc::now() - chrono::Duration::hours(hours);
+        let hours_ago = |hours| ash::UtcDateTime::now() - jiff::SignedDuration::from_hours(hours);
         for (subject, priority, status, hours) in [
             ("old", "high", "open", 2),
             ("new", "medium", "open", 0),
@@ -849,7 +849,7 @@ mod lifecycle {
                     })
                     change before_action(|changeset, _context| {
                         // Final modifications before database
-                        changeset.change_attribute("created_at", chrono::Utc::now())
+                        changeset.change_attribute("created_at", ash::UtcDateTime::now())
                     })
                     change after_action(|_changeset, result, _context| {
                         // Success-only operations within transaction

@@ -28,8 +28,8 @@ pub fn resource_dsl(name: &str, table: &str, repo: &str) -> ResourceDsl {
 
 /// Types with a default, which is not always there.
 fn types() -> Vec<(&'static str, bool, Value)> {
-    let date = chrono::NaiveDate::from_ymd_opt(2024, 2, 29).unwrap();
-    let at = date.and_hms_opt(1, 2, 3).unwrap();
+    let date = jiff::civil::date(2024, 2, 29);
+    let at = date.at(1, 2, 3, 0);
     vec![
         ("string", false, "it's \"a\"".into()),
         ("ci_string", false, "Ab".into()),
@@ -40,8 +40,8 @@ fn types() -> Vec<(&'static str, bool, Value)> {
         ("uuid", false, "6b2f5a0e-93c3-4a6f-8a52-000000000001".into()),
         ("date", false, date.into()),
         ("time", false, at.time().into()),
-        ("utc_datetime", false, at.and_utc().into()),
-        ("utc_datetime_usec", false, at.and_utc().into()),
+        ("utc_datetime", false, ash::UtcDateTime::from_civil(at).into()),
+        ("utc_datetime_usec", false, ash::UtcDateTime::from_civil(at).into()),
         ("map", false, map! { ("a"): 1 }.into()),
         ("binary", false, Value::binary([1, 2])),
         ("string", true, list!["a", "b"]),

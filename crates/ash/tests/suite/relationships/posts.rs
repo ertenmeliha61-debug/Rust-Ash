@@ -380,8 +380,8 @@ fn manual_relationships_of_records_with_other_keys() {
 #[test]
 fn parent_expressions_without_attributes() {
     let post1 = post(map! { title: "post1", category: "foo" });
-    let tomorrow = post1.get_as::<chrono::DateTime<chrono::Utc>>("inserted_at").unwrap()
-        + chrono::Duration::days(1);
+    let tomorrow = post1.get_as::<ash::UtcDateTime>("inserted_at").unwrap()
+        + jiff::SignedDuration::from_hours(24);
     let input = map! { rating: 1, made_at: tomorrow };
     let rating = create_related(RelRating::resource(), input, "post", &post1);
     let query = RelRating::query().load(("post", "ratings_after_creation"));

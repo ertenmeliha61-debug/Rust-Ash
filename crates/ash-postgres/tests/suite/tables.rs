@@ -38,7 +38,7 @@ fn columns_can_have_other_types() {
                )"#,
         )
         .unwrap();
-    let at = "2024-06-01T12:00:00.123456Z".parse::<chrono::DateTime<chrono::Utc>>().unwrap();
+    let at = "2024-06-01T12:00:00.123456Z".parse::<ash::UtcDateTime>().unwrap();
     let input = map! {
         small: 7, name: "Ada", code: "abc", mood: "happy", ratio: 0.5, data: map! { ("a"): 1 },
         at: at, amount: "1.5", mail: "Ada@Example.com",
@@ -50,7 +50,7 @@ fn columns_can_have_other_types() {
 
     let filter = expr!(
         small == 7 and name == "Ada" and code == "abc" and mood == :happy and ratio < 1 and at == ^at
-            and amount == 1.5 and at > ^(at - chrono::TimeDelta::hours(1)) and small + 40_000 > 40_000
+            and amount == 1.5 and at > ^(at - jiff::SignedDuration::from_hours(1)) and small + 40_000 > 40_000
     );
     let found = |filter: Expr| {
         ash::read(Query::new(Legacy).filter(filter), ()).unwrap().into_records().len()
@@ -60,8 +60,9 @@ fn columns_can_have_other_types() {
     // A plain text is still compared without case.
     assert_eq!(found(expr!(mail == "ADA@example.COM")), 1);
     let later =
-        ash::update_input(&created, map! { at: at + chrono::TimeDelta::days(1) }, ()).unwrap();
-    assert_eq!(later["at"], (at + chrono::TimeDelta::days(1)).into());
+        ash::update_input(&created, map! { at: at + jiff::SignedDuration::from_hours(24) }, ())
+            .unwrap();
+    assert_eq!(later["at"], (at + jiff::SignedDuration::from_hours(24)).into());
     let stored: String = client()
         .query_one("SELECT to_char(at AT TIME ZONE 'UTC', 'DD HH24:MI') FROM tables_legacy", &[])
         .unwrap()

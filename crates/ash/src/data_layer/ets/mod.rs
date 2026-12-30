@@ -197,7 +197,7 @@ impl DataLayer for Ets {
         &self,
         _: Resource,
         query: DlQuery,
-        as_of: chrono::DateTime<chrono::Utc>,
+        as_of: crate::UtcDateTime,
     ) -> DlResult<DlQuery> {
         change(query, |query| query.as_of = Some(as_of))
     }

@@ -710,14 +710,14 @@ mod names {
         };
         assert_eq!(right(expr!(points != "5")), 5.into());
         assert_eq!(right(expr!(points == "5")), 5.into());
-        let date = chrono::NaiveDate::from_ymd_opt(2020, 1, 1).unwrap();
+        let date = jiff::civil::date(2020, 1, 1);
         assert_eq!(right(expr!(post_date == "2020-01-01")), date.into());
         // What can not be cast is compared as it is
         assert_eq!(right(expr!(points == "x")), "x".into());
         assert_eq!(right(expr!(points in ["2", 1, 2])), Expr::from([1, 2]));
         assert_eq!(
             right(expr!(post_date > "2020-01-01")),
-            Expr::from(chrono::NaiveDate::from_ymd_opt(2020, 1, 1).unwrap())
+            Expr::from(jiff::civil::date(2020, 1, 1))
         );
         let left = |expr: Expr| match hydrate(post(), expr).unwrap() {
             Expr::Op(op) => op.left.clone(),
@@ -1081,7 +1081,7 @@ mod reasoning {
         assert_eq!(less_than(&not(sat(expr!(points >= 1)))), 1.into());
         assert_eq!(less_than(&not(sat(expr!(points > 1)))), 2.into());
 
-        let date = |day| Value::from(chrono::NaiveDate::from_ymd_opt(2021, 1, day).unwrap());
+        let date = |day| Value::from(jiff::civil::date(2021, 1, day));
         assert_eq!(less_than(&sat(expr!(post_date <= ^date(1)))), date(2));
         assert_eq!(less_than(&sat(expr!(post_date < ^date(1)))), date(1));
         assert_eq!(less_than(&not(sat(expr!(post_date >= ^date(1))))), date(1));

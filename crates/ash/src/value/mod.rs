@@ -6,6 +6,7 @@
 //! with Erlang's term ordering, and hashable, so it can be used as a map key or in a set.
 
 mod convert;
+pub(crate) mod datetime;
 pub mod decimal;
 pub(crate) mod display;
 mod duration;
@@ -21,6 +22,7 @@ mod vector;
 
 pub(crate) use convert::mismatch;
 pub use convert::{FromValue, from_value, to_value};
+pub use datetime::UtcDateTime;
 pub use map::Map;
 pub(crate) use ordering::keyword_items;
 pub use range::RangeRelation;
@@ -34,7 +36,7 @@ pub use structs::{
 use crate::expr::Expr;
 use crate::{Atom, Domain, Keyword, Resource, TypeRef};
 use bigdecimal::BigDecimal;
-use chrono::{DateTime, NaiveDate, NaiveDateTime, NaiveTime, Utc};
+use jiff::civil;
 use std::sync::Arc;
 
 /// Any runtime value: the fields of a [`Record`], arguments, input and results.
@@ -72,11 +74,11 @@ pub enum Value {
     Str(Arc<str>),
     Binary(Arc<[u8]>),
     CiString(Arc<CiString>),
-    Date(NaiveDate),
-    Time(NaiveTime),
-    NaiveDateTime(NaiveDateTime),
+    Date(civil::Date),
+    Time(civil::Time),
+    NaiveDateTime(civil::DateTime),
     /// Always UTC. Second or microsecond precision is decided by the type that produced it.
-    DateTime(DateTime<Utc>),
+    DateTime(UtcDateTime),
     Duration(Arc<Duration>),
     List(Arc<Vec<Value>>),
     Tuple(Arc<Vec<Value>>),

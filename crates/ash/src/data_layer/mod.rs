@@ -314,7 +314,7 @@ pub trait DataLayer: Send + Sync + 'static {
         &self,
         resource: Resource,
         query: DlQuery,
-        as_of: chrono::DateTime<chrono::Utc>,
+        as_of: crate::UtcDateTime,
     ) -> DlResult<DlQuery> {
         Err(unsupported("temporal"))
     }
