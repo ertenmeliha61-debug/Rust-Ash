@@ -21,8 +21,9 @@ use std::time::{Duration, Instant};
 
 /// The table with the versions that have run.
 const VERSIONS: &str = "ash_schema_migrations";
-/// `ash_migr` as a number. Every process that migrates a database has to use the same one.
-const LOCK: i64 = 0x6173_685f_6d69_6772;
+/// The start of the SHA-256 of `ash_postgres.migrations`. Every process that migrates a database has to
+/// use the same number, and nothing else should.
+const LOCK: i64 = 0x4e9f_41c2_c659_d8c6;
 const FIRST_PAUSE: Duration = Duration::from_millis(20);
 const LONGEST_PAUSE: Duration = Duration::from_millis(200);
 
@@ -406,6 +407,14 @@ impl<'a> Session<'a> {
         let is_replaced =
             |applied: &&Applied| applied.undo.is_some() && applied.migration(migrations).is_none();
         let replaced: Vec<&Applied> = applied.iter().rev().filter(is_replaced).collect();
+        if let Some(temporary) = replaced.first().filter(|_| self.migrator.is_production) {
+            return Err(AshError::framework(format!(
+                "the temporary migration {} has run on this database, and its file was replaced. To undo \
+                 it deletes what it has added, so a release build does not do that. If nobody needs \
+                 this data, run `cargo ash migrate` without `--release`",
+                temporary.title()
+            )));
+        }
         if !replaced.is_empty() {
             self.undo(replaced.into_iter(), migrations)?;
             applied = self.applied()?;

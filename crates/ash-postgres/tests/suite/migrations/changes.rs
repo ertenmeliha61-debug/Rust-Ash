@@ -668,7 +668,15 @@ fn temporary_migrations_are_replaced() {
     let refused = place.migrator().production(true).run().unwrap_err().to_string();
     assert_contains(&refused, &["_dev is a temporary migration"]);
 
-    place.change_to(&[Third.into()]);
+    // What `migrate` undoes on the database of a developer can be data that somebody needs.
+    let changes = place.codegen().name("change").generate(&[domain(&[Third.into()])]).unwrap();
+    changes.write().unwrap();
+    place.execute("UPDATE posts SET title = 'kept'");
+    let refused = place.migrator().production(true).run().unwrap_err().to_string();
+    assert_contains(&refused, &["_dev has run on this database", "deletes what it has added"]);
+    assert_eq!(place.texts("SELECT title FROM posts"), ["kept"]);
+
+    place.migrator().run().unwrap();
     assert_eq!(files(), ["change.down.sql", "change.up.sql", "change.down.sql", "change.up.sql"]);
     assert_eq!(place.texts("SELECT count(*)::text FROM posts"), ["1"]);
     let versions = "SELECT name FROM ash_schema_migrations ORDER BY version";

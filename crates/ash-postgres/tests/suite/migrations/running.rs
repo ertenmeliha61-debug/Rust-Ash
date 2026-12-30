@@ -222,7 +222,7 @@ fn waiting_for_another_process_can_have_a_limit() {
     place.write(&[("1_a.up.sql", "CREATE TABLE a ()")]);
     // Another process, which has a problem.
     let mut other = place.client();
-    other.batch_execute("SELECT pg_advisory_lock(7022071003067541362)").unwrap();
+    other.batch_execute("SELECT pg_advisory_lock(5665319161062611142)").unwrap();
     let said = Arc::new(Mutex::new(String::new()));
     let listener = said.clone();
     let migrator = place.migrator().on_progress(move |text| listener.lock().push_str(text));

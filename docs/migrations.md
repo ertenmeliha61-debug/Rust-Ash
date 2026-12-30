@@ -132,7 +132,7 @@ Add the options that are true, or `--no-renames`. For tables it is `--rename-tab
 `cargo ash codegen --dev` writes a migration with the name `dev`. Calling it again replaces it, and `migrate` undoes the
 old one in your database before it runs the new one, so new tables lose their rows each time. When you are done,
 `cargo ash codegen NAME` replaces it by the final migration. Do not commit temporary ones: `codegen --check` fails, and
-release builds refuse to run them.
+release builds refuse to run them, or to undo one that has run on their database.
 
 ## Several resources with one table
 
