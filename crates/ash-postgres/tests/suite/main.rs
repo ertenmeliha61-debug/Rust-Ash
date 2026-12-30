@@ -4,6 +4,7 @@
 mod actions;
 mod core;
 mod filters;
+mod migrations;
 mod parity;
 mod policies;
 mod pool;
