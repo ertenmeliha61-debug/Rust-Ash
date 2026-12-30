@@ -65,7 +65,7 @@ use ash::data_layer::*;
 use ash::error::Result;
 use ash::query::{Aggregate, QueryCalculation};
 use ash::resource::verifiers::Verifier;
-use ash::resource::{Identity, SectionSpec};
+use ash::resource::{Extension, Identity, SectionSpec};
 use ash::sort::Sort;
 use ash::types::{ConstraintKind, ConstraintSpec};
 use ash::{AshError, Atom, Changeset, Domain, Expr, Filter, Map, Record, Resource, Value};
@@ -218,6 +218,9 @@ impl DataLayer for Postgres {
     }
     fn verifiers(&self) -> Vec<&'static dyn Verifier> {
         vec![&VerifyTable, &migrations::VerifyReferences]
+    }
+    fn extension(&self) -> Option<&'static dyn Extension> {
+        Some(&migrations::Tasks)
     }
     fn source(&self, resource: Resource) -> String {
         Postgres::table(resource).unwrap_or_default()
