@@ -36,12 +36,18 @@ impl Selected {
     }
 }
 impl Selection {
-    /// Reads `id,title,author.name,comments.author.name`.
-    pub fn parse(text: &str) -> Selection {
+    /// Reads `id,title,author.name,comments.author.name`. Refuses what is far too long or too deep for any
+    /// [`Limits`](crate::Limits), since everything that works with a selection is recursive.
+    pub fn parse(text: &str) -> Result<Selection, ClientError> {
         let mut selection = Selection::default();
+        let mut count = 0;
         for path in text.split(',').map(str::trim).filter(|path| !path.is_empty()) {
             let mut current = &mut selection;
-            for name in path.split('.') {
+            for (depth, name) in path.split('.').enumerate() {
+                count += 1;
+                if depth >= MAX_PARSED_DEPTH || count > MAX_PARSED_NAMES {
+                    return Err(too_large());
+                }
                 let known = current.0.iter().position(|selected| selected.name == name);
                 let index = known.unwrap_or_else(|| {
                     current.0.push(Selected::new(name));
@@ -50,28 +56,35 @@ impl Selection {
                 current = &mut current.0[index].nested;
             }
         }
-        selection
+        Ok(selection)
     }
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
-    fn size(&self) -> usize {
-        self.0.iter().map(|selected| 1 + selected.nested.size()).sum()
+    /// Whether it has at most this many levels, and takes its fields from those that are left.
+    fn fits(&self, levels: usize, left: &mut usize) -> bool {
+        if self.is_empty() {
+            return true;
+        }
+        if levels == 0 || self.0.len() > *left {
+            return false;
+        }
+        *left -= self.0.len();
+        self.0.iter().all(|selected| selected.nested.fits(levels - 1, left))
     }
-    fn depth(&self) -> usize {
-        self.0.iter().map(|selected| 1 + selected.nested.depth()).max().unwrap_or(0)
-    }
+}
+const MAX_PARSED_DEPTH: usize = 64;
+const MAX_PARSED_NAMES: usize = 2000;
+fn too_large() -> ClientError {
+    ClientError::invalid(Problem::new("too_large", "too many fields are selected").field("fields"))
 }
 
 impl Api {
     /// Refuses selections that are too deep or too large, before anything else is done with them.
     pub(crate) fn check_size(&self, selection: &Selection) -> Result<(), ClientError> {
         let limits = &self.0.limits;
-        if selection.depth() > limits.max_depth || selection.size() > limits.max_fields {
-            let problem = Problem::new("too_large", "too many fields are selected");
-            return Err(ClientError::invalid(problem));
-        }
-        Ok(())
+        let mut left = limits.max_fields;
+        selection.fits(limits.max_depth, &mut left).then_some(()).ok_or_else(too_large)
     }
     /// What to select and load for a selection.
     pub(crate) fn wanted(
@@ -193,28 +206,31 @@ impl Api {
         })
     }
     /// A value as the client may see it. Unions are `{"type", "value"}`, and hidden fields are `null`.
+    /// The selection is for records, and for lists of them.
     pub fn show_value(&self, value: &Value, selection: &Selection) -> Json {
         let show = |value: &Value| with_stack(|| self.show_value(value, selection));
+        // A selection is about records. What else is inside of a value is shown as a whole.
+        let show_all = |value: &Value| with_stack(|| self.show_value(value, &Selection::default()));
         match value {
             Value::Record(record) => self.show(record, selection),
             Value::List(items) | Value::Tuple(items) => items.iter().map(show).collect(),
             Value::Map(map) => {
-                let entries = map.iter().map(|(key, value)| (key.to_string(), show(value)));
+                let entries = map.iter().map(|(key, value)| (key.to_string(), show_all(value)));
                 Json::Object(entries.collect())
             }
             Value::Keyword(fields) => {
-                let entries = fields.iter().map(|(key, value)| (key.to_string(), show(value)));
+                let entries = fields.iter().map(|(key, value)| (key.to_string(), show_all(value)));
                 Json::Object(entries.collect())
             }
             Value::Struct(value) => {
                 let entries =
-                    value.fields.iter().map(|(key, value)| (key.to_string(), show(value)));
+                    value.fields.iter().map(|(key, value)| (key.to_string(), show_all(value)));
                 Json::Object(entries.collect())
             }
             Value::Union(union) => {
                 let mut shown = JsonMap::new();
                 shown.insert("type".into(), union.type_name.as_str().into());
-                shown.insert("value".into(), show(&union.value));
+                shown.insert("value".into(), show_all(&union.value));
                 Json::Object(shown)
             }
             Value::Float(float) if !float.is_finite() => Json::Null,

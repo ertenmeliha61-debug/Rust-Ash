@@ -183,7 +183,8 @@ impl Api {
         opts: Opts,
     ) -> Result<Reply, ClientError> {
         let wrong = |text: &str| ClientError::invalid(Problem::new("invalid_page", text));
-        let mut limit = self.page_size(list.limit)?;
+        let own_limit = action.pagination.as_ref().and_then(|pagination| pagination.default_limit);
+        let mut limit = self.page_size(list.limit.or(own_limit))?;
         let mut query = self.narrow(self.select(exposed, selection)?, exposed, list)?;
         let by_keyset = list.after.is_some() || list.before.is_some();
         let can_count = action.pagination.as_ref().is_some_and(|pagination| pagination.countable);
@@ -259,6 +260,10 @@ impl Api {
             query = query.filter_input(Value::from(filter.clone()));
         }
         if let Some(sort) = list.sort.as_deref().filter(|sort| !sort.trim().is_empty()) {
+            if sort.split(',').nth(MAX_SORTS).is_some() {
+                let problem = Problem::new("invalid_sort", "there are too many fields to sort by");
+                return Err(ClientError::invalid(problem));
+            }
             for field in sort.split(',') {
                 let path = field.trim().trim_start_matches(['+', '-']);
                 self.check_path(exposed, path)?;
@@ -306,6 +311,10 @@ impl Api {
             Some((related, field)) => (related.split('.').collect(), field),
             None => (vec![], path),
         };
+        let related: Vec<&str> = related;
+        if related.len() > self.0.limits.max_depth {
+            return Err(unknown());
+        }
         let mut current = exposed;
         for name in related {
             let name = Atom::existing(name).ok_or_else(unknown)?;
@@ -314,6 +323,8 @@ impl Api {
         current.field(field).map(|_| ()).ok_or_else(unknown)
     }
 }
+/// More fields to sort by than anybody needs.
+const MAX_SORTS: usize = 16;
 fn keyset_of(record: &Record) -> Option<String> {
     ash::page::Page::keyset_of(record).map(str::to_owned)
 }

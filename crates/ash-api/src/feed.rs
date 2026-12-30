@@ -26,7 +26,8 @@ pub struct Change {
     pub tenant: Option<Value>,
 }
 
-static CHANGES: LazyLock<broadcast::Sender<Arc<Change>>> =
+/// `None` when some were lost.
+static CHANGES: LazyLock<broadcast::Sender<Option<Arc<Change>>>> =
     LazyLock::new(|| broadcast::channel(CAPACITY).0);
 static RELAY: OnceLock<Box<dyn Relay>> = OnceLock::new();
 /// Tells the messages of this process from those of others.
@@ -34,8 +35,29 @@ static ORIGIN: LazyLock<String> = LazyLock::new(ash::uuid::generate);
 
 /// The changes from now on, of all resources with the extension [`Expose`](crate::Expose). They come after
 /// the transaction is committed.
-pub fn changes() -> broadcast::Receiver<Arc<Change>> {
-    CHANGES.subscribe()
+pub fn changes() -> Changes {
+    Changes(CHANGES.subscribe())
+}
+/// See [`changes`].
+#[derive(Debug)]
+pub struct Changes(broadcast::Receiver<Option<Arc<Change>>>);
+impl Changes {
+    /// Waits for the next change. `None` when some were lost, because this was not called often enough or
+    /// because a [`Relay`] has [said so](missed). Nothing is lost when the future is dropped before it is
+    /// done.
+    pub async fn next(&mut self) -> Option<Arc<Change>> {
+        match self.0.recv().await {
+            Ok(change) => change,
+            Err(broadcast::error::RecvError::Lagged(_)) => None,
+            // The sender is never dropped.
+            Err(broadcast::error::RecvError::Closed) => std::future::pending().await,
+        }
+    }
+}
+/// Tells everybody who listens that changes of other processes were lost, for example because the
+/// connection of the [`Relay`] was. Clients get to know that what they have may be out of date.
+pub fn missed() {
+    let _ = CHANGES.send(None);
 }
 
 /// Carries changes to the other processes of an application, for example with `NOTIFY` of PostgreSQL,
@@ -63,7 +85,7 @@ pub fn receive(message: &str) -> Result<()> {
     let type_ = resource.action(action).ok_or_else(wrong)?.type_;
     let key = json["key"].as_object().ok_or_else(wrong)?.clone();
     let tenant = Value::from(json["tenant"].clone()).into_option();
-    let _ = CHANGES.send(Arc::new(Change { resource, action, type_, key, tenant }));
+    let _ = CHANGES.send(Some(Arc::new(Change { resource, action, type_, key, tenant })));
     Ok(())
 }
 
@@ -102,6 +124,6 @@ impl Notifier for Feed {
             }
         }
         // An error only says that nobody listens.
-        let _ = CHANGES.send(Arc::new(change));
+        let _ = CHANGES.send(Some(Arc::new(change)));
     }
 }

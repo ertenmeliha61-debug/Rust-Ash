@@ -12,4 +12,10 @@ serde_json.workspace = true
 tokio = { version = "1.47", features = ["rt", "sync", "time"] }
 
 [dev-dependencies]
-tokio = { version = "1.47", features = ["macros", "rt-multi-thread"] }
+# For the example with all of them. Without versions, since they depend on this crate.
+ash-graphql = { path = "../ash-graphql" }
+ash-mcp = { path = "../ash-mcp" }
+ash-realtime = { path = "../ash-realtime" }
+ash-rest = { path = "../ash-rest" }
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+tokio = { version = "1.47", features = ["macros", "net", "rt-multi-thread", "signal"] }

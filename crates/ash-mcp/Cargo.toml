@@ -15,5 +15,6 @@ rmcp = { version = "3", default-features = false, features = ["server", "transpo
 tokio = { version = "1.47", features = ["io-std", "io-util", "rt", "sync"] }
 
 [dev-dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1"] }
 tokio = { version = "1.47", features = ["macros", "net", "rt-multi-thread", "time"] }
 tower = { version = "0.5", features = ["util"] }

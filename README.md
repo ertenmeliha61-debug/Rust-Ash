@@ -69,11 +69,11 @@ cargo ash gen resource support::Ticket --default-actions read,create \
 | Crate | |
 | --- | --- |
 | `crates/ash` | the framework |
-| `crates/ash-postgres` | the data layer for PostgreSQL |
 | `crates/ash-macros` | `resource!`, `domain!`, `expr!`, `reactor!` and the other macros, used through `ash` |
 | `crates/reactor` | the saga orchestrator behind `reactor!`, usable on its own |
 | `crates/ash-sat` | boolean expressions and a SAT solver, used by policies and filters |
 | `crates/ash-postgres` | the data layer for PostgreSQL, with migrations |
+| `crates/ash-rest`, `crates/ash-graphql`, `crates/ash-realtime`, `crates/ash-mcp` | web interfaces, on top of `crates/ash-api` |
 | `crates/cargo-ash` | `cargo ash`: generators and project tasks |
 
 * [The DSL](docs/dsl.md), and how it differs from the one in Elixir
@@ -82,6 +82,8 @@ cargo ash gen resource support::Ticket --default-actions read,create \
 * [PostgreSQL](docs/postgres.md): how to connect, what is supported, and how it differs from the data layers in memory.
   Its [migrations](docs/migrations.md)
 * [Async programs](docs/async.md): how to use Ash with tokio
+* [Web interfaces](docs/web.md): [REST with OpenAPI](docs/rest.md), [GraphQL](docs/graphql.md),
+  [WebSocket and server-sent events](docs/realtime.md), and [MCP](docs/mcp.md) for AI models
 * [API map](docs/api-map.md): where every public module and function of Ash for Elixir is
 * [Writing extensions](docs/extensions.md)
 * [Command line](docs/cli.md)

@@ -104,7 +104,7 @@ fn open(user: &str, subject: &str) -> Json {
 }
 fn page(user: &str, list: List, fields: &str) -> Result<Page, ClientError> {
     let mut call = call(user, "read", json!({}));
-    (call.list, call.selection) = (list, Selection::parse(fields));
+    (call.list, call.selection) = (list, Selection::parse(fields)?);
     match api().call_blocking(call)? {
         Reply::Page(page) => Ok(page),
         other => panic!("{other:?}"),
@@ -239,8 +239,13 @@ fn filters_and_sorts_only_know_what_is_exposed() {
     assert_eq!(refused(page("ada3", filter(json!("x")), "")).1, "invalid_filter");
     let deep = (0..40).fold(json!({"subject": "x"}), |inner, _| json!({"not": inner}));
     assert_eq!(refused(page("ada3", filter(deep), "")).1, "invalid_filter");
-    let deep = vec!["comments.ticket"; 10].join(".");
+    let deep = ["comments.ticket"; 10].join(".");
     assert_eq!(refused(page("ada3", List::default(), &deep)).1, "too_large");
+    // These would use up the stack.
+    for text in ["a.".repeat(100_000), "a,b.".repeat(100_000)] {
+        assert_eq!(refused(Selection::parse(&text)).1, "too_large");
+    }
+    assert_eq!(refused(page("ada3", by(&["subject"; 20].join(",")), "")).1, "invalid_sort");
 }
 
 #[test]
@@ -284,15 +289,15 @@ fn errors_are_about_the_input() {
     assert_eq!(send(call("ada5", "greet", json!({"name": "Ada"}))).unwrap(), "Hello Ada");
 }
 
-#[test]
-fn changes_say_what_happened_and_not_more() {
+#[tokio::test]
+async fn changes_say_what_happened_and_not_more() {
     let mut changes = ash_api::changes();
     let ticket = open("ada6", "Feed");
     send(on(call("ada6", "close", json!({})), &ticket)).unwrap();
     send(on(call("ada6", "destroy", json!({})), &ticket)).unwrap();
     let mut types = vec![];
     while types.len() < 3 {
-        let change = changes.blocking_recv().unwrap();
+        let Some(change) = changes.next().await else { continue };
         if change.key.get("id") == Some(&ticket["id"]) {
             types.push(change.type_);
         }
@@ -302,7 +307,7 @@ fn changes_say_what_happened_and_not_more() {
         "action": "close", "key": {"id": "1"}, "tenant": null});
     ash_api::receive(&message.to_string()).unwrap();
     loop {
-        let change = changes.blocking_recv().unwrap();
+        let Some(change) = changes.next().await else { continue };
         if change.key.get("id") == Some(&json!("1")) {
             assert_eq!((change.type_, change.tenant.clone()), (ActionType::Update, None));
             break;
@@ -364,7 +369,7 @@ async fn watching() {
     let api = api();
     let watch = |user: &str, filter: Option<Json>| {
         let scope = call(user, "read", json!({})).scope;
-        let selection = Selection::parse("id,subject");
+        let selection = Selection::parse("id,subject").unwrap();
         api.watch(Watch { scope, filter, selection, ..Watch::new(Ticket) }).unwrap()
     };
     let run = async |call: Call| api.call(call).await.unwrap().into_json();
@@ -375,10 +380,11 @@ async fn watching() {
     let shown = |ticket: &Json, subject: &str| json!({"id": ticket["id"], "subject": subject});
     let mut everything = Watch { snapshot: Some(List::default()), ..Watch::new(Ticket) };
     everything.scope = call("ada7", "read", json!({})).scope;
-    everything.selection = Selection::parse("subject");
+    everything.selection = Selection::parse("subject").unwrap();
     let mut snapshot = api.watch(everything).unwrap();
     let events = snapshot.next().await.unwrap();
-    assert_eq!(events, [Event::Snapshot(vec![json!({"subject": "First"})])]);
+    let records = vec![json!({"subject": "First"})];
+    assert_eq!(events, [Event::Snapshot { records, more: false }]);
 
     let mut all = watch("ada7", None);
     let mut some = watch("ada7", Some(json!({"subject": {"contains": "Sec"}})));
@@ -403,14 +409,18 @@ async fn watching() {
     // The first look finds out what they know.
     let short = std::time::Duration::from_millis(300);
     assert!(tokio::time::timeout(short, known.next()).await.is_err());
-    assert!(tokio::time::timeout(short, liar.next()).await.is_err());
+    assert_eq!(liar.next().await.unwrap(), [gone(&first)]);
     run(on(call("ada7", "destroy", json!({})), &first)).await;
     assert_eq!(until(&mut known, &first["id"]).await, [gone(&first)]);
     // Nobody else hears of any of this.
     assert!(tokio::time::timeout(short, liar.next()).await.is_err());
     assert!(tokio::time::timeout(short, bob.next()).await.is_err());
+    ash_api::missed();
+    assert_eq!(bob.next().await.unwrap(), [Event::Missed]);
 
     assert_eq!(refused(api.watch(Watch::new(Audit)).map(|_| ())).0, Status::NotFound);
     let private = Watch { filter: Some(json!({"password": "x"})), ..Watch::new(Ticket) };
     assert_eq!(refused(api.watch(private).map(|_| ())).1, "unknown_field");
+    let wrong = Watch { filter: Some(json!({"subject": {"nothing": 1}})), ..Watch::new(Ticket) };
+    assert_eq!(refused(api.watch(wrong).map(|_| ())).0, Status::Invalid);
 }

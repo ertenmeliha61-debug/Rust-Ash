@@ -1,9 +1,10 @@
 //! JSON Schemas (draft 2020-12, as in OpenAPI 3.1) of what clients send and get.
 
 use crate::{Api, Exposed};
-use ash::manifest::{Action, Argument, Field, Type, TypeField, TypeKind};
+use ash::manifest::{Action, Argument, Field, FieldKind, Type, TypeField, TypeKind};
+use ash::policy::info::authorizes_fields;
 use ash::resource::Cardinality;
-use ash::{Keyword, Value};
+use ash::{Keyword, Resource, Value};
 use serde_json::{Map as JsonMap, Value as Json, json};
 use std::collections::BTreeMap;
 
@@ -86,7 +87,7 @@ impl<'a> Schemas<'a> {
         for exposed in self.api.resources() {
             let shape = &exposed.shape;
             let mut properties: JsonMap<String, Json> =
-                shape.all_fields().map(|field| self.property(field)).collect();
+                shape.all_fields().map(|field| self.property(exposed.resource, field)).collect();
             for (relationship, destination) in self.api.relationships(exposed) {
                 let one = self.record(destination);
                 let schema = match relationship.cardinality {
@@ -96,7 +97,9 @@ impl<'a> Schemas<'a> {
                 let schema = described(schema, relationship.description.as_deref());
                 properties.insert(relationship.name.to_string(), schema);
             }
-            let required: Vec<&str> = shape.primary_key.iter().map(|name| name.as_str()).collect();
+            // A primary key does not have to be public.
+            let key = shape.primary_key.iter().filter(|name| shape.fields.contains_key(*name));
+            let required: Vec<&str> = key.map(|name| name.as_str()).collect();
             let schema = json!({"type": "object", "properties": properties, "required": required});
             let schema = described(schema, shape.description.as_deref());
             definitions.insert(self.record_name(exposed), schema);
@@ -108,8 +111,10 @@ impl<'a> Schemas<'a> {
                 definitions.insert(name, self.own(type_, Use::Output));
                 continue;
             };
+            // Nobody can ask for the calculations of an embedded resource.
+            let attributes = shape.fields_by_kind(FieldKind::Attribute);
             let properties: JsonMap<_, _> =
-                shape.all_fields().map(|field| self.property(field)).collect();
+                attributes.map(|field| self.property(shape.module, field)).collect();
             let schema = json!({"type": "object", "properties": properties});
             definitions.insert(name.clone(), described(schema, shape.description.as_deref()));
             let writable = shape.all_fields().filter(|field| field.writable);
@@ -133,8 +138,11 @@ impl<'a> Schemas<'a> {
         same.iter().for_each(|name| drop(definitions.remove(name)));
         definitions
     }
-    fn property(&self, field: &Field) -> (String, Json) {
-        let schema = nullable(self.of(&field.type_, Use::Output), field.allow_nil);
+    /// What clients get for a field. It is `null` when a field policy hides it, which is never so for the
+    /// primary key.
+    fn property(&self, resource: Resource, field: &Field) -> (String, Json) {
+        let can_be_hidden = !field.primary_key && authorizes_fields(resource);
+        let schema = nullable(self.of(&field.type_, Use::Output), field.allow_nil || can_be_hidden);
         (field.name.to_string(), described(schema, field.description.as_deref()))
     }
     fn reference(&self, name: &str) -> Json {

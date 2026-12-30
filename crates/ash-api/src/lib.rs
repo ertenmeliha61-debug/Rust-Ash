@@ -55,7 +55,7 @@ mod watch;
 
 pub use call::{Call, List, Page, Reply};
 pub use error::{ClientError, Problem, Status};
-pub use feed::{Change, Feed, Relay, changes, receive, set_relay};
+pub use feed::{Change, Changes, Feed, Relay, changes, missed, receive, set_relay};
 pub use select::{Selected, Selection};
 pub use watch::{Event, Watch, Watching};
 

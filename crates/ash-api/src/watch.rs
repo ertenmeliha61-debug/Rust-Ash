@@ -1,14 +1,12 @@
 //! Telling a client what happens to the records that it can see.
 
-use crate::{Api, Call, Change, ClientError, Exposed, List, Reply, Selected, Selection};
+use crate::{Api, Call, Change, Changes, ClientError, Exposed, List, Reply, Selected, Selection};
 use ash::Resource;
 use ash::http::RequestScope;
 use ash::resource::ActionType;
 use serde_json::{Map as JsonMap, Value as Json};
 use std::collections::{HashMap, HashSet};
-use std::sync::Arc;
 use std::time::Duration;
-use tokio::sync::broadcast::{Receiver, error::RecvError};
 use tokio::time::{Instant, timeout_at};
 
 /// Changes that come this soon after each other are read together.
@@ -29,7 +27,8 @@ pub struct Watch {
     /// Begin with the records that exist already, like a read with this list. Its filter is not used, but
     /// the one of the watch. No record is missed in between.
     pub snapshot: Option<List>,
-    /// The primary keys of records that the client has from elsewhere. Otherwise it only hears that a
+    /// The primary keys of records that the client has from elsewhere, or from before it has lost its
+    /// connection. It hears at once which of them are gone, and later as well. Otherwise it only hears that a
     /// record is gone when it got it from this watch.
     pub known: Vec<JsonMap<String, Json>>,
 }
@@ -48,8 +47,11 @@ impl Watch {
 /// What has happened, for one client.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Event {
-    /// The records in the beginning, see [`Watch::snapshot`].
-    Snapshot(Vec<Json>),
+    /// The records in the beginning, see [`Watch::snapshot`], and whether there are more than that.
+    Snapshot {
+        records: Vec<Json>,
+        more: bool,
+    },
     Created(Json),
     /// A record has changed. The client may not have seen it before, when it only matches now.
     Updated(Json),
@@ -66,7 +68,7 @@ pub struct Watching {
     exposed: Exposed,
     action: String,
     watch: Watch,
-    changes: Receiver<Arc<Change>>,
+    changes: Changes,
     known: HashSet<String>,
     /// What was not read yet, and whether it was created. In the order in which it has happened.
     pending: Vec<(JsonMap<String, Json>, bool)>,
@@ -88,7 +90,10 @@ impl Api {
         self.check_size(&watch.selection)?;
         self.wanted(&exposed, &watch.selection)?;
         let filter = List { filter: watch.filter.clone(), ..Default::default() };
-        self.narrow(ash::Query::new(exposed.resource), &exposed, &filter)?;
+        let query = self.narrow(ash::Query::new(exposed.resource), &exposed, &filter)?;
+        if let Some(error) = query.to_error() {
+            return Err(error.into());
+        }
         Ok(Watching {
             api: self.clone(),
             exposed,
@@ -114,23 +119,21 @@ impl Watching {
         }
         loop {
             if self.pending.is_empty() {
-                match self.changes.recv().await {
-                    Ok(change) => self.note(&change),
-                    Err(RecvError::Lagged(_)) => return Ok(vec![Event::Missed]),
-                    // The sender is never dropped.
-                    Err(RecvError::Closed) => std::future::pending().await,
+                match self.changes.next().await {
+                    Some(change) => self.note(&change),
+                    None => return Ok(vec![Event::Missed]),
                 }
                 continue;
             }
             let end = Instant::now() + WINDOW;
             while self.pending.len() < self.api.limits().max_page_size {
-                match timeout_at(end, self.changes.recv()).await {
-                    Ok(Ok(change)) => self.note(&change),
-                    Ok(Err(RecvError::Lagged(_))) => {
+                match timeout_at(end, self.changes.next()).await {
+                    Ok(Some(change)) => self.note(&change),
+                    Ok(None) => {
                         self.pending.clear();
                         return Ok(vec![Event::Missed]);
                     }
-                    Ok(Err(RecvError::Closed)) | Err(_) => break,
+                    Err(_) => break,
                 }
             }
             let events = self.look().await?;
@@ -140,16 +143,26 @@ impl Watching {
         }
     }
     async fn begin(&mut self) -> Result<Vec<Event>, ClientError> {
-        let known = std::mem::take(&mut self.watch.known);
-        for keys in known.chunks(self.api.limits().max_page_size) {
+        let mut events = vec![];
+        for keys in self.watch.known.chunks(self.api.limits().max_page_size) {
             // Whoever names a record has not shown yet that it may be seen.
-            let records = self.read(List { keys: keys.to_vec(), ..Default::default() }).await?;
-            records.iter().for_each(|record| self.remember(record));
+            let list = List { keys: keys.to_vec(), ..Default::default() };
+            let found: HashSet<String> =
+                self.read(list).await?.0.iter().filter_map(|record| self.name(record)).collect();
+            for key in keys.iter().cloned().map(Json::Object) {
+                match self.name(&key) {
+                    Some(name) if found.contains(&name) => drop(self.known.insert(name)),
+                    _ => events.push(Event::Gone(key)),
+                }
+            }
         }
-        let Some(list) = self.watch.snapshot.clone() else { return Ok(vec![]) };
-        let records = self.read(list).await?;
-        records.iter().for_each(|record| self.remember(record));
-        Ok(vec![Event::Snapshot(records.into_iter().map(|record| self.visible(record)).collect())])
+        if let Some(list) = self.watch.snapshot.clone() {
+            let (records, more) = self.read(list).await?;
+            records.iter().for_each(|record| self.remember(record));
+            let records = records.into_iter().map(|record| self.visible(record)).collect();
+            events.push(Event::Snapshot { records, more });
+        }
+        Ok(events)
     }
     fn note(&mut self, change: &Change) {
         let is_shared = self.exposed.shape.multitenancy.is_none();
@@ -169,7 +182,7 @@ impl Watching {
         let keys: Vec<_> = self.pending.iter().map(|(key, _)| key.clone()).collect();
         let mut found: HashMap<String, Json> = HashMap::new();
         for keys in keys.chunks(self.api.limits().max_page_size) {
-            for record in self.read(List { keys: keys.to_vec(), ..Default::default() }).await? {
+            for record in self.read(List { keys: keys.to_vec(), ..Default::default() }).await?.0 {
                 found.extend(self.name(&record).map(|name| (name, record)));
             }
         }
@@ -190,7 +203,8 @@ impl Watching {
         }
         Ok(events)
     }
-    async fn read(&self, list: List) -> Result<Vec<Json>, ClientError> {
+    /// The records, and whether there are more.
+    async fn read(&self, list: List) -> Result<(Vec<Json>, bool), ClientError> {
         let limit = list.limit.or((!list.keys.is_empty()).then_some(list.keys.len()));
         let mut call = Call::new(self.exposed.resource, self.action.clone());
         call.scope = self.watch.scope.clone();
@@ -203,8 +217,8 @@ impl Watching {
             }
         }
         match self.api.call(call).await? {
-            Reply::Page(page) => Ok(page.records),
-            reply => Ok(vec![reply.into_json()]),
+            Reply::Page(page) => Ok((page.records, page.more)),
+            reply => Ok((vec![reply.into_json()], false)),
         }
     }
     /// The primary key of what [`read`](Self::read) or a change has.
