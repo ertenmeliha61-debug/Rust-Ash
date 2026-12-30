@@ -2,8 +2,13 @@
 resolver = "3"
 members = [
     "crates/ash",
+    "crates/ash-api",
+    "crates/ash-graphql",
     "crates/ash-macros",
+    "crates/ash-mcp",
     "crates/ash-postgres",
+    "crates/ash-realtime",
+    "crates/ash-rest",
     "crates/ash-sat",
     "crates/reactor",
     "crates/cargo-ash",
@@ -18,6 +23,7 @@ description = "A Rust port of the Ash Framework: declarative, extensible resourc
 
 [workspace.dependencies]
 ash = { path = "crates/ash", version = "0.1.0" }
+ash-api = { path = "crates/ash-api", version = "0.1.0" }
 ash-macros = { path = "crates/ash-macros", version = "0.1.0" }
 ash-sat = { path = "crates/ash-sat", version = "0.1.0" }
 reactor = { path = "crates/reactor", version = "0.1.0", package = "ash-reactor" }
