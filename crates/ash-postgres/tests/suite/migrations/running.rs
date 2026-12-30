@@ -301,14 +301,15 @@ fn files_can_not_end_the_transaction() {
 #[test]
 fn settings_of_a_migration_do_not_matter_to_the_others() {
     let Some(place) = Place::new("run_settings") else { return };
-    // How a dump of `pg_dump` begins.
-    let dump = "SET statement_timeout = 1; SET TIME ZONE 'Asia/Taipei';
+    // How a dump of `pg_dump` begins. The timeout is shorter than what the next one takes, but enough for
+    // the rest of this one on a busy machine.
+    let dump = "SET statement_timeout = 250; SET TIME ZONE 'Asia/Taipei';
                 SELECT pg_catalog.set_config('search_path', '', false);";
     place.write(&[
         ("1_dump.up.sql", dump),
         (
             "2_b.up.sql",
-            "CREATE TABLE b AS SELECT current_setting('TimeZone') AS zone; SELECT pg_sleep(0.01)",
+            "CREATE TABLE b AS SELECT current_setting('TimeZone') AS zone; SELECT pg_sleep(0.3)",
         ),
     ]);
     place.migrator().run().unwrap();
