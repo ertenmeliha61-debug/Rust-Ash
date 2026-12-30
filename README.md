@@ -1,6 +1,6 @@
 # Ash for Rust
 
-A port of the [Ash Framework](https://github.com/ash-project/ash) (version 3.43, Elixir) to Rust.
+A port of the [Ash Framework](https://github.com/ash-project/ash) (version 3.43.2, Elixir) to Rust.
 
 Describe your domain once, as *resources* with attributes, relationships and actions, and get the rest
 from it: validated input, filtering, sorting, pagination, calculations, aggregates, authorization, bulk
@@ -69,6 +69,7 @@ cargo ash gen resource support::Ticket --default-actions read,create \
 | Crate | |
 | --- | --- |
 | `crates/ash` | the framework |
+| `crates/ash-postgres` | the data layer for PostgreSQL |
 | `crates/ash-macros` | `resource!`, `domain!`, `expr!`, `reactor!` and the other macros, used through `ash` |
 | `crates/reactor` | the saga orchestrator behind `reactor!`, usable on its own |
 | `crates/ash-sat` | boolean expressions and a SAT solver, used by policies and filters |
@@ -77,16 +78,17 @@ cargo ash gen resource support::Ticket --default-actions read,create \
 * [The DSL](docs/dsl.md), and how it differs from the one in Elixir
 * [Porting guide](docs/porting.md): how concepts map to Rust, every intended difference in behaviour, and
   what was left out on purpose
-* [From Elixir to Rust](docs/api-map.md): where every public module and function is
+* [PostgreSQL](docs/postgres.md): how to connect, what is supported, and how it differs from the data layers in memory
 * [API map](docs/api-map.md): where every public module and function of Ash for Elixir is
 * [Writing extensions](docs/extensions.md)
 * [Command line](docs/cli.md)
+* [Benchmarks](docs/benchmarks.md)
 * `cargo doc --open` for the API. The [guides of Ash](https://hexdocs.pm/ash) apply as well.
 
-Data is stored by data layers. Like Ash itself, this repository has the ones for memory (`Ets`), for
-memory with transactions and optional files (`Mnesia`), and `Simple`. SQL databases are separate packages
-in Elixir, such as AshPostgres, which are not part of this port; `ash::data_layer::DataLayer` is the trait
-to implement for them.
+Data is stored by data layers. Like Ash itself, `crates/ash` has the ones for memory (`Ets`), for memory with
+transactions and optional files (`Mnesia`), and `Simple`. `crates/ash-postgres` is a first version of one for
+PostgreSQL: it is the counterpart of AshPostgres, but written from scratch, and does not have everything that
+AshPostgres has. For other databases, implement the trait `ash::data_layer::DataLayer`.
 
 The API is synchronous. In async programs, call it through `spawn_blocking`.
 
@@ -95,14 +97,18 @@ The API is synchronous. In async programs, call it through `spawn_blocking`.
 ```sh
 cargo test --workspace --all-features
 cargo test -p cargo-ash --test generated_code -- --ignored   # generates and compiles a project
+ASH_POSTGRES_URL=postgres://user:password@localhost/ash_test cargo test -p ash-postgres
 ```
+
+The last one needs a PostgreSQL database that the tests can fill. Without `ASH_POSTGRES_URL`, those tests are skipped,
+and still count as passed.
 
 The port was compared with the original by running both on the same random input: types, expressions,
 queries, writes, policies, definitions, reactors and more. `cargo test --test differential` replays a part of
 the recorded results of Ash for Elixir, and [tools/differential](tools/differential/README.md) explains how to
 compare more. What is different on purpose is in the porting guide.
 
-[tools/coverage](tools/coverage/check.py) lists all 6,428 tests of Ash 3.43.1 with the Rust tests that cover them,
+[tools/coverage](tools/coverage/check.py) lists all 6,438 tests of Ash 3.43.2 with the Rust tests that cover them,
 or the reason why there is none. `python3 tools/coverage/check.py` checks that none is missing.
 
 ## License

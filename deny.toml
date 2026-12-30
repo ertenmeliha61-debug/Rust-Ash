@@ -1,0 +1,25 @@
+# What `cargo deny check` accepts. CI runs it for each change and every week.
+
+[graph]
+all-features = true
+
+[advisories]
+# Also for dependencies of dependencies.
+unsound = "all"
+
+[licenses]
+# Permissive ones, which only ask for their text to be included.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "Unicode-3.0",
+]
+
+[bans]
+multiple-versions = "allow"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
