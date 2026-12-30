@@ -210,3 +210,23 @@ fn other_aggregates_can_go_through_them() {
     assert_eq!(id(&comments[0].related_list("likes")[0]), id(&like));
     assert_eq!(id(&post.related_list("comment_likes")[0]), id(&like));
 }
+
+/// What is aggregated is not what is related to the parent, although it is the same relationship.
+#[test]
+fn parents_only_know_their_own_tenant() {
+    let other = post("two", "Post");
+    let comment = create_in("one", BypassComment::resource(), map! { post_id: id(&other) });
+    let count = |filter: Expr| {
+        let options = AggregateOpts {
+            filter: Some(filter),
+            multitenancy: Some(ash::resource::MultitenancyMode::Bypass),
+            ..Default::default()
+        };
+        let query = BypassComment::query().aggregate("n", AggregateKind::Count, &["post"], options);
+        let comment = ash::load_query(comment.clone(), query, opts! { tenant: "one" });
+        aggregated(&comment.unwrap(), "n")
+    };
+    assert_eq!(count(expr!(title == "Post")), 1.into());
+    assert_eq!(count(expr!(title == parent(post.title))), 0.into());
+    assert_eq!(count(expr!(is_nil(parent(post.title)))), 1.into());
+}

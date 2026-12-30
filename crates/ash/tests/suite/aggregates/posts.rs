@@ -651,3 +651,26 @@ mod in_calculations {
         assert_eq!(ash::read(query, opts).unwrap().len(), 1);
     }
 }
+
+/// `parent(post.title)` in the filter of an aggregate has the value of the related record.
+#[test]
+fn filters_can_refer_to_records_that_are_related_to_the_parent() {
+    let post = post(map! { title: "title" });
+    let with_post = comment(map! { post_id: post["id"].clone() });
+    let without_post = comment(map! {});
+    for parent in [&with_post, &without_post] {
+        for thing in ["title", "other"] {
+            comment(map! { thing: thing, parent_id: parent["id"].clone() });
+        }
+    }
+    let count = |comment: &Record, filter: Expr| {
+        let options = AggregateOpts { filter: Some(filter), ..Default::default() };
+        let query =
+            AggComment::query().aggregate("n", AggregateKind::Count, &["children"], options);
+        aggregated(&ash::load_query(comment.clone(), query, trusted()).unwrap(), "n")
+    };
+    assert_eq!(count(&with_post, expr!(thing == parent(post.title))), 1.into());
+    assert_eq!(count(&without_post, expr!(thing == parent(post.title))), 0.into());
+    assert_eq!(count(&with_post, expr!(is_nil(parent(post.title)))), 0.into());
+    assert_eq!(count(&without_post, expr!(is_nil(parent(post.title)))), 2.into());
+}

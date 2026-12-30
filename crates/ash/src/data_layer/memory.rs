@@ -413,18 +413,17 @@ fn aggregate_related(
     }
 
     let sort_opts = EvalOpts { actor: None, ..reader.eval_opts(destination) };
-    loaded
+    records
         .iter()
-        .map(|loaded| {
+        .zip(&loaded)
+        .map(|(record, loaded)| {
             let opts = EvalOpts { domain, ..Default::default() };
             let related = runtime::get_related([loaded], path, &aggregate.join_filters, &opts)?;
             let related = related.unwrap_or_default().into_iter().cloned().collect();
-            let related = if has_parent {
-                let resolved = resolve_parent(query.clone(), loaded, false)?;
-                reader.filter(related, resolved.filter.as_ref())?
-            } else {
-                reader.filter(related, query.filter.as_ref())?
-            };
+            // Loads what the filter takes from the parent, such as `parent(author.name)`. What was
+            // loaded to be aggregated can be something else.
+            let parent = std::slice::from_ref(record);
+            let related = reader.filter_with_parents(related, query.filter.as_ref(), parent)?;
             let mut related = runtime_sort(related, &query.sort, &sort_opts)?;
             if field_as_actor && let Some(field) = &field {
                 related = load_field(related, field, &reader, true)?;

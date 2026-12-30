@@ -250,8 +250,9 @@ Reading:
   fit the value that is loaded. `Query::aggregate` can use a read action that needs the actor, who is the one
   of the read.
 * In the built in data layers, `parent(..)` works in the filter of an aggregate over a relationship, as
-  documented, aggregates over an unrelated resource respect `uniq?` and `include_nil?`, and Mnesia knows the
-  tenant when it filters and sorts, and can aggregate aggregates and calculations.
+  documented, also as `parent(author.name)`, aggregates over an unrelated resource respect `uniq?` and
+  `include_nil?`, and Mnesia knows the tenant when it filters and sorts, and can aggregate aggregates and
+  calculations.
 * An aggregate with a `read_action` that has a limit is always an error. Upstream ignores the limit when the
   aggregate has a `query`, and only reports it otherwise. The data layers in memory can compute custom aggregates, when
   the implementation defines `aggregate`, which upstream's do not support.
