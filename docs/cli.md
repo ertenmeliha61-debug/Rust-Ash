@@ -91,7 +91,7 @@ away, and `--dry-run` only shows them.
 | --- | --- |
 | `verify` | checks all definitions, and fails when there are errors. Good for CI |
 | `codegen [name]` | runs the code generators of extensions. `--check` fails when something is missing, `--dry-run` only prints it, `--dev` needs no name |
-| `setup`, `migrate`, `rollback`, `tear-down` | call the extensions |
+| `setup`, `migrate`, `rollback`, `tear-down` | call the extensions. For PostgreSQL, they run and undo [migrations](migrations.md): `migrate --status`, `rollback --step 2` or `--to VERSION`, `tear-down --database NAME` |
 | `reset` | `tear-down`, and then `setup` |
 | `signals [modules]` | prints what emits signals and what listens to them. `--format mermaid` or `md` for a flowchart |
 | `manifest dump` | prints the public interface as JSON |
@@ -104,6 +104,8 @@ away, and `--dry-run` only shows them.
 * Diagrams are written next to the source file, as text (`.mmd`) or with `--format md` as Markdown.
   `svg`, `pdf` and `png` need the [Mermaid CLI](https://github.com/mermaid-js/mermaid-cli) (`mmdc`),
   and use a `mermaidConfig.json` in the current directory.
+* `codegen` writes [migrations](migrations.md) for PostgreSQL, with the options `--rename posts.title:headline`,
+  `--rename-table posts:articles`, `--no-renames`, `--empty`, `--repo NAME` and `--migrations DIRECTORY`.
 * `--release` and `--features`, directly after the name of the task, say how to build the binary.
 * The exit code is 1 when a task fails, and 2 when the arguments make no sense.
 * To run a task from your own code, use `ash::tasks::run(["codegen", "--check"])`.
