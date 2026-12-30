@@ -1,0 +1,25 @@
+[package]
+name = "ash-postgres"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "A PostgreSQL data layer for the Rust port of the Ash Framework"
+
+[dependencies]
+ash.workspace = true
+bigdecimal.workspace = true
+bytes = "1"
+chrono.workspace = true
+indexmap.workspace = true
+parking_lot.workspace = true
+postgres = "0.19.15"
+postgres-protocol = "0.6.13"
+r2d2 = "0.8.10"
+serde_json = { workspace = true, features = ["raw_value"] }
+stacker.workspace = true
+# What the crate `postgres` uses.
+tokio = { version = "1", features = ["rt"] }
+
+[dev-dependencies]
+rand.workspace = true

@@ -1,0 +1,13 @@
+//! Tests against a real database. They need its URL in the environment variable
+//! `ASH_POSTGRES_URL`, and pass without doing anything when it is not set.
+
+mod actions;
+mod core;
+mod filters;
+mod parity;
+mod policies;
+mod related;
+mod support;
+mod tables;
+mod transactions;
+mod values;

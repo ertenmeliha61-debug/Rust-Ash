@@ -30,10 +30,21 @@ parking_lot.workspace = true
 stacker.workspace = true
 http = { workspace = true, optional = true }
 
+[dev-dependencies]
+# Without the default features, which are for plots and for reading data in parallel.
+criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
+
 [features]
 # The actor, tenant and context of HTTP requests, for web frameworks: `ash::http`.
 http = ["dep:http"]
 
+[lib]
+# Otherwise `cargo bench` also runs the unit tests, which do not know the options of criterion.
+bench = false
+
+[[bench]]
+name = "core"
+harness = false
 
 # Uses every macro under strict lints. A library, because some of them are only for public items.
 [[example]]
