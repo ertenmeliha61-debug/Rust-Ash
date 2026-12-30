@@ -112,18 +112,10 @@ fn add_keysets(records: &mut [Record], encoder: Encoder<'_>) {
         record.metadata.put(atom!("keyset"), keyset);
     }
 }
-/// The key in the metadata of a streamed record for the values that it is sorted by. The stream
-/// continues after them, even when the record is gone by then, or its keyset does not show them.
-pub fn position_metadata() -> Atom {
-    atom!("stream_position")
-}
-/// Stores the values that every record is sorted by in its metadata.
-pub fn data_with_position(records: &mut [Record], sort: &Sort) {
-    for record in records {
-        let values = sort.iter().enumerate().map(|(index, item)| field_value(record, item, index));
-        let position = Value::list(values);
-        record.metadata.put(position_metadata(), position);
-    }
+/// The values that a record is sorted by. A stream continues after them, even when the record is gone
+/// by then, or its keyset does not show them.
+pub fn position(record: &Record, sort: &Sort) -> Vec<Value> {
+    sort.iter().enumerate().map(|(index, item)| field_value(record, item, index)).collect()
 }
 /// The filter for the records after a position.
 pub fn after_position(query: &Query, position: &[Value]) -> Expr {

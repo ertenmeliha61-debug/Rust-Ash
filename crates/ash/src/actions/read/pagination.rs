@@ -371,8 +371,8 @@ fn any_keyset_action(resource: Resource) -> Option<&'static Pagination> {
         .find(|p| p.keyset)
 }
 
-/// Adds keysets to the metadata of the records.
-pub(super) fn add_keysets(query: &Query, records: &mut [Record]) {
+/// Adds keysets to the metadata of the records. For a stream, the query remembers where it continues.
+pub(super) fn add_keysets(query: &mut Query, records: &mut [Record]) {
     let pagination = if crate::config::get().show_keysets_for_all_actions {
         any_keyset_action(query.resource)
     } else {
@@ -382,7 +382,8 @@ pub(super) fn add_keysets(query: &Query, records: &mut [Record]) {
     if pagination.is_some_and(|p| !uses_data_layer_keyset(query.resource, p)) {
         keyset::add_keysets_of_query(records, query);
         if query.private.read.streaming_by_keyset {
-            keyset::data_with_position(records, &query.sort);
+            let last = records.last().map(|record| keyset::position(record, &query.sort));
+            query.private.read.last_position = last;
         }
     }
 }

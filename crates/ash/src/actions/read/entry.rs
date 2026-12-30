@@ -4,6 +4,7 @@ use super::{DataLayerRead, ReadOptions, ReadOutcome, handle_multitenancy, pipeli
 use crate::actions::helpers::{apply_opts_load, maybe_embedded_domain, set_context_and_get_opts};
 use crate::error::{to_error_class, to_returned_error};
 use crate::page::Results;
+use crate::process;
 use crate::query::{QueryAroundTransactionFn, QueryPhase};
 use crate::resource::ActionType;
 use crate::tracer::{self, SpanType, telemetry};
@@ -169,7 +170,8 @@ fn run_reporting_errors(
 ) -> Result<(ReadOutcome, Query)> {
     let subject = query.clone();
     let settings = ReadOptions { opts: options.opts.clone(), ..Default::default() };
-    pipeline::run(query, action.clone(), options)
+    let max_concurrency = options.opts.max_concurrency;
+    process::limited(max_concurrency, || pipeline::run(query, action.clone(), options))
         .map_err(|error| report_error(error, &subject, action, &settings))
 }
 fn report_error(

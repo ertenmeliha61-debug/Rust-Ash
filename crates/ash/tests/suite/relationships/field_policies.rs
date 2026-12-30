@@ -98,6 +98,118 @@ fn of_related_records() {
     }
 }
 
+/// What is hidden stays hidden when more is loaded on the records, also when they were read without
+/// authorization before.
+#[test]
+fn of_records_that_are_loaded_already() {
+    let parent = doc(map! { secret: "s", settings: settings("en") });
+    doc(map! { parent_id: id(&parent), secret: "s", settings: settings("pl") });
+    let authorized = || opts! { authorize: true };
+    let hidden = |record: &Record| {
+        record["secret"].is_forbidden_field()
+            && record["settings"].field("secret").is_forbidden_field()
+    };
+    let loaded = ash::load(parent.clone(), "children", authorized()).unwrap();
+    let trusted = ash::load(parent, "children", opts! { authorize: false }).unwrap();
+    assert!(!hidden(&trusted.related_list("children")[0]));
+    for (parent, was_hidden) in [(loaded, true), (trusted, false)] {
+        let parent = ash::load(parent, ("children", "parent"), authorized().lazy(true)).unwrap();
+        let child = parent.related_list("children").remove(0);
+        // What the caller has already is not taken away.
+        assert_eq!(hidden(&child), was_hidden);
+        assert!(hidden(child.related("parent").unwrap()));
+        // Reading it again as the actor hides it.
+        let parent = ash::load(parent, ("children", "parent"), authorized()).unwrap();
+        let child = parent.related_list("children").remove(0);
+        assert!(hidden(&child) && hidden(child.related("parent").unwrap()));
+    }
+}
+
+/// Hiding fields is work for each record that is read, not for each level that it is loaded on.
+mod once_for_each_level {
+    use super::*;
+    use crate::support::{see, seen};
+    use ash::Keyword;
+    use ash::types::{AsType, Rewrite, StorageType, TypeLoadContext, TypeResult};
+
+    /// Notes when fields are hidden inside of its values.
+    struct Noted;
+    impl Type for Noted {
+        fn name(&self) -> Atom {
+            atom!("Relationships.Noted")
+        }
+        fn storage_type(&self, _: &Keyword) -> StorageType {
+            StorageType::String
+        }
+        fn cast_input(&self, value: Value, _: &Keyword) -> TypeResult {
+            Ok(value)
+        }
+        fn cast_stored(&self, value: Value, _: &Keyword) -> TypeResult {
+            Ok(value)
+        }
+        fn dump_to_native(&self, value: Value, _: &Keyword) -> TypeResult {
+            Ok(value)
+        }
+        fn can_load(&self, _: &Keyword) -> bool {
+            true
+        }
+        fn load(
+            &self,
+            values: Vec<Value>,
+            _: &LoadStatement,
+            _: &Keyword,
+            _: &TypeLoadContext,
+        ) -> Result<Vec<Value>> {
+            Ok(values)
+        }
+        fn rewrite(&self, value: Value, rewrites: &[Rewrite], _: &Keyword) -> Value {
+            if rewrites.iter().any(|rewrite| matches!(rewrite, Rewrite::CleanupFieldAuth(_))) {
+                see(value.to_string());
+            }
+            value
+        }
+    }
+    impl AsType for Noted {
+        fn type_ref() -> TypeRef {
+            TypeRef::new(&Noted)
+        }
+    }
+    resource! {
+        pub RelNoted, domain: RelPolicyDomain, data_layer: Ets, authorizers: [PolicyAuthorizer];
+        ets { private? true }
+        actions { defaults [:read, create: :*] }
+        attributes {
+            uuid_primary_key :id
+            attribute :parent_id, :uuid, public?: true
+            attribute :note, Noted, public?: true
+        }
+        relationships {
+            has_many :children, RelNoted, destination_attribute: :parent_id, public?: true
+        }
+        policies { policy always() { authorize_if always() } }
+        field_policies { field_policy :* { authorize_if always() } }
+    }
+
+    #[test]
+    fn of_nested_relationships() {
+        let mut parent = Value::Nil;
+        let mut records = vec![];
+        for note in ["1", "2", "3", "4"] {
+            let input = map! { note: note, parent_id: parent };
+            records.push(create(RelNoted::resource(), input));
+            parent = id(&records[records.len() - 1]);
+        }
+        seen();
+        let load = LoadStatement::from(("children", LoadStatement::from(("children", "children"))));
+        let loaded = ash::load(records.remove(0), load, opts! { authorize: true }).unwrap();
+        let child = |record: &Record| record.related_list("children").remove(0);
+        assert_eq!(child(&child(&child(&loaded)))["note"], "4".into());
+        let mut cleaned = seen();
+        cleaned.sort();
+        assert_eq!(cleaned, ["2", "3", "4"]);
+    }
+}
+
 /// What is missing is read as the actor of the lazy load.
 mod lazily {
     use super::*;

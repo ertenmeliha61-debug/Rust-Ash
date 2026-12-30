@@ -280,6 +280,16 @@ impl Drop for OwnedLimiter {
         }
     }
 }
+/// Lets a function use up to `max_concurrency` threads, including everything that it calls. Without
+/// a number, every [`run_all`] in it has a limit of its own. A limit around it counts already.
+pub(crate) fn limited<T>(max_concurrency: Option<usize>, f: impl FnOnce() -> T) -> T {
+    let limit = max_concurrency.filter(|_| handle::<Limiter>(LIMITER).is_none());
+    let _owned = OwnedLimiter(limit.is_some());
+    if let Some(limit) = limit {
+        put_handle(LIMITER, Arc::new(Limiter { active: AtomicUsize::new(1), limit }));
+    }
+    f()
+}
 fn default_concurrency() -> usize {
     thread::available_parallelism().map_or(2, |n| n.get() * 2)
 }

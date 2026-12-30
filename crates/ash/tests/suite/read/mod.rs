@@ -1,6 +1,7 @@
 //! Tests for reads: single records, filters, hooks, validations, streams and manual reads.
 
 mod concurrency;
+mod data_layer_queries;
 mod hooks;
 mod manual;
 mod streams;

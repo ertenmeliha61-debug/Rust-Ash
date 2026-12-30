@@ -10,6 +10,7 @@ use super::pipeline::{
 use crate::data_layer::DlQuery;
 use crate::error::to_error_class;
 use crate::page::Results;
+use crate::process;
 use crate::{Action, Query, Record, Result};
 use std::sync::Arc;
 
@@ -69,7 +70,10 @@ impl DataLayerRead {
                 in_query: self.prepared.in_query.clone(),
                 query: self.ash_query.clone(),
             };
-            finish(loaded, &self.plan, None).map(|(records, _)| records).map_err(to_error_class)
+            // The limit of threads belongs to each load, since anybody can load at any time.
+            process::limited(self.plan.opts.max_concurrency, || finish(loaded, &self.plan, None))
+                .map(|(records, _)| records)
+                .map_err(to_error_class)
         };
         match results {
             Results::List(records) => self.page(load(records)?, &self.ash_query),

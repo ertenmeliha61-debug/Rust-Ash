@@ -318,9 +318,4 @@ fn destroyed_records_do_not_end_the_stream() {
     assert!(stored(Ranked::resource()).is_empty());
     let ranks: Vec<Value> = result.records.unwrap().iter().map(|r| r["rank"].clone()).collect();
     assert_eq!(ranks, [1, 2, 3, 4, 5].map(Value::from));
-
-    create(&[1, 2]);
-    let mut stream =
-        ash::stream(Query::new(Ranked).sort("rank"), Opts::new().batch_size(1)).unwrap();
-    assert!(stream.next().unwrap().unwrap().get_metadata("stream_position").is_none());
 }

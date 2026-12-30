@@ -1,1 +1,11 @@
-test/actions/read/async_limiter_test.exs	11	test await_at_least_one blocks for pending tasks instead of busy-spinning	none	elixir	counts the reductions of the Erlang scheduler while tasks are awaited. Threads are joined here, which never spins
+test/actions/read/async_limiter_test.exs	121	test data_layer_query/2 building a query does not start a limiter	covered	suite::read::data_layer_queries::building_leaves_nothing_behind
+test/actions/read/async_limiter_test.exs	131	test data_layer_query/2 a process that builds a query and exits normally leaves nothing behind	covered	suite::read::data_layer_queries::building_leaves_nothing_behind
+test/actions/read/async_limiter_test.exs	145	test data_layer_query/2 running and loading does not leave a limiter behind	covered	suite::read::data_layer_queries::loading_leaves_nothing_behind
+test/actions/read/async_limiter_test.exs	163	test data_layer_query/2 a load that raises does not leave a limiter behind	covered	suite::read::data_layer_queries::loading_leaves_nothing_behind
+test/actions/read/async_limiter_test.exs	188	test data_layer_query/2 loads calculations concurrently, like a regular read	covered	suite::read::data_layer_queries::load_concurrently::calculations
+test/actions/read/async_limiter_test.exs	188	test data_layer_query/2 loads mixed concurrently, like a regular read	covered	suite::read::data_layer_queries::load_concurrently::relationships_and_calculations
+test/actions/read/async_limiter_test.exs	188	test data_layer_query/2 loads relationships concurrently, like a regular read	covered	suite::read::data_layer_queries::load_concurrently::relationships
+test/actions/read/async_limiter_test.exs	202	test data_layer_query/2 loads concurrently after the process that built the query is gone	covered	suite::read::data_layer_queries::load_concurrently::after_the_thread_that_built_the_query_is_gone
+test/actions/read/async_limiter_test.exs	224	test data_layer_query/2 loads concurrently after a limiter it was built under is stopped	covered	suite::read::data_layer_queries::load_concurrently::after_the_read_that_built_the_query_is_done
+test/actions/read/async_limiter_test.exs	243	test data_layer_query/2 respects `max_concurrency` when loading	covered	suite::read::data_layer_queries::limits::apply_to_calculations_and_relationships
+test/actions/read/async_limiter_test.exs	294	test await_at_least_one blocks for pending tasks instead of busy-spinning	none	elixir	counts the reductions of the Erlang scheduler while tasks are awaited. Threads are joined here, which never spins

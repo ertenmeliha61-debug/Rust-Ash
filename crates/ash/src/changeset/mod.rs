@@ -349,8 +349,6 @@ pub struct PrivateContext {
     pub unrelating: bool,
     /// Set together with `accessing_from`: the `order_is_key` option of the managed relationship.
     pub order_is_key: Option<Atom>,
-    /// Loaded by a lateral join or keyed read of a relationship.
-    pub loading_relationship: bool,
     /// Ash runs the action for itself, so it does not have to be authorized.
     pub internal: bool,
     /// Set by `set_result`: returned by the action in place of calling the data layer.

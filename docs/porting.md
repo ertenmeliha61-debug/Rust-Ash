@@ -1,6 +1,6 @@
 # Porting guide
 
-This is a port of Ash 3.43.1 (Elixir, commit `0cbdaf13`) to Rust. The original source is the specification: behaviour,
+This is a port of Ash 3.43.2 (Elixir, commit `d8dc1bc9`) to Rust. The original source is the specification: behaviour,
 defaults, order of operations and error messages follow it unless this guide says otherwise.
 
 ## Mapping
@@ -239,7 +239,10 @@ Reading:
   those whose order depended on it.
 * Streams by keyset continue after the values of the last record, instead of its keyset. Without a secret, a
   keyset with private fields refers to the record, which upstream does not find any more once a bulk destroy has
-  removed it.
+  removed it. They also go on when a hook or a runtime check leaves nothing of a batch, where upstream crashes.
+* `max_concurrency` limits the threads of everything that a read loads, and 0 loads one thing after the other.
+  Upstream uses the default limit for what is loaded on related records when the read itself only loads one thing,
+  and has no limit with 0.
 * The filter of a many to many relationship can refer to the actor. Upstream has no actor when it applies the
   filter to the loaded records again, so that it usually finds nothing.
 * Calculations without fields, such as `now()`, have their value in keysets, and are `nil` for a related record that

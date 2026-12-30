@@ -4,7 +4,7 @@ use super::{ReadOptions, ReadOutcome, requests, run as run_read};
 use crate::actions::helpers::set_context_and_get_opts;
 use crate::data_layer::{self, Feature};
 use crate::opts::StreamStrategy;
-use crate::page::{PageOpts, keyset};
+use crate::page::PageOpts;
 use crate::resource::{Action, ActionType};
 use crate::{AshError, Atom, Domain, ErrorKind, Map, Opts, Query, Record, Result, Value, atom};
 use std::sync::Arc;
@@ -97,12 +97,19 @@ enum Seek {
     Keyset(String),
 }
 impl Seek {
-    fn to(record: &Record) -> Option<Self> {
-        if let Some(Value::List(position)) = record.get_metadata(keyset::position_metadata()) {
-            return Some(Seek::Position(position.to_vec()));
+    /// Where to go on after a batch.
+    fn after(query: Query, records: &[Record]) -> Result<Self> {
+        if let Some(position) = query.private.read.last_position {
+            return Ok(Seek::Position(position));
         }
-        let keyset = record.get_metadata(atom!("keyset"))?.as_str()?;
-        Some(Seek::Keyset(keyset.to_owned()))
+        let keyset = records.last().and_then(|record| record.get_metadata(atom!("keyset")));
+        match keyset.and_then(Value::as_str) {
+            Some(keyset) => Ok(Seek::Keyset(keyset.to_owned())),
+            None => Err(AshError::framework(format!(
+                "Can not continue the stream of {:?}, because its last batch has no keyset",
+                query.resource
+            ))),
+        }
     }
 }
 struct Batches {
@@ -142,28 +149,25 @@ impl Iterator for Batches {
         }
         // Whether to continue is known from the page.
         let options = ReadOptions { opts, ..Default::default() };
-        let (mut records, more) = match run_read(query, None, options) {
-            Ok((ReadOutcome::Page(page), _)) => (page.results, page.more),
-            Ok((outcome, _)) => {
+        let (records, more, ran) = match run_read(query, None, options) {
+            Ok((ReadOutcome::Page(page), ran)) => (page.results, page.more, ran),
+            Ok((outcome, ran)) => {
                 let records = outcome.into_records();
                 let more = matches!(progress, Progress::Offset(_)) && records.len() >= limit;
-                (records, more)
+                (records, more, ran)
             }
             Err(error) => return Some(Err(error)),
         };
         if more {
             self.progress = match progress {
-                Progress::Keyset(_) => match records.last().and_then(Seek::to) {
-                    Some(last) => Progress::Keyset(Some(last)),
-                    None => Progress::Done,
+                Progress::Keyset(_) => match Seek::after(ran, &records) {
+                    Ok(last) => Progress::Keyset(Some(last)),
+                    Err(error) => return Some(Err(error)),
                 },
                 Progress::OffsetPage(offset) => Progress::OffsetPage(offset + limit),
                 Progress::Offset(offset) => Progress::Offset(offset + limit),
                 other => other,
             };
-        }
-        for record in &mut records {
-            record.metadata.remove_name(keyset::position_metadata());
         }
         Some(Ok(records))
     }

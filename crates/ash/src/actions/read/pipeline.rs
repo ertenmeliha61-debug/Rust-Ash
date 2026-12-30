@@ -243,7 +243,7 @@ pub(super) fn run(
         None => read(plan.clone())?,
     };
     let (count, ran) = (loaded.count, loaded.query.clone());
-    let (records, query) = finish(loaded, &plan, options.initial_data)?;
+    let (records, mut query) = finish(loaded, &plan, options.initial_data)?;
 
     let action = query.action.clone().expect("the query was built for an action");
     let outcome = if !is_paginated(&query, &action, plan.skip_pagination) {
@@ -255,6 +255,7 @@ pub(super) fn run(
         let page = to_page(records, &action, count, &query, &ran, &plan.opts)?;
         ReadOutcome::Page(Box::new(page))
     };
+    query.private.read.last_position = ran.private.read.last_position;
     Ok((outcome, query))
 }
 
@@ -590,7 +591,7 @@ pub(super) fn run_in_data_layer(prepared: Prepared, send: bool, ran: &mut Query)
             .with("query", format!("{query:?}")));
     }
     let mut records = drop_extra(&mut query, records, skip_pagination);
-    add_keysets(&query, &mut records);
+    add_keysets(&mut query, &mut records);
     crate::sort::runtime::forget_sort_values(&mut records);
     *ran = query.clone();
     let records = run_authorize_results(&query, records)?;

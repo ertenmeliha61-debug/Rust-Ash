@@ -36,8 +36,11 @@ pub struct ReadState {
     pub keyset_opts: Option<PageOpts>,
     pub bypass_max_page_size: bool,
     pub streaming_by_keyset: bool,
-    /// The sort values of the last record that was streamed.
+    /// The sort values that a stream continues after.
     pub stream_position: Option<Vec<Value>>,
+    /// The sort values of the last record that was read for a stream. Hooks and checks may have left
+    /// it out of the batch.
+    pub last_position: Option<Vec<Value>>,
     /// For the query of a relationship: only load what is not loaded yet.
     pub lazy: bool,
     pub reuse_values: bool,

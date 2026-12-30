@@ -1268,7 +1268,17 @@ test/actions/read/async_calculation_cleanup_test.exs	122	test a completed typed 
 test/actions/read/async_calculation_cleanup_test.exs	126	test a completed exception without a typed error drains the batch before raising
 test/actions/read/async_calculation_cleanup_test.exs	130	test multiple completed exceptions retain the first yielded exception and its stacktrace
 test/actions/read/async_calculation_cleanup_test.exs	134	test a borrowed limiter drains simultaneous errors and multiple pending siblings
-test/actions/read/async_limiter_test.exs	11	test await_at_least_one blocks for pending tasks instead of busy-spinning
+test/actions/read/async_limiter_test.exs	121	test data_layer_query/2 building a query does not start a limiter
+test/actions/read/async_limiter_test.exs	131	test data_layer_query/2 a process that builds a query and exits normally leaves nothing behind
+test/actions/read/async_limiter_test.exs	145	test data_layer_query/2 running and loading does not leave a limiter behind
+test/actions/read/async_limiter_test.exs	163	test data_layer_query/2 a load that raises does not leave a limiter behind
+test/actions/read/async_limiter_test.exs	188	test data_layer_query/2 loads calculations concurrently, like a regular read
+test/actions/read/async_limiter_test.exs	188	test data_layer_query/2 loads mixed concurrently, like a regular read
+test/actions/read/async_limiter_test.exs	188	test data_layer_query/2 loads relationships concurrently, like a regular read
+test/actions/read/async_limiter_test.exs	202	test data_layer_query/2 loads concurrently after the process that built the query is gone
+test/actions/read/async_limiter_test.exs	224	test data_layer_query/2 loads concurrently after a limiter it was built under is stopped
+test/actions/read/async_limiter_test.exs	243	test data_layer_query/2 respects `max_concurrency` when loading
+test/actions/read/async_limiter_test.exs	294	test await_at_least_one blocks for pending tasks instead of busy-spinning
 test/actions/read/cleanup_field_auth_test.exs	91	test applies the field policies of embedded attributes to each record
 test/actions/read/cleanup_field_auth_test.exs	106	test applies the field policies of related records and their embedded attributes
 test/actions/read_test.exs	260	test Ash.get/3 it returns a matching record

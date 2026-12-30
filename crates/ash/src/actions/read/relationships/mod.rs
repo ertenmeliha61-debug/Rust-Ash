@@ -43,16 +43,19 @@ pub fn load(
     }
     let responses: Vec<Result<Response>> = {
         let records = &records;
-        let jobs = requests
-            .iter()
-            .map(|request| {
-                Box::new(move || request.fetch(query, records, reuse_values))
-                    as Box<dyn FnOnce() -> Result<Response> + Send + '_>
-            })
-            .collect();
-        let parallel = data_layer::can(query.resource, Feature::AsyncEngine);
-        let max_concurrency = if parallel { max_concurrency } else { Some(1) };
-        crate::process::run_all(jobs, max_concurrency, &query.private.tracer)
+        let fetch = move |request: &Request| request.fetch(query, records, reuse_values);
+        if data_layer::can(query.resource, Feature::AsyncEngine) {
+            let jobs = requests
+                .iter()
+                .map(|request| {
+                    Box::new(move || fetch(request))
+                        as Box<dyn FnOnce() -> Result<Response> + Send + '_>
+                })
+                .collect();
+            crate::process::run_all(jobs, max_concurrency, &query.private.tracer)
+        } else {
+            requests.iter().map(fetch).collect()
+        }
     };
     for (request, response) in requests.iter().zip(responses) {
         let relationship = request.relationship();

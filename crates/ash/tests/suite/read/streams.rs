@@ -171,6 +171,118 @@ fn records_are_read_when_they_are_needed() {
     assert_eq!(seen(), ["2"]);
 }
 
+/// Hooks and checks may leave nothing of a batch, or put it in another order. The stream continues
+/// after what was read.
+mod changed_batches {
+    use super::*;
+    use ash::policy::{Check, CheckOutcome, PolicyState};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    fn is_late(post: &Record) -> bool {
+        post["position"].as_int() > Some(4)
+    }
+    /// Passes for the later half of the posts, but only knows that once they were read.
+    struct IsLate;
+    impl Check for IsLate {
+        fn describe(&self) -> String {
+            "the post is a late one".into()
+        }
+        fn strict_check(&self, _: &Value, _: &PolicyState) -> Result<CheckOutcome> {
+            Ok(CheckOutcome::Unknown)
+        }
+        fn check(
+            &self,
+            _: &Value,
+            posts: Vec<Record>,
+            _: &Map,
+            _: &PolicyState,
+        ) -> Result<Vec<Record>> {
+            Ok(posts.into_iter().filter(is_late).collect())
+        }
+    }
+    resource! {
+        pub StreamGuarded, domain: StreamDomain, data_layer: Ets, authorizers: [PolicyAuthorizer];
+        ets { private? true }
+        actions {
+            defaults [create: :*, update: :*]
+            read :read {
+                primary? true
+                pagination keyset?: true, offset?: true, required?: false
+            }
+        }
+        attributes {
+            uuid_primary_key :id
+            attribute :position, :integer, public?: true
+            attribute :seen, :boolean, public?: true
+        }
+        policies {
+            policy action_type(:read) { access_type :runtime  authorize_if IsLate }
+            policy action_type(:update) { authorize_if always() }
+        }
+    }
+    const STRATEGIES: [StreamStrategy; 2] = [StreamStrategy::Keyset, StreamStrategy::Offset];
+
+    #[test]
+    fn by_hooks() {
+        let query = setup();
+        for strategy in STRATEGIES {
+            let opts = || opts! { batch_size: 2, stream_with: strategy };
+            let late = query.clone().after_action(|_, posts: Vec<Record>| {
+                Ok(posts.into_iter().filter(is_late).collect::<Vec<_>>())
+            });
+            assert_eq!(stream(late, opts()).unwrap().0, everything()[5..]);
+            let reversed = query.clone().after_action(|_, mut posts: Vec<Record>| {
+                posts.reverse();
+                Ok(posts)
+            });
+            assert_eq!(stream(reversed, opts()).unwrap().0, [1, 0, 3, 2, 5, 4, 7, 6, 9, 8]);
+        }
+    }
+
+    #[test]
+    fn by_runtime_checks() {
+        for position in 0..10 {
+            let input = map! { position: position };
+            ash::create_input(StreamGuarded, input, opts! { authorize: false }).unwrap();
+        }
+        let query = || StreamGuarded::query().sort("position");
+        for strategy in STRATEGIES {
+            let opts = opts! { authorize: true, batch_size: 2, stream_with: strategy };
+            assert_eq!(stream(query(), opts).unwrap().0, everything()[5..]);
+        }
+        let opts = opts! {
+            authorize: true, strategy: &[BulkStrategy::Stream], batch_size: 2,
+            return_records: true, return_errors: true,
+        };
+        let updated = ash::bulk_update(query(), "update", map! { seen: true }, opts);
+        assert_eq!(updated.records.unwrap().len(), 5);
+    }
+
+    /// Records from elsewhere do not say where to go on.
+    #[test]
+    fn by_records_that_were_not_read() {
+        let query = setup();
+        for successful in [0, 1] {
+            let batches = AtomicUsize::new(0);
+            let query = query
+                .clone()
+                .before_action(move |query| match batches.fetch_add(1, Ordering::SeqCst) {
+                    batch if batch < successful => query,
+                    _ => query.add_error("the read failed"),
+                })
+                .after_transaction(|_, result| {
+                    let post = |position: i64| {
+                        Record::build(StreamPost::resource(), map! { position: position })
+                    };
+                    result.or_else(|_| Ok((0..3).map(post).collect()))
+                });
+            let posts: Vec<_> = ash::stream(query, opts! { batch_size: 2 }).unwrap().collect();
+            assert_eq!(posts.len(), 2 * successful + 1);
+            assert_error(posts.into_iter().last().unwrap(), "Can not continue the stream");
+        }
+    }
+}
+
 #[test]
 fn bulk_actions_stream_queries() {
     let query = setup();

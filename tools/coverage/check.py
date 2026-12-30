@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Checks that every test of Ash for Elixir is accounted for.
 
-`upstream.tsv` lists all tests of Ash 3.43.1, as `file, line, name`. Every file in `map/` has a line for each
+`upstream.tsv` lists all tests of Ash 3.43.2, as `file, line, name`. Every file in `map/` has a line for each
 of the tests of some upstream files:
 
     file <TAB> line <TAB> name <TAB> covered <TAB> rust tests, separated by spaces [<TAB> remark]
