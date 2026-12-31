@@ -3,8 +3,8 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 
-import { LanguageProvider } from '@/kit';
-import { ToastProvider, TooltipProvider } from '@/ui';
+import { LanguageProvider } from '@aster/kit';
+import { ToastProvider, TooltipProvider } from '@aster/ui';
 
 import { type PeopleDoc, type Person } from '@/lib/api';
 import { SchemaContext } from '@/lib/context';

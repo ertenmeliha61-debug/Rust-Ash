@@ -1,8 +1,8 @@
 import { Check, Minus } from 'lucide-react';
 import { type ReactNode } from 'react';
 
-import { AppLink } from '@/kit';
-import { Badge, formatBytes, JsonView, Muted } from '@/ui';
+import { AppLink } from '@aster/kit';
+import { Badge, formatBytes, JsonView, Muted } from '@aster/ui';
 
 import {
   type FieldDoc,

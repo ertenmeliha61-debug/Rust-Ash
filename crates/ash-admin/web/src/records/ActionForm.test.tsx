@@ -2,8 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { LanguageProvider } from '@/kit';
-import { ToastProvider, TooltipProvider } from '@/ui';
+import { LanguageProvider } from '@aster/kit';
+import { ToastProvider, TooltipProvider } from '@aster/ui';
 
 import { SchemaContext } from '@/lib/context';
 import { type ActionDoc, type InputDoc, type ResourceDoc, type SchemaDoc } from '@/lib/schema';

@@ -1,0 +1,12 @@
+.root {
+  animation: spin 0.75s linear infinite;
+  color: currentColor;
+}
+.track {
+  opacity: 0.2;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

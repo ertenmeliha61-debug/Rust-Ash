@@ -1,0 +1,152 @@
+/* Where one is in a long list, and the way through it: the range on the
+   left; the page size and the pages on the right, a thumb sliding to the
+   current page. */
+
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+.root[data-variant='compact'] {
+  display: inline-flex;
+}
+.range {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.end {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-left: auto;
+}
+.sizeField {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.sizeSelect {
+  width: 86px;
+}
+
+.pages {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.page {
+  --_s: var(--h-md);
+  min-width: var(--_s);
+  height: var(--_s);
+  padding: 0 7px;
+  border-radius: var(--r-3);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-13);
+  font-variant-numeric: tabular-nums slashed-zero;
+  letter-spacing: var(--tracking-mono);
+  transition:
+    color var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+.root[data-size='sm'] .page {
+  --_s: var(--h-sm);
+  padding: 0 5px;
+  border-radius: var(--r-2);
+  font-size: var(--fs-12);
+}
+.page:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.page:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.page:disabled {
+  opacity: 0.4;
+}
+.page:focus-visible {
+  box-shadow: var(--focus);
+}
+/* the current page: the chosen glass, as a chosen tab or entry is */
+.page[aria-current='page'] {
+  background: var(--chosen-bg);
+  box-shadow: var(--chosen-shadow);
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+.page[aria-current='page']:focus-visible {
+  box-shadow: var(--chosen-shadow), var(--focus);
+}
+
+/* the thumb: one, sliding to the current page (until it is placed, the
+   current page has its own background) */
+.thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: var(--ind-w, 0px);
+  height: 100%;
+  border-radius: var(--r-3);
+  background: var(--chosen-bg);
+  box-shadow: var(--chosen-shadow);
+  opacity: 0;
+  transform: translateX(var(--ind-x, 0px));
+  pointer-events: none;
+}
+.root[data-size='sm'] .thumb {
+  border-radius: var(--r-2);
+}
+.pages[data-indicator='ready'] .thumb {
+  opacity: 1;
+  transition:
+    transform var(--dur-3) var(--ease-spring),
+    width var(--dur-3) var(--ease-out);
+}
+.pages[data-indicator-empty] .thumb {
+  opacity: 0;
+}
+.pages[data-indicator='ready'] .page[aria-current='page'] {
+  background: transparent;
+  box-shadow: none;
+}
+.pages[data-indicator='ready'] .page[aria-current='page']:focus-visible {
+  box-shadow: var(--focus);
+}
+.root[data-disabled='true'] .thumb {
+  opacity: 0.4;
+}
+
+.ellipsis {
+  min-width: 22px;
+  color: var(--text-3);
+  text-align: center;
+  user-select: none;
+}
+.status {
+  padding: 0 8px;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-13);
+  font-variant-numeric: tabular-nums slashed-zero;
+  white-space: nowrap;
+}
+
+/* On a phone the range and the page size share the first line and the
+   pages, fewer of them (see the component), take the next. */
+@media (max-width: 640px) {
+  .root[data-variant='full'] > .end {
+    display: contents;
+  }
+}

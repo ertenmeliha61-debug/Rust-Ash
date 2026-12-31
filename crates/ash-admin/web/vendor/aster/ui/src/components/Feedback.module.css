@@ -1,0 +1,125 @@
+/* A bone: a cool grey of the text's own ink, so it holds on a white sheet as
+   well as on a dark one, and a band of light that passes over it. */
+.skeleton {
+  --_bone: color-mix(in oklab, var(--text-3) 12%, transparent);
+  --_shine: color-mix(in oklab, var(--glass-bounce) 50%, transparent);
+  display: block;
+  border-radius: var(--r-2);
+  background-color: var(--_bone);
+  background-image: linear-gradient(90deg, transparent 25%, var(--_shine) 45%, transparent 65%);
+  background-size: 300% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+.skeleton[data-shape='circle'] {
+  flex: none;
+  border-radius: 50%;
+}
+.skeleton[data-shape='pill'] {
+  border-radius: var(--r-full);
+}
+.skeleton[data-still='true'] {
+  background-image: none;
+  animation: none;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 40px 24px;
+  color: var(--text-2);
+  text-align: center;
+}
+.empty[data-size='sm'] {
+  padding: 22px 16px;
+}
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 8px;
+  border: 1px dashed var(--line-bright);
+  border-radius: var(--r-4);
+  color: var(--text-3);
+}
+.emptyIcon > svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.7;
+}
+.emptyTitle {
+  color: var(--text);
+  font-size: var(--fs-15);
+  font-weight: var(--fw-medium);
+}
+.emptyText {
+  max-width: 44ch;
+  font-size: var(--fs-13);
+}
+.emptyActions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.callout {
+  --tone: var(--gray);
+  display: flex;
+  gap: 11px;
+  padding: 11px 13px;
+  border-radius: var(--r-4);
+  background: color-mix(in oklab, var(--tone) 7%, var(--surface-1));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tone) 18%, transparent);
+  font-size: var(--fs-13);
+  line-height: 1.5;
+}
+/* dark: a weak tint on near-black turns brown (amber) or maroon (red), so
+   the sheet stays neutral, one step lighter than what holds it, and the
+   tone is in the glyph and the hairline */
+:where([data-theme='dark']) .callout {
+  background: color-mix(in oklab, var(--text) 4%, transparent);
+  box-shadow:
+    var(--edge),
+    inset 0 0 0 1px color-mix(in oklab, var(--tone) 34%, var(--line-strong));
+}
+.calloutIcon {
+  flex: none;
+  margin-top: 1.5px;
+  color: var(--tone);
+}
+.calloutIcon > svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+.calloutBody {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.calloutTitle {
+  font-weight: var(--fw-medium);
+}
+.calloutBody > .calloutTitle + * {
+  color: var(--text-2);
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 48px 24px;
+  color: var(--text-3);
+  font-size: var(--fs-13);
+}

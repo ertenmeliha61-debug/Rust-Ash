@@ -4,8 +4,8 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { createHashRouter, Navigate } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 
-import { Centered, ConfirmProvider, LanguageProvider, PageLoading, useKitText } from '@/kit';
-import { Button, Card, EmptyState, ToastProvider, TooltipProvider } from '@/ui';
+import { Centered, ConfirmProvider, LanguageProvider, PageLoading, useKitText } from '@aster/kit';
+import { Button, Card, EmptyState, ToastProvider, TooltipProvider } from '@aster/ui';
 
 import { JobsPage } from '@/jobs/JobsPage';
 import { DeveloperPage } from '@/developer';

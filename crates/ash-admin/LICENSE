@@ -1,0 +1,5 @@
+The Rust code of this crate, and the code of its page in `web/src`, are under the MIT License of this
+repository.
+
+`web/vendor/aster`, and what is made of it in `assets`, are parts of Aster. They are under the licence in
+`web/vendor/aster/LICENSE`, and not under the MIT License.

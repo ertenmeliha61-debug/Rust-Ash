@@ -1,0 +1,6 @@
+/* The command palette's own touches; the menu itself is the library's CommandMenu. */
+
+/* the keys to move and open: part of the footer's row as if not wrapped */
+.keyHints {
+  display: contents;
+}

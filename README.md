@@ -139,5 +139,12 @@ or the reason why there is none. `python3 tools/coverage/check.py` checks that n
 
 ## License
 
-[MIT](LICENSE), like Ash. This is a derived work of the Ash Framework, copyright 2019 ash contributors
-(<https://github.com/ash-project/ash/graphs/contributors>).
+The Rust code and the application code in this repository use the [MIT License](LICENSE).
+This is a derived work of the Ash Framework, copyright 2019
+[Ash contributors](https://github.com/ash-project/ash/graphs/contributors).
+
+**Ash Admin** includes proprietary Aster components distributed here with written permission.
+The [Aster licence](crates/ash-admin/web/vendor/aster/LICENSE) applies to those components and the
+parts of the [bundled admin pages](crates/ash-admin/assets) built from them.
+See the [Ash Admin licence notice](crates/ash-admin/LICENSE) and the
+[third-party notices](crates/ash-admin/assets/licenses.md).

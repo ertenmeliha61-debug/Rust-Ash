@@ -1,0 +1,187 @@
+/* A sheet at the side of the window, a little off its edges: it slides in
+   from its side and back out, over a scrim like the dialog's; frosted,
+   its rim catching the light, as the dialog is. */
+.drawer {
+  composes: rimmed from '../styles/glass.module.css';
+  --_w: 480px;
+  --_gap: 8px;
+  --_dir: 1; /* -1 from the left */
+  --_away: translateX(calc((100% + var(--_gap) * 2) * var(--_dir)));
+  position: fixed;
+  inset: var(--_gap) var(--_gap) var(--_gap) auto;
+  flex-direction: column; /* also while it leaves, when it is no longer [open] */
+  width: min(var(--_w), calc(100vw - var(--_gap) * 2));
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--r-6);
+  background: var(--dialog-bg);
+  box-shadow: var(--edge-strong), var(--shadow-dialog);
+  backdrop-filter: var(--float-blur);
+  color: var(--text);
+  opacity: 0;
+  transform: var(--_away);
+  /* leaving: quick, gathering speed */
+  transition:
+    opacity var(--dur-2) var(--ease-in),
+    transform var(--dur-2) var(--ease-in),
+    overlay var(--dur-2) allow-discrete,
+    display var(--dur-2) allow-discrete;
+}
+.drawer[data-side='left'] {
+  --_dir: -1;
+  inset: var(--_gap) auto var(--_gap) var(--_gap);
+}
+.drawer[open] {
+  /* arriving: longer, settling */
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    transform var(--dur-3) var(--ease-out),
+    overlay var(--dur-3) allow-discrete,
+    display var(--dur-3) allow-discrete;
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .drawer[open] {
+    opacity: 0;
+    transform: var(--_away);
+  }
+}
+.drawer[data-size='sm'] {
+  --_w: 380px;
+}
+.drawer[data-size='lg'] {
+  --_w: 640px;
+}
+.drawer[data-size='xl'] {
+  --_w: 880px;
+}
+.drawer::backdrop {
+  background: var(--scrim);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition:
+    opacity var(--dur-2) var(--ease-in),
+    overlay var(--dur-2) allow-discrete,
+    display var(--dur-2) allow-discrete;
+}
+.drawer[open]::backdrop {
+  opacity: 1;
+  transition-duration: var(--dur-3);
+  transition-timing-function: var(--ease-out);
+}
+@starting-style {
+  .drawer[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Header, toolbar and footer keep their height; the body between them
+   takes what is left and scrolls (also inside the form of a drawer that
+   has one), so the footer's actions are always in view. */
+.form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.header {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px 18px 16px 22px;
+}
+.icon {
+  composes: tinted from '../styles/glass.module.css';
+  --tone: var(--gray);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-full);
+}
+.icon > svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.9;
+}
+.heading {
+  flex: 1;
+  min-width: 0;
+  padding-top: 2px;
+}
+.title {
+  overflow-wrap: anywhere;
+  font-size: var(--fs-18);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+}
+.description {
+  margin-top: 4px;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+.close {
+  margin: -4px -2px 0 0;
+}
+.toolbar {
+  flex: none;
+  padding: 0 22px 16px;
+}
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 22px 24px;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  line-height: 1.55;
+}
+.body > * + * {
+  margin-top: 16px;
+}
+.footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 22px 16px;
+  border-top: 1px solid var(--line);
+}
+.footerNote {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-3);
+  font-size: var(--fs-12);
+}
+
+/* What it holds follows the sheet in, a beat behind it. */
+.drawer[open] :is(.header, .toolbar, .body, .footer) {
+  animation: follow var(--dur-3) var(--ease-out) backwards;
+}
+.drawer[open] .toolbar {
+  animation-delay: var(--stagger);
+}
+.drawer[open] .body {
+  animation-delay: calc(var(--stagger) * 2);
+}
+.drawer[open] .footer {
+  animation-delay: calc(var(--stagger) * 3);
+}
+@keyframes follow {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--rise) * 1.6 * var(--_dir)));
+  }
+}

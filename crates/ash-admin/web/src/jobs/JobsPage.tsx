@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { CalendarClock, CircleCheck, Hourglass, ServerOff } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 
-import { Page, Panel, TimeAgo, useAction, useConfirm, useKitText, useMediaQuery } from '@/kit';
+import { Page, Panel, TimeAgo, useAction, useConfirm, useKitText, useMediaQuery } from '@aster/kit';
 import {
   Badge,
   Button,
@@ -19,7 +19,7 @@ import {
   Tabs,
   useLingering,
   Well,
-} from '@/ui';
+} from '@aster/ui';
 
 import { api, type Group, type Job, type JobsDoc, type JobState, type Schedule } from '@/lib/api';
 import { useSchema, useSection } from '@/lib/context';
@@ -28,7 +28,7 @@ import { reason } from '@/lib/problems';
 import { keyOf, nameOf, paths } from '@/lib/schema';
 import { momentText } from '@/lib/values';
 import { useWords } from '@/lib/words';
-import { AppLink } from '@/kit';
+import { AppLink } from '@aster/kit';
 import styles from '@/Admin.module.css';
 
 const STATES = ['waiting', 'running', 'dead', 'done', 'cancelled'] as const;

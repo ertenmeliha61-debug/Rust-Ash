@@ -23,7 +23,11 @@
       "react/jsx-runtime": ["./node_modules/@types/react/jsx-runtime"],
       "react-dom": ["./node_modules/@types/react-dom"],
       "@xyflow/react": ["./node_modules/@xyflow/react"],
-      "@dagrejs/dagre": ["./node_modules/@dagrejs/dagre"]
+      "@dagrejs/dagre": ["./node_modules/@dagrejs/dagre"],
+      "@aster/ui": ["./vendor/aster/ui/src/index.ts"],
+      "@aster/ui/styles": ["./vendor/aster/ui/src/styles/index.ts"],
+      "@aster/ui/styles/glass.module.css": ["./vendor/aster/ui/src/styles/glass.module.css"],
+      "@aster/kit": ["./vendor/aster/kit/src/index.ts"]
     }
   },
   "include": ["src", "vite.config.ts"]

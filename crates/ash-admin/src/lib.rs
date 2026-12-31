@@ -41,6 +41,9 @@
 //!   apply as well.
 //! * [Owners](Admin::owner) decide who sees which [`Section`]. With the feature `postgres`, that is kept in the database.
 //! * Only public fields, arguments and actions are there. Sensitive ones can be filled in, but are never shown.
+//!
+//! The page contains parts of the component library Aster UI, which has a licence of its own: see
+//! `web/vendor/aster/LICENSE`.
 
 mod access;
 mod jobs;

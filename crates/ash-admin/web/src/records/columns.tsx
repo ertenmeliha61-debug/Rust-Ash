@@ -1,4 +1,4 @@
-import { type Column } from '@/ui';
+import { type Column } from '@aster/ui';
 
 import {
   called,

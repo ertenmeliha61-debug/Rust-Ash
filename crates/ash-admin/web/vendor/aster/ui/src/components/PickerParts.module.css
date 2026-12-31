@@ -1,0 +1,400 @@
+/* What the pickers share: the floating layer, the option rows, the chips,
+   the buttons at the end of a field. The field itself is Input's. */
+
+/* The layer: a frosted sheet like a menu (the page blurred through it, its
+   rim catching the light), at least as wide as its field. It grows out of
+   the field and shrinks back into it when it closes (Radix waits for the
+   exit animation before removing it). */
+.popover {
+  composes: rimmed from '../styles/glass.module.css';
+  --from: translateY(-4px);
+  position: relative;
+  z-index: var(--z-popover);
+  display: flex;
+  flex-direction: column;
+  min-width: var(--radix-popover-trigger-width);
+  max-width: min(440px, var(--radix-popover-content-available-width));
+  max-height: var(--radix-popover-content-available-height);
+  padding: 5px;
+  border-radius: var(--r-4);
+  background: var(--float-bg);
+  box-shadow: var(--float-shadow);
+  backdrop-filter: var(--float-blur);
+  color: var(--text);
+  transform-origin: var(--radix-popover-content-transform-origin);
+  animation: in var(--dur-2) var(--ease-out) backwards;
+}
+.popover[data-kind='panel'] {
+  min-width: 0;
+  max-width: var(--radix-popover-content-available-width);
+  padding: 0;
+  overflow: auto;
+  border-radius: var(--r-5);
+}
+/* the layer's positioned wrapper, lifted out of a modal dialog into the top
+   layer: none of the browser's popover box (the layer draws itself; Radix
+   places the wrapper) */
+.lifted {
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.popover[data-side='top'] {
+  --from: translateY(4px);
+}
+.popover[data-state='closed'] {
+  animation: out calc(var(--dur-2) * 0.75) var(--ease-in) forwards;
+  pointer-events: none;
+}
+@keyframes in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) var(--from);
+  }
+}
+@keyframes out {
+  to {
+    opacity: 0;
+    transform: scale(0.97) var(--from);
+  }
+}
+
+/* the list scrolls; what is around it (actions, a footer) stays */
+.listbox {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 4px;
+}
+.group + .group {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line);
+}
+.heading {
+  padding: 7px 10px 4px;
+  color: var(--text-3);
+  font-size: var(--fs-12);
+  user-select: none;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: var(--r-2);
+  color: var(--text);
+  font-size: var(--fs-14);
+  line-height: 1.25;
+  cursor: default;
+  user-select: none;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.option[data-active] {
+  background: var(--item-highlight);
+}
+.option[aria-disabled='true'] {
+  opacity: 0.45;
+  filter: grayscale(1);
+  cursor: not-allowed;
+}
+.optionIcon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 18px;
+  color: var(--text-3);
+}
+.optionIcon > svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.9;
+}
+.option[data-active] .optionIcon {
+  color: var(--text-2);
+}
+.optionText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+.optionLabel,
+.optionDescription {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.option[aria-selected='true'] .optionLabel {
+  font-weight: var(--fw-medium);
+}
+.optionDescription {
+  color: var(--text-3);
+  font-size: var(--fs-12);
+}
+/* one chosen: a check at the end */
+.check {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  margin-right: -2px;
+  color: var(--pick);
+}
+.check > svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.4;
+  animation: tick var(--dur-3) var(--ease-spring) backwards;
+}
+/* many chosen: a box before the label, as Checkbox draws it */
+.box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-1);
+  background: var(--field-bg-focus);
+  box-shadow: var(--tick-off);
+  color: var(--on-fill);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out);
+}
+.box[data-checked],
+.box[data-mixed] {
+  background: var(--tick-on-shine), var(--pick);
+  box-shadow:
+    var(--tick-on-rim),
+    0 1px 2px -0.5px color-mix(in oklab, var(--pick) 55%, transparent);
+}
+.box > svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 3;
+  animation: tick var(--dur-3) var(--ease-spring) backwards;
+}
+@keyframes tick {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 12px;
+  color: var(--text-3);
+  font-size: var(--fs-13);
+  text-align: center;
+}
+
+/* Chips: what was chosen, resting on the field: soft glass, as a secondary
+   button is (a breath of white lit from above, a hairline, a shadow pulled
+   in under it), and nothing inside adds another. */
+.chip {
+  --_h: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  max-width: 180px;
+  height: var(--_h);
+  padding: 0 3px 0 8px;
+  border-radius: var(--r-1);
+  background: var(--control-bg);
+  box-shadow: var(--control-shadow);
+  color: var(--text);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  line-height: 1;
+  white-space: nowrap;
+  animation: chip-in var(--dur-2) var(--ease-spring) backwards;
+}
+.chip:not(:has(.chipRemove)) {
+  padding-right: 8px;
+}
+.chipLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chipIcon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  margin-left: -3px;
+  color: var(--text-3);
+}
+.chipIcon > svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
+}
+.chipGlyph {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  margin-left: -2px;
+  stroke-width: 2.2;
+}
+.chipRemove {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-1);
+  color: var(--text-3);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.chipRemove:hover {
+  background: var(--surface-press);
+  color: var(--text);
+}
+.chipRemove:focus-visible {
+  box-shadow: var(--focus);
+}
+.chipRemove > svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.3;
+}
+/* Refused: the same glass, its hairline in red (laid over the grey one) and
+   the words and the glyph in red; no pink ground, which turns muddy on
+   white and brown on dark. */
+.chip[data-invalid] {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--bad) 55%, transparent),
+    var(--control-shadow);
+  color: var(--bad);
+}
+.chip[data-invalid] .chipRemove {
+  color: inherit;
+}
+:where([data-theme='dark']) .chip[data-invalid] {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--bad) 70%, transparent),
+    var(--control-shadow);
+}
+/* a refused duplicate: the chip already there rings once (two names, so the
+   animation starts again each time) */
+.chip[data-flash='a'] {
+  animation: flash-a var(--dur-4) var(--ease-out);
+}
+.chip[data-flash='b'] {
+  animation: flash-b var(--dur-4) var(--ease-out);
+}
+@keyframes flash-a {
+  from {
+    box-shadow:
+      var(--control-shadow),
+      0 0 0 3px color-mix(in oklab, var(--accent) 45%, transparent);
+    transform: scale(1.06);
+  }
+}
+@keyframes flash-b {
+  from {
+    box-shadow:
+      var(--control-shadow),
+      0 0 0 3px color-mix(in oklab, var(--accent) 45%, transparent);
+    transform: scale(1.06);
+  }
+}
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+/* the end of a field: a spinner, a clear button, a chevron */
+.fieldEnd {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  margin-right: -4px;
+  color: var(--text-3);
+}
+.fieldEnd > svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+.fieldButton {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-1);
+  color: var(--text-3);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.fieldButton:hover {
+  background: var(--surface-press);
+  color: var(--text);
+}
+.fieldButton:focus-visible {
+  box-shadow: var(--focus);
+}
+.fieldButton > svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.2;
+}
+.chip[data-mono] .chipLabel {
+  font-family: var(--font-mono);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--tracking-mono);
+}
+
+/* The row that makes an option of what was typed: a plus in the accent
+   where the others have their icon (or their box), what was typed set off. */
+.create {
+  color: var(--text-2);
+}
+.create[data-active] {
+  color: var(--text);
+}
+.createIcon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 18px;
+  color: var(--accent);
+}
+.create[data-multiple] .createIcon {
+  width: 16px;
+  min-width: 16px;
+}
+.createIcon > svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.2;
+}
+.createQuery {
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+.create[data-busy] {
+  cursor: progress;
+}

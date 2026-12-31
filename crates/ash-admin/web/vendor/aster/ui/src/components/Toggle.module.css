@@ -1,0 +1,241 @@
+/* Checkbox, radio and switch: the platform's input, unseen, lies over a
+   figure drawn beside it, so forms, labels and keyboards work as ever. */
+
+.row {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+.row[data-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 0.5px;
+}
+.description {
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+
+.box {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+.native {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.figure {
+  --_fill: var(--pick);
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--field-bg-focus);
+  box-shadow: var(--tick-off);
+  color: transparent;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+  pointer-events: none;
+}
+.figure > svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+.native:hover + .figure {
+  box-shadow: var(--tick-off-hover);
+}
+/* Ticked: filled, lit from above. Under it a tight contact shadow: of the
+   fill's own colour in light; neutral in dark, where a coloured one shows
+   as a glow. Only a checkbox is half ticked: a radio of a group with none
+   chosen matches :indeterminate too, and must stay empty. */
+.native:checked + .figure,
+.native:where([type='checkbox']):indeterminate + .figure {
+  background: var(--tick-on-shine), var(--_fill);
+  box-shadow: var(--tick-on-rim), var(--glass-lift);
+  color: var(--on-fill);
+}
+:where([data-theme='light']) .native:checked + .figure,
+:where([data-theme='light']) .native:where([type='checkbox']):indeterminate + .figure {
+  box-shadow:
+    var(--tick-on-rim),
+    0 1px 2px -0.5px color-mix(in oklab, var(--_fill) 55%, transparent);
+}
+/* Dark: an empty box is a hollow in the page, as a field is, so it shows on
+   a card; a ticked one takes --pick (a deeper blue in dark, so the white tick
+   stands out of it), with nothing black under it (on dark it smears into an
+   outline). */
+:where([data-theme='dark']) .figure {
+  background: var(--field-bg);
+}
+:where([data-theme='dark']) .native:checked + .figure,
+:where([data-theme='dark']) .native:where([type='checkbox']):indeterminate + .figure {
+  box-shadow: var(--tick-on-rim);
+}
+/* disabled loses its colour as well as its strength */
+.native:disabled + .figure {
+  --_fill: var(--gray);
+}
+.native:focus-visible + .figure {
+  box-shadow: var(--focus);
+}
+.figure .dash {
+  display: none;
+}
+.native:where([type='checkbox']):indeterminate + .figure .tick {
+  display: none;
+}
+.native:where([type='checkbox']):indeterminate + .figure .dash {
+  display: block;
+}
+
+.box[data-kind='radio'] .figure {
+  border-radius: 50%;
+}
+.box[data-kind='radio'] .figure::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--on-fill);
+  box-shadow: 0 0.5px 1px var(--glass-drop);
+  transform: scale(0);
+  transition: transform var(--dur-2) var(--ease-spring);
+}
+.box[data-kind='radio'] .native:checked + .figure::after {
+  transform: none;
+}
+
+.track {
+  --_fill: var(--pick);
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 40px;
+  height: 24px;
+}
+.track[data-size='sm'] {
+  width: 32px;
+  height: 20px;
+}
+.rail {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-full);
+  background: var(--field-bg);
+  box-shadow: var(--field-shadow);
+  transition:
+    background-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+  pointer-events: none;
+}
+.knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  /* an opaque knob (it lies on colour when on) with the glass's light from
+     above and its edge */
+  --_knob: var(--text-3);
+  background: var(--glass-shine), var(--_knob);
+  box-shadow: var(--thumb-shadow);
+  transition:
+    transform var(--dur-3) var(--ease-spring),
+    background-color var(--dur-2) var(--ease-out);
+}
+.track[data-size='sm'] .knob {
+  width: 14px;
+  height: 14px;
+}
+/* the mark on the knob: O when off, I when on */
+.knob::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--surface-sunken);
+  transition: all var(--dur-2) var(--ease-out);
+}
+/* on: the fill alone, no darker ring round it */
+.native:checked ~ .rail {
+  background: var(--_fill);
+  box-shadow: none;
+}
+.native:checked ~ .rail .knob {
+  --_knob: var(--on-fill);
+  transform: translateX(16px);
+}
+.track[data-size='sm'] .native:checked ~ .rail .knob {
+  transform: translateX(12px);
+}
+.native:checked ~ .rail .knob::after {
+  width: 2px;
+  height: 8px;
+  border-radius: 1px;
+  background: var(--_fill);
+  box-shadow: none;
+}
+/* the accent's fill, not its ink: in dark the ink is too pale to carry the white knob */
+.track[data-tone='accent'] {
+  --_fill: var(--accent-fill);
+}
+.native:disabled ~ .rail {
+  --_fill: var(--gray);
+}
+.native:focus-visible ~ .rail {
+  box-shadow: var(--focus);
+}
+
+/* dark: the knob off light enough to be found in its hollow at once (the
+   rail on takes --pick, the same blue as a ticked box) */
+:where([data-theme='dark']) .knob {
+  --_knob: var(--text-2);
+}
+
+/* light: a white knob on a grey rail, the rail blue when on */
+:global([data-theme='light']) .rail {
+  background: rgb(16 24 40 / 0.11);
+}
+:global([data-theme='light']) .knob {
+  --_knob: var(--thumb-bg);
+}
+:global([data-theme='light']) .knob::after {
+  box-shadow: inset 0 0 0 1.5px var(--text-4);
+}
+
+/* the check and the dash pop in when the box is ticked */
+.native:checked + .figure > svg,
+.native:where([type='checkbox']):indeterminate + .figure > svg {
+  animation: tick var(--dur-3) var(--ease-spring) backwards;
+}
+@keyframes tick {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}

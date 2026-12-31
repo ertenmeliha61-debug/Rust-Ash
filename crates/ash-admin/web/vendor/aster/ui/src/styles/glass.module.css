@@ -1,0 +1,60 @@
+/* Small pieces of tinted glass: an icon in its tile, a mark in a circle.
+   A part composes one into the class that gives the size and the shape:
+
+     .icon {
+       composes: pebble from '../styles/glass.module.css';
+       width: 34px;
+       height: 34px;
+       border-radius: var(--r-3);
+     }
+
+   pebble: neutral glass; with data-tone on the same element, tinted by it.
+   tinted: always tinted by --tone, from the element or from above it; set
+   --tone: var(--gray) on it to take the tint away (a disabled row).
+
+   rimmed: a sheet (a card, a floating panel) whose rim catches the light,
+   a one-pixel ring painted with --rim-light over its edge. The element
+   must be positioned (relative, absolute or fixed) and keep its own
+   ::before free:
+
+     .root {
+       composes: rimmed from '../styles/glass.module.css';
+       position: relative;
+     } */
+
+.pebble {
+  background: var(--glass-shine), var(--glass-clear);
+  box-shadow: var(--glass-rim), var(--glass-lift);
+  color: var(--text-2);
+}
+
+/* Tinted: clear glass with a breath of the tone in it (--glass-tint: none
+   in dark, where a weak tone turns brown), and the tone in the glyph. The colour stays in the mark, not in the tile: no tint deepening
+   downwards and no coloured glow under it, which turn a pastel muddy. */
+.pebble[data-tone],
+.tinted {
+  --_tint: var(--tone, var(--gray));
+  background: var(--glass-shine), color-mix(in oklab, var(--_tint) var(--glass-tint), var(--glass-clear));
+  box-shadow:
+    var(--glass-rim),
+    inset 0 0 0 0.5px color-mix(in oklab, var(--_tint) var(--glass-tint-edge), transparent),
+    var(--glass-lift);
+  color: color-mix(in oklab, var(--_tint) 88%, var(--text));
+}
+
+/* The light on a sheet's rim: a one-pixel ring painted with --rim-light
+   (in dark a light from above, along the top; in light a white upper left
+   and a firmer far corner), cut out of a box the size of the sheet. */
+.rimmed::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--rim-light);
+  pointer-events: none;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}

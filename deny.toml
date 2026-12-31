@@ -8,6 +8,8 @@ all-features = true
 unsound = "all"
 
 [licenses]
+# Crates of this repository that are not published, such as `ash-admin`, which has parts with a licence of their own
+private = { ignore = true }
 # Permissive ones, which only ask for their text to be included.
 allow = [
     "0BSD",

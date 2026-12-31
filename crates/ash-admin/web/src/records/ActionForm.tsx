@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 
-import { AppLink, useConfirm, useKitText } from '@/kit';
-import { Button, Callout, Dialog, Drawer, JsonView, useLingering, useToast } from '@/ui';
+import { AppLink, useConfirm, useKitText } from '@aster/kit';
+import { Button, Callout, Dialog, Drawer, JsonView, useLingering, useToast } from '@aster/ui';
 
 import { api, type Called, Failure } from '@/lib/api';
 import { useSection } from '@/lib/context';

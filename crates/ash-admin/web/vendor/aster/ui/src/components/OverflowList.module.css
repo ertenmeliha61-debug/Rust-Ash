@@ -1,0 +1,27 @@
+/* A row that keeps to one line: it takes the width it is given (so what it
+   shows never changes the room it measures), and its items keep their own
+   widths. Nothing is clipped: the measure makes the row fit, and a clip
+   would cut the focus rings at its edges. */
+
+.root {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.item,
+.overflow {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-width: 0;
+}
+
+/* While it is measured everything is laid out in the one line (never
+   painted): clipped, so that line does not widen what holds it. */
+.root[data-measuring] {
+  overflow: hidden;
+}

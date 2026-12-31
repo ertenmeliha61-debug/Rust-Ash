@@ -1,0 +1,217 @@
+/* A JSON tree: one row per member, indented with faint guides, values in
+   the hue of their type. */
+
+.root {
+  min-width: 0;
+}
+.root[data-variant='boxed'] {
+  border-radius: var(--r-4);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  padding: 5px 6px 5px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.root[data-variant='bare'] .toolbar {
+  padding-left: 4px;
+}
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: var(--fs-12);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tree {
+  --_u: 16px;
+  --_pad: 6px;
+  max-height: var(--_max, none);
+  overflow: auto;
+  padding: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  letter-spacing: 0;
+  line-height: 1.55;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 24px;
+  padding: 2px 4px 2px calc(var(--_pad) + var(--depth, 0) * var(--_u));
+  border-radius: var(--r-2);
+  /* a guide for each level the row is in */
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0 7.5px,
+    var(--line-strong) 7.5px 8.5px,
+    transparent 8.5px var(--_u)
+  );
+  background-position: var(--_pad) 0;
+  background-repeat: no-repeat;
+  background-size: calc(var(--depth, 0) * var(--_u)) 100%;
+  cursor: default;
+  transition: background-color var(--dur-1) var(--ease-out);
+  animation: row-in var(--dur-2) var(--ease-out) backwards;
+}
+.row[aria-expanded] {
+  cursor: pointer;
+}
+.row:hover {
+  background-color: var(--surface-hover);
+}
+.row:focus-visible {
+  background-color: var(--surface-hover);
+  box-shadow: var(--focus);
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--rise) * -0.3));
+  }
+}
+
+.chevron {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 20px;
+  color: var(--text-3);
+  transition: transform var(--dur-2) var(--ease-spring);
+}
+.chevron > svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.4;
+}
+.chevron[data-open='true'] {
+  transform: rotate(90deg);
+}
+.row:hover .chevron {
+  color: var(--text);
+}
+
+.line {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1px;
+  overflow-wrap: anywhere;
+}
+.key {
+  margin-right: 6px;
+  color: var(--text);
+}
+.key[data-index='true'] {
+  color: var(--text-3);
+}
+.colon {
+  color: var(--text-4);
+}
+.value[data-kind='string'] {
+  color: var(--mint);
+}
+.value[data-kind='string'][data-whole='true'] {
+  white-space: pre-wrap;
+}
+.value[data-kind='number'] {
+  color: var(--blue);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.value[data-kind='boolean'] {
+  color: var(--violet);
+}
+.value[data-kind='null'] {
+  color: var(--text-3);
+  font-style: italic;
+}
+.quote {
+  opacity: 0.55;
+}
+.summary {
+  color: var(--text-3);
+}
+.count {
+  padding: 0 4px;
+  font-family: var(--font-sans);
+  font-size: var(--fs-11);
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: var(--r-1);
+  background: var(--control-bg);
+  box-shadow: var(--control-shadow);
+  color: var(--text-2);
+  font-family: var(--font-sans);
+  font-size: var(--fs-11);
+  vertical-align: 1px;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    transform var(--dur-2) var(--ease-spring);
+}
+.more:hover {
+  background: var(--control-bg-hover);
+  color: var(--text);
+}
+.more:active {
+  transform: scale(0.97);
+}
+
+/* copy the value or the path: on hover and focus */
+.rowTools {
+  display: flex;
+  flex: none;
+  gap: 1px;
+  margin-left: 8px;
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease-out);
+}
+.row:hover > .rowTools,
+.row:focus-visible > .rowTools,
+.rowTools:has([data-done]) {
+  opacity: 1;
+}
+.rowTool {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-1);
+  color: var(--text-3);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.rowTool:hover {
+  background: var(--surface-press);
+  color: var(--text);
+}
+.rowTool[data-done='true'] {
+  color: var(--ok);
+}
+.rowTool > svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.1;
+}
+@media (hover: none) {
+  .rowTools {
+    opacity: 1;
+  }
+}

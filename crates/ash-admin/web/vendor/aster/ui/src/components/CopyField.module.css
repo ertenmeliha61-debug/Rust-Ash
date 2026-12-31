@@ -1,0 +1,142 @@
+/* CopyField: a read-only value with a copy button at its end. CopyButton:
+   the same, as an icon alone. */
+
+/* (the class twice: it outweighs the input's own padding, whatever the order of the sheets) */
+.wrap.wrap {
+  padding-right: 4px;
+}
+.wrap.wrap[data-size='sm'] {
+  padding-right: 3px;
+}
+.wrap.wrap[data-size='lg'] {
+  padding-right: 6px;
+}
+.wrap input {
+  color: var(--text);
+  text-overflow: ellipsis;
+}
+.wrap input[data-masked='true'] {
+  color: var(--text-2);
+  letter-spacing: 0.08em;
+}
+
+.reveal,
+.copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  border-radius: var(--r-2);
+  color: var(--text-2);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-spring);
+}
+.reveal {
+  width: 26px;
+  color: var(--text-3);
+}
+.reveal:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.reveal > svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.9;
+  animation: swap var(--dur-2) var(--ease-spring);
+}
+
+/* the copy button: a small raised chip inside the field */
+.copy {
+  gap: 5px;
+  padding: 0 9px 0 8px;
+  background: var(--control-bg);
+  box-shadow: var(--control-shadow);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-snug);
+}
+.copy:hover:not(:disabled) {
+  background: var(--control-bg-hover);
+}
+.reveal:active:not(:disabled),
+.copy:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.reveal:focus-visible {
+  box-shadow: var(--focus);
+}
+/* focused, the chip keeps its glass and adds the ring */
+.copy:focus-visible {
+  box-shadow: var(--control-shadow), var(--focus);
+}
+.copy[data-state='copied'] {
+  color: var(--ok);
+}
+.copy[data-state='failed'] {
+  color: var(--bad);
+}
+.copyIcon {
+  display: inline-grid;
+}
+.copyIcon > svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
+}
+.copyText {
+  display: inline-grid;
+}
+.copyText > span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+.copyText > span[data-on='true'] {
+  visibility: visible;
+}
+
+.wrap[data-size='sm'] .reveal,
+.wrap[data-size='sm'] .copy {
+  height: 22px;
+  border-radius: var(--r-1);
+}
+.wrap[data-size='sm'] .reveal {
+  width: 22px;
+}
+.wrap[data-size='sm'] .copy {
+  padding: 0 7px 0 6px;
+  font-size: var(--fs-11);
+}
+.wrap[data-size='lg'] .reveal,
+.wrap[data-size='lg'] .copy {
+  height: 30px;
+}
+.wrap[data-size='lg'] .reveal {
+  width: 30px;
+}
+.wrap[data-size='lg'] .copy {
+  padding: 0 11px 0 10px;
+  font-size: var(--fs-13);
+}
+
+/* the check lands */
+.done {
+  animation: swap var(--dur-3) var(--ease-spring);
+}
+.button[data-state='copied'] {
+  color: var(--ok);
+}
+.button[data-state='failed'] {
+  color: var(--bad);
+}
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}

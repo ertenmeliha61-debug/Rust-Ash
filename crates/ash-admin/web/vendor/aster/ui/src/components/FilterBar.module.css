@@ -1,0 +1,103 @@
+/* The bar above a table: what filters it on the left (wrapping), what it
+   shows and what to do with it on the right. */
+
+.root {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  min-width: 0;
+}
+.filters {
+  display: flex;
+  align-items: center;
+  flex: 1 1 420px;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.search {
+  flex: 0 1 260px;
+  min-width: 180px;
+}
+.root[data-size='sm'] .search {
+  flex-basis: 220px;
+}
+/* a filter that is added lands with a little give */
+.filters > :not(.search) {
+  animation: chip-in var(--dur-2) var(--ease-spring) backwards;
+}
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+.clearSearch {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: -3px;
+  border-radius: var(--r-1);
+  color: var(--text-3);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.clearSearch:hover {
+  background: var(--surface-press);
+  color: var(--text);
+}
+.clearSearch > svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.2;
+}
+.clearAll {
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--r-2);
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.clearAll:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.root[data-size='sm'] .clearAll {
+  height: 28px;
+  font-size: var(--fs-12);
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+}
+.count {
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* On a phone the search takes a line of its own, the full width. */
+@media (max-width: 640px) {
+  .search,
+  .root[data-size='sm'] .search {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+}

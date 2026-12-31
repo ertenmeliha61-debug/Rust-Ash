@@ -2,3 +2,5 @@
 crates/ash-studio/assets/* linguist-generated -diff
 # Made by `npm run build` in crates/ash-admin/web
 crates/ash-admin/assets/** linguist-generated -diff
+# A copy of the components of Aster
+crates/ash-admin/web/vendor/aster/** linguist-vendored

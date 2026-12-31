@@ -1,0 +1,37 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.root[data-layout='inline'] {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+}
+.required {
+  color: var(--bad);
+}
+.optional {
+  color: var(--text-3);
+  font-weight: var(--fw-regular);
+}
+.hint,
+.error {
+  font-size: var(--fs-12);
+  line-height: 1.4;
+}
+.hint {
+  color: var(--text-3);
+}
+.error {
+  color: var(--bad);
+}

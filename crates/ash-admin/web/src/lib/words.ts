@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from 'react';
 
-import { defineMessages, LOCALES } from '@/kit';
+import { defineMessages, LOCALES } from '@aster/kit';
 
 const en = {
   'nav.jobs': 'Background jobs',

@@ -1,0 +1,482 @@
+/* SideNav: sections of entries, three levels deep. Level 1 has icons;
+   levels 2 and 3 hang from a thin guide line under their parent's icon. One
+   pill marks the page shown and slides from entry to entry; the branches it
+   is in are open. Collapsed, it is a rail of icons. */
+
+.root {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* the pill: one, placed over the active entry's row */
+.pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: var(--pill-w, 0px);
+  height: var(--pill-h, 0px);
+  border-radius: var(--r-3);
+  background: var(--chosen-bg);
+  box-shadow: var(--chosen-shadow);
+  opacity: 0;
+  transform: translate(var(--pill-x, 0px), var(--pill-y, 0px));
+  pointer-events: none;
+}
+.root[data-ready='true']:not([data-empty]) .pill {
+  opacity: 1;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+/* a new entry marked: the pill slides there (while rows only move, it
+   stays on its row, without a transition to lag behind) */
+.root[data-ready='true'][data-slide]:not([data-empty]) .pill {
+  transition:
+    transform var(--dur-3) var(--ease-spring),
+    width var(--dur-3) var(--ease-out),
+    height var(--dur-3) var(--ease-out),
+    opacity var(--dur-2) var(--ease-out);
+}
+/* until the pill is placed (and with no scripts), the row draws its own */
+.root:not([data-ready='true']) .row[data-pill='true'] {
+  background: var(--chosen-bg);
+  box-shadow: var(--chosen-shadow);
+}
+
+/* sections */
+.section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sectionHead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 26px;
+  margin-bottom: 2px;
+  padding: 0 10px;
+}
+.sectionTitle {
+  overflow: hidden;
+  transition: opacity var(--dur-2) var(--ease-out) var(--dur-1);
+  color: var(--text-3);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sectionAction {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-3);
+  transition: opacity var(--dur-2) var(--ease-out) var(--dur-1);
+}
+/* in the rail, a short line in the heading's place (same height: no row moves) */
+.sectionHead::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  width: 20px;
+  height: 1px;
+  background: var(--line-strong);
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+/* lists and rows; each level sets its height and type */
+.list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  --h: 38px;
+  --fs: var(--fs-15);
+  --icon: 17px;
+  --gap: 12px;
+  --pad: 10px;
+  position: relative;
+  min-width: 0;
+}
+.item[data-level='2'] {
+  --h: 34px;
+  --fs: var(--fs-14);
+  --icon: 16px;
+  --gap: 10px;
+}
+.item[data-level='3'] {
+  --h: 32px;
+  --fs: var(--fs-13);
+  --icon: 15px;
+  --gap: 9px;
+}
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-radius: var(--r-3);
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.row:hover {
+  background: var(--surface-hover);
+}
+.root[data-ready='true'] .row[data-pill='true']:hover {
+  background: transparent;
+}
+.link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--gap);
+  min-width: 0;
+  height: var(--h);
+  padding: 0 var(--pad);
+  border-radius: inherit;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--fs);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+.link:hover {
+  color: var(--text);
+}
+.link:active {
+  transform: scale(0.985);
+}
+.link:focus-visible {
+  box-shadow: var(--focus);
+}
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  color: inherit;
+}
+.icon > svg {
+  width: var(--icon);
+  height: var(--icon);
+  stroke-width: 1.8;
+}
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* back in after the sidebar has begun to widen */
+  transition: opacity var(--dur-2) var(--ease-out) var(--dur-1);
+}
+.row[data-active='true'] .link {
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+.row[data-trail='true'] .link {
+  color: var(--text);
+}
+
+/* a count at the end of the row: over the link (clicks pass through), not in its text */
+.row:has(> .badge) > .link {
+  padding-right: 44px;
+}
+.badge {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transition:
+    top var(--dur-3) var(--ease-in-out),
+    right var(--dur-3) var(--ease-in-out),
+    min-width var(--dur-3) var(--ease-in-out),
+    width var(--dur-3) var(--ease-in-out),
+    height var(--dur-3) var(--ease-in-out),
+    padding var(--dur-3) var(--ease-in-out),
+    font-size var(--dur-2) var(--ease-in-out),
+    border-radius var(--dur-3) var(--ease-in-out),
+    transform var(--dur-3) var(--ease-in-out),
+    background-color var(--dur-2) var(--ease-out);
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--r-2);
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.badge[data-tone='warn'] {
+  background: color-mix(in oklab, var(--warn) 16%, transparent);
+  color: var(--warn);
+}
+.badge[data-tone='bad'] {
+  background: color-mix(in oklab, var(--bad) 16%, transparent);
+  color: var(--bad);
+}
+.badge[data-tone='ok'] {
+  background: color-mix(in oklab, var(--ok) 16%, transparent);
+  color: var(--ok);
+}
+.badge[data-tone='info'] {
+  background: color-mix(in oklab, var(--info) 16%, transparent);
+  color: var(--info);
+}
+/* In dark a grey count is a veil of light, a step above whatever holds it
+   (the frame, the chosen pill, the rail's panel); a fixed grey melts into
+   the pill. Amber and red washed thin over near-black turn brown and
+   maroon, so their colour stays in the figure, on the same veil. */
+:where([data-theme='dark']) .badge:is([data-tone='neutral'], [data-tone='warn'], [data-tone='bad']) {
+  background: color-mix(in oklab, var(--text) 13%, transparent);
+}
+.item:not([data-level='1']) .badge {
+  min-width: 20px;
+  height: 20px;
+  font-size: var(--fs-11);
+}
+
+/* the button that opens an entry that is also a link */
+.toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-right: 5px;
+  border-radius: var(--r-2);
+  color: var(--text-3);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    opacity var(--dur-2) var(--ease-out) var(--dur-1);
+}
+.toggle:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.toggle:focus-visible {
+  box-shadow: var(--focus);
+}
+.row[data-has-toggle='true'] > .badge {
+  right: 36px;
+}
+.row[data-has-toggle='true']:has(> .badge) > .link {
+  padding-right: 34px;
+}
+.chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--text-3);
+  stroke-width: 2.2;
+  transition:
+    transform var(--dur-3) var(--ease-spring),
+    opacity var(--dur-2) var(--ease-out) var(--dur-1);
+}
+.item[data-open='true'] > .row .chevron {
+  transform: rotate(90deg);
+}
+
+/* children: a branch that opens and closes, hanging from a guide line */
+.branch {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-3) var(--ease-in-out);
+}
+.branch[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+/* it clips while it glides, a few pixels out: the hairline of a chosen row
+   (in the rail's panel) and focus rings stay whole (a shut branch is inert) */
+.branchInner {
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 4px;
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-in);
+}
+.branch[data-open='true'] > .branchInner {
+  opacity: 1;
+  transition: opacity var(--dur-3) var(--ease-out);
+}
+.list[data-level='2'] {
+  margin-left: 18px;
+  padding: 2px 0 4px 9px;
+}
+.list[data-level='3'] {
+  margin-left: 15px;
+  padding: 2px 0 2px 9px;
+}
+.list[data-level='2']::before,
+.list[data-level='3']::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 1px;
+  background: var(--line-strong);
+}
+/* the active entry's mark on the guide line */
+.item:not([data-level='1']) > .row[data-active='true']::before {
+  content: '';
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  left: -10px;
+  width: 3px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  animation: mark-in var(--dur-3) var(--ease-spring) backwards;
+}
+@keyframes mark-in {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* collapsed: a rail of icons. Nothing moves: icons stay where they are,
+   words and headings fade, open branches close, counts become dots. */
+.root[data-collapsed='true'] .label,
+.root[data-collapsed='true'] .sectionTitle,
+.root[data-collapsed='true'] .sectionAction,
+.root[data-collapsed='true'] .toggle,
+.root[data-collapsed='true'] .chevron {
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease-in);
+}
+.root[data-collapsed='true'] .sectionHead::after {
+  opacity: 1;
+  transition: opacity var(--dur-2) var(--ease-out) var(--dur-1);
+}
+/* the count becomes a dot at the icon's corner */
+.root[data-collapsed='true'] .badge {
+  top: 7px;
+  right: calc(100% - 31px);
+  min-width: 8px;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: var(--r-full);
+  font-size: 0;
+  transform: none;
+}
+.root[data-collapsed='true'] .badge[data-tone='neutral'] {
+  background: var(--text-3);
+}
+.root[data-collapsed='true'] .badge[data-tone='warn'] {
+  background: var(--warn);
+}
+.root[data-collapsed='true'] .badge[data-tone='bad'] {
+  background: var(--bad);
+}
+.root[data-collapsed='true'] .badge[data-tone='ok'] {
+  background: var(--ok);
+}
+.root[data-collapsed='true'] .badge[data-tone='info'] {
+  background: var(--info);
+}
+
+/* a rail entry's children, in a panel beside it: a frosted sheet, its rim
+   catching the light */
+.panel {
+  composes: rimmed from '../styles/glass.module.css';
+  position: relative;
+  z-index: var(--z-popover);
+  min-width: 220px;
+  max-width: 300px;
+  max-height: var(--radix-popover-content-available-height);
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: var(--r-4);
+  background: var(--float-bg);
+  box-shadow: var(--float-shadow);
+  backdrop-filter: var(--float-blur);
+  transform-origin: var(--radix-popover-content-transform-origin);
+  animation: panel-in var(--dur-2) var(--ease-out);
+}
+.panel[data-state='closed'] {
+  animation: panel-out calc(var(--dur-2) * 0.75) var(--ease-in) forwards;
+  pointer-events: none;
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateX(-4px);
+  }
+}
+@keyframes panel-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97) translateX(-4px);
+  }
+}
+.panelHead {
+  padding: 2px 2px 6px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.panelTitle {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--r-2);
+  color: var(--text);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+}
+a.panelTitle:hover {
+  background: var(--item-highlight);
+}
+a.panelTitle:focus-visible {
+  box-shadow: var(--focus);
+}
+.panel .list[data-level='2'] {
+  margin-left: 0;
+  padding: 0;
+}
+.panel .list[data-level='2']::before {
+  display: none;
+}
+.panel .list[data-level='3'] {
+  margin-left: 16px;
+}
+.panel .row:hover {
+  background: var(--item-highlight);
+}
+.panel .row[data-active='true'] {
+  background: var(--chosen-bg);
+  box-shadow: var(--chosen-shadow);
+}
+.panel .item[data-level='2'] > .row[data-active='true']::before {
+  display: none;
+}
+/* In dark the panel is already a raised surface: a row pointed at steps one
+   level above it; the chosen row is the chosen glass, brighter still and
+   lit along its top, so it is seen at once and never taken for the pointer. */
+:where([data-theme='dark']) .panel .row:not([data-active='true']):hover,
+:where([data-theme='dark']) .panel a.panelTitle:hover {
+  background: var(--surface-3);
+}

@@ -2,8 +2,8 @@ import { CirclePlay, ListChecks, Network, Plus, ShieldCheck, Workflow } from 'lu
 import { useMemo, useState } from 'react';
 import { Outlet, useLocation, useParams } from 'react-router';
 
-import { AppFrame, type Brand, CommandPalette, type PaletteTools, Sidebar, usePaletteKeys } from '@/kit';
-import { CommandItem } from '@/ui';
+import { AppFrame, type Brand, CommandPalette, type PaletteTools, Sidebar, usePaletteKeys } from '@aster/kit';
+import { CommandItem } from '@aster/ui';
 
 import { DeveloperCommands } from '@/developer';
 import { useSchema, useSection } from '@/lib/context';
@@ -58,6 +58,7 @@ export function Shell() {
   const leave = signOut ? () => location.assign(signOut) : undefined;
   return (
     <AppFrame
+      look="liquid"
       brand={brand}
       page={isDeveloping ? 'developer' : (place ?? (key ? 'record' : 'list'))}
       onSearch={() => setPalette(true)}

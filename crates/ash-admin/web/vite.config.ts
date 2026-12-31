@@ -65,6 +65,10 @@ export default defineConfig({
     dedupe: ['react', 'react-dom', '@xyflow/react', '@dagrejs/dagre'],
     alias: [
       { find: '@ash/studio', replacement: path('../../ash-studio/web/src/embed.tsx') },
+      { find: '@aster/ui/styles/glass.module.css', replacement: path('vendor/aster/ui/src/styles/glass.module.css') },
+      { find: '@aster/ui/styles', replacement: path('vendor/aster/ui/src/styles/index.ts') },
+      { find: '@aster/ui', replacement: path('vendor/aster/ui/src/index.ts') },
+      { find: '@aster/kit', replacement: path('vendor/aster/kit/src/index.ts') },
       { find: '@', replacement: path('src') },
     ],
   },

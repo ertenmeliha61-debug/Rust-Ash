@@ -1,0 +1,165 @@
+.viewport {
+  position: fixed;
+  inset: auto 20px 20px auto;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  width: min(420px, calc(100vw - 40px));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  pointer-events: none;
+}
+/* in a modal whose footer sits in the toasts' corner: above that footer */
+.viewport[data-lifted] {
+  bottom: calc(var(--_lift, 0px) + 12px);
+}
+.toast {
+  composes: rimmed from '../styles/glass.module.css';
+  --tone: var(--gray);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 100%;
+  padding: 11px 12px 11px 13px;
+  border-radius: var(--r-4);
+  background: var(--float-tint);
+  box-shadow: var(--edge-strong), var(--shadow-pop);
+  backdrop-filter: var(--float-blur);
+  color: var(--text);
+  font-size: var(--fs-13);
+  line-height: 1.45;
+  pointer-events: auto;
+  animation: toast-in var(--dur-3) var(--ease-out) backwards;
+}
+.toast[data-settled='true'] {
+  animation: none;
+}
+/* In a stack only the last one casts the wide shadow: the ones above it keep
+   their edge and a short one, so no shadow falls on the next toast. */
+.toast:has(+ .toast) {
+  box-shadow: var(--edge-strong), var(--elev-2);
+}
+.toast[data-leaving='true'] {
+  animation: toast-out var(--dur-2) var(--ease-in) forwards;
+  pointer-events: none;
+}
+.icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--tone);
+}
+.icon > svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.1;
+}
+.message {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* a message with a second line under it */
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.content > .message {
+  flex: none;
+  font-weight: var(--fw-medium);
+}
+.description {
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+/* what to do about it: "Undo", "View" */
+.action {
+  flex: none;
+  align-self: center;
+  height: 26px;
+  margin: -3px 0 -3px 2px;
+  padding: 0 10px;
+  border-radius: var(--r-2);
+  background: var(--control-bg);
+  box-shadow: var(--control-shadow);
+  color: var(--text);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-spring);
+}
+.action:hover {
+  background: var(--control-bg-hover);
+}
+.action:active {
+  transform: scale(0.97);
+}
+.action:focus-visible {
+  box-shadow: var(--control-shadow), var(--focus);
+}
+/* updated in place (a loading toast that ended): the new glyph lands */
+.toast[data-updated='true'] > .icon {
+  animation: glyph-in var(--dur-3) var(--ease-spring) backwards;
+}
+.toast[data-kind='loading'] > .icon {
+  color: var(--text-2);
+}
+@keyframes glyph-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+/* in a queue: how many more wait their turn */
+.waiting {
+  padding: 3px 9px;
+  border-radius: var(--r-full);
+  background: var(--float-tint);
+  box-shadow: var(--edge), var(--elev-2);
+  backdrop-filter: var(--float-blur);
+  color: var(--text-2);
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+  animation: toast-in var(--dur-3) var(--ease-out) backwards;
+}
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: -1px -3px 0 2px;
+  border-radius: var(--r-1);
+  color: var(--text-3);
+}
+.close:hover {
+  background: var(--surface-press);
+  color: var(--text);
+}
+.close > svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.2;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise)) scale(0.97);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateX(14px) scale(0.98);
+  }
+}

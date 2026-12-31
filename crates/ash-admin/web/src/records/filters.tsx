@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 
-import { useKitText, urlCodecs, type UrlFields } from '@/kit';
+import { useKitText, urlCodecs, type UrlFields } from '@aster/kit';
 import {
   AddChip,
   Button,
@@ -17,7 +17,7 @@ import {
   MenuSub,
   parseISODate,
   useLingering,
-} from '@/ui';
+} from '@aster/ui';
 
 import { api } from '@/lib/api';
 import { useResource } from '@/lib/context';

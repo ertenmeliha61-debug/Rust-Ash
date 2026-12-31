@@ -2,10 +2,18 @@
 name = "ash-admin"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license-file = "LICENSE"
 rust-version.workspace = true
 description = "Pages for the people who look after an application: its records, and the jobs that run in the background"
-include = ["src/**", "assets/**", "Cargo.toml"]
+include = [
+    "LICENSE",
+    "src/**",
+    "assets/**",
+    "web/vendor/aster/LICENSE",
+    "web/vendor/aster/THIRD_PARTY_LICENSES.md",
+    "Cargo.toml",
+]
+# The page has parts with another licence, see `LICENSE`.
 publish = false
 
 [features]

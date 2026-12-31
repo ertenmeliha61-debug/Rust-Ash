@@ -80,7 +80,7 @@
   /* Its cards have a line around them already. */
   --shadow: 0 1px 2px rgb(16 24 40 / 0.05);
   --shadow-raised: var(--elev-3);
-  --latin: system-ui, 'Segoe UI', Roboto, 'Noto Sans';
+  --latin: 'Geist Variable', system-ui, 'Segoe UI', Roboto, 'Noto Sans';
   --radius: 12px;
   --radius-small: 6px;
   --ease: var(--ease-out);
@@ -96,5 +96,5 @@
 }
 .page :global(.ash-studio),
 .page :global(.ash-studio [lang]) {
-  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, var(--local), monospace;
+  --mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, var(--local), monospace;
 }

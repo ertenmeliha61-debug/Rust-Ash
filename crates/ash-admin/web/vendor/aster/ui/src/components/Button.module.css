@@ -1,0 +1,259 @@
+.root {
+  --_h: var(--h-md);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: var(--_h);
+  padding: 0 14px;
+  border-radius: var(--r-3);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-spring);
+}
+
+/* pressed: a touch smaller, landing with the slightest give */
+.root:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.root:disabled,
+.root[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.root[data-size='sm'] {
+  --_h: var(--h-sm);
+  padding: 0 10px;
+  gap: 6px;
+  border-radius: var(--r-2);
+  font-size: var(--fs-12);
+}
+
+.root[data-size='lg'] {
+  --_h: var(--h-lg);
+  padding: 0 18px;
+  gap: 9px;
+  border-radius: var(--r-4);
+  font-size: var(--fs-15);
+}
+
+.root[data-shape='pill'] {
+  border-radius: var(--r-full);
+  padding-inline: calc(var(--_h) * 0.48);
+}
+
+.root[data-block='true'] {
+  display: flex;
+  width: 100%;
+}
+
+/* the light, solid one: what the page wants done */
+.root[data-variant='primary'] {
+  background: var(--inverse-surface);
+  color: var(--text-inverse);
+  box-shadow: var(--shadow-1);
+}
+.root[data-variant='primary']:hover:not(:disabled) {
+  background-color: var(--inverse-hover);
+}
+/* A solid fill stands on a hairline and a tight contact shadow, both in
+   neutral ink: a glow of its own colour reads as a stain on white and as
+   smoke on dark. */
+:global([data-theme='light']) .root[data-variant='primary'] {
+  background-image: var(--glass-fill-shine);
+  box-shadow:
+    var(--glass-fill-rim),
+    0 0 0 0.5px var(--glass-edge),
+    var(--shadow-1);
+}
+
+.root[data-variant='accent'] {
+  background: var(--glass-fill-shine), var(--accent-fill);
+  color: var(--accent-ink);
+  box-shadow:
+    var(--glass-fill-rim),
+    0 0 0 0.5px var(--glass-edge),
+    var(--shadow-1);
+}
+.root[data-variant='accent']:hover:not(:disabled) {
+  background-color: var(--accent-strong);
+}
+
+.root[data-variant='secondary'] {
+  background: var(--control-bg);
+  color: var(--text);
+  box-shadow: var(--control-shadow);
+}
+.root[data-variant='secondary']:hover:not(:disabled) {
+  background: var(--control-bg-hover);
+}
+
+.root[data-variant='outline'] {
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.root[data-variant='outline']:hover:not(:disabled) {
+  background: var(--surface-hover);
+  box-shadow: inset 0 0 0 1px var(--line-bright);
+}
+
+.root[data-variant='ghost'] {
+  color: var(--text-2);
+}
+.root[data-variant='ghost']:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+/* pressed: a step deeper than under the pointer, not only smaller */
+.root[data-variant='secondary']:active:not(:disabled) {
+  background: var(--control-bg);
+}
+.root:is([data-variant='outline'], [data-variant='ghost']):active:not(:disabled) {
+  background: var(--surface-press);
+}
+/* light: the outline firms a little under the pointer, not to a grey ring */
+:global([data-theme='light']) .root[data-variant='outline']:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--line-strong), var(--line-bright));
+}
+
+/* The red one is the glass control with its red in the label and the
+   hairline (a thin red fill turns pink on white and maroon on dark), and
+   solid red when pointed at. Its red hairline lies exactly over the glass's
+   own, so there is one edge. */
+.root[data-variant='danger'] {
+  background: var(--control-bg);
+  color: var(--bad);
+  box-shadow:
+    0 0 0 0.5px color-mix(in oklab, var(--bad) 50%, transparent),
+    var(--control-shadow);
+}
+.root[data-variant='danger']:hover:not(:disabled) {
+  background: var(--glass-fill-shine), var(--bad);
+  color: #fff;
+  box-shadow:
+    var(--glass-fill-rim),
+    0 0 0 0.5px var(--glass-edge),
+    var(--shadow-1);
+}
+
+/* the last step of something that cannot be undone: solid red */
+.root[data-variant='destructive'] {
+  background: var(--bad);
+  background-image: var(--glass-fill-shine);
+  color: #fff;
+  box-shadow:
+    var(--glass-fill-rim),
+    0 0 0 0.5px var(--glass-edge),
+    var(--shadow-1);
+}
+.root[data-variant='destructive']:hover:not(:disabled) {
+  background-color: color-mix(in oklab, var(--bad) 88%, #fff);
+}
+
+/* Unavailable, it loses its colour as well as its strength: a solid or red
+   one becomes the quiet grey control, rather than a pale copy of itself. */
+.root:is(:disabled, [aria-disabled='true']):not([data-loading='true']):is(
+    [data-variant='primary'],
+    [data-variant='accent'],
+    [data-variant='danger'],
+    [data-variant='destructive']
+  ) {
+  background: var(--control-bg);
+  box-shadow: var(--control-shadow);
+  color: var(--text);
+}
+/* Busy is not unavailable: it keeps its colour while the spinner turns. */
+.root[data-loading='true']:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+
+/* Dark. The white one cannot get any lighter under the pointer, so it dims
+   a little instead, and a little more when pressed. */
+:where([data-theme='dark']) .root[data-variant='primary']:hover:not(:disabled) {
+  background-color: color-mix(in oklab, var(--inverse-surface) 92%, var(--surface-1));
+}
+:where([data-theme='dark']) .root[data-variant='primary']:active:not(:disabled) {
+  background-color: color-mix(in oklab, var(--inverse-surface) 86%, var(--surface-1));
+}
+/* On dark's light coral the ink is dark, as on the white primary: white on
+   it is hard to read (about 2.8:1). The blue accent keeps its white ink. */
+:where([data-theme='dark']) .root[data-variant='danger']:hover:not(:disabled, [aria-disabled='true']) {
+  color: var(--text-inverse);
+}
+:where([data-theme='dark']) .root[data-variant='destructive'] {
+  color: var(--text-inverse);
+}
+
+/* Focused, it keeps its own face and adds the ring (matched as strongly as
+   the variants' light-theme faces, which come before it). */
+.root[data-variant]:focus-visible {
+  box-shadow: var(--focus);
+}
+.root:is([data-variant='secondary'], [data-variant='danger']):focus-visible {
+  box-shadow: var(--control-shadow), var(--focus);
+}
+.root:is([data-variant='accent'], [data-variant='destructive']):focus-visible,
+:global([data-theme='light']) .root[data-variant='primary']:focus-visible {
+  box-shadow: var(--glass-fill-rim), var(--focus);
+}
+/* (one that is out of reach but can still be focused is the grey control) */
+.root[aria-disabled='true']:not([data-loading='true']):is(
+    [data-variant='primary'],
+    [data-variant='accent'],
+    [data-variant='danger'],
+    [data-variant='destructive']
+  ):focus-visible {
+  box-shadow: var(--control-shadow), var(--focus);
+}
+
+.icon {
+  display: inline-flex;
+  margin-inline: -1px;
+}
+.icon > svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.9;
+}
+.root[data-size='lg'] .icon > svg {
+  width: 17px;
+  height: 17px;
+}
+
+.trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-right: -5px;
+  margin-left: 2px;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.root[data-loading='true'] .label,
+.root[data-loading='true'] .icon,
+.root[data-loading='true'] .trailing {
+  visibility: hidden;
+}
+
+.spinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}

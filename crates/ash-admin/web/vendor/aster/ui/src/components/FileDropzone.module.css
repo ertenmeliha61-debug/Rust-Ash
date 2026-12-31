@@ -1,0 +1,387 @@
+/* FileDropzone: a dashed field files are dropped on or chosen through (the
+   file input is unseen inside the label). FileList: the files on their way. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 26px 20px 22px;
+  border: 1.5px dashed var(--line-bright);
+  border-radius: var(--r-5);
+  background: var(--field-bg);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-1) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out);
+}
+.zone:hover:not([data-disabled='true']) {
+  border-color: var(--text-3);
+}
+.zone:has(.native:focus-visible) {
+  box-shadow: var(--focus);
+}
+.zone[data-invalid='true'] {
+  border-color: color-mix(in oklab, var(--bad) 65%, transparent);
+}
+/* files over it: the accent, and the cloud rises to meet them (clear glass,
+   the accent in the glyph; no glow under it) */
+.zone[data-over='true'] {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 7%, var(--field-bg-focus));
+}
+.zone[data-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon {
+  composes: pebble from '../styles/glass.module.css';
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--r-full);
+  transition:
+    transform var(--dur-3) var(--ease-spring),
+    background-color var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out);
+}
+.icon > svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.8;
+}
+.zone[data-over='true'] .icon {
+  background: var(--glass-shine), var(--thumb-bg);
+  box-shadow: var(--glass-rim), var(--glass-lift);
+  color: var(--accent);
+  transform: translateY(-3px) scale(1.06);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.title {
+  color: var(--text);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-medium);
+}
+.hint {
+  color: var(--text-3);
+  font-size: var(--fs-12);
+}
+
+/* it looks like a button; the whole zone is what is pressed */
+.browse {
+  display: inline-flex;
+  align-items: center;
+  height: var(--h-sm);
+  margin-top: 2px;
+  padding: 0 12px;
+  border-radius: var(--r-2);
+  background: var(--control-bg);
+  box-shadow: var(--control-shadow);
+  color: var(--text);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.zone:hover:not([data-disabled='true']) .browse {
+  background: var(--control-bg-hover);
+}
+
+/* small: one line */
+.root[data-size='sm'] .zone {
+  flex-direction: row;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--r-3);
+  text-align: left;
+}
+.root[data-size='sm'] .icon {
+  width: 30px;
+  height: 30px;
+  flex: none;
+}
+.root[data-size='sm'] .icon > svg {
+  width: 15px;
+  height: 15px;
+}
+.root[data-size='sm'] .text {
+  flex: 1;
+}
+.root[data-size='sm'] .title {
+  font-size: var(--fs-13);
+}
+.root[data-size='sm'] .browse {
+  margin-top: 0;
+}
+
+/* what was turned away */
+.errors {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--bad);
+  font-size: var(--fs-12);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  animation: rise var(--dur-3) var(--ease-out) backwards;
+}
+.error > svg {
+  width: 13px;
+  height: 13px;
+  margin-top: 1.5px;
+  stroke-width: 2.1;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--rise) * -0.5));
+  }
+}
+
+/* FileList */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 10px 10px 12px;
+  border-radius: var(--r-4);
+  background: var(--tile-bg);
+  box-shadow: var(--tile-shadow);
+  animation: item-in var(--dur-3) var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 6) * var(--stagger));
+  transition: box-shadow var(--dur-2) var(--ease-out);
+}
+@keyframes item-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+/* failed: its edge turns red (in place of the hairline, not inside it) */
+.item[data-status='failed'] {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--bad) 38%, transparent),
+    var(--shadow-1);
+}
+
+/* the kind of file: a tile of clear glass, its hue in the glyph and the
+   hairline (glass.module.css tinted) */
+.kind {
+  composes: tinted from '../styles/glass.module.css';
+  --hue: var(--gray);
+  --tone: var(--hue);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-3);
+}
+.kind > svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.8;
+}
+/* Dark: a file stands a step above what holds it. */
+:where([data-theme='dark']) .item {
+  background: var(--surface-2);
+}
+.kind[data-kind='image'] {
+  --hue: var(--violet);
+}
+.kind[data-kind='video'],
+.kind[data-kind='audio'] {
+  --hue: var(--pink);
+}
+.kind[data-kind='archive'] {
+  --hue: var(--lime);
+}
+.kind[data-kind='json'] {
+  --hue: var(--cyan);
+}
+.kind[data-kind='sheet'] {
+  --hue: var(--mint);
+}
+.kind[data-kind='key'] {
+  --hue: var(--amber);
+}
+.kind[data-kind='code'] {
+  --hue: var(--blue);
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+.name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.size {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  letter-spacing: var(--tracking-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+  white-space: nowrap;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: var(--fs-12);
+  white-space: nowrap;
+}
+.status > svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.2;
+}
+.item[data-status='queued'] .status {
+  color: var(--text-3);
+}
+.item[data-status='done'] .status {
+  color: var(--ok);
+}
+.item[data-status='done'] .status > svg {
+  animation: pop var(--dur-3) var(--ease-spring) backwards;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+.item[data-status='failed'] .status {
+  color: var(--bad);
+}
+.pct {
+  margin-left: auto;
+  color: var(--text);
+  font-family: var(--font-mono);
+  letter-spacing: var(--tracking-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.reason {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  text-overflow: ellipsis;
+}
+.reason::before {
+  content: '·';
+  margin-right: 5px;
+  color: var(--text-3);
+}
+.bar {
+  margin-top: 4px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.action {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-2);
+  color: var(--text-3);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+.action:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.action:active {
+  transform: scale(0.92);
+}
+.action > svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+.item[data-status='failed'] .action[name='retry'] {
+  color: var(--text);
+}
+
+/* on a phone why an upload failed is a sentence too long for the line: it wraps, not cut short */
+@media (max-width: 640px) {
+  .item[data-status='failed'] .status {
+    align-items: flex-start;
+    white-space: normal;
+  }
+  .item[data-status='failed'] .status > svg {
+    flex: none;
+    margin-block: calc((1lh - 12px) / 2);
+  }
+  /* its dot stays before it, the lines after the dot */
+  .item[data-status='failed'] .reason {
+    display: flex;
+    overflow: visible;
+  }
+}

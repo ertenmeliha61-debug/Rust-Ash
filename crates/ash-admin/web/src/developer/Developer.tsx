@@ -6,8 +6,8 @@ import { Braces, Workflow } from 'lucide-react';
 import { useMemo } from 'react';
 import { useHref, useNavigate, useParams } from 'react-router';
 
-import { AppLink, type PaletteTools, useMediaQuery, useTheme } from '@/kit';
-import { Breadcrumbs, CommandGroup, CommandItem } from '@/ui';
+import { AppLink, type PaletteTools, useMediaQuery, useTheme } from '@aster/kit';
+import { Breadcrumbs, CommandGroup, CommandItem } from '@aster/ui';
 
 import { useSchema, useSection } from '@/lib/context';
 import { useTitle } from '@/lib/Notice';

@@ -1,0 +1,111 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-3);
+  /* the glass of what is pressed: its × lifts the filter */
+  background: var(--control-bg);
+  box-shadow: var(--control-shadow);
+  color: var(--text);
+  font-size: var(--fs-13);
+  white-space: nowrap;
+}
+.key {
+  color: var(--text-3);
+}
+.value {
+  font-weight: var(--fw-medium);
+}
+/* a pill whose filter is changed in place: its words are the button, the × stays apart */
+.edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  align-self: stretch;
+  margin-inline-start: -10px;
+  padding-inline-start: 10px;
+  border-radius: var(--r-3) 0 0 var(--r-3);
+  color: inherit;
+  font: inherit;
+}
+.edit:last-child {
+  margin-inline-end: -10px;
+  padding-inline-end: 10px;
+  border-radius: var(--r-3);
+}
+.root:has(> .edit:hover),
+.root:has(> .edit[data-state='open']) {
+  background: var(--control-bg-hover);
+}
+.edit:focus-visible {
+  box-shadow: var(--focus);
+}
+.remove {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: -4px;
+  border-radius: var(--r-1);
+  color: var(--text-3);
+}
+.remove:hover {
+  background: var(--surface-press);
+  color: var(--text);
+}
+.remove > svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.2;
+}
+.add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  border-radius: var(--r-3);
+  background: var(--control-bg);
+  box-shadow: var(--control-shadow);
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  white-space: nowrap;
+  transition:
+    color var(--dur-1) var(--ease-out),
+    transform var(--dur-2) var(--ease-spring);
+}
+.add:hover:not(:disabled),
+.add[data-state='open'] {
+  background: var(--control-bg-hover);
+  color: var(--text);
+}
+.add:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.add:focus-visible {
+  box-shadow: var(--control-shadow), var(--focus);
+}
+.add:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.add > svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--r-1);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--text-2);
+  font-size: var(--fs-11);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}

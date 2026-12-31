@@ -1,0 +1,724 @@
+.list {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+}
+.trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 12px;
+  color: var(--text-2);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  transition: color var(--dur-1) var(--ease-out);
+}
+.trigger:hover {
+  color: var(--text);
+}
+.trigger::after {
+  content: '';
+  position: absolute;
+  right: 10px;
+  bottom: -1px;
+  left: 10px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--text);
+  opacity: 0;
+  transform: scaleX(0.6);
+  transition:
+    opacity var(--dur-2) var(--ease-out),
+    transform var(--dur-2) var(--ease-out);
+}
+.trigger[data-state='active'] {
+  color: var(--text);
+}
+.trigger[data-state='active']::after {
+  opacity: 1;
+  transform: none;
+}
+.trigger:focus-visible {
+  border-radius: var(--r-2);
+  box-shadow: var(--focus);
+}
+.trigger > svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.9;
+}
+.count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+}
+/* in dark a count is a veil of light, one step above whatever holds it: the
+   card, the chosen pill or the thumb (a fixed grey melts into the pill and
+   is darker than the thumb) */
+:where([data-theme='dark']) .count {
+  background: color-mix(in oklab, var(--text) 9%, transparent);
+}
+.content {
+  padding-top: 16px;
+}
+/* the chosen tab's content fades in */
+.content[data-state='active'] {
+  animation: tab-in var(--dur-3) var(--ease-out) backwards;
+}
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--rise) * 0.4));
+  }
+}
+
+/* One underline, which slides to the chosen tab; until it is placed, each
+   tab draws its own. */
+.indicator {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: max(0px, calc(var(--ind-w, 0px) - 20px));
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--text);
+  opacity: 0;
+  transform: translateX(calc(var(--ind-x, 0px) + 10px));
+  pointer-events: none;
+}
+.list[data-indicator='ready'] .indicator {
+  opacity: 1;
+  transition:
+    transform var(--dur-3) var(--ease-in-out),
+    width var(--dur-3) var(--ease-in-out);
+}
+.list[data-indicator='ready'] .trigger::after {
+  display: none;
+}
+.content:focus-visible {
+  border-radius: var(--r-3);
+  box-shadow: var(--focus);
+}
+
+/* ------------------------------------------------------------------------
+   More forms of tabs. Everything below answers an attribute or a class the
+   plain tabs do not have: with no new prop, nothing here applies. */
+
+/* a tab that cannot be chosen */
+.trigger:disabled {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.trigger:disabled:hover {
+  color: var(--text-2);
+}
+
+/* sizes (md is the plain one) */
+.list[data-size='sm'] .trigger {
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  font-size: var(--fs-13);
+}
+.list[data-size='sm'] .trigger > svg {
+  width: 14px;
+  height: 14px;
+}
+.list[data-size='lg'] .trigger {
+  height: 44px;
+  padding: 0 16px;
+  font-size: var(--fs-15);
+}
+.list[data-size='lg'] .trigger > svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* a label cut at the widest a tab may be */
+.list[data-truncate='true'] .trigger {
+  max-width: var(--_max-tab);
+}
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* the tabs share the width */
+.list[data-fitted='true'] > .trigger,
+.list[data-fitted='true'] > .tab {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.list[data-fitted='true'] .trigger {
+  justify-content: center;
+}
+.list[data-fitted='true'] > .tab > .trigger {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* pills: the chosen tab is a pill, which slides */
+.list[data-variant='pills'] {
+  isolation: isolate;
+  gap: 4px;
+  border-bottom: 0;
+}
+.list[data-variant='pills'] .trigger {
+  height: 32px;
+  border-radius: var(--r-full);
+  transition:
+    color var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out);
+}
+.list[data-variant='pills'][data-size='sm'] .trigger {
+  height: 28px;
+}
+.list[data-variant='pills'][data-size='lg'] .trigger {
+  height: 38px;
+}
+.list[data-variant='pills'] .trigger::after,
+.list[data-variant='enclosed'] .trigger::after {
+  display: none;
+}
+.list[data-variant='pills'] .trigger:hover:not(:disabled, [data-state='active']) {
+  background: var(--surface-hover);
+}
+.list[data-variant='pills'] .trigger[data-state='active'] {
+  background: var(--chosen-bg);
+  box-shadow: var(--chosen-shadow);
+}
+.list[data-variant='pills'] .trigger:focus-visible {
+  border-radius: var(--r-full);
+  box-shadow: var(--focus);
+}
+.list[data-variant='pills'] .trigger[data-state='active']:focus-visible {
+  box-shadow: var(--chosen-shadow), var(--focus);
+}
+.list[data-variant='pills'] .indicator {
+  top: 0;
+  bottom: 0;
+  z-index: -1;
+  width: var(--ind-w, 0px);
+  height: auto;
+  border-radius: var(--r-full);
+  background: var(--chosen-bg);
+  box-shadow: var(--chosen-shadow);
+  transform: translateX(var(--ind-x, 0px));
+}
+
+/* enclosed: the tabs in a track, the chosen one its thumb */
+.list[data-variant='enclosed'] {
+  isolation: isolate;
+  gap: 2px;
+  padding: 3px;
+  border-bottom: 0;
+  border-radius: var(--r-4);
+  background: var(--track-bg);
+  box-shadow: var(--track-shadow);
+}
+.list[data-variant='enclosed'] .trigger {
+  height: 30px;
+  border-radius: calc(var(--r-4) - 3px);
+}
+.list[data-variant='enclosed'][data-size='sm'] .trigger {
+  height: 26px;
+}
+.list[data-variant='enclosed'][data-size='lg'] .trigger {
+  height: 36px;
+}
+/* the chosen one: an opaque thumb with the glass's light from above and its edge */
+.list[data-variant='enclosed'] .trigger[data-state='active'] {
+  background: var(--glass-shine), var(--thumb-bg);
+  box-shadow: var(--thumb-shadow);
+}
+.list[data-variant='enclosed'] .trigger:focus-visible {
+  border-radius: calc(var(--r-4) - 3px);
+  box-shadow: var(--focus);
+}
+.list[data-variant='enclosed'] .trigger[data-state='active']:focus-visible {
+  box-shadow: var(--thumb-shadow), var(--focus);
+}
+.list[data-variant='enclosed'] .indicator {
+  top: 3px;
+  bottom: 3px;
+  z-index: -1;
+  width: var(--ind-w, 0px);
+  height: auto;
+  border-radius: calc(var(--r-4) - 3px);
+  background: var(--glass-shine), var(--thumb-bg);
+  box-shadow: var(--thumb-shadow);
+  transform: translateX(var(--ind-x, 0px));
+}
+/* once the one pill or thumb is placed, the chosen tab stops drawing its own */
+.list:is([data-variant='pills'], [data-variant='enclosed'])[data-indicator='ready']
+  .trigger[data-state='active'] {
+  background: transparent;
+  box-shadow: none;
+}
+.list:is([data-variant='pills'], [data-variant='enclosed'])[data-indicator='ready']
+  .trigger[data-state='active']:focus-visible {
+  box-shadow: var(--focus);
+}
+.list:is([data-variant='pills'], [data-variant='enclosed'])[data-indicator='ready'] .indicator {
+  transition:
+    transform var(--dur-3) var(--ease-spring),
+    width var(--dur-3) var(--ease-out),
+    height var(--dur-3) var(--ease-out);
+}
+
+/* vertical: a column of tabs beside what they show */
+.vertical {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-6);
+}
+.vertical > .content {
+  flex: 1;
+  min-width: 0;
+  padding-top: 0;
+}
+.list[data-orientation='vertical'] {
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 168px;
+  border-bottom: 0;
+  box-shadow: inset -1px 0 0 var(--line);
+}
+.list[data-orientation='vertical'] .trigger {
+  justify-content: flex-start;
+}
+/* the line is at the side the content is on */
+.list[data-orientation='vertical'] .trigger::after {
+  top: 8px;
+  right: 0;
+  bottom: 8px;
+  left: auto;
+  width: 2px;
+  height: auto;
+  border-radius: 2px 0 0 2px;
+  transform: scaleY(0.6);
+}
+.list[data-orientation='vertical'] .trigger[data-state='active']::after {
+  transform: none;
+}
+.list[data-orientation='vertical'] .indicator {
+  top: 0;
+  right: 0;
+  bottom: auto;
+  left: auto;
+  width: 2px;
+  height: max(0px, calc(var(--ind-h, 0px) - 16px));
+  border-radius: 2px 0 0 2px;
+  transform: translateY(calc(var(--ind-y, 0px) + 8px));
+}
+.list[data-orientation='vertical'][data-indicator='ready'] .indicator {
+  transition:
+    transform var(--dur-3) var(--ease-in-out),
+    height var(--dur-3) var(--ease-in-out);
+}
+.list[data-orientation='vertical']:is([data-variant='pills'], [data-variant='enclosed']) {
+  box-shadow: none;
+}
+.list[data-orientation='vertical'][data-variant='enclosed'] {
+  box-shadow: var(--track-shadow);
+}
+.list[data-orientation='vertical'][data-variant='pills'] .trigger,
+.list[data-orientation='vertical'][data-variant='pills'] .trigger:focus-visible,
+.list[data-orientation='vertical'][data-variant='pills'] .indicator {
+  border-radius: var(--r-3);
+}
+.list[data-orientation='vertical']:is([data-variant='pills'], [data-variant='enclosed']) .indicator {
+  top: 0;
+  right: 0;
+  bottom: auto;
+  left: 0;
+  width: auto;
+  height: var(--ind-h, 0px);
+  transform: translateY(var(--ind-y, 0px));
+}
+.list[data-orientation='vertical'][data-variant='enclosed'] .indicator {
+  right: 3px;
+  left: 3px;
+  border-radius: calc(var(--r-4) - 3px);
+}
+
+/* closable: the close button lies over the end of its tab (the wrapper is
+   not positioned: the indicator measures the tab from the list) */
+.tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-width: 0;
+}
+.list .trigger[data-closable='true'] {
+  padding-right: 32px;
+}
+.close {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0 6px 0 -26px;
+  border-radius: var(--r-1);
+  color: var(--text-3);
+  opacity: 0;
+  transition:
+    opacity var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out);
+}
+.close > svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.2;
+}
+.tab:hover > .close,
+.tab:focus-within > .close,
+.trigger[data-state='active'] + .close {
+  opacity: 1;
+}
+.close:hover {
+  background: var(--surface-press);
+  color: var(--text);
+}
+@media (hover: none) {
+  .close {
+    opacity: 1;
+  }
+}
+
+/* The frame: the tabs with what stands beside them (arrows, "More", the
+   button that adds one). The line under plain tabs is drawn inside the
+   list here, so a list that scrolls does not cut it off. */
+.frame {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+.scroller {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.frame[data-fitted='true'] > .scroller {
+  flex: 1 1 auto;
+}
+.scroller > .list {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.frame[data-variant='underline'] .list {
+  padding-bottom: 1px;
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.frame[data-variant='underline'] .list .indicator {
+  bottom: 0;
+}
+.extras {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  gap: 2px;
+  padding-left: 4px;
+}
+.frame[data-variant='underline'] > .extras {
+  padding-bottom: 1px;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.frame[data-fitted='true'] > .extras {
+  flex: none;
+}
+
+/* overflow="scroll": the list scrolls sideways without a bar of its own; an
+   end with more beyond it fades, under a small arrow */
+.list[data-overflow='scroll'] {
+  --_fade-start: 0px;
+  --_fade-end: 0px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  /* clear under the arrow (its outer half), then fading in */
+  mask-image: linear-gradient(
+    to right,
+    transparent calc(var(--_fade-start) * 0.55),
+    #000 var(--_fade-start),
+    #000 calc(100% - var(--_fade-end)),
+    transparent calc(100% - var(--_fade-end) * 0.55)
+  );
+}
+.list[data-overflow='scroll']::-webkit-scrollbar {
+  display: none;
+}
+.list[data-overflow='scroll'] > .trigger,
+.list[data-overflow='scroll'] > .tab {
+  flex: none;
+}
+.scroller[data-start='true'] > .list {
+  --_fade-start: 44px;
+}
+.scroller[data-end='true'] > .list {
+  --_fade-end: 44px;
+}
+/* room for the pill's hairline, which a scrolling list would cut */
+.list[data-overflow='scroll'][data-variant='pills'] {
+  padding: 2px;
+}
+.list[data-overflow='scroll'][data-variant='pills'] .indicator {
+  top: 2px;
+  bottom: 2px;
+}
+/* a scrolling list would cut a ring drawn outside the tab: it is drawn inside */
+.list[data-overflow='scroll'] .trigger:focus-visible,
+.list[data-overflow='scroll'][data-indicator='ready'] .trigger[data-state='active']:focus-visible {
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--accent) 70%, transparent);
+}
+.arrow {
+  position: absolute;
+  top: calc(50% - 12px);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-full);
+  /* over tabs that scroll under it: frosted glass */
+  background: var(--frost-bg);
+  box-shadow: var(--frost-shadow);
+  backdrop-filter: var(--frost-blur);
+  color: var(--text-2);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-1) var(--ease-out),
+    visibility 0s linear var(--dur-1),
+    color var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out);
+}
+.arrow > svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+.arrow[data-side='start'] {
+  left: 0;
+}
+.arrow[data-side='end'] {
+  right: 0;
+}
+.scroller[data-start='true'] > .arrow[data-side='start'],
+.scroller[data-end='true'] > .arrow[data-side='end'] {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.arrow:hover {
+  background: var(--frost-bg-hover);
+  color: var(--text);
+}
+.arrow:focus-visible {
+  box-shadow: var(--frost-shadow), var(--focus);
+}
+
+/* overflow="menu": the button of the tabs that did not fit */
+.more {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 8px 0 10px;
+  border-radius: var(--r-2);
+  color: var(--text-2);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  transition:
+    color var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out);
+}
+.frame[data-size='sm'] .more {
+  height: 26px;
+  font-size: var(--fs-13);
+}
+.frame[data-size='lg'] .more {
+  font-size: var(--fs-15);
+}
+.more > svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+.more:hover,
+.more[data-state='open'] {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+/* the button that opens one more tab */
+.add {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-2);
+  color: var(--text-2);
+  transition:
+    color var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out);
+}
+.add > svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2;
+}
+.add:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.add:active {
+  background: var(--surface-press);
+}
+/* every tab, laid out where no one sees it, to know which of them fit */
+/* (of no size itself, and clipping: it adds nothing to what the page can scroll) */
+.list.ruler {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.ruler > .trigger {
+  flex: none;
+}
+
+/* a panel elsewhere on the page (TabPanels): it brings no space of its own */
+.panel[data-state='active'] {
+  animation: tab-in var(--dur-3) var(--ease-out) backwards;
+}
+.panel:focus-visible {
+  border-radius: var(--r-3);
+  box-shadow: var(--focus);
+}
+
+/* On a phone a row of tabs wider than the screen scrolls sideways in its own
+   row, without a bar, never the page (as overflow="scroll" does, without the
+   arrows), its ends fading where there is more (where scroll-driven
+   animations are missing, it just scrolls); a column of tabs goes above
+   what it shows. */
+@property --_tabs-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --_tabs-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes tabs-edges {
+  0% {
+    --_tabs-fade-start: 0px;
+    --_tabs-fade-end: 32px;
+  }
+  8%,
+  92% {
+    --_tabs-fade-start: 32px;
+    --_tabs-fade-end: 32px;
+  }
+  100% {
+    --_tabs-fade-start: 32px;
+    --_tabs-fade-end: 0px;
+  }
+}
+@media (max-width: 640px) {
+  .list:not(.ruler, [data-overflow], [data-orientation='vertical']) {
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .list:not(.ruler, [data-overflow], [data-orientation='vertical']) {
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--_tabs-fade-start),
+        #000 calc(100% - var(--_tabs-fade-end)),
+        transparent
+      );
+      animation: tabs-edges linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+  .list:not(.ruler, [data-overflow], [data-orientation='vertical'])::-webkit-scrollbar {
+    display: none;
+  }
+  .list:not(.ruler, [data-overflow], [data-orientation='vertical'], [data-fitted]) > :is(.trigger, .tab) {
+    flex: none;
+  }
+  /* the line under plain tabs is drawn inside the list, which would cut the underline off */
+  .list:not(.ruler, [data-overflow], [data-orientation='vertical'], [data-variant]) {
+    padding-bottom: 1px;
+    border-bottom: 0;
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+  .list:not(.ruler, [data-overflow], [data-orientation='vertical'], [data-variant]) .indicator,
+  .list:not(.ruler, [data-overflow], [data-orientation='vertical'], [data-variant]) .trigger::after {
+    bottom: 0;
+  }
+  /* room for the pill's hairline, and a focus ring drawn inside the tab */
+  .list[data-variant='pills']:not(.ruler, [data-overflow], [data-orientation='vertical']) {
+    padding: 2px;
+  }
+  .list[data-variant='pills']:not(.ruler, [data-overflow], [data-orientation='vertical']) .indicator {
+    top: 2px;
+    bottom: 2px;
+  }
+  .list:not(.ruler, [data-overflow], [data-orientation='vertical']) .trigger:focus-visible,
+  .list:not(.ruler, [data-overflow], [data-orientation='vertical'])[data-indicator='ready']
+    .trigger[data-state='active']:focus-visible {
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--accent) 70%, transparent);
+  }
+
+  /* a column of tabs: above its content, the line at its start */
+  .vertical {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-4);
+  }
+  .list[data-orientation='vertical'] {
+    min-width: 0;
+  }
+  .list[data-orientation='vertical']:not([data-variant]) {
+    box-shadow: inset 1px 0 0 var(--line);
+  }
+  .list[data-orientation='vertical'] .trigger::after,
+  .list[data-orientation='vertical']:not([data-variant]) .indicator {
+    right: auto;
+    left: 0;
+    border-radius: 0 2px 2px 0;
+  }
+}

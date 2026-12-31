@@ -1,0 +1,267 @@
+.wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--h-md);
+  min-width: 0;
+  padding: 0 10px;
+  border-radius: var(--r-3);
+  background: var(--field-bg);
+  box-shadow: var(--field-shadow);
+  color: var(--text);
+  transition:
+    box-shadow var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out);
+}
+/* The states of a field, each told by its fill as well as its edge: under
+   the pointer a breath lighter; with the focus it comes up and wears the
+   accent; wrong, a red hairline; out of reach (below), it sinks. */
+.wrap:hover:not([data-disabled='true']) {
+  background: var(--field-bg-hover);
+  box-shadow: var(--field-shadow-hover);
+}
+.wrap:focus-within {
+  background: var(--field-bg-focus);
+  box-shadow: var(--field-ring-focus);
+}
+.wrap[data-invalid='true'],
+.wrap[data-invalid='true']:hover {
+  box-shadow: var(--field-ring-invalid);
+}
+.wrap[data-invalid='true']:focus-within {
+  box-shadow: var(--field-ring-invalid-focus);
+}
+.wrap[data-size='sm'] {
+  height: var(--h-sm);
+  padding: 0 8px;
+  border-radius: var(--r-2);
+  font-size: var(--fs-12);
+}
+.wrap[data-size='lg'] {
+  height: var(--h-lg);
+  padding: 0 14px;
+  border-radius: var(--r-4);
+  font-size: var(--fs-15);
+}
+.wrap[data-disabled='true'] {
+  background: var(--field-bg-disabled);
+  box-shadow: var(--field-shadow-disabled);
+  color: var(--field-ink-disabled);
+  cursor: not-allowed;
+}
+.wrap[data-disabled='true'] > :not(.input) {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+.wrap[data-disabled='true'] .input::placeholder {
+  color: var(--field-ink-disabled);
+}
+.input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none !important;
+  color: inherit;
+  font-size: inherit;
+}
+.input::placeholder {
+  color: var(--text-3);
+}
+.input[data-mono='true'] {
+  font-family: var(--font-mono);
+  font-size: 0.94em;
+  letter-spacing: var(--tracking-mono);
+}
+.input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.input::-webkit-outer-spin-button,
+.input::-webkit-inner-spin-button,
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+.affix {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  color: var(--text-3);
+}
+.affix > svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.9;
+}
+/* SearchInput's clear button: a small cross at the end, quiet until pointed at */
+.clear {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: -3px;
+  border-radius: var(--r-1);
+  color: var(--text-3);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.clear:hover {
+  background: var(--surface-press);
+  color: var(--text);
+}
+.clear > svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.2;
+}
+.wrap[data-size='lg'] .clear {
+  width: 22px;
+  height: 22px;
+}
+.wrap[data-size='lg'] .clear > svg {
+  width: 15px;
+  height: 15px;
+}
+/* on a touch screen the cross gets a finger's room, reaching into the field's padding */
+@media (hover: none) {
+  .clear {
+    width: 28px;
+    height: 28px;
+    margin: 0 -8px 0 -5px;
+  }
+}
+
+.textarea {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: var(--r-3);
+  background: var(--field-bg);
+  box-shadow: var(--field-shadow);
+  color: var(--text);
+  line-height: 1.5;
+  resize: vertical;
+  transition:
+    box-shadow var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out);
+}
+.textarea:hover:not(:disabled) {
+  background: var(--field-bg-hover);
+  box-shadow: var(--field-shadow-hover);
+}
+.textarea:focus-visible {
+  background: var(--field-bg-focus);
+  box-shadow: var(--field-ring-focus);
+}
+.textarea[data-mono='true'] {
+  font-family: var(--font-mono);
+  font-size: var(--fs-13);
+  letter-spacing: var(--tracking-mono);
+}
+.textarea[aria-invalid='true'] {
+  box-shadow: var(--field-ring-invalid);
+}
+/* disabled reads as disabled, as Input's field does */
+.textarea:disabled {
+  background: var(--field-bg-disabled);
+  box-shadow: var(--field-shadow-disabled);
+  color: var(--field-ink-disabled);
+  cursor: not-allowed;
+}
+.textarea:disabled::placeholder {
+  color: var(--field-ink-disabled);
+}
+
+/* autosize: its height is that of its text (set by the component), so
+   there is no handle and no floor but its rows */
+.textarea[data-autosize='true'] {
+  min-height: 0;
+  resize: none;
+}
+/* count: the textarea with its length under it, at the end */
+.textareaWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.count {
+  align-self: flex-end;
+  color: var(--text-3);
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  transition: color var(--dur-1) var(--ease-out);
+}
+.count[data-tone] {
+  color: var(--tone);
+}
+
+.select {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0 -10px;
+  padding: 0 30px 0 10px;
+  border: 0;
+  background: transparent;
+  box-shadow: none !important;
+  color: inherit;
+  font-size: inherit;
+  appearance: none;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.select:disabled {
+  cursor: not-allowed;
+}
+.select option {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.chevron {
+  position: absolute;
+  right: 9px;
+  color: var(--text-3);
+  pointer-events: none;
+}
+.chevron > svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+
+/* What the browser fills in itself keeps the field's own look, not its
+   pale blue: the colour change is put off for good. */
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  transition:
+    background-color 600000s 0s,
+    color 600000s 0s;
+}
+
+/* A select among buttons: a secondary button's clothes (glass), its focus
+   ring a button's, from the keyboard only, drawn with the glass's shadow */
+.wrap[data-variant='control'],
+.wrap[data-variant='control']:focus-within {
+  background: var(--control-bg);
+  box-shadow: var(--control-shadow);
+}
+.wrap[data-variant='control']:hover {
+  background: var(--control-bg-hover);
+}
+.wrap[data-variant='control']:has(:focus-visible) {
+  box-shadow: var(--control-shadow), var(--focus);
+}

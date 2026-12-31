@@ -1,0 +1,62 @@
+/* A tone or a hue, given as an attribute, becomes one custom property the
+   component's own styles read: --tone, --hue. The attribute is matched
+   twice so that it outweighs the default a component sets on its class. */
+
+[data-tone='neutral'][data-tone] {
+  --tone: var(--gray);
+}
+[data-tone='ok'][data-tone] {
+  --tone: var(--ok);
+}
+[data-tone='warn'][data-tone] {
+  --tone: var(--warn);
+}
+[data-tone='bad'][data-tone] {
+  --tone: var(--bad);
+}
+[data-tone='info'][data-tone] {
+  --tone: var(--info);
+}
+[data-tone='accent'][data-tone] {
+  --tone: var(--accent);
+}
+[data-tone='violet'][data-tone] {
+  --tone: var(--violet);
+}
+[data-tone='cyan'][data-tone] {
+  --tone: var(--cyan);
+}
+[data-tone='pink'][data-tone] {
+  --tone: var(--pink);
+}
+[data-tone='lime'][data-tone] {
+  --tone: var(--lime);
+}
+
+[data-hue='blue'][data-hue] {
+  --hue: var(--data-blue);
+}
+[data-hue='mint'][data-hue] {
+  --hue: var(--data-mint);
+}
+[data-hue='amber'][data-hue] {
+  --hue: var(--data-amber);
+}
+[data-hue='violet'][data-hue] {
+  --hue: var(--data-violet);
+}
+[data-hue='pink'][data-hue] {
+  --hue: var(--data-pink);
+}
+[data-hue='lime'][data-hue] {
+  --hue: var(--data-lime);
+}
+[data-hue='cyan'][data-hue] {
+  --hue: var(--data-cyan);
+}
+[data-hue='red'][data-hue] {
+  --hue: var(--data-red);
+}
+[data-hue='gray'][data-hue] {
+  --hue: var(--gray);
+}

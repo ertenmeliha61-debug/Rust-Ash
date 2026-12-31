@@ -3,7 +3,7 @@ import { MoreHorizontal, Plus, SearchX, Workflow } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 
-import { COMPACT, Page, urlCodecs, useMediaQuery, useTableQuery, useUrlState } from '@/kit';
+import { COMPACT, Page, urlCodecs, useMediaQuery, useTableQuery, useUrlState } from '@aster/kit';
 import {
   Button,
   Card,
@@ -18,7 +18,7 @@ import {
   Pagination,
   Tabs,
   Well,
-} from '@/ui';
+} from '@aster/ui';
 
 import { api } from '@/lib/api';
 import { useResource, useSchema, useSection } from '@/lib/context';
@@ -84,6 +84,14 @@ function Listing({ resource }: { resource: ResourceDoc }) {
     size: pageSize,
     after: byOffset ? undefined : after || undefined,
   };
+  // Where the next page begins means nothing in another order or with another filter.
+  const order = JSON.stringify([request.filter, search, sort]);
+  const known = useRef(order);
+  useEffect(() => {
+    if (known.current === order) return;
+    known.current = order;
+    setAfter('');
+  }, [order, setAfter]);
   const list = useQuery({
     queryKey: ['records', resource.id, 'list', request],
     queryFn: ({ signal }) => api.list(request, signal),

@@ -1,0 +1,53 @@
+/* Sticky: stays at an edge of what it scrolls in, and knows when it is held
+   there (data-stuck), so a line or a shadow shows only then. */
+
+.root {
+  position: sticky;
+  z-index: var(--z-sticky);
+  transition:
+    box-shadow var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out);
+}
+.root[data-edge='top'] {
+  top: var(--_offset, 0px);
+}
+.root[data-edge='bottom'] {
+  bottom: var(--_offset, 0px);
+}
+
+/* while stuck: a hairline where the content passes under it */
+.root[data-stuck='true'][data-shadow='line'][data-edge='top'] {
+  box-shadow: 0 1px 0 var(--line-strong);
+}
+.root[data-stuck='true'][data-shadow='line'][data-edge='bottom'] {
+  box-shadow: 0 -1px 0 var(--line-strong);
+}
+/* or the shadow of what floats */
+.root[data-stuck='true'][data-shadow='drop'] {
+  box-shadow: var(--float-shadow);
+}
+/* glass, while stuck: frosted, as everything over moving content is; what
+   passes under shows through, blurred away. Its edge is the line or the
+   shadow asked for. */
+.root[data-stuck='true'][data-variant='glass'] {
+  background: var(--frost-bg);
+  backdrop-filter: var(--frost-blur);
+}
+
+/* The sentinel: a point just outside the sticky edge, a pixel clear of it
+   (an observer counts touching an edge as being inside). It is out of what
+   the element scrolls in exactly while the element is held at that edge. */
+.sentinel {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  visibility: hidden;
+  pointer-events: none;
+}
+.sentinel[data-edge='top'] {
+  top: calc(-2px - var(--_offset, 0px));
+}
+.sentinel[data-edge='bottom'] {
+  bottom: calc(-2px - var(--_offset, 0px));
+}

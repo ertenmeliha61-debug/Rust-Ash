@@ -1,0 +1,75 @@
+/* The field is Input's, grown to as many lines as the tags need: chips,
+   then the text being typed. (The class is doubled to outweigh Input's
+   heights, whatever order the two style sheets arrive in.) */
+
+.field.field[data-size] {
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 4px;
+  height: auto;
+  min-height: var(--h-md);
+  padding-block: 5px;
+  padding-left: 6px;
+  cursor: text;
+}
+.field.field[data-size='sm'] {
+  gap: 3px;
+  min-height: var(--h-sm);
+  padding-block: 4px;
+  padding-left: 5px;
+}
+.field.field[data-size='lg'] {
+  gap: 5px;
+  min-height: var(--h-lg);
+  padding-block: 6px;
+  padding-left: 7px;
+}
+/* with no tags, the text starts where any field's text starts */
+.field.field[data-size='md'][data-empty] {
+  padding-left: 10px;
+}
+.field.field[data-size='sm'][data-empty] {
+  padding-left: 8px;
+}
+.field.field[data-size='lg'][data-empty] {
+  padding-left: 14px;
+}
+.field[data-disabled='true'] {
+  cursor: not-allowed;
+}
+.lead {
+  margin-right: 2px;
+  margin-left: 3px;
+}
+.field[data-empty] .lead {
+  margin-left: 0;
+}
+.input {
+  flex: 1 1 96px;
+  min-width: 96px;
+  height: 22px;
+  margin-left: 2px;
+}
+.field[data-empty] .input {
+  margin-left: 0;
+}
+.field[data-size='sm'] .input {
+  height: 18px;
+}
+.field[data-size='lg'] .input {
+  height: 28px;
+}
+.field[data-size='sm'] .chip {
+  --_h: 18px;
+  padding-left: 6px;
+  font-size: var(--fs-11);
+}
+.field[data-size='lg'] .chip {
+  --_h: 28px;
+  padding-left: 10px;
+  border-radius: var(--r-2);
+  font-size: var(--fs-13);
+}
+.field .chip {
+  max-width: 100%;
+}

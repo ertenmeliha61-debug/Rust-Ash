@@ -1,6 +1,6 @@
 // What the server tells about the resources: `src/schema.rs`.
 
-import { type Lang } from '@/kit';
+import { type Lang } from '@aster/kit';
 
 export type Json = null | boolean | number | string | Json[] | { [name: string]: Json };
 export type Fields = Record<string, Json>;

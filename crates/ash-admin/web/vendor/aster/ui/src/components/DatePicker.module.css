@@ -1,0 +1,252 @@
+/* The fields are Input's. A date is typed in mono, with a button that opens
+   the calendar; a range is a button that writes the range out. */
+
+.field {
+  cursor: text;
+}
+.field[data-disabled='true'] {
+  cursor: not-allowed;
+}
+/* open: the field keeps Input's focus look while the focus is in the
+   popover, as Select's does (the class twice outweighs Input's states) */
+.field.field[data-open] {
+  background: var(--field-bg-focus);
+  box-shadow: var(--field-ring-focus);
+}
+.field.field[data-open][data-invalid='true'] {
+  box-shadow: var(--field-ring-invalid-focus);
+}
+.input {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-right: -2px;
+  border-radius: var(--r-1);
+  color: var(--text-3);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.toggle:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.field[data-open] .toggle {
+  color: var(--text);
+}
+.toggle > svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.9;
+}
+
+/* the panel under the field */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px 14px;
+}
+.time {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.timeLabel {
+  flex: 1;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+}
+.timeField {
+  width: 88px;
+}
+
+/* the range field: one button over the whole field (the classes are
+   doubled to outweigh Input's padding at every size) */
+.field.rangeField[data-size] {
+  padding-left: 0;
+  cursor: pointer;
+}
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding-left: 10px;
+  border-radius: inherit;
+  text-align: left;
+}
+.trigger:focus-visible {
+  box-shadow: none; /* the field shows the focus */
+}
+.field[data-size='sm'] .trigger {
+  padding-left: 8px;
+}
+.field[data-size='lg'] .trigger {
+  padding-left: 14px;
+}
+.triggerIcon {
+  color: var(--text-3);
+}
+.field[data-open] .triggerIcon {
+  color: var(--text-2);
+}
+.triggerText {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.presetName {
+  flex: none;
+  font-weight: var(--fw-medium);
+}
+.rangeText {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.94em;
+  font-variant-numeric: tabular-nums slashed-zero;
+  letter-spacing: var(--tracking-mono);
+  text-overflow: ellipsis;
+}
+.rangeTextAside {
+  color: var(--text-3);
+  font-size: 0.86em;
+}
+.placeholder {
+  overflow: hidden;
+  color: var(--text-3);
+  text-overflow: ellipsis;
+}
+
+.rangePanel {
+  display: flex;
+  align-items: stretch;
+}
+/* the presets: a column beside the months, a pill sliding to the chosen one */
+.presets {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 148px;
+  padding: 12px 8px;
+  border-right: 1px solid var(--line);
+}
+.preset {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-2);
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  text-align: left;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.preset:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.preset[aria-pressed='true'] {
+  background: var(--chosen-bg);
+  box-shadow: var(--chosen-shadow);
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+.preset:focus-visible {
+  box-shadow: var(--focus);
+}
+.pill {
+  position: absolute;
+  top: 0;
+  right: 8px;
+  left: 8px;
+  z-index: -1;
+  height: var(--ind-h, 0px);
+  border-radius: var(--r-2);
+  background: var(--chosen-bg);
+  box-shadow: var(--chosen-shadow);
+  opacity: 0;
+  transform: translateY(var(--ind-y, 0px));
+  pointer-events: none;
+}
+.presets[data-indicator='ready'] .pill {
+  opacity: 1;
+  transition:
+    transform var(--dur-3) var(--ease-spring),
+    opacity var(--dur-2) var(--ease-out);
+}
+.presets[data-indicator-empty] .pill {
+  opacity: 0;
+}
+.presets[data-indicator='ready'] .preset[aria-pressed='true'] {
+  background: transparent;
+  box-shadow: none;
+}
+.presets[data-indicator='ready'] .preset[aria-pressed='true']:focus-visible {
+  box-shadow: var(--focus);
+}
+.rangeMain {
+  display: flex;
+  flex: none; /* the months keep their size: where they do not fit, the picker shows one instead of squeezing two */
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px 14px;
+}
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.draft {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums slashed-zero;
+  letter-spacing: var(--tracking-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .rangePanel {
+    flex-direction: column;
+  }
+  .presets {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-width: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .pill {
+    display: none;
+  }
+  .presets[data-indicator='ready'] .preset[aria-pressed='true'] {
+    background: var(--chosen-bg);
+    box-shadow: var(--chosen-shadow);
+  }
+}

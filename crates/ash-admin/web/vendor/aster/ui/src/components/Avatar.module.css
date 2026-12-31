@@ -1,0 +1,171 @@
+/* A small piece of tinted glass: clear glass with a breath of the hue in
+   it (white glass in light, so the pastel stays clean), light pooled under
+   the top, a rim lit from above that fades round the sides and comes back
+   faintly at the bottom, a hairline for the shape, and the tight shadow it
+   stands on. The colour is in the glass and the initials, never in a glow
+   under it or a tint deepening downwards. */
+.root {
+  --hue: var(--gray);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--_s, 28px);
+  height: var(--_s, 28px);
+  border-radius: 32%;
+  background: var(--glass-shine), color-mix(in oklab, var(--hue) 20%, var(--glass-clear));
+  box-shadow:
+    inset 0 0 0 0.5px var(--glass-edge),
+    var(--glass-lift);
+  color: color-mix(in oklab, var(--hue) 62%, var(--text));
+  font-size: calc(var(--_s, 28px) * 0.38);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0;
+  line-height: 1;
+  text-shadow: 0 0.5px 0 var(--glass-emboss);
+  text-transform: uppercase;
+  user-select: none;
+}
+/* dark: a breath of a hue in dark glass reads as olive, slate or a greyish
+   pink; the glass stays clear and the hue is in the initials */
+:where([data-theme='dark']) .root {
+  background: var(--glass-shine), var(--glass-clear);
+  color: color-mix(in oklab, var(--hue) 85%, var(--text));
+}
+/* the rim: a gradient drawn only in a ring one pixel wide, over a picture too */
+.root::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(168deg, var(--glass-specular), transparent 34% 66%, var(--glass-bounce));
+  mask:
+    linear-gradient(currentColor 0 0) content-box exclude,
+    linear-gradient(currentColor 0 0);
+  pointer-events: none;
+}
+.root[data-shape='round'] {
+  border-radius: 50%;
+}
+.root[data-size='xs'] {
+  --_s: 20px;
+}
+.root[data-size='sm'] {
+  --_s: 24px;
+}
+.root[data-size='md'] {
+  --_s: 30px;
+}
+.root[data-size='lg'] {
+  --_s: 38px;
+}
+.root[data-size='xl'] {
+  --_s: 48px;
+}
+/* Overlapping: each avatar is cut where the next one lies over it, so the
+   page shows through the gap whatever it is (no ring of a guessed colour).
+   The shadow is the group's, cast by what is left. */
+.group {
+  display: inline-flex;
+  filter: drop-shadow(0 1px 1px var(--glass-drop));
+}
+.group > .root {
+  box-shadow: inset 0 0 0 0.5px var(--glass-edge);
+}
+.group > .root + .root {
+  margin-left: -7px;
+}
+.group > .root:not(:last-child) {
+  mask: radial-gradient(
+    circle at calc(var(--_s, 28px) * 1.5 - 7px) 50%,
+    transparent calc(var(--_s, 28px) / 2 + 1.5px),
+    currentColor calc(var(--_s, 28px) / 2 + 2px)
+  );
+}
+.more {
+  --hue: var(--gray);
+}
+
+/* With a picture: it lies over the initials once it has loaded (they show
+   until then, and for good if it never comes). */
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+.photo[data-arrived='true'] {
+  animation: photo-in var(--dur-3) var(--ease-out) backwards;
+}
+@keyframes photo-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Presence: a dot at the corner, ringed with the surface behind. Each state
+   is a shape as well as a colour: a disc, a crescent, a disc with a bar, a ring. */
+.presence {
+  --tone: var(--ok);
+  --_d: max(8px, calc(var(--_s, 28px) * 0.3));
+  --_behind: var(--avatar-surface, var(--surface-1));
+  position: absolute;
+  z-index: 2;
+  right: -2px;
+  bottom: -2px;
+  width: var(--_d);
+  height: var(--_d);
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: 0 0 0 2px var(--_behind);
+}
+.root[data-shape='round'] > .presence {
+  right: 0;
+  bottom: 0;
+}
+.presence[data-status='away'] {
+  --tone: var(--warn);
+}
+.presence[data-status='away']::after {
+  content: '';
+  position: absolute;
+  top: -18%;
+  left: -18%;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  background: var(--_behind);
+}
+.presence[data-status='busy'] {
+  --tone: var(--bad);
+}
+.presence[data-status='busy']::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 1px);
+  right: 20%;
+  left: 20%;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--_behind);
+}
+.presence[data-status='offline'] {
+  --tone: var(--gray);
+  background: var(--_behind);
+  box-shadow:
+    inset 0 0 0 2px var(--tone),
+    0 0 0 2px var(--_behind);
+}
+
+/* A ring in a tone, a gap of the surface between it and the avatar. */
+.root[data-ring='true'] {
+  box-shadow:
+    inset 0 0 0 0.5px var(--glass-edge),
+    0 0 0 2px var(--avatar-surface, var(--surface-1)),
+    0 0 0 3.5px var(--tone);
+}

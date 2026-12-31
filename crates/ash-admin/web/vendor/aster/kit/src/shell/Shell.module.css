@@ -1,0 +1,666 @@
+.frame {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
+  transition: grid-template-columns var(--dur-3) var(--ease-in-out);
+  background: var(--bg);
+  background-image: var(--ambient);
+}
+/* the rail: as wide as keeps every icon where it is in the full sidebar */
+:global(html[data-rail='true']) .frame {
+  grid-template-columns: 66px minmax(0, 1fr);
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 12px 12px 14px;
+  overflow: hidden;
+}
+/* When the window is short the sidebar scrolls; nothing in it is squeezed. */
+.sidebar > * {
+  flex-shrink: 0;
+}
+.stage {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: 8px 8px 8px 0;
+}
+.main {
+  --scroll-inset: 20px;
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  border-radius: var(--r-7);
+  background: var(--stage-bg);
+  box-shadow: var(--stage-shadow);
+  scroll-padding-top: max(var(--scroll-inset), calc(var(--page-header-end, 0px) + 8px));
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable; /* the page does not shift when scrolling is held */
+}
+/* While a modal (dialog, drawer, command menu) is open, the page behind it
+   holds still. */
+:global(html:has(dialog:modal)) .main {
+  overflow: hidden;
+}
+.main:focus-visible {
+  box-shadow: var(--stage-shadow);
+}
+.content {
+  --page-top: 30px; /* where a page's head rests: a head that stays, stays there */
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: var(--page-top) 34px 56px;
+  animation: view-in var(--dur-3) var(--ease-out) backwards;
+}
+/* a page arrives: it fades in as it rises the last few pixels */
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--rise) * 0.6));
+  }
+}
+
+/* The scroll edge (AppShell's ScrollEdge): a band along the top of the
+   panel, of no height in the flow, over the page and under its head. It
+   shows while a head that asked for it (PageHeader sticky="edge") is held
+   there: blur rising towards the edge, layer over layer, each masked to its
+   own band, so there is no line where it ends; and a breath of the frame's
+   colour, for the head's words to stand on. It reaches a little further
+   below the header (measured by AppShell), and never less than an
+   overview's header needs. */
+.scrollEdge {
+  --_h: max(116px, calc(var(--page-header-end, 0px) + 50px));
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--z-sticky) - 1);
+  height: var(--_h);
+  margin-bottom: calc(-1 * var(--_h));
+  pointer-events: none;
+}
+/* each layer fades in by itself: an ancestor's opacity would cut the
+   layers off from the page they blur */
+.scrollEdge > span {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+.main:has([data-scroll-edge][data-stuck]) > .scrollEdge > span {
+  opacity: 1;
+}
+.scrollEdge > span:nth-child(1) {
+  backdrop-filter: blur(0.5px);
+  mask-image: linear-gradient(to top, transparent 0%, #000 12.5%, #000 25%, transparent 37.5%);
+}
+.scrollEdge > span:nth-child(2) {
+  backdrop-filter: blur(1px);
+  mask-image: linear-gradient(to top, transparent 12.5%, #000 25%, #000 37.5%, transparent 50%);
+}
+.scrollEdge > span:nth-child(3) {
+  backdrop-filter: blur(2px);
+  mask-image: linear-gradient(to top, transparent 25%, #000 37.5%, #000 50%, transparent 62.5%);
+}
+.scrollEdge > span:nth-child(4) {
+  backdrop-filter: blur(4px);
+  mask-image: linear-gradient(to top, transparent 37.5%, #000 50%, #000 62.5%, transparent 75%);
+}
+.scrollEdge > span:nth-child(5) {
+  backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to top, transparent 50%, #000 62.5%, #000 75%, transparent 87.5%);
+}
+.scrollEdge > span:nth-child(6) {
+  backdrop-filter: blur(16px);
+  mask-image: linear-gradient(to top, transparent 62.5%, #000 75%);
+}
+.scrollEdge > span:nth-child(7) {
+  background: linear-gradient(to bottom, var(--scroll-edge-tint) 30%, transparent);
+}
+
+/* ---- The liquid look (every page but the library's: AppShell) ----
+   Glass is kept for what floats over the page and stays while it scrolls:
+   the sidebar's search, its chosen entry and the account, and the page's
+   controls in its head (common.module.css: LiveControl). The page is the
+   content layer under that: no sheet of its own (the glass is what stands
+   up now, a raised panel under it says it twice), its cards lying flat, a
+   hairline and no shadow, and its buttons only ink on a tint. */
+/* the frame one even grey: a glow at the top made the same pale card look
+   grey there and white lower down */
+.frame[data-look='liquid'] {
+  background-image: none;
+}
+.frame[data-look='liquid'] .stage {
+  padding: 0;
+}
+.frame[data-look='liquid'] .main,
+.frame[data-look='liquid'] .main:focus-visible {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.frame[data-look='liquid'] .main {
+  --card-bg: var(--quiet-card-bg);
+  --card-bg-hover: var(--quiet-card-bg);
+  --card-shadow: var(--quiet-card-shadow);
+  --card-shadow-hover: var(--quiet-card-shadow);
+  --rim-light: none;
+  /* what a card holds lies on the card itself: no second sheet inside it */
+  --well-bg: transparent;
+  --well-shadow: none;
+  --flush-bg: transparent;
+  --flush-shadow: none;
+  --tray-bg: transparent;
+  --tray-shadow: none;
+  --tile-bg: var(--quiet-card-bg);
+  --tile-shadow: var(--quiet-card-shadow);
+  --control-bg: var(--quiet-control-bg);
+  --control-bg-hover: var(--quiet-control-bg-hover);
+  --control-shadow: none;
+  --thumb-shadow: 0 0 0 0.5px var(--line-strong);
+  --glass-shine: none;
+  --glass-lift: 0 0 #0000;
+}
+/* the stats: tiles side by side as the cards are, with no tray round them */
+.frame[data-look='liquid'] .main :global(.tiles) {
+  gap: 16px;
+  padding: 0;
+}
+/* The head's buttons stay over the page while it scrolls (PageHeader
+   sticky="edge"): they keep the liquid glass, the page's own buttons below
+   are plain. A solid button (primary, accent) stays as it is. */
+.frame[data-look='liquid'] .main :global(.page-head[data-scroll-edge] .page-actions) {
+  --control-bg: var(--lg-bg);
+  --control-bg-hover: var(--lg-bg-hover);
+  --control-shadow: var(--lg-shadow);
+}
+.frame[data-look='liquid'] :global(.page-head[data-scroll-edge] .page-actions) [data-variant='secondary'],
+.frame[data-look='liquid'] :global(.page-head[data-scroll-edge] .page-actions) [data-variant='danger'] {
+  backdrop-filter: var(--lg-blur);
+}
+
+/* The sidebar: one piece of glass, the chosen entry (the SideNav's pill),
+   which says where one is. Nothing else in it stands up beside it: the
+   search is a quiet field, a tint to type into; the account a plain row,
+   on the frame; the brand as it was. */
+.frame[data-look='liquid'] .sidebar {
+  --chosen-bg: var(--lg-bg);
+  --chosen-shadow: var(--lg-shadow);
+}
+.frame[data-look='liquid'] .search,
+.frame[data-look='liquid'] .search:focus-visible {
+  background: var(--quiet-control-bg);
+  box-shadow: none;
+}
+.frame[data-look='liquid'] .search:hover {
+  background: var(--quiet-control-bg-hover);
+  box-shadow: none;
+}
+.frame[data-look='liquid'] .search:focus-visible {
+  box-shadow: var(--focus);
+}
+.frame[data-look='liquid'] .who::before,
+.frame[data-look='liquid'] .who::after {
+  display: none;
+}
+
+/* the head: the brand (its menu), then collapse */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.headActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: var(--h-md);
+  overflow: hidden;
+  transition:
+    width var(--dur-3) var(--ease-in-out),
+    margin var(--dur-3) var(--ease-in-out),
+    opacity var(--dur-2) var(--ease-out);
+}
+
+/* brand */
+.brand {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  height: 46px;
+  padding: 0 8px 0 6px;
+  border-radius: var(--r-4);
+  text-align: left;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+/* (pointing only: on a touch screen a tap would leave it lit) */
+.brand[data-state='open'] {
+  background: var(--surface-hover);
+}
+@media (hover: hover) {
+  .brand:hover {
+    background: var(--surface-hover);
+  }
+}
+.brandMark {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+}
+.brandMark > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+.brandLogo {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  box-shadow: var(--elev-1); /* an image: only what is outside it shows */
+}
+.brandName {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+}
+.brandSub {
+  margin-left: 7px;
+  color: var(--text-3);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--tracking-snug);
+}
+.brandExpand {
+  width: 18px;
+  height: 18px;
+  color: var(--text-2);
+  stroke-width: 1.9;
+  opacity: 0;
+  transform: scale(0.8);
+  pointer-events: none;
+}
+/* in the rail, pointing at the logo shows what it does: expand */
+.sidebar[data-rail='true'] .brand:is(:hover, :focus-visible) .brandLogo {
+  opacity: 0;
+  transform: scale(0.8);
+}
+.sidebar[data-rail='true'] .brand:is(:hover, :focus-visible) .brandExpand {
+  opacity: 1;
+  transform: none;
+}
+
+/* the search button that opens the command menu: a control, of the
+   controls' glass (B); in dark, a field (below) */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 42px;
+  margin-bottom: 14px;
+  padding: 0 8px 0 13px;
+  border-radius: var(--r-4);
+  background: var(--control-bg);
+  box-shadow: var(--control-shadow);
+  color: var(--text-3);
+  font-size: var(--fs-14);
+  text-align: left;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    transform var(--dur-2) var(--ease-spring);
+}
+.search:hover {
+  background: var(--control-bg-hover);
+  color: var(--text-2);
+}
+.search:active {
+  transform: scale(0.985);
+}
+.search > svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+.search > span:first-of-type {
+  flex: 1;
+}
+/* the key, a label in the control: a hairline, no glass of its own (one
+   shadow per stack) */
+.searchKeys {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: var(--r-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--text-3);
+  font-size: var(--fs-12);
+  letter-spacing: 0.06em;
+}
+.search:hover .searchKeys {
+  color: var(--text-2);
+}
+/* its own shadow outweighed the global focus ring: drawn here with it */
+.search:focus-visible {
+  box-shadow: var(--control-shadow), var(--focus);
+}
+/* In dark the chosen entry is the one lit thing in the sidebar: the search
+   is a field cut into the frame (a hollow with a crisp hairline), not a
+   second glass pill that looks chosen too (side by side, B glass and the
+   chosen glass are a breath apart there). */
+:where([data-theme='dark']) .search {
+  background: var(--field-bg);
+  box-shadow: var(--field-shadow);
+}
+:where([data-theme='dark']) .search:hover {
+  background: var(--field-bg-focus);
+  box-shadow: var(--field-shadow-hover);
+}
+:where([data-theme='dark']) .search:focus-visible {
+  box-shadow: var(--field-shadow), var(--focus);
+}
+
+/* navigation: the library's SideNav. It takes the height there is and
+   scrolls by itself; the account stays at the bottom. */
+.nav {
+  flex: 1 1 0;
+  min-height: 80px;
+  margin: 0 -6px 12px;
+  padding: 2px 6px 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* the last rows fade under the edge when there is more below */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
+}
+
+/* who is signed in: a card, its rim catching the light (C). The sheet is
+   drawn by ::after (rimmed keeps ::before for the rim), so both can fade
+   away in the rail and leave the avatar */
+.who {
+  composes: rimmed from '@aster/ui/styles/glass.module.css';
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  border-radius: var(--r-4);
+}
+.who::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+.who::before,
+.who::after {
+  transition: opacity var(--dur-2) var(--ease-out) var(--dur-1);
+}
+/* on the frame, the darkest layer, the card's hairline is a step firmer so
+   its edge reads at a glance */
+:where([data-theme='dark']) .who::after {
+  box-shadow:
+    var(--edge),
+    0 0 0 1px var(--line-strong);
+}
+.who > :first-child {
+  flex: none;
+}
+.whoText {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.whoName {
+  display: block;
+  overflow: hidden;
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.whoMeta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  margin-top: 4px;
+  color: var(--text-3);
+  font-size: var(--fs-12);
+}
+.whoMeta :global(.badge) {
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 5px;
+  font-size: var(--fs-11);
+}
+
+.notFound {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.notFound h1 {
+  font-size: var(--fs-24);
+}
+.notFound p {
+  color: var(--text-2);
+}
+.code {
+  color: var(--text-4);
+  font-family: var(--font-mono);
+  font-size: 64px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+/* On a phone or a narrow tablet (COMPACT in lib/hooks/useMediaQuery.ts:
+   the same width): a bar at the top, the page's sheet under it, and the
+   sidebar a drawer that slides in over the page from the left edge. */
+.bar,
+.scrim {
+  display: none;
+}
+@media (max-width: 900px) {
+  .frame,
+  :global(html[data-rail='true']) .frame {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    height: calc(54px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-right)) 0
+      max(8px, env(safe-area-inset-left));
+  }
+  .barBrand {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    height: 40px;
+    padding: 0 8px 0 6px;
+    border-radius: var(--r-4);
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .barBrand:active {
+    background: var(--surface-hover);
+  }
+  .barBrand .brandName {
+    overflow: hidden;
+    font-size: var(--fs-15);
+    text-overflow: ellipsis;
+  }
+  .barLogo {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    box-shadow: var(--elev-1);
+  }
+  .stage {
+    padding: 0 max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom))
+      max(6px, env(safe-area-inset-left));
+  }
+  .main {
+    --scroll-inset: 12px;
+    border-radius: var(--r-6);
+  }
+  .content {
+    --page-top: 20px;
+    padding: var(--page-top) 14px 48px;
+  }
+
+  /* the drawer: the sidebar as it is on a desktop, on the frame's own
+     ground, its rounded edge over the page */
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: var(--z-overlay);
+    width: min(320px, calc(100vw - 52px));
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom))
+      max(14px, env(safe-area-inset-left));
+    border-radius: 0 var(--r-7) var(--r-7) 0;
+    background: var(--bg);
+    background-image: var(--ambient);
+    box-shadow: var(--elev-4);
+    transform: translateX(calc(-100% - 24px));
+    visibility: hidden;
+    transition:
+      transform var(--dur-3) var(--ease-in),
+      visibility 0s linear var(--dur-3);
+  }
+  .sidebar[data-open='true'] {
+    transform: none;
+    visibility: visible;
+    transition:
+      transform var(--dur-3) var(--ease-out),
+      visibility 0s;
+  }
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    background: var(--scrim);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-3) var(--ease-out);
+  }
+  .scrim[data-open='true'] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  /* the scrim under the drawer: both are overlays, the drawer comes later */
+  .sidebar[data-drawer='true'] {
+    z-index: calc(var(--z-overlay) + 1);
+  }
+  /* a touch screen has no keys to show */
+  .searchKeys {
+    display: none;
+  }
+  .scrollEdge {
+    --_h: max(96px, calc(var(--page-header-end, 0px) + 40px));
+  }
+  /* no sheet to inset: only the screen's own safe edges */
+  .frame[data-look='liquid'] .stage {
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+}
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .sidebar[data-open='true'] {
+    transition: visibility 0s;
+  }
+}
+
+/* The rail: icons only, words in tooltips and the brand menu. Nothing is
+   laid out anew (that would make things jump while the sidebar narrows):
+   words fade, the account card closes round its avatar, the collapse
+   button beside the brand and the sign-out button in the card slide away. */
+.brand,
+.search {
+  overflow: hidden;
+  white-space: nowrap;
+}
+.who {
+  white-space: nowrap;
+}
+.brandName,
+.searchText,
+.searchKeys,
+.whoText {
+  transition: opacity var(--dur-2) var(--ease-out) var(--dur-1);
+}
+.sidebar[data-rail='true'] .brandName,
+.sidebar[data-rail='true'] .searchText,
+.sidebar[data-rail='true'] .searchKeys,
+.sidebar[data-rail='true'] .whoText {
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease-in);
+}
+.who {
+  transition:
+    padding var(--dur-3) var(--ease-in-out),
+    gap var(--dur-3) var(--ease-in-out);
+}
+.sidebar[data-rail='true'] .who {
+  gap: 0;
+  padding: 10px 0;
+}
+.sidebar[data-rail='true'] .who::before,
+.sidebar[data-rail='true'] .who::after {
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-in);
+}
+.whoSignout {
+  flex: none;
+  width: var(--h-md);
+  overflow: hidden;
+  transition:
+    width var(--dur-3) var(--ease-in-out),
+    opacity var(--dur-2) var(--ease-out);
+}
+.sidebar[data-rail='true'] .whoSignout {
+  width: 0;
+  opacity: 0;
+}
+.sidebar[data-rail='true'] .headActions {
+  width: 0;
+  margin-left: -4px;
+  opacity: 0;
+}
+.searchText {
+  flex: 1;
+}

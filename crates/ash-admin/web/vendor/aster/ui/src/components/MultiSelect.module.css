@@ -1,0 +1,169 @@
+/* The field is Input's; inside it, the chosen values as chips on one line,
+   then the search text. */
+
+.field {
+  cursor: pointer;
+}
+.field[data-disabled='true'] {
+  cursor: not-allowed;
+}
+.values {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  /* chips sit nearer the edge than text does; the row is clipped, so it
+     starts 2px further out and pads them back, and a chip's edge is never cut */
+  margin-left: -6px;
+  padding-left: 2px;
+  overflow: hidden;
+}
+.field[data-size='sm'] .values {
+  gap: 3px;
+  margin-left: -5px;
+}
+.field[data-size='lg'] .values {
+  gap: 5px;
+  margin-left: -8px;
+}
+/* First in the field: the row reaches the field's own edge (rounded as it
+   is), and the chips keep their place by padding. Clipped there, a chip's
+   shadow shows whole in the gap instead of being cut off beside it. */
+.values:first-child {
+  margin-left: -10px;
+  padding-left: 6px;
+  border-radius: var(--r-3) 0 0 var(--r-3);
+}
+.field[data-size='sm'] .values:first-child {
+  margin-left: -8px;
+  padding-left: 5px;
+  border-radius: var(--r-2) 0 0 var(--r-2);
+}
+.field[data-size='lg'] .values:first-child {
+  margin-left: -14px;
+  padding-left: 8px;
+  border-radius: var(--r-4) 0 0 var(--r-4);
+}
+/* the first chip may be cut short when it is too long by itself (the others go into "+N") */
+.values > .chip:first-child {
+  flex-shrink: 1;
+  min-width: 0;
+}
+.input {
+  flex: 1 1 48px;
+  min-width: 48px;
+  cursor: text;
+}
+.chip + .input,
+.more + .input {
+  margin-left: 2px;
+}
+.input:disabled {
+  cursor: not-allowed;
+}
+.field[data-size='sm'] .chip {
+  --_h: 18px;
+  padding-left: 6px;
+  font-size: var(--fs-11);
+}
+.field[data-size='lg'] .chip {
+  --_h: 28px;
+  padding-left: 10px;
+  border-radius: var(--r-2);
+  font-size: var(--fs-13);
+}
+/* laid out, so it can be measured, but out of the flow and unseen */
+.overflow {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* how many more: one more chip of the same glass, its count in mono */
+.more {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--r-1);
+  background: var(--control-bg);
+  box-shadow: var(--control-shadow);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-mono);
+  white-space: nowrap;
+  animation: more-in var(--dur-2) var(--ease-spring) backwards;
+}
+.field[data-size='sm'] .more {
+  height: 18px;
+  padding: 0 5px;
+  font-size: var(--fs-11);
+}
+.field[data-size='lg'] .more {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: var(--r-2);
+}
+@keyframes more-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+/* the "select all" row, set off from the options under it */
+.all {
+  margin-bottom: 5px;
+}
+.all::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 5px -5px -5px;
+  padding: 5px 6px 5px 15px;
+  border-top: 1px solid var(--line);
+}
+.count {
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-mono);
+}
+.countMax {
+  color: var(--text-3);
+}
+.footerButton {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--r-2);
+  color: var(--text-2);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.footerButton:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.footerButton:disabled {
+  opacity: 0.4;
+}

@@ -1,0 +1,153 @@
+/* Text that can be copied where it stands. The button is as tall as a line
+   of text (rows that have one keep the rhythm of rows that do not), hidden
+   until the pointer or the focus is there, and always there on touch. */
+
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.root[data-truncate] > .text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.root[data-clickable='true'] > .text {
+  border-radius: var(--r-1);
+  cursor: copy;
+  transition: color var(--dur-1) var(--ease-out);
+}
+.root[data-clickable='true'] > .text:hover {
+  color: var(--text);
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-block: -3px;
+  border-radius: var(--r-1);
+  color: var(--text-3);
+  transition:
+    opacity var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+.button > svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
+}
+.button:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.button:active {
+  transform: scale(0.92);
+}
+.button:focus-visible {
+  box-shadow: var(--focus);
+}
+.root[data-reveal='hover'] > .button {
+  opacity: 0;
+}
+.root[data-reveal='hover']:hover > .button,
+.root[data-reveal='hover'] > .button:focus-visible,
+.root[data-reveal='hover']:not([data-state='idle']) > .button {
+  opacity: 1;
+}
+@media (hover: none) {
+  .root[data-reveal='hover'] > .button {
+    opacity: 1;
+  }
+}
+.root[data-state='copied'] > .button {
+  color: var(--ok);
+}
+.root[data-state='failed'] > .button {
+  color: var(--bad);
+}
+/* the tick lands */
+.done {
+  animation: swap var(--dur-3) var(--ease-spring);
+}
+@keyframes swap {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* a chip: a small piece of glass around the text (a control: it copies),
+   the button inside it and always there; the chip casts the shadow, the
+   button only fills on hover */
+.root[data-variant='chip'] {
+  min-height: 24px;
+  padding: 1px 2px 1px 8px;
+  border-radius: var(--r-2);
+  background: var(--control-bg);
+  box-shadow: var(--control-shadow);
+}
+.root[data-variant='chip'] > .button {
+  width: 20px;
+  height: 20px;
+  margin-block: 0;
+  opacity: 1;
+}
+
+/* what the button says: "Copy", then "Copied" (the library's tooltip, held
+   open): a small frosted sheet, its rim catching the light */
+.tip {
+  composes: rimmed from '../styles/glass.module.css';
+  --from: translateY(3px);
+  position: relative;
+  z-index: var(--z-popover);
+  max-width: 280px;
+  padding: 6px 9px;
+  border-radius: var(--r-2);
+  background: var(--float-tint);
+  box-shadow: var(--edge), var(--shadow-pop);
+  backdrop-filter: var(--float-blur);
+  color: var(--text);
+  font-size: var(--fs-12);
+  line-height: 1.35;
+  user-select: none;
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+  animation: tip-in var(--dur-2) var(--ease-out);
+}
+.tip[data-side='bottom'] {
+  --from: translateY(-3px);
+}
+.tip[data-state='closed'] {
+  animation: tip-out var(--dur-1) var(--ease-in) forwards;
+}
+.tip[data-copy='copied'] {
+  color: color-mix(in oklab, var(--ok) 80%, var(--text));
+}
+.tip[data-copy='failed'] {
+  color: color-mix(in oklab, var(--bad) 80%, var(--text));
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) var(--from);
+  }
+}
+@keyframes tip-out {
+  to {
+    opacity: 0;
+    transform: scale(0.97) var(--from);
+  }
+}

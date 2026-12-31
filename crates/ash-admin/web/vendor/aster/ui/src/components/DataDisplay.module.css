@@ -1,0 +1,383 @@
+.kv {
+  display: grid;
+  grid-template-columns: minmax(120px, max-content) minmax(0, 1fr);
+  gap: 0 24px;
+  font-size: var(--fs-13);
+}
+.kv[data-layout='stacked'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.kv > dt {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+}
+.kv > dd {
+  min-width: 0;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.kv > dt:first-of-type,
+.kv > dd:first-of-type {
+  border-top: 0;
+}
+.kv[data-layout='stacked'] > dd {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* what holds it may give it another surface (--code-bg, --code-shadow):
+   a message's code sits on the same tile as its tool calls */
+.code {
+  position: relative;
+  border-radius: var(--r-4);
+  background: var(--code-bg, var(--surface-sunken));
+  box-shadow: var(--code-shadow, var(--well-shadow));
+}
+.pre {
+  margin: 0;
+  max-height: var(--_max, 420px);
+  overflow: auto;
+  padding: 14px 16px;
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-12);
+  line-height: 1.6;
+  letter-spacing: 0;
+  tab-size: 2;
+  white-space: pre;
+}
+.pre[data-wrap='true'] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease-out);
+}
+.code:hover .copy,
+.copy:focus-visible {
+  opacity: 1;
+}
+/* it lies over the text, which scrolls under it: frosted glass, so the
+   lines behind blur away (the class twice: over the button's own glass) */
+.code .copy.copy {
+  background: var(--frost-bg);
+  box-shadow: var(--frost-shadow);
+  backdrop-filter: var(--frost-blur);
+}
+.code .copy.copy:hover:not(:disabled) {
+  background: var(--frost-bg-hover);
+}
+.code .copy.copy:focus-visible {
+  box-shadow: var(--frost-shadow), var(--focus);
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: var(--fs-14);
+}
+.crumbs a:hover {
+  color: var(--text);
+}
+.crumbSep {
+  color: var(--text-4);
+}
+.crumbNow {
+  color: var(--text-2);
+}
+
+.pageHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.pageHeadText {
+  min-width: 0;
+}
+.pageTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.pageTitle {
+  font-size: var(--fs-30);
+  font-weight: var(--fw-medium);
+  letter-spacing: -0.028em;
+  line-height: 1.1;
+}
+.pageSub {
+  margin-top: 6px;
+  max-width: 76ch;
+  color: var(--text-2);
+}
+.pageActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+/* on a phone: a smaller title, and the actions on a line of their own */
+@media (max-width: 640px) {
+  .pageHead {
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .pageHeadText {
+    flex: 1 1 100%;
+  }
+  .pageTitle {
+    font-size: var(--fs-24);
+  }
+  .pageSub {
+    font-size: var(--fs-14);
+  }
+}
+
+/* More of the breadcrumbs and the page header. Every rule below answers a
+   class or an attribute that only their newer props add. */
+
+/* a crumb with an icon or a menu, and the "…" of collapsed crumbs */
+.crumbRich {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.crumbRich > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.crumbIcon {
+  display: inline-flex;
+  color: var(--text-3);
+}
+.crumbIcon > svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.9;
+}
+.crumbButton {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: -1px -2px;
+  border-radius: var(--r-1);
+  color: var(--text-3);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.crumbButton:hover,
+.crumbButton[data-state='open'] {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.crumbButton > svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+/* A row of a crumb's menu, drawn as a menu's items are. It may be the
+   caller's own link: the class is repeated to outweigh what that link's
+   class says of colour, weight and underline. */
+.crumbMenu .crumbRow.crumbRow.crumbRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: var(--r-2);
+  color: var(--text);
+  font-size: var(--fs-14);
+  font-weight: var(--fw-regular);
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: default;
+  user-select: none;
+}
+.crumbMenu .crumbRow.crumbRow.crumbRow[data-highlighted] {
+  background: var(--item-highlight);
+}
+.crumbRow > svg:first-child {
+  width: 15px;
+  height: 15px;
+  color: var(--text-3);
+  stroke-width: 1.9;
+}
+.crumbRowLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.crumbRowTick {
+  width: 14px;
+  height: 14px;
+  margin-right: -4px;
+  color: var(--text-3);
+  stroke-width: 2.2;
+}
+
+/* maxItems="auto": one line of as many crumbs as fit (measured on a row of
+   all of them, which is never painted); the last, the page's own name,
+   gives way with an ellipsis when even the first and the last do not fit */
+.crumbs[data-fit='auto'] {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.crumbs[data-fit='auto'] > li {
+  flex: none;
+  white-space: nowrap;
+}
+.crumbs[data-fit='auto'][data-measuring] {
+  overflow: hidden;
+}
+.crumbs[data-fit='auto']:not([data-measuring]) > li:last-child:not(.crumbRich) {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* the way back, before the title */
+.pageBack {
+  display: inline-flex;
+  flex: none;
+}
+.pageBack > a {
+  display: grid;
+  place-items: center;
+  width: var(--h-md);
+  height: var(--h-md);
+  border-radius: var(--r-full);
+  background: var(--control-bg);
+  box-shadow: var(--control-shadow);
+  color: var(--text-2);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+.pageBack > a:hover {
+  background: var(--control-bg-hover);
+  color: var(--text);
+}
+.pageBack > a:active {
+  transform: scale(0.94);
+}
+.pageBack > a:focus-visible {
+  box-shadow: var(--control-shadow), var(--focus);
+}
+.pageBack svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+
+/* small facts under the title, a line between one and the next */
+.pageMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  margin-top: 10px;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+.pageMetaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.pageMetaItem + .pageMetaItem {
+  padding-left: var(--s-4);
+  box-shadow: inset 1px 0 0 var(--line-strong);
+}
+.pageMetaItem > svg {
+  width: 14px;
+  height: 14px;
+  color: var(--text-3);
+  stroke-width: 1.9;
+}
+.pageMetaLabel {
+  color: var(--text-3);
+}
+
+/* the page's tabs: a row of their own, their line the header's lower edge */
+.pageTabs {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+.pageHead[data-tabs='true'] {
+  row-gap: 14px;
+}
+
+/* sticky: room around the header for the glass it stands on once the page
+   has scrolled under it */
+.pageHead[data-edge='top'] {
+  margin: -12px -12px 10px;
+  padding: 12px;
+  border-radius: 0 0 var(--r-4) var(--r-4);
+}
+.pageHead[data-edge='top'][data-tabs='true'] {
+  padding-bottom: 0;
+  margin-bottom: 22px;
+}
+/* on the scroll edge: no glass of its own to make room for; it rests where
+   a header that does not stay rests */
+.pageHead[data-scroll-edge] {
+  margin: 0 0 22px;
+  padding: 0;
+  border-radius: 0;
+}
+/* what of it scrolls away (its words, its facts, its tabs) follows it,
+   spaced as it was inside it */
+.pageHead[data-scroll-edge][data-below='true'] {
+  margin-bottom: 0;
+}
+.pageBelow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  margin-bottom: 22px;
+}
+.pageBelow > .pageTabs {
+  align-self: stretch;
+  flex: none;
+  margin-top: 14px;
+}
+.pageBelow > :first-child.pageTabs {
+  margin-top: 18px;
+}
+/* on a phone it keeps its actions beside the title while there is room */
+@media (max-width: 640px) {
+  .pageHead[data-scroll-edge] {
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .pageHead[data-scroll-edge] .pageHeadText {
+    flex: 1 1 auto;
+  }
+  .pageBelow {
+    margin-bottom: 18px;
+  }
+}

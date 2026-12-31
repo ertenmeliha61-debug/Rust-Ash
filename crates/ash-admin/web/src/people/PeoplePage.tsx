@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Check, ShieldCheck, UserRoundSearch } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
-import { Page, useAction, useKitText, useMediaQuery, useTableQuery } from '@/kit';
+import { Page, useAction, useKitText, useMediaQuery, useTableQuery } from '@aster/kit';
 import {
   Badge,
   Button,
@@ -18,7 +18,7 @@ import {
   useLingering,
   VisuallyHidden,
   Well,
-} from '@/ui';
+} from '@aster/ui';
 
 import styles from '@/Admin.module.css';
 import { api, type Person } from '@/lib/api';

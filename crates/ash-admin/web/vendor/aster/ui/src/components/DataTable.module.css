@@ -1,0 +1,1009 @@
+.wrap {
+  position: relative;
+  min-width: 0;
+  overflow-x: auto;
+}
+/* A table wider than its place scrolls; its edges fade where there is more
+   to see. (Where scroll-driven animations are missing, it just scrolls.) */
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes table-edges {
+  0% {
+    --fade-start: 0px;
+    --fade-end: var(--table-fade);
+  }
+  8%,
+  92% {
+    --fade-start: var(--table-fade);
+    --fade-end: var(--table-fade);
+  }
+  100% {
+    --fade-start: var(--table-fade);
+    --fade-end: 0px;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .wrap {
+    --table-fade: 40px;
+    /* A mask is alpha only: black is "visible", not a colour on screen. */
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade-start),
+      #000 calc(100% - var(--fade-end)),
+      transparent
+    );
+    animation: table-edges linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--fs-14);
+}
+.th {
+  position: relative;
+  height: 40px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-3);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-regular);
+  text-align: left;
+  white-space: nowrap;
+}
+.th[data-align='end'],
+.td[data-align='end'] {
+  text-align: right;
+}
+.th[data-align='center'],
+.td[data-align='center'] {
+  text-align: center;
+}
+.th:first-child,
+.td:first-child {
+  padding-left: 16px;
+}
+.th:last-child,
+.td:last-child {
+  padding-right: 16px;
+}
+/* the unit the column's cells share, said once after its header */
+.unit {
+  margin-inline-start: 4px;
+  color: var(--text-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  font-weight: var(--fw-regular);
+  letter-spacing: var(--tracking-mono);
+}
+.headInner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.th[data-align='end'] .headInner {
+  flex-direction: row-reverse;
+}
+/* the hidden columns, as a "+N" to press: the glass of what is pressed */
+.hiddenButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--r-1);
+  background: var(--control-bg);
+  box-shadow: var(--control-shadow);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  transition:
+    color var(--dur-1) var(--ease-out),
+    transform var(--dur-2) var(--ease-spring);
+}
+.hiddenButton:hover,
+.hiddenButton[data-state='open'] {
+  background: var(--control-bg-hover);
+  color: var(--text);
+}
+.hiddenButton:active {
+  transform: scale(0.97);
+}
+.hiddenButton:focus-visible {
+  box-shadow: var(--control-shadow), var(--focus);
+}
+.hiddenButton > svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2;
+}
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  margin: 0 -8px;
+  padding: 0 8px;
+  border-radius: var(--r-2);
+  color: inherit;
+  font: inherit;
+  transition:
+    color var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out);
+}
+.sort:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.sort[data-active='true'] {
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+.sort > svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.2;
+  color: var(--blue);
+}
+.sort[data-active='false'] > svg {
+  color: var(--text-4);
+  opacity: 0;
+}
+.sort:hover > svg,
+.sort[data-state='open'] > svg {
+  opacity: 1;
+}
+/* its menu open: held down, as a plain button is under the finger */
+.sort[data-state='open'] {
+  background: var(--surface-press);
+  color: var(--text);
+}
+
+.tr {
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+/* registered, so the painted wash below can fade in and out */
+@property --_wash {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+.td {
+  height: var(--_row, 52px);
+  padding: 8px 12px;
+  /* Both the line under a row and its hover / chosen wash are painted:
+     the wash is a band inset from the top and bottom, so it leaves a gap
+     on either side and never covers the lines above and below it. Its
+     corners are square, and it spans the cell from edge to edge. */
+  --_line: var(--line);
+  --_wash: transparent;
+  background-image: linear-gradient(var(--_line), var(--_line)), linear-gradient(var(--_wash), var(--_wash));
+  background-position:
+    0 100%,
+    0 1px; /* a gap of one line above it, and one above the line below */
+  background-repeat: no-repeat;
+  background-size:
+    100% 1px,
+    100% calc(100% - 3px);
+  vertical-align: middle;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    --_wash var(--dur-1) var(--ease-out);
+}
+.table[data-density='compact'] {
+  --_row: 40px;
+  font-size: var(--fs-13);
+}
+.table[data-density='compact'] .td {
+  padding-block: 5px;
+}
+.tbody > .tr:last-child > .td {
+  --_line: transparent;
+  /* no line below the last row, so no gap above one: its wash runs down to
+     the table's lower edge instead of stopping 2px short of it */
+  background-size:
+    100% 1px,
+    100% calc(100% - 1px);
+}
+.tbody > .tr:hover > .td {
+  --_wash: var(--surface-hover);
+}
+/* chosen, as a chosen row of a list is: a wash of the accent */
+.tr[data-selected='true'] > .td {
+  --_wash: var(--_chosen);
+}
+.tbody > .tr[data-selected='true']:hover > .td {
+  --_wash: var(--_chosen-hover);
+}
+.tr[data-clickable='true'] {
+  cursor: pointer;
+}
+.tr[data-tone='muted'] > .td {
+  color: var(--text-3);
+}
+
+.check {
+  width: 44px;
+}
+/* A column of long text gets the width the others leave (width 100% and
+   max-width 0: at least its header), and its text is cut with an ellipsis.
+   The others then keep their content on one line, at its natural width. */
+.table[data-fit='true'] .td:not([data-truncate]) {
+  white-space: nowrap;
+}
+.td[data-truncate='true'] {
+  width: 100%;
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.td[data-nowrap='true'] {
+  white-space: nowrap;
+}
+.td[data-num='true'] {
+  font-family: var(--font-mono);
+  letter-spacing: var(--tracking-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+  white-space: nowrap;
+}
+
+.empty > .td {
+  height: auto;
+  padding: 0;
+  background-image: none;
+  color: var(--text-3);
+  text-align: center;
+}
+.empty:hover > .td {
+  background-color: transparent !important;
+}
+.emptyText {
+  padding: 30px 16px;
+  font-size: var(--fs-13);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px 12px;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+.footerStrong {
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+
+/* A table with a height of its own scrolls within itself. */
+.wrap[data-scroll='true'] {
+  max-height: var(--table-max);
+  overflow: auto;
+}
+/* A sticky header stays while the rows scroll under it. Its ground is the
+   table's (override --table-head-bg where the table sits on another). */
+.table[data-sticky='true'] .th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--table-head-bg, var(--well-bg));
+}
+
+/* Refreshing: the rows stay, dimmed, with a spinner over them. The spinner
+   hangs from a sticky strip of no height, so it stays in view across a wide
+   or tall table. */
+.tbody {
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+.table[data-refreshing='true'] .tbody {
+  opacity: 0.45;
+}
+.refresh {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  height: 0;
+  pointer-events: none;
+}
+.refreshPill {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  height: 30px;
+  margin-inline: auto;
+  padding: 0 12px 0 10px;
+  border-radius: var(--r-full);
+  background: var(--float-tint);
+  box-shadow: var(--float-shadow);
+  backdrop-filter: var(--float-blur);
+  color: var(--text-2);
+  font-size: var(--fs-12);
+  animation: refresh-in var(--dur-3) var(--ease-out) var(--dur-2) backwards;
+}
+@keyframes refresh-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--rise) * -0.6)) scale(0.96);
+  }
+}
+
+/* rows that open: a column of chevrons, and the detail under an open row */
+.expandCol {
+  width: 34px;
+}
+.th.expandCol,
+.td.expandCol {
+  padding-right: 0;
+  padding-left: 4px;
+}
+.th.expandCol:first-child,
+.td.expandCol:first-child {
+  width: 38px;
+  padding-left: 12px;
+}
+.expander {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-2);
+  color: var(--text-3);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.expander:hover {
+  background: var(--surface-press);
+  color: var(--text);
+}
+.expander[data-open='true'] {
+  color: var(--text);
+}
+.expander > svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.2;
+  transition: transform var(--dur-3) var(--ease-spring);
+}
+.expander[data-open='true'] > svg {
+  transform: rotate(90deg);
+}
+
+/* an open row and its detail read as one slab */
+.tr[data-expanded='true'] > .td {
+  background-color: var(--surface-hover);
+  background-image: none;
+}
+.tr[data-expanded='true'][data-selected='true'] > .td {
+  background-color: var(--_chosen);
+}
+.detailCell {
+  padding: 0;
+  background-color: var(--surface-hover);
+  background-image: linear-gradient(var(--line), var(--line));
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 1px;
+}
+.tbody > .detailRow:last-child > .detailCell {
+  background-image: none;
+}
+.tr[data-selected='true'] + .detailRow > .detailCell {
+  background-color: var(--_chosen);
+}
+/* The detail unfolds (its height from nothing) and folds away again. It
+   adds nothing to the columns' widths: it takes the width they leave. */
+.detailFold {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: detail-open var(--dur-3) var(--ease-out) backwards;
+}
+.detailRow[data-state='closed'] .detailFold {
+  animation: detail-close var(--dur-2) var(--ease-in) forwards;
+}
+@keyframes detail-open {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+@keyframes detail-close {
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+.detailClip {
+  width: 0;
+  min-width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.detail {
+  padding: 2px 16px 16px var(--table-indent, 16px);
+  font-size: var(--fs-13);
+}
+
+/* ------------------------------------------------------------------------
+   What follows is asked for by a prop each (row actions, pinned and
+   resizable columns, groups, trees, totals, stripes, lines, marks, an error
+   in place of the rows). A table without them is as above.
+   ------------------------------------------------------------------------ */
+
+/* The table's ground, and what a row is tinted with, each as one custom
+   property: a pinned cell needs both (an opaque ground under the tint, for
+   what scrolls beneath it). */
+.table {
+  --_ground: var(--table-head-bg, var(--well-bg));
+  --_chosen: color-mix(in oklab, var(--pick) 9%, transparent);
+  --_chosen-hover: color-mix(in oklab, var(--pick) 13%, transparent);
+  --_state: transparent;
+  --_stripe: color-mix(in oklab, var(--surface-hover) 65%, transparent);
+  --_edge: color-mix(in oklab, var(--scrim) 32%, transparent);
+}
+/* On the near-black of a dark well that wash is a dim navy, hardly apart
+   from a hovered row: a chosen row there takes more of the blue. */
+:where([data-theme='dark']) .table {
+  --_chosen: color-mix(in oklab, var(--pick) 14%, transparent);
+  --_chosen-hover: color-mix(in oklab, var(--pick) 18%, transparent);
+}
+:where(.tr[data-stripe='true']) {
+  --_state: var(--_stripe);
+}
+.tr[data-selected='true'] {
+  --_state: var(--_chosen);
+}
+.tr[data-expanded='true'] {
+  --_state: var(--surface-hover);
+}
+.tbody > .tr:hover {
+  --_state: var(--surface-hover);
+}
+.tbody > .tr[data-selected='true']:hover {
+  --_state: var(--_chosen-hover);
+}
+.tr[data-expanded='true'][data-selected='true'] {
+  --_state: var(--_chosen);
+}
+
+/* striped: every other row, under whatever state a row is in. The stripes
+   tell the rows apart, so the lines between them go. (The table says it is
+   striped rather than being asked whether it has a striped row: a :has()
+   over its rows had every cell's style worked out again whenever anything
+   on the page was added or removed.) */
+:where(.tr[data-stripe='true']) > .td {
+  background-color: var(--_stripe);
+}
+.table[data-striped='true'] > .tbody > .tr > .td {
+  background-image: none;
+}
+
+/* lined: hairlines between the columns */
+.table[data-lined='true'] > * > tr > .th:not(:last-child),
+.table[data-lined='true'] > * > tr > .td:not(:last-child) {
+  box-shadow: inset -1px 0 0 var(--line);
+}
+
+/* a row's mark: a thin bar of its tone where the row starts */
+.td:has(> .mark) {
+  position: relative;
+}
+.mark {
+  --tone: var(--gray);
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 4px;
+  width: 3px;
+  border-radius: var(--r-full);
+  background: var(--tone);
+  pointer-events: none;
+}
+.table[data-density='compact'] .mark {
+  top: 7px;
+  bottom: 7px;
+}
+
+/* an error in place of the rows */
+.errorRow > .td {
+  height: auto;
+  padding: 0;
+  background-image: none;
+}
+.tbody > .errorRow:hover > .td {
+  background-color: transparent;
+}
+.errorBox {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 28px 16px;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  text-align: center;
+}
+
+/* Row actions: a last column that hugs its buttons. */
+.actionsCol {
+  width: 1px;
+  white-space: nowrap;
+  text-align: right;
+}
+.th.actionsCol,
+.td.actionsCol {
+  padding-left: 6px;
+}
+.th.actionsCol:last-child,
+.td.actionsCol:last-child {
+  padding-right: 12px;
+}
+.actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  vertical-align: middle;
+}
+/* Shown when asked for: the row is pointed at, holds the focus, or has a
+   menu of its own open; and always where nothing can hover. */
+.actionsCol[data-reveal='hover'] > .actions {
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease-out);
+}
+.tr:hover > .actionsCol[data-reveal='hover'] > .actions,
+.tr:focus-within > .actionsCol[data-reveal='hover'] > .actions,
+.actionsCol[data-reveal='hover'] > .actions:has([data-state='open'], [aria-expanded='true']) {
+  opacity: 1;
+}
+@media (hover: none) {
+  .actionsCol[data-reveal='hover'] > .actions {
+    opacity: 1;
+  }
+}
+
+/* Pinned columns stay while the others scroll sideways. Where each sticks
+   (--_pin) is measured from the header (DataTable.tsx, placeColumns). */
+.th[data-pin],
+.td[data-pin] {
+  position: sticky;
+  z-index: 1;
+}
+.th[data-pin='start'],
+.td[data-pin='start'] {
+  left: var(--_pin, 0px);
+}
+.th[data-pin='end'],
+.td[data-pin='end'] {
+  right: var(--_pin, 0px);
+}
+.table[data-sticky='true'] .th[data-pin] {
+  z-index: 3;
+}
+/* Only while something is scrolled under them do they need a ground of their
+   own and an edge; until then they are cells like the others. The ground is
+   square (it must cover what passes beneath), so the row's tint, an inset
+   band, is drawn over it. */
+.table[data-scrolled-start='true'] > thead > tr > .th[data-pin='start'],
+.table[data-scrolled-end='true'] > thead > tr > .th[data-pin='end'],
+.table[data-scrolled-start='true'] > tfoot > .summaryRow > .td[data-pin='start'],
+.table[data-scrolled-end='true'] > tfoot > .summaryRow > .td[data-pin='end'] {
+  background: var(--_ground);
+}
+.table[data-scrolled-start='true'] > .tbody > .tr > .td[data-pin='start'],
+.table[data-scrolled-end='true'] > .tbody > .tr > .td[data-pin='end'] {
+  border-radius: 0;
+  background-color: var(--_ground);
+  background-position: 0 100%;
+  background-size: 100% 1px;
+}
+.table[data-scrolled-start='true'] > .tbody > .tr > .td[data-pin='start']::before,
+.table[data-scrolled-end='true'] > .tbody > .tr > .td[data-pin='end']::before {
+  content: '';
+  position: absolute;
+  inset: 1px 0 2px; /* the same inset band as the row's wash */
+  z-index: -1;
+  background: var(--_state);
+  transition: background-color var(--dur-1) var(--ease-out);
+  pointer-events: none;
+}
+/* the last row's band reaches the lower edge, as its wash does; an open row
+   is one slab with its detail, from edge to edge (.table first: these must
+   outweigh the rule above) */
+.table > .tbody > .tr:last-child > .td[data-pin]::before {
+  bottom: 0;
+}
+.table > .tbody > .tr[data-expanded='true'] > .td[data-pin]::before {
+  inset: 0;
+}
+/* the edge: a hairline and a soft shade over what scrolls under the column */
+.th[data-pin-edge]::after,
+.td[data-pin-edge]::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: 0;
+  width: 10px;
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-out);
+  pointer-events: none;
+}
+.th[data-pin-edge]::after {
+  top: 0;
+  bottom: -1px;
+}
+.th[data-pin='start'][data-pin-edge]::after,
+.td[data-pin='start'][data-pin-edge]::after {
+  left: 100%;
+  background: linear-gradient(to right, var(--_edge), transparent);
+  box-shadow: inset 1px 0 0 var(--line-strong);
+}
+.th[data-pin='end'][data-pin-edge]::after,
+.td[data-pin='end'][data-pin-edge]::after {
+  right: 100%;
+  background: linear-gradient(to left, var(--_edge), transparent);
+  box-shadow: inset -1px 0 0 var(--line-strong);
+}
+.table[data-scrolled-start='true'] > * > tr > [data-pin='start'][data-pin-edge]::after,
+.table[data-scrolled-end='true'] > * > tr > [data-pin='end'][data-pin-edge]::after {
+  opacity: 1;
+}
+/* A pinned side is not faded with the rest: the fade stays where the table
+   scrolls. (A mask is alpha only, as above.) */
+@supports (animation-timeline: scroll()) {
+  .wrap[data-pin-start='true'] {
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--fade-end)), transparent);
+  }
+  .wrap[data-pin-end='true'] {
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start));
+  }
+  .wrap[data-pin-start='true'][data-pin-end='true'] {
+    mask-image: none;
+  }
+}
+
+/* Resizable columns: a handle on the header's edge. A column with a width
+   of its own keeps it, and cuts what does not fit. */
+.resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.resizer[data-edge='start'] {
+  right: auto;
+  left: 0;
+}
+.resizer::after {
+  content: '';
+  position: absolute;
+  top: 11px;
+  right: 0;
+  bottom: 11px;
+  width: 1px;
+  border-radius: var(--r-full);
+  background: var(--line-strong);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    top var(--dur-2) var(--ease-out),
+    bottom var(--dur-2) var(--ease-out);
+}
+.resizer[data-edge='start']::after {
+  right: auto;
+  left: 0;
+}
+.resizer:hover::after,
+.resizer[data-active='true']::after,
+.resizer:focus-visible::after {
+  top: 5px;
+  bottom: 5px;
+  width: 2px;
+  background: var(--blue);
+}
+/* the focus is shown on the line itself */
+.resizer:focus-visible {
+  box-shadow: none;
+}
+.resizer:focus-visible::after {
+  box-shadow: var(--focus);
+}
+.table[data-resizing='true'] {
+  cursor: col-resize;
+  user-select: none;
+}
+.th[data-sized='true'] > .headInner {
+  display: flex;
+  min-width: 0;
+  margin: -6px -12px;
+  padding: 6px 12px;
+  overflow: hidden;
+}
+.th[data-sized='true'][data-align='center'] > .headInner {
+  justify-content: center;
+}
+.th[data-sized='true'] .sort {
+  flex: none;
+}
+.clip {
+  margin: -4px;
+  padding: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.th.filler,
+.td.filler {
+  width: 100%;
+  max-width: 0;
+  padding: 0;
+}
+
+/* Groups: a band per group, with what folds it, its title and its count.
+   What the band says stays in view when the table scrolls sideways. */
+.groupCell {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--r-3);
+  background: var(--surface-hover);
+  color: var(--text);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+  text-align: left;
+  white-space: nowrap;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.table[data-density='compact'] .groupCell {
+  height: 32px;
+}
+.groupCell[data-collapsible='true'] {
+  cursor: pointer;
+}
+.groupCell[data-collapsible='true']:hover {
+  background: var(--surface-press);
+}
+.groupInner {
+  position: sticky;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  vertical-align: middle;
+}
+.groupCheck {
+  display: inline-flex;
+  width: 20px;
+}
+.groupToggle {
+  margin: 0 -2px 0 -4px;
+}
+.groupTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.groupCount {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-11);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-regular);
+}
+
+/* Trees: children under their parent, a step in per level, in the first
+   column; a chevron before a row with children, its width before one without. */
+.treeCell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding-left: calc(var(--_depth, 0) * 22px);
+}
+.treeToggle,
+.treeLeaf {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-left: -6px;
+}
+.treeBody {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.tr[aria-level]:not([aria-level='1']) > .td {
+  animation: branch-in var(--dur-2) var(--ease-out) backwards;
+}
+@keyframes branch-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Totals: a last row under the columns, in the footer's voice. It stays at
+   the bottom when the header stays at the top. */
+.summaryRow > .td {
+  height: 44px;
+  border-top: 1px solid var(--line);
+  background-image: none;
+  color: var(--text);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-medium);
+}
+.table[data-density='compact'] .summaryRow > .td {
+  height: 38px;
+}
+.table[data-sticky='true'] .summaryRow > .td {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--_ground);
+}
+.table[data-sticky='true'] .summaryRow > .td[data-pin] {
+  z-index: 3;
+}
+
+/* Columns that move: a header carried along the header row by the pointer,
+   the column it left dimmed, and a line where it would land. */
+.th[data-reorderable='true'] {
+  cursor: grab;
+}
+.th[data-reorderable='true'] .sort {
+  cursor: pointer;
+}
+.table[data-carrying='true'],
+.table[data-carrying='true'] .th,
+.table[data-carrying='true'] .sort {
+  cursor: grabbing;
+  user-select: none;
+}
+.table[data-carrying='true'] .sort:hover {
+  background: none;
+}
+.th[data-carried='true'] {
+  z-index: 4;
+  border-bottom-color: transparent;
+  border-radius: var(--r-2);
+  background: var(--float-bg);
+  box-shadow: var(--float-shadow);
+  backdrop-filter: var(--float-blur);
+  color: var(--text);
+  transform: translateX(var(--_dx, 0px));
+}
+/* in dark what is lifted is lighter than the header it passes over */
+:where([data-theme='dark']) .th[data-carried='true'] {
+  background: var(--surface-3);
+}
+.td[data-carried='true'] {
+  opacity: 0.35;
+}
+.dropLine {
+  position: absolute;
+  z-index: 5;
+  display: none;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  pointer-events: none;
+}
+.dropLine[data-on='true'] {
+  display: block;
+}
+
+/* Virtual rows: only the rows in view are drawn, between two empty rows as
+   tall as those left out. Cells keep to one line, so that a row is as tall
+   as the next; the columns keep the widths they first took (DataTable.tsx
+   writes them on the header). The table keeps what is in view in place
+   itself, so the browser's own anchoring is off. */
+.wrap[data-virtual='true'] {
+  overflow-anchor: none;
+}
+/* the ring is drawn inside: the box clips what is outside it; along the top
+   the header that stays covers it, so the header draws that part */
+.wrap[data-virtual='true'] {
+  --_ring: color-mix(in oklab, var(--accent) 70%, transparent);
+}
+.wrap[data-virtual='true']:focus-visible {
+  outline: 2px solid var(--_ring);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+.wrap[data-virtual='true']:focus-visible > .table > thead > tr > .th {
+  box-shadow: inset 0 2px 0 var(--_ring);
+}
+.wrap[data-virtual='true']:focus-visible > .table > thead > tr > .th:first-child {
+  box-shadow: inset 2px 2px 0 var(--_ring);
+}
+.wrap[data-virtual='true']:focus-visible > .table > thead > tr > .th:last-child {
+  box-shadow: inset -2px 2px 0 var(--_ring);
+}
+.table[data-virtual='true'] .td {
+  white-space: nowrap;
+}
+.gap > td {
+  padding: 0;
+  border: 0;
+}
+/* one body holds every group: the last row of a group ends it, as a body's
+   last row does (marked, not found with :has(), for the reason above) */
+.tbody > .tr[data-group-end] > .td {
+  --_line: transparent;
+  background-size:
+    100% 1px,
+    100% calc(100% - 1px);
+}
+.tbody > .detailRow[data-group-end] > .detailCell {
+  background-image: none;
+}
+
+/* On a phone a table keeps its columns and scrolls sideways in its own box:
+   each cell stays on one line (a column is not squeezed until its words
+   break), and a column of long text keeps room to read before its ellipsis. */
+@media (max-width: 640px) {
+  .td[data-align] {
+    white-space: nowrap;
+  }
+  .td[data-truncate='true'] {
+    min-width: 12em;
+  }
+  /* an open row's detail stays in view, as wide as the box, while the
+     columns scroll under it */
+  .wrap:has(.detailRow) {
+    container-type: inline-size;
+  }
+  .detailClip {
+    overflow: clip;
+  }
+  .detail {
+    position: sticky;
+    left: 0;
+    width: 100cqi;
+    padding-left: 16px;
+  }
+  /* beside a pinned first column, a column pinned to the end would leave the
+     others no room: it scrolls with them */
+  .wrap[data-pin-start='true'][data-pin-end='true'] [data-pin='end'] {
+    position: relative;
+    right: auto;
+  }
+  .wrap[data-pin-start='true'][data-pin-end='true'] [data-pin='end'][data-pin-edge]::after {
+    display: none;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 640px) {
+    .wrap[data-pin-start='true'][data-pin-end='true'] {
+      mask-image: linear-gradient(to right, #000 calc(100% - var(--fade-end)), transparent);
+    }
+  }
+}

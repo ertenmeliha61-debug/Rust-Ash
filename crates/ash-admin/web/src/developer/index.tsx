@@ -1,6 +1,6 @@
 import { lazy, type ReactNode, Suspense } from 'react';
 
-import { PageLoading, type PaletteTools } from '@/kit';
+import { PageLoading, type PaletteTools } from '@aster/kit';
 
 import { useSection } from '@/lib/context';
 import { NoSuchPage } from '@/NoSuchPage';

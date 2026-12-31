@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FileQuestion, MoreHorizontal, Workflow } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router';
 
-import { AppLink, MoreLink, Page, PageLoading, Panel, useMediaQuery } from '@/kit';
+import { AppLink, MoreLink, Page, PageLoading, Panel, useMediaQuery } from '@aster/kit';
 import {
   Breadcrumbs,
   Button,
@@ -17,7 +17,7 @@ import {
   MenuSeparator,
   PageHeader,
   PropertyList,
-} from '@/ui';
+} from '@aster/ui';
 
 import { api, Failure } from '@/lib/api';
 import { useResource, useSchema, useSection } from '@/lib/context';

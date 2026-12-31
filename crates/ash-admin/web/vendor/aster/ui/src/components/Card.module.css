@@ -1,0 +1,199 @@
+/* A card is a raised sheet on the page; a well is a hollow in a card. The
+   two nest: card > well > (raised things again). */
+
+.root {
+  composes: rimmed from '../styles/glass.module.css';
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--r-6);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+.root[data-padding='none'] {
+  --_pad: 0px;
+}
+.root[data-padding='md'] {
+  --_pad: 20px;
+}
+.root[data-padding='lg'] {
+  --_pad: 24px;
+}
+.root[data-interactive='true'] {
+  transition:
+    background-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out),
+    transform var(--dur-3) var(--ease-out);
+}
+.root[data-interactive='true']:hover {
+  background: var(--card-bg-hover);
+  box-shadow: var(--card-shadow-hover);
+}
+.root[data-interactive='true']:active {
+  transform: scale(0.995);
+  transition-duration: var(--dur-1);
+}
+/* A card in a card lies on a sheet that already casts the one soft shadow
+   there is: its rim, its lit edge and a hairline, no shadow of its own. */
+.root .root,
+.root .root[data-interactive='true']:hover {
+  box-shadow: var(--edge), var(--elev-1);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 16px var(--_pad, 20px) 14px;
+}
+.headerIcon {
+  composes: pebble from '../styles/glass.module.css';
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-full);
+}
+.headerIcon > svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.8;
+}
+.headerText {
+  flex: 1;
+  min-width: 0;
+}
+.title {
+  overflow: hidden;
+  font-size: var(--fs-16);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.count {
+  margin-left: 8px;
+  color: var(--text-3);
+  font-weight: var(--fw-regular);
+  font-variant-numeric: tabular-nums;
+}
+.subtitle {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--_pad, 20px) var(--_pad, 20px);
+}
+/* A flush body runs almost to the card's edge. In light it is the card's
+   white inner sheet (the card around it is glass). */
+.header + .body[data-flush='true'],
+.body[data-flush='true'] {
+  margin: 0 6px 6px;
+  padding: 0;
+  overflow: clip;
+  border-radius: var(--r-5);
+  background: var(--flush-bg);
+  box-shadow: var(--flush-shadow);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px var(--_pad, 20px);
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+
+.well {
+  min-width: 0;
+  border-radius: var(--r-5);
+  background: var(--well-bg);
+  box-shadow: var(--well-shadow);
+}
+/* Dark: a well is a panel above its card, so a tile in it rises a step
+   above it rather than melting into it (a field needs nothing: its own
+   grey already lies below the panel). */
+:where([data-theme='dark']) .well {
+  --tile-bg: var(--surface-4);
+}
+.well[data-padding='md'] {
+  padding: 16px;
+}
+.well[data-padding='lg'] {
+  padding: 20px;
+}
+.well[data-dots='true'] {
+  background-image: radial-gradient(var(--dot-ink) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+}
+
+/* On a narrow screen a subtitle is a sentence that wraps rather than one
+   cut off. */
+@media (max-width: 900px) {
+  .title,
+  .subtitle {
+    white-space: normal;
+  }
+}
+
+/* On a phone the sheet keeps more of the width for what it holds: a little
+   less padding, and a header whose words wrap (nothing is cut off) and
+   whose actions go under them when both do not fit on one line. */
+@media (max-width: 640px) {
+  .root,
+  .root[data-padding='md'] {
+    --_pad: 16px;
+  }
+  .root[data-padding='lg'] {
+    --_pad: 18px;
+  }
+  .header {
+    flex-wrap: wrap;
+    gap: 12px;
+    min-height: 0;
+    padding-top: 14px;
+    padding-bottom: 12px;
+  }
+  .headerIcon {
+    width: 34px;
+    height: 34px;
+  }
+  .headerText {
+    flex: 1 1 11rem;
+  }
+  .actions {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+    margin-left: auto;
+  }
+  .footer {
+    flex-wrap: wrap;
+  }
+  .well[data-padding='md'] {
+    padding: 14px;
+  }
+  .well[data-padding='lg'] {
+    padding: 16px;
+  }
+}

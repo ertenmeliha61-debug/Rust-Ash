@@ -227,10 +227,14 @@ servers. Light or dark is what the browser asks for, until somebody chooses.
 
 Run `npm ci` and `npm run build` in `crates/ash-admin/web` to rebuild the files in `../assets`.
 The Rust crate embeds these files, so applications can use the admin pages without Node.js.
-The controls and page layout live in `src/ui` and `src/kit`. Press Ctrl+K or ⌘K to find a page or an action.
+The controls and page layout come from Aster UI in `web/vendor/aster`. Ash Admin's style overrides are
+in `web/src/tokens.css`. Press Ctrl+K or ⌘K to find a page or an action.
 The developer section uses `crates/ash-studio/web/src/embed.tsx` and is included only with the `studio` feature.
 
 ### Licence
 
-Ash Admin is covered by the [MIT licence](../LICENSE) of this repository.
-The [third-party notices](../crates/ash-admin/assets/licenses.md) are generated with the page.
+The [Ash Admin licence notice](../crates/ash-admin/LICENSE) covers the Rust code and the page's
+own source in `web/src` under the [MIT licence](../LICENSE). The Aster components in `web/vendor/aster`
+and the parts of the bundled pages built from them retain the [original Aster licence](../crates/ash-admin/web/vendor/aster/LICENSE).
+They are included here with written permission. The build generates
+[third-party notices](../crates/ash-admin/assets/licenses.md) for the bundled dependencies.

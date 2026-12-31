@@ -1,0 +1,14 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+.buttons {
+  display: inline-flex;
+  gap: 4px;
+}
+.status {
+  font-variant-numeric: tabular-nums;
+}

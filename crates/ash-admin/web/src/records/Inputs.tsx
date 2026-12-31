@@ -20,7 +20,7 @@ import {
   TagInput,
   Textarea,
   TimePicker,
-} from '@/ui';
+} from '@aster/ui';
 
 import { api } from '@/lib/api';
 import { useResource, useSchema } from '@/lib/context';

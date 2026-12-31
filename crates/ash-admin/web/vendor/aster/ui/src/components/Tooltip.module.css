@@ -1,0 +1,52 @@
+/* a small frosted sheet, its rim catching the light */
+.content {
+  composes: rimmed from '../styles/glass.module.css';
+  position: relative;
+  z-index: var(--z-popover);
+  max-width: 280px;
+  padding: 6px 9px;
+  border-radius: var(--r-2);
+  background: var(--float-tint);
+  box-shadow: var(--edge), var(--shadow-pop);
+  backdrop-filter: var(--float-blur);
+  color: var(--text);
+  font-size: var(--fs-12);
+  line-height: 1.35;
+  user-select: none;
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+  animation: in var(--dur-2) var(--ease-out);
+}
+.keys {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+/* from the side it is on, and back when it closes */
+.content {
+  --from: translateY(3px);
+}
+.content[data-side='bottom'] {
+  --from: translateY(-3px);
+}
+.content[data-side='left'] {
+  --from: translateX(3px);
+}
+.content[data-side='right'] {
+  --from: translateX(-3px);
+}
+.content[data-state='closed'] {
+  animation: out var(--dur-1) var(--ease-in) forwards;
+}
+@keyframes in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) var(--from);
+  }
+}
+@keyframes out {
+  to {
+    opacity: 0;
+    transform: scale(0.97) var(--from);
+  }
+}

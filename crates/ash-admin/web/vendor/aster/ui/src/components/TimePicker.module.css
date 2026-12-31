@@ -1,0 +1,156 @@
+/* The field is Input's, as DatePicker's is: a time typed in mono, and a
+   clock that opens the popover. The popover is columns of hours and
+   minutes, or (with slots) the pickers' list. */
+
+.field {
+  cursor: text;
+}
+.field[data-disabled='true'] {
+  cursor: not-allowed;
+}
+/* open: the field keeps Input's focus look while the focus is in the
+   popover, as Select's does (the class twice outweighs Input's states) */
+.field.field[data-open] {
+  background: var(--field-bg-focus);
+  box-shadow: var(--field-ring-focus);
+}
+.field.field[data-open][data-invalid='true'] {
+  box-shadow: var(--field-ring-invalid-focus);
+}
+.input {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.input:disabled {
+  cursor: not-allowed;
+}
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-right: -2px;
+  border-radius: var(--r-1);
+  color: var(--text-3);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.toggle:hover:not(:disabled) {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+.toggle:focus-visible {
+  box-shadow: var(--focus);
+}
+.field[data-open] .toggle {
+  color: var(--text);
+}
+.toggle > svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.9;
+}
+
+/* the columns: each scrolls on its own, a rule between them; the last
+   row is cut in half where there is more below */
+.columns {
+  display: flex;
+  align-items: stretch;
+  padding: 6px;
+  user-select: none;
+}
+.column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 54px;
+  max-height: 233px;
+  padding: 4px 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 4px;
+  scrollbar-width: none;
+}
+.column::-webkit-scrollbar {
+  display: none;
+}
+.column + .column {
+  border-left: 1px solid var(--line);
+}
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--r-2);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-13);
+  font-variant-numeric: tabular-nums slashed-zero;
+  letter-spacing: var(--tracking-mono);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: default;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out);
+}
+/* AM and PM are words */
+.column[data-kind='period'] .cell {
+  font-family: var(--font-sans);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0;
+}
+.cell:hover:not([aria-disabled]):not([aria-selected='true']) {
+  background: var(--surface-hover);
+}
+.cell:active:not([aria-disabled]):not([aria-selected='true']) {
+  background: var(--surface-press);
+}
+/* in dark the cell pointed at is lit as a menu's item is (a faint wash hardly shows) */
+:where([data-theme='dark']) .cell:hover:not([aria-disabled]):not([aria-selected='true']) {
+  background: var(--item-highlight);
+}
+:where([data-theme='dark']) .cell:active:not([aria-disabled]):not([aria-selected='true']) {
+  background: var(--surface-3);
+}
+.cell:focus-visible {
+  z-index: 1;
+  box-shadow: var(--focus);
+}
+.cell[aria-disabled='true'] {
+  color: var(--text-4);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklab, var(--text-4) 80%, transparent);
+  cursor: not-allowed;
+}
+/* chosen: blue, as a chosen day of the calendar is */
+.cell[aria-selected='true'] {
+  background: var(--glass-fill-shine), var(--pick);
+  box-shadow: var(--glass-fill-rim);
+  color: var(--on-fill);
+  font-weight: var(--fw-semibold);
+  animation: pick var(--dur-3) var(--ease-spring) backwards;
+}
+.cell[aria-selected='true']:focus-visible {
+  box-shadow: var(--focus);
+}
+@keyframes pick {
+  from {
+    transform: scale(0.82);
+  }
+}
+
+/* the list of slots: times in mono, as the field writes them (the attribute
+   outweighs the row's own type) */
+.slot[role='option'] {
+  font-family: var(--font-mono);
+  font-size: var(--fs-13);
+  font-variant-numeric: tabular-nums slashed-zero;
+  letter-spacing: var(--tracking-mono);
+}

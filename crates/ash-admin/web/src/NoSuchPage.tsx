@@ -1,4 +1,4 @@
-import { NotFound } from '@/kit';
+import { NotFound } from '@aster/kit';
 
 import { useSchema } from '@/lib/context';
 

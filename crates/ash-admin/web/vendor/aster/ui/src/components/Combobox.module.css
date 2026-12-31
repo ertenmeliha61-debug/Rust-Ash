@@ -1,0 +1,24 @@
+/* The field is Input's (its height, radius, focus ring and invalid state);
+   this is what a searchable select adds to it. */
+
+.field {
+  cursor: pointer;
+}
+.field[data-disabled='true'] {
+  cursor: not-allowed;
+}
+.input {
+  cursor: text;
+  text-overflow: ellipsis;
+}
+.input:disabled {
+  cursor: not-allowed;
+}
+/* the chosen option's icon (an avatar, a flag) before its label */
+.lead {
+  margin-left: -2px;
+  color: var(--text-2);
+}
+.field[data-size='lg'] .lead {
+  margin-left: -4px;
+}

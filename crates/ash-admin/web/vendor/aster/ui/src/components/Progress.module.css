@@ -1,0 +1,187 @@
+.root {
+  --tone: var(--accent);
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--r-full);
+  background: var(--surface-3);
+}
+.root[data-size='sm'] {
+  height: 5px;
+}
+.root[data-size='lg'] {
+  height: 12px;
+}
+/* what is left to do, as hatching: nothing is ever just grey */
+.root[data-rest='hatched'] {
+  background: repeating-linear-gradient(-55deg, var(--hatch-ink) 0 1.5px, transparent 1.5px 5px);
+}
+.fill {
+  display: block;
+  width: calc(var(--p, 0) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone);
+  transform-origin: left center;
+  transition:
+    width var(--dur-4) var(--ease-out),
+    background-color var(--dur-3) var(--ease-out);
+  animation: fill-in var(--dur-4) var(--ease-out) backwards;
+  animation-delay: var(--dur-1);
+}
+/* a bar fills from its start when it first appears */
+@keyframes fill-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+.root[data-indeterminate='true'] .fill {
+  width: 35%;
+  animation: slide 1.3s var(--ease-in-out) infinite;
+}
+@keyframes slide {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+.cells {
+  --tone: var(--text);
+  /* an unlit cell: a step of grey in both themes (a raised surface is white in light) */
+  --_off: color-mix(in oklab, var(--text-4) 55%, transparent);
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: middle;
+}
+.cell {
+  width: 5px;
+  height: 12px;
+  border-radius: 1.5px;
+  background: var(--_off);
+  transition: background-color var(--dur-3) var(--ease-out);
+}
+/* cells light up one after another when the meter appears */
+.cell[data-on='true'] {
+  animation: cell-in var(--dur-3) var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * var(--stagger) * 0.5);
+}
+@keyframes cell-in {
+  from {
+    background: var(--_off);
+    transform: scaleY(0.6);
+  }
+}
+.cells[data-size='lg'] .cell {
+  width: 7px;
+  height: 18px;
+  border-radius: 2px;
+}
+.cell[data-on='true'] {
+  background: var(--tone);
+}
+
+.stack {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+  height: 12px;
+  animation: reveal var(--dur-4) var(--ease-out) backwards;
+}
+/* a stacked bar unrolls from its start */
+@keyframes reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+.stack[data-size='lg'] {
+  height: 22px;
+}
+.segment {
+  --hue: var(--gray);
+  flex: var(--v, 1) 1 0;
+  min-width: 3px;
+  border-radius: 4px;
+  background: var(--hue);
+  transition: flex-grow var(--dur-3) var(--ease-out);
+}
+.stack[data-size='lg'] .segment {
+  border-radius: 6px;
+}
+.segment[data-pattern='hatched'] {
+  background: repeating-linear-gradient(
+    -55deg,
+    var(--hue) 0 2px,
+    color-mix(in oklab, var(--hue) 22%, transparent) 2px 5px
+  );
+}
+.segment[data-pattern='outline'] {
+  background: transparent;
+  outline: 1px dashed var(--text-4);
+  outline-offset: -1px;
+}
+.segment[data-first='true'] {
+  border-top-left-radius: var(--r-full);
+  border-bottom-left-radius: var(--r-full);
+}
+.segment[data-last='true'] {
+  border-top-right-radius: var(--r-full);
+  border-bottom-right-radius: var(--r-full);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+.legend[data-layout='rows'] {
+  flex-direction: column;
+  gap: 0;
+}
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.legend[data-layout='rows'] .legendItem {
+  justify-content: space-between;
+  padding: 9px 0;
+}
+.legend[data-layout='rows'] .legendItem + .legendItem {
+  border-top: 1px solid var(--line);
+}
+.legendKey {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.swatch {
+  --hue: var(--gray);
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--hue);
+}
+.swatch[data-pattern='outline'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--hue);
+}
+.swatch[data-pattern='hatched'] {
+  background: repeating-linear-gradient(-55deg, var(--hue) 0 1.5px, transparent 1.5px 3.5px);
+}
+.legendValue {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-13);
+  letter-spacing: var(--tracking-mono);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,305 @@
+/* The facts of a record: a <dl> laid out as a grid of items, each a label
+   and its value. Stacked (label above), inline (label at the start, value
+   at the end) or a table (a column of labels, a column of values, hairlines
+   between the rows). */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.root[data-density='compact'] {
+  gap: 18px;
+}
+
+.list {
+  --_cols: 1;
+  --_gap-x: 24px;
+  --_gap-y: 16px;
+  display: grid;
+  grid-template-columns: repeat(var(--_cols), minmax(0, 1fr));
+  gap: var(--_gap-y) var(--_gap-x);
+  min-width: 0;
+  margin: 0;
+}
+.list[data-density='compact'] {
+  --_gap-x: 20px;
+  --_gap-y: 10px;
+}
+.list[data-columns='2'] {
+  --_cols: 2;
+}
+.list[data-columns='3'] {
+  --_cols: 3;
+}
+.list[data-columns='auto'] {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.item {
+  position: relative;
+  min-width: 0;
+}
+.item[data-span='2'] {
+  grid-column: span 2;
+}
+.item[data-span='3'] {
+  grid-column: span 3;
+}
+/* a span never asks for more columns than there are */
+.item[data-span='full'],
+.list[data-columns='1'] > .item[data-span],
+.list[data-columns='2'] > .item[data-span='3'],
+.list[data-columns='auto'] > .item[data-span] {
+  grid-column: 1 / -1;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: var(--text-3);
+  font-size: var(--fs-12);
+  line-height: 1.4;
+}
+.labelText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.help {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: var(--text-3);
+  transition: color var(--dur-1) var(--ease-out);
+}
+.help:hover {
+  color: var(--text);
+}
+.help > svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
+}
+
+.value {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 20px;
+  margin: 0;
+  color: var(--text);
+  font-size: var(--fs-14);
+  line-height: 1.45;
+}
+.list[data-density='compact'] .value {
+  font-size: var(--fs-13);
+}
+.content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.value[data-mono='true'] > .content {
+  font-family: var(--font-mono);
+  font-size: 0.94em;
+  letter-spacing: var(--tracking-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+.empty {
+  color: var(--text-3);
+}
+.skeleton {
+  max-width: 100%;
+}
+
+/* what can be done with a value: as tall as a line, so rows keep their height */
+.copy {
+  flex: none;
+  margin-block: -6px;
+  opacity: 0;
+  transition:
+    opacity var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+.item:hover .copy,
+.copy:focus-visible,
+.copy:not([data-state='idle']) {
+  opacity: 1;
+}
+@media (hover: none) {
+  .copy {
+    opacity: 1;
+  }
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  margin-block: -6px;
+}
+
+/* stacked: the label above its value */
+.list[data-layout='stacked'] > .item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.list[data-layout='stacked'][data-density='compact'] > .item {
+  gap: 2px;
+}
+
+/* inline: the label at the start of the line, the value at its end */
+.list[data-layout='inline'] {
+  --_gap-y: 10px;
+}
+.list[data-layout='inline'][data-density='compact'] {
+  --_gap-y: 6px;
+}
+.list[data-layout='inline'] > .item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.list[data-layout='inline'] .label,
+.list[data-layout='table'] .label {
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+.list[data-layout='inline'] .label {
+  flex: none;
+  max-width: 50%;
+}
+.list[data-layout='inline'] .value {
+  flex: 1;
+  justify-content: flex-end;
+  font-size: var(--fs-13);
+  text-align: right;
+}
+
+/* table: the labels in one column (as wide as the longest, or --_label),
+   the values in the next, a hairline over every row but the first (the
+   list's top edge is cut by that one pixel) */
+.list[data-layout='table'] {
+  --_gap-x: 20px;
+  --_gap-y: 0px;
+  --_pad: 9px;
+  grid-template-columns: repeat(
+    var(--_cols),
+    var(--_label, fit-content(calc(40% / var(--_cols)))) minmax(0, 1fr)
+  );
+  clip-path: inset(1px -8px -8px -8px);
+}
+.list[data-layout='table'][data-density='compact'] {
+  --_pad: 6px;
+}
+.list[data-layout='table'] > .item {
+  display: grid;
+  grid-column: span 2;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding: var(--_pad) 0;
+}
+.list[data-layout='table'] > .item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--line);
+}
+.list[data-layout='table'] > .item[data-span='2'] {
+  grid-column: span 4;
+}
+.list[data-layout='table'] > .item[data-span='3'] {
+  grid-column: span 6;
+}
+.list[data-layout='table'] > .item[data-span='full'],
+.list[data-layout='table'][data-columns='1'] > .item[data-span],
+.list[data-layout='table'][data-columns='2'] > .item[data-span='3'],
+.list[data-layout='table'][data-columns='auto'] > .item[data-span] {
+  grid-column: 1 / -1;
+}
+.list[data-layout='table'] .value {
+  grid-column: 2 / -1;
+  font-size: var(--fs-13);
+}
+.list[data-layout='table'] .action {
+  margin-left: auto;
+}
+/* (as many columns as fit cannot share their label column: each item keeps its own) */
+.list[data-layout='table'][data-columns='auto'] {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+.list[data-layout='table'][data-columns='auto'] > .item {
+  grid-column: auto;
+  grid-template-columns: var(--_label, 38%) minmax(0, 1fr);
+  column-gap: 16px;
+}
+
+/* a group: some of the facts under a heading */
+.group {
+  min-width: 0;
+}
+.groupHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.root[data-density='compact'] .groupHead {
+  margin-bottom: 8px;
+}
+.root[data-layout='table'] .groupHead {
+  margin-bottom: 2px;
+}
+.groupText {
+  min-width: 0;
+}
+.groupTitle {
+  color: var(--text);
+  font-size: var(--fs-13);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-snug);
+  line-height: 1.3;
+}
+.groupDescription {
+  margin-top: 2px;
+  color: var(--text-3);
+  font-size: var(--fs-12);
+}
+.groupActions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+}
+
+/* on a phone three columns are too narrow for their values: two, and a table
+   keeps one label and its value to a row */
+@media (max-width: 640px) {
+  .list[data-columns='3'] {
+    --_cols: 2;
+  }
+  .list[data-columns='3'] > .item[data-span='3'] {
+    grid-column: 1 / -1;
+  }
+  .list[data-layout='table'][data-columns] {
+    --_cols: 1;
+  }
+  .list[data-layout='table'][data-columns] > .item[data-span] {
+    grid-column: 1 / -1;
+  }
+}

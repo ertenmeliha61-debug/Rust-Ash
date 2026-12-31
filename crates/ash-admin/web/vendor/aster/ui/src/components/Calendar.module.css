@@ -1,0 +1,243 @@
+/* A month of days. No surface of its own: it sits in a popover, a card, a
+   well. Chosen days are blue (as checked boxes are), a range is a band
+   between its two ends, today has a dot. */
+
+.root {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 22px;
+  color: var(--text);
+  user-select: none;
+}
+.month {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+}
+.caption {
+  flex: 1;
+  font-size: var(--fs-14);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-snug);
+  text-align: center;
+  white-space: nowrap;
+}
+.nav,
+.navSpace {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+.nav {
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-2);
+  background: var(--control-bg);
+  box-shadow: var(--control-shadow);
+  color: var(--text-2);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    transform var(--dur-2) var(--ease-spring);
+}
+/* the arrows are soft glass, as a secondary button is: under the pointer
+   the glass fills a little, pressed it gives a touch */
+.nav:hover:not(:disabled) {
+  background: var(--control-bg-hover);
+  color: var(--text);
+}
+.nav:active:not(:disabled) {
+  background: var(--control-bg);
+  transform: scale(0.97);
+}
+.nav:focus-visible {
+  box-shadow: var(--control-shadow), var(--focus);
+}
+.nav:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.nav > svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+
+.grid {
+  border-collapse: collapse;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.weekday {
+  width: 36px;
+  height: 26px;
+  padding: 0;
+  color: var(--text-3);
+  font-size: var(--fs-11);
+  font-weight: var(--fw-medium);
+  text-align: center;
+  white-space: nowrap;
+}
+.cell,
+.blank {
+  position: relative;
+  width: 36px;
+  height: 34px;
+  padding: 1px 0;
+  text-align: center;
+}
+
+/* the band of a range: from the middle of its first day to the middle of
+   its last, rounded where a week or a month ends */
+.cell[data-band]::before {
+  content: '';
+  position: absolute;
+  inset: 1px 0;
+  background: color-mix(in oklab, var(--pick) 16%, transparent);
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.cell[data-band='start']::before {
+  left: 50%;
+}
+.cell[data-band='end']::before {
+  right: 50%;
+}
+.cell[data-band]:first-child::before,
+.cell[data-band][data-first]::before {
+  border-top-left-radius: var(--r-3);
+  border-bottom-left-radius: var(--r-3);
+}
+.cell[data-band]:last-child::before,
+.cell[data-band][data-last]::before {
+  border-top-right-radius: var(--r-3);
+  border-bottom-right-radius: var(--r-3);
+}
+/* while the end is still being chosen, the span is a lighter preview */
+.cell[data-preview]::before {
+  background: color-mix(in oklab, var(--pick) 8%, transparent);
+}
+
+.day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 32px;
+  border-radius: var(--r-3);
+  color: var(--text);
+  font-size: var(--fs-13);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    box-shadow var(--dur-1) var(--ease-out);
+}
+.day:hover:not([aria-disabled]):not([data-selected]) {
+  background: var(--surface-hover);
+}
+.cell[data-band] .day:hover:not([aria-disabled]):not([data-selected]) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--pick) 50%, transparent);
+}
+.day:active:not([aria-disabled]) {
+  background: var(--surface-press);
+}
+/* in dark a faint wash hardly shows: the day pointed at is lit as a menu's
+   item is, and pressed it sinks back a step */
+:where([data-theme='dark']) .day:hover:not([aria-disabled]):not([data-selected]) {
+  background: var(--item-highlight);
+}
+:where([data-theme='dark']) .day:active:not([aria-disabled]):not([data-selected]) {
+  background: var(--surface-3);
+}
+.day:focus-visible {
+  z-index: 1;
+  box-shadow: var(--focus);
+}
+.day[data-outside] {
+  color: var(--text-3);
+}
+.day[aria-disabled='true'] {
+  color: var(--text-4);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklab, var(--text-4) 80%, transparent);
+  cursor: not-allowed;
+}
+/* today: a dot under the number (and aria-current for screen readers) */
+.day[aria-current='date'] {
+  font-weight: var(--fw-semibold);
+}
+.day[aria-current='date']::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--pick);
+}
+.day[data-selected] {
+  background: var(--glass-fill-shine), var(--pick);
+  box-shadow: var(--glass-fill-rim);
+  color: var(--on-fill);
+  font-weight: var(--fw-semibold);
+  animation: pick var(--dur-3) var(--ease-spring) backwards;
+}
+.day[data-selected][aria-current='date']::after {
+  background: var(--on-fill);
+}
+.day[data-selected]:focus-visible {
+  box-shadow: var(--focus);
+}
+/* the day the pointer (or the focus) is on, where a range would end */
+.day[data-hover-end]:not([data-selected]) {
+  outline: 1px solid color-mix(in oklab, var(--pick) 55%, transparent);
+  outline-offset: -1px;
+}
+@keyframes pick {
+  from {
+    transform: scale(0.82);
+  }
+}
+
+/* a new month slides in from the side it came from */
+.weeks[data-direction='next'] {
+  animation: from-after var(--dur-3) var(--ease-out) backwards;
+}
+.weeks[data-direction='prev'] {
+  animation: from-before var(--dur-3) var(--ease-out) backwards;
+}
+@keyframes from-after {
+  from {
+    opacity: 0;
+    transform: translateX(var(--rise));
+  }
+}
+@keyframes from-before {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--rise) * -1));
+  }
+}
+
+/* on a phone two months go one above the other: side by side they need
+   twice the width of the screen; a week left empty (kept beside each other
+   to line the months up) would only open a gap between them */
+@media (max-width: 640px) {
+  .root[data-months='2'] {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .root[data-months='2'] .weeks > tr:not(:has(> .cell)) {
+    display: none;
+  }
+}

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { Callout, Button } from '@/ui';
+import { Callout, Button } from '@aster/ui';
 
 import { reason } from './problems';
 import { useWords } from './words';
