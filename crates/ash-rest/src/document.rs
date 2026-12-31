@@ -26,7 +26,7 @@ const ERRORS: [(u16, &str, &str); 9] = [
 
 pub(crate) fn document(rest: &Rest, routes: &[Route]) -> Json {
     let api = &rest.api;
-    let schemas = Schemas::new(api, SCHEMAS);
+    let schemas = Schemas::new(api, SCHEMAS).with_labels();
     let mut paths = JsonMap::new();
     for route in routes {
         let path = paths.entry(route.path.clone()).or_insert_with(|| json!({}));
@@ -68,6 +68,9 @@ fn tag(exposed: &Exposed) -> Json {
     if let Some(description) = &exposed.shape.description {
         tag["description"] = description.as_str().into();
     }
+    if !exposed.shape.labels.is_empty() {
+        tag["x-labels"] = exposed.shape.labels.to_json();
+    }
     tag
 }
 fn content(schema: Json) -> Json {
@@ -89,6 +92,10 @@ fn operation(api: &Api, schemas: &Schemas, route: &Route) -> Json {
     };
     if description.lines().count() > 1 {
         operation["description"] = description.into();
+    }
+    let labels = action.labels.or_usual_action(&action.name);
+    if !labels.is_empty() {
+        operation["x-labels"] = labels.to_json();
     }
     let parameters = parameters(api, schemas, route);
     if !parameters.is_empty() {
@@ -200,6 +207,10 @@ fn parameters(api: &Api, schemas: &Schemas, route: &Route) -> Vec<Json> {
             });
             if let Some(description) = &input.description {
                 parameter["description"] = description.as_str().into();
+            }
+            let labels = input.labels.or_usual(&input.name);
+            if !labels.is_empty() {
+                parameter["x-labels"] = labels.to_json();
             }
             match Text::of(api, &input.type_) {
                 Text::Plain => parameter["schema"] = schema,

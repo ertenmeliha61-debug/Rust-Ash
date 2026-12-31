@@ -140,11 +140,16 @@ fn emitter_step(type_: ActionType, emit: &Emit) -> ActionStep {
     match type_ {
         ActionType::Action | ActionType::Read => {
             let preparation = PreparationDef::new(emitter::preparation(emit));
-            ActionStep::Preparation(PreparationDef { where_, ..preparation })
+            ActionStep::Preparation(PreparationDef {
+                where_,
+                location: emit.location,
+                ..preparation
+            })
         }
         _ => ActionStep::Change(ChangeDef {
             where_,
             description: emit.description.clone(),
+            location: emit.location,
             ..ChangeDef::new(emitter::change(emit))
         }),
     }

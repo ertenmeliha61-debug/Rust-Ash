@@ -123,6 +123,11 @@ impl Tool {
             Status::Unauthenticated => "It will not work before the user has signed in.".into(),
             Status::Forbidden => "It will not work with other arguments, or another try.".into(),
             Status::Timeout if self.action.type_ == ActionType::Read => "Ask for less.".into(),
+            Status::TooManyRequests => match error.retry_after {
+                Some(after) => format!("Wait for {after} seconds before the next try."),
+                None => "Wait before the next try.".into(),
+            },
+            Status::Unavailable => "Try it again later.".into(),
             Status::Timeout | Status::Internal => {
                 "This is a problem of the server, and not of the arguments.".into()
             }

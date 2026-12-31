@@ -14,9 +14,10 @@
 use super::{Columns, PostgresQuery, average, rounded};
 use crate::Postgres;
 use crate::error::{Subject, unsupported};
-use crate::expr::{ALIAS, Loads, load_aggregates};
+use crate::expr::{ALIAS, Computed, Loads, compute_calculation, load_aggregates, uses_sql};
 use crate::order::Order;
 use crate::param::Param;
+use crate::solve::filter_in_memory;
 use crate::table::qualified;
 use crate::transaction::Statement;
 use crate::types::SqlType;
@@ -24,11 +25,11 @@ use ash::data_layer::memory;
 use ash::error::Result;
 use ash::expr::RefField;
 use ash::filter::{field_has_parent_expr, has_parent_expr};
-use ash::query::Aggregate;
+use ash::query::{Aggregate, QueryCalculation};
 use ash::resource::AggregateKind;
 use ash::sort::Sort;
 use ash::types::{self, StorageType, TypeRef};
-use ash::{AshError, ErrorKind, Filter, Keyword, Record, Resource, Value};
+use ash::{AshError, ErrorKind, Expr, Filter, Keyword, Record, Resource, Value};
 use std::collections::HashSet;
 
 /// What was given for a query. A lateral join translates it again, for a table with another name.
@@ -123,6 +124,10 @@ pub(super) struct Loading {
     columns: Columns,
     aggregates: Vec<Aggregate>,
     loads: Loads,
+    /// The calculations that only the database can compute, which come last in a row.
+    computed: Vec<(QueryCalculation, Computed)>,
+    /// The other ones.
+    calculations: Vec<(QueryCalculation, Expr)>,
 }
 impl Loading {
     /// The attributes and aggregates of a query. With `in_memory`, no aggregate is part of the
@@ -133,27 +138,40 @@ impl Loading {
             true => Loads { others: (0..aggregates.len()).collect(), ..Loads::default() },
             false => load_aggregates(query.resource, params, &query.reader(), &aggregates),
         };
-        let needs_all = in_memory || !loads.others.is_empty() || !query.calculations.is_empty();
+        let (in_sql, calculations): (Vec<_>, Vec<_>) =
+            query.calculations.iter().cloned().partition(|(_, expr)| uses_sql(expr));
+        let mut computed = vec![];
+        for (calculation, expr) in in_sql {
+            let value =
+                compute_calculation(query.resource, params, &calculation, &expr, query.domain)
+                    .map_err(|reason| unsupported(query.resource, &reason))?;
+            computed.push((calculation, value));
+        }
+        let needs_all = in_memory || !loads.others.is_empty() || !calculations.is_empty();
         let columns = match &query.select {
             Some(select) if !needs_all => Columns::selected(query.resource, select)?,
             _ => Columns::all(query.resource)?,
         };
-        Ok(Loading { columns, aggregates, loads })
+        Ok(Loading { columns, aggregates, loads, computed, calculations })
     }
     pub fn list(&self) -> String {
         let aggregates = self.loads.aggregated.iter().flat_map(|loaded| &loaded.columns);
         let aggregates = aggregates.map(|(sql, _)| sql.clone());
-        std::iter::once(self.columns.list()).chain(aggregates).collect::<Vec<_>>().join(", ")
+        let computed = self.computed.iter().map(|(_, computed)| computed.sql.clone());
+        let columns = std::iter::once(self.columns.list());
+        columns.chain(aggregates).chain(computed).collect::<Vec<_>>().join(", ")
     }
     pub fn types(&self) -> Vec<SqlType> {
         let aggregates = self.loads.aggregated.iter().flat_map(|loaded| &loaded.columns);
-        self.columns.types().into_iter().chain(aggregates.map(|(_, type_)| type_.clone())).collect()
+        let aggregates = aggregates.map(|(_, type_)| type_.clone());
+        let computed = self.computed.iter().map(|(_, computed)| computed.type_.clone());
+        self.columns.types().into_iter().chain(aggregates).chain(computed).collect()
     }
     pub fn joins(&self) -> &str {
         &self.loads.joins
     }
     pub fn can_fail(&self) -> bool {
-        self.loads.can_fail
+        self.loads.can_fail || self.computed.iter().any(|(_, computed)| computed.can_fail)
     }
     /// The record in a row, with its aggregates.
     pub fn read(&self, mut row: Vec<Value>) -> Result<Record> {
@@ -168,7 +186,18 @@ impl Loading {
                 None => record.aggregates.insert(aggregate.name.clone(), value),
             };
         }
+        for ((calculation, computed), value) in self.computed.iter().zip(values) {
+            let value = (computed.cast)(value)?;
+            match calculation.load {
+                Some(field) => record.fields.insert(field, value),
+                None => record.calculations.insert(calculation.name.clone(), value),
+            };
+        }
         Ok(record)
+    }
+    /// The calculations that are not part of the statement.
+    pub fn calculations(&self) -> &[(QueryCalculation, Expr)] {
+        &self.calculations
     }
     /// Adds the aggregates that are not part of the statement.
     pub fn add_others(&self, records: Vec<Record>, query: &PostgresQuery) -> Result<Vec<Record>> {
@@ -288,7 +317,10 @@ impl PostgresQuery {
 
     /// Whether the query needs more than a plain `SELECT`.
     pub(super) fn is_more_than_a_table(&self) -> bool {
-        self.given.needs_source || !self.given.aggregates.is_empty() || self.given.kept.is_some()
+        self.given.needs_source
+            || !self.given.aggregates.is_empty()
+            || self.given.kept.is_some()
+            || self.calculations.iter().any(|(_, expr)| uses_sql(expr))
     }
     fn chosen(&self) -> Result<Chosen<'_>> {
         Ok(Chosen {
@@ -327,7 +359,7 @@ impl PostgresQuery {
             records = self.check_in_memory(records, &[])?;
         }
         let records = loading.add_others(records, self)?;
-        memory::add_calculations(records, &self.calculations, self.resource, self.domain, &[])
+        memory::add_calculations(records, loading.calculations(), self.resource, self.domain, &[])
     }
     pub(super) fn page(&self) -> Result<(Statement, Loading)> {
         let mut query = self.clone().of_itself()?;
@@ -365,7 +397,7 @@ impl PostgresQuery {
     ) -> Result<Vec<Record>> {
         let reader = self.reader();
         for filter in &self.raising {
-            records = reader.filter_with_parents(records, Some(filter), parents)?;
+            records = filter_in_memory(&reader, records, filter, parents)?;
         }
         records.drain(..self.offset.min(records.len()));
         records.truncate(self.limit.unwrap_or(usize::MAX));

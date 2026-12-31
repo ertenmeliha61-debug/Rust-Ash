@@ -5,13 +5,14 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 struct Package {
+    name: &'static str,
     root: PathBuf,
     target: PathBuf,
 }
 impl Package {
     /// Like `cargo new`.
-    fn new(name: &str) -> Package {
-        let directory = format!("cargo_ash_{}", std::process::id());
+    fn new(name: &'static str) -> Package {
+        let directory = format!("cargo_ash_{name}_{}", std::process::id());
         let root = std::env::temp_dir().join(directory).join(name);
         std::fs::create_dir_all(root.join("src")).unwrap();
         let manifest = format!(
@@ -22,7 +23,7 @@ impl Package {
         std::fs::write(root.join("src/main.rs"), main).unwrap();
         // Shares what was already compiled
         let target = Path::new(env!("CARGO_TARGET_TMPDIR")).parent().unwrap().to_path_buf();
-        Package { root, target }
+        Package { name, root, target }
     }
     /// Runs a command, and returns what it printed. There must not be warnings.
     #[track_caller]
@@ -47,7 +48,7 @@ impl Package {
 impl Drop for Package {
     fn drop(&mut self) {
         let mut clean = Command::new("cargo");
-        clean.args(["clean", "--quiet", "-p", "generated"]).current_dir(&self.root);
+        clean.args(["clean", "--quiet", "-p", self.name]).current_dir(&self.root);
         _ = clean.env("CARGO_TARGET_DIR", &self.target).status();
         _ = std::fs::remove_dir_all(self.root.parent().unwrap());
     }
@@ -116,4 +117,28 @@ fn generated_code_compiles_and_is_formatted() {
     let output = package.ash("generate-policy-charts --only support::Comment --format md");
     assert!(output.contains("(src/support/comment-policy-flowchart.md)"), "{output}");
     assert_eq!(package.ash("set domains"), "Nothing to change.\n");
+}
+
+#[test]
+#[ignore = "slow"]
+fn a_generated_server_compiles() {
+    let package = Package::new("generated-server");
+    package.ash("install --server --example");
+    for generator in [
+        "schedule support::Ticket close_old --cron @daily --timezone Asia/Seoul",
+        "cache support::Ticket read --ttl 60",
+        "limit support::Ticket open --to 10 --per 60 --by actor",
+        "lock support::Ticket close --by id --wait 5",
+        "resource support::Task -u id --default-actions read,create -e ets \
+         --labels ko=할일,ja=タスク,en=Task,zh_TW=任務,zh_CN=任务",
+        "states support::Task --transition finish:open->done,reopen:done->open",
+    ] {
+        package.ash(&format!("gen {generator}"));
+    }
+    package.run("cargo", "fmt --check");
+    package.run("cargo", "build --quiet");
+    assert_eq!(package.ash("verify"), "Verified 1 domain with 3 resources: no problems.\n");
+    // There is a warning, because the jobs are in memory
+    let output = package.ash("doctor");
+    assert!(output.contains("none is set where Ash is configured: Ticket.close_old."), "{output}");
 }

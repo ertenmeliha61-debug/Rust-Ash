@@ -503,6 +503,30 @@ struct ActionImpl<K> {
     shared: Shared,
     kind: K,
 }
+/// The resources and actions that a step uses, for tools that show reactors.
+#[derive(Clone, Debug, Default)]
+pub struct StepUses {
+    pub resources: Vec<Resource>,
+    /// An action of the only resource.
+    pub action: Option<Atom>,
+    /// The action that undoes the step.
+    pub undo_action: Option<Atom>,
+}
+impl StepUses {
+    /// Nothing for steps that are not about resources, or that Ash knows nothing about.
+    pub fn of(step: &Step<Value>) -> StepUses {
+        let implementation = step.implementation.as_any();
+        if let Some(shared) = implementation.and_then(|any| any.downcast_ref::<Shared>()) {
+            return StepUses {
+                resources: vec![shared.resource],
+                action: Some(shared.action),
+                undo_action: shared.undo_action.filter(|_| shared.undo != Undo::Never),
+            };
+        }
+        let resources = implementation.and_then(|any| any.downcast_ref::<Vec<Resource>>());
+        StepUses { resources: resources.cloned().unwrap_or_default(), ..Default::default() }
+    }
+}
 impl<K: Kind> StepImpl<Value> for ActionImpl<K> {
     fn run(
         &self,
@@ -515,6 +539,9 @@ impl<K: Kind> StepImpl<Value> for ActionImpl<K> {
     /// Steps stay in the thread of a transaction.
     fn is_async(&self, step: &Step<Value>) -> bool {
         step.async_ && !data_layer::in_transaction(self.shared.resource)
+    }
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(&self.shared)
     }
     fn describe(&self) -> String {
         K::STEP.into()

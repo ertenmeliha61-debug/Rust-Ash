@@ -96,6 +96,9 @@ impl StepImpl<Value> for TransactionImpl {
     fn nested_steps(&self) -> Vec<Arc<Step<Value>>> {
         self.nested.steps().to_vec()
     }
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(&self.resources)
+    }
     fn describe(&self) -> String {
         "Ash.Reactor.TransactionStep".into()
     }

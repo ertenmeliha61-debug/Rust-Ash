@@ -402,6 +402,7 @@ fn read(raw: &[u8], type_: &SqlType) -> SqlResult<Value> {
             read_json(std::str::from_utf8(reader.0)?)?
         }
         SqlType::Array(inner) => read_array(&mut reader, inner)?,
+        SqlType::Unknown => return Err("the type of a fragment is not known".into()),
     })
 }
 fn read_array(reader: &mut Reader<'_>, inner: &SqlType) -> SqlResult<Value> {

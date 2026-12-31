@@ -60,6 +60,7 @@ mod error;
 mod executor;
 mod graph;
 mod job;
+mod location;
 mod mermaid;
 mod middleware;
 mod name;
@@ -79,6 +80,7 @@ pub use error::{
     BoxError, Failure, FailureClass, ForcedFailure, ReactorError, StepError, TransformError,
 };
 pub use executor::{Completion, Execution, Options, State, on_warning};
+pub use location::Location;
 pub use mermaid::{Direction, MermaidOptions};
 pub use middleware::{Event, GuardResult, Middleware};
 #[doc(hidden)]

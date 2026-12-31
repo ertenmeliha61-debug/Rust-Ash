@@ -144,13 +144,13 @@ impl Api {
             }
             (ActionType::Update, key) => {
                 let load = self.wanted(exposed, &selection)?.1;
-                let record = self.find(exposed, key, opts())?;
+                let record = self.find(exposed, action, key, opts())?;
                 let opts = opts().action(action.name).load(load);
                 let record = ash::update_input(&record, input, opts)?;
                 Ok(Reply::Record(self.show(&record, &selection)))
             }
             (ActionType::Destroy, key) => {
-                let record = self.find(exposed, key, opts())?;
+                let record = self.find(exposed, action, key, opts())?;
                 let changeset = Changeset::for_destroy(&record, action.name, input, opts());
                 ash::destroy(changeset, opts())?;
                 Ok(Reply::Deleted(self.show_value(&record.primary_key().into(), &selection)))
@@ -162,15 +162,21 @@ impl Api {
             }
         }
     }
-    /// The record to change, if the client can read it.
+    /// The record to change, if the client can read it. An action can say with `atomic_upgrade_with` how to read it.
     fn find(
         &self,
         exposed: &Exposed,
+        action: &Action,
         key: Option<JsonMap<String, Json>>,
         opts: Opts,
     ) -> Result<Record, ClientError> {
         let key = key.ok_or_else(ClientError::not_found)?;
         let query = Query::new(exposed.resource).filter(is_one_of(exposed, &[key])?);
+        let own = exposed.resource.action(action.name).and_then(|own| own.atomic_upgrade_with);
+        let query = match own {
+            Some(read) => query.for_read(read, (), opts.clone()),
+            None => query,
+        };
         ash::read_one(query, opts)?.ok_or_else(ClientError::not_found)
     }
     fn list(

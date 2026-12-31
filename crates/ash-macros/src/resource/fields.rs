@@ -15,6 +15,7 @@ use syn::{Error, Ident, Result, Token, token};
 // ---------------------------------------------------------------------------------- Attributes
 
 static ATTRIBUTE_OPTIONS: &[Opt] = &[
+    set("labels", "labels", labels),
     set("constraints", "constraints", constraints),
     some("description", "description", string),
     set("sensitive?", "sensitive", boolean),
@@ -93,6 +94,7 @@ fn timestamps(head: &Head, input: ParseStream) -> Result<TokenStream> {
 // ------------------------------------------------------------------------------- Relationships
 
 static RELATIONSHIP_OPTIONS: &[Opt] = &[
+    set("labels", "labels", labels),
     some("description", "description", string),
     some("destination_attribute", "destination_attribute", name),
     set("validate_destination_attribute?", "validate_destination_attribute", boolean),
@@ -224,6 +226,7 @@ pub fn filter(_: &Head, input: ParseStream) -> Result<TokenStream> {
 // -------------------------------------------------------------------- Calculations, aggregates
 
 static ARGUMENT_OPTIONS: &[Opt] = &[
+    set("labels", "labels", labels),
     some("description", "description", string),
     set("constraints", "constraints", constraints),
     set("allow_nil?", "allow_nil", boolean),
@@ -243,6 +246,7 @@ static CALCULATE: Spec = Spec {
         taken("calculation", calculation),
         set("async?", "async_", boolean),
         set("constraints", "constraints", constraints),
+        set("labels", "labels", labels),
         some("description", "description", string),
         set("public?", "public", boolean),
         set("sensitive?", "sensitive", boolean),
@@ -335,7 +339,8 @@ fn calculate(head: &Head, input: ParseStream) -> Result<TokenStream> {
     } else {
         None
     };
-    let entity = Entity::parse(head, input, &CALCULATE, &CALCULATIONS.names())?;
+    let mut entity = Entity::parse(head, input, &CALCULATE, &CALCULATIONS.names())?;
+    entity.push(head.locate(input));
     let calculation = argument
         .as_ref()
         .or(entity.take("calculation"))
@@ -347,6 +352,7 @@ fn calculate(head: &Head, input: ParseStream) -> Result<TokenStream> {
 }
 
 static AGGREGATE_OPTIONS: &[Opt] = &[
+    set("labels", "labels", labels),
     some("read_action", "read_action", name),
     some("description", "description", string),
     some("default", "default", default_value),

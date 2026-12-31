@@ -1,0 +1,227 @@
+.ash-page-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.ash-page-header[data-sticky='edge'] {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.ash-page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  margin-inline: auto;
+  max-width: 1440px;
+  padding: 1rem var(--gutter);
+  min-height: 4.5rem;
+}
+.ash-page-heading {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+.ash-page-title,
+.ash-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ash-page-title h1 {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.ash-page-title > :not(h1),
+.ash-page-actions {
+  max-width: 100%;
+}
+.ash-page-actions {
+  margin-inline-start: auto;
+  justify-content: end;
+}
+.ash-page-actions:empty {
+  display: none;
+}
+.ash-page-actions .ash-button,
+.ash-page-title .ash-badge {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ash-breadcrumbs {
+  min-width: 0;
+  max-width: 100%;
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+.ash-page-heading .ash-breadcrumbs {
+  margin-bottom: 0.25rem;
+}
+.ash-breadcrumbs ol,
+.ash-breadcrumbs li {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 0.3rem;
+}
+.ash-breadcrumbs ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.ash-breadcrumbs li > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ash-breadcrumbs li > svg {
+  flex: none;
+}
+.ash-breadcrumbs a:focus-visible {
+  outline-offset: -2px;
+}
+.ash-crumb-link {
+  color: inherit;
+}
+.ash-crumb-link[aria-current] {
+  color: var(--accent);
+  font-weight: 550;
+}
+.ash-crumb-link svg {
+  margin-inline-start: auto;
+}
+
+.ash-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+.ash-tabs button {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 0.45rem;
+  padding: 0.4rem 0.8rem;
+  min-height: 2.2rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--text-2);
+  font-weight: 550;
+  white-space: nowrap;
+}
+.ash-tabs[data-size='sm'] button {
+  font-size: var(--fs-13);
+}
+.ash-tabs[data-variant='pills'] button {
+  border-radius: 999px;
+}
+.ash-tabs button:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+.ash-tabs button[aria-selected='true'] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.ash-tabs button:focus-visible {
+  outline-offset: -2px;
+}
+.ash-tabs button span {
+  padding-inline: 0.4rem;
+  min-width: 1.35rem;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  border-radius: 999px;
+  font-size: var(--fs-12);
+  font-variant-numeric: tabular-nums;
+}
+
+.ash-command-group [cmdk-group-heading] {
+  margin-block: 0.5rem 0.25rem;
+  padding: 0.65rem 0.7rem 0.25rem;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.ash-command-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.65rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: calc(var(--radius) * 0.65);
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+.ash-command-icon {
+  display: inline-flex;
+  color: var(--text-2);
+}
+.ash-command-icon svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.ash-command-title {
+  overflow-wrap: anywhere;
+}
+.ash-command-meta {
+  margin-inline-start: auto;
+  max-width: 48%;
+  font-size: var(--fs-12);
+  color: var(--text-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ash-command-item[data-selected='true'] {
+  color: var(--accent);
+  background: var(--tint);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.ash-command-item[data-selected='true'] .ash-command-icon {
+  color: inherit;
+}
+
+@media (max-width: 640px) {
+  .ash-page-bar {
+    padding-block: 0.75rem;
+    min-height: 3.8rem;
+  }
+  .ash-page-heading {
+    flex-basis: 8rem;
+  }
+  .ash-tabs button,
+  .ash-command-item {
+    min-height: 2.6rem;
+  }
+  .ash-command-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0.1rem;
+  }
+  .ash-command-icon {
+    grid-row: 1 / 3;
+  }
+  .ash-command-title,
+  .ash-command-meta {
+    grid-column: 2;
+  }
+  .ash-command-meta {
+    margin-inline-start: 0;
+    max-width: 100%;
+  }
+}

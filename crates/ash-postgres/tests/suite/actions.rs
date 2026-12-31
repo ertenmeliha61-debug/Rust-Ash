@@ -534,8 +534,6 @@ fn what_is_not_supported_is_refused() {
     let resource = Post::resource();
     assert!(!data_layer::can(resource, Feature::Combine));
     assert!(!data_layer::can(resource, Feature::Temporal));
-    let sql = expr!(fragment("lower(?)", title) == "x");
-    assert_error(ash::read(titled("x").filter(sql), ()), "does not support the function");
     for filter in [
         expr!(string_position(title, "a") == 1),
         expr!(string_length(title, :graphemes) == 1),

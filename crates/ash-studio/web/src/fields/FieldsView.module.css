@@ -1,0 +1,252 @@
+.view {
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.page {
+  container: page / inline-size;
+  display: grid;
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px 24px 56px;
+}
+.back {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  margin: 0 0 -8px -4px;
+  padding: 4px 8px 4px 4px;
+  border-radius: var(--radius-small);
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.back:hover {
+  background: var(--sunken);
+  color: var(--ink);
+}
+.section {
+  min-width: 0;
+  padding: 20px 24px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.section > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  margin-bottom: 4px;
+}
+.section h2 {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 600;
+}
+.section h3 {
+  margin: 22px 0 8px;
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.section > header code {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.section > header button {
+  margin-left: auto;
+}
+.section > p {
+  max-width: 76ch;
+  margin: 0 0 4px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.section > pre {
+  max-height: 70vh;
+  margin: 12px 0 0;
+}
+.section a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+.table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.table th,
+.table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-family: var(--sans);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: baseline;
+  overflow-wrap: anywhere;
+}
+.table tbody:last-child tr:last-child > * {
+  border-bottom: 0;
+}
+.table thead th {
+  padding-block: 6px;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+}
+.table th:first-child {
+  width: 31%;
+  padding-left: 0;
+  color: var(--ink);
+}
+.table thead th:first-child {
+  color: var(--ink-3);
+}
+/* The language of the page */
+.table [data-current] {
+  background: var(--ground);
+  color: var(--ink);
+  font-weight: 600;
+}
+.table .group th {
+  padding: 22px 0 8px;
+  font-weight: 600;
+}
+.table tbody:nth-of-type(1) .group th {
+  padding-top: 14px;
+}
+.group span {
+  margin-left: 12px;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  font-weight: 400;
+}
+
+.field {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  /* What is in a map stands a little to the right of it. */
+  padding-left: calc(var(--depth) * 18px);
+}
+[data-inside] .field {
+  position: relative;
+}
+[data-inside] .field::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(var(--depth) * 18px - 14px);
+  width: 8px;
+  height: 0.8lh;
+  border: solid var(--line-strong);
+  border-width: 0 0 1px 1px;
+}
+.field > div {
+  min-width: 0;
+}
+.field code {
+  font-weight: 600;
+}
+.field p {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+}
+.type {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+}
+.field button {
+  margin: -3px 0;
+}
+
+.parameters {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 20px;
+  margin: 0;
+}
+.parameters > div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+.parameters dd {
+  margin: 0;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+/* Without room for six columns, the names are below their field. */
+@container page (max-width: 800px) {
+  .section {
+    padding: 16px 16px 18px;
+  }
+  .table,
+  .table tbody,
+  .table tr,
+  .table tbody th,
+  .table td {
+    display: block;
+    width: auto;
+  }
+  .table thead {
+    display: none;
+  }
+  .table tbody tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .table tbody:last-child tr:last-child {
+    border-bottom: 0;
+  }
+  .table tbody th,
+  .table tbody td {
+    padding: 0;
+    border: 0;
+  }
+  .table tbody th:first-child {
+    width: auto;
+    padding-bottom: 6px;
+  }
+  .table tbody td {
+    display: grid;
+    grid-template-columns: 84px 1fr;
+    gap: 12px;
+    padding: 3px 8px;
+    border-radius: var(--radius-small);
+  }
+  .table td::before {
+    content: attr(data-language);
+    color: var(--ink-3);
+    font-size: var(--text-small);
+    font-weight: 400;
+  }
+  .table .group {
+    padding: 16px 0 6px;
+  }
+  .group span {
+    display: block;
+    margin: 0;
+  }
+  .parameters {
+    display: block;
+  }
+  .parameters > div {
+    display: block;
+    margin-bottom: 10px;
+  }
+}
+@container ash-studio (max-width: 899px) {
+  .page {
+    padding: 12px 12px 32px;
+  }
+}

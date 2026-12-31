@@ -1,0 +1,46 @@
+[package]
+name = "ash-studio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "A page that shows how each action of an Ash application works"
+include = ["src/**", "assets/**", "Cargo.toml"]
+
+[dependencies]
+ash = { workspace = true, features = ["http"] }
+ash-api.workspace = true
+reactor.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+axum = { version = "0.8", default-features = false, features = ["json"] }
+proc-macro2.workspace = true
+sqlparser = { version = "0.64", features = ["visitor"] }
+syn.workspace = true
+tokio = { version = "1.47", features = ["rt"] }
+
+[dev-dependencies]
+ash-admin = { path = "../ash-admin", features = ["studio"] }
+ash-cache.workspace = true
+ash-data.workspace = true
+ash-files.workspace = true
+ash-graphql = { path = "../ash-graphql" }
+ash-jobs.workspace = true
+ash-limits.workspace = true
+ash-mcp = { path = "../ash-mcp" }
+ash-messages.workspace = true
+ash-realtime = { path = "../ash-realtime" }
+ash-redis.workspace = true
+ash-remote.workspace = true
+ash-rest = { path = "../ash-rest" }
+ash-server.workspace = true
+ash-store.workspace = true
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+base64.workspace = true
+bigdecimal.workspace = true
+hmac.workspace = true
+jiff.workspace = true
+postgres = "0.19.15"
+sha2.workspace = true
+tokio = { version = "1.47", features = ["macros", "net", "rt-multi-thread", "signal"] }
+tower = { version = "0.5", features = ["util"] }

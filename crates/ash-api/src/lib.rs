@@ -45,10 +45,12 @@
 //! * [`schema`] describes inputs and results as JSON Schema.
 //! * [`changes`] tells what was created, updated and destroyed, and [`Api::watch`] what one client may know
 //!   of that.
+//! * [`Interface`] tells which actions an interface serves, and where.
 
 mod call;
 mod error;
 mod feed;
+mod interface;
 pub mod schema;
 mod select;
 mod watch;
@@ -56,6 +58,7 @@ mod watch;
 pub use call::{Call, List, Page, Reply};
 pub use error::{ClientError, Problem, Status};
 pub use feed::{Change, Changes, Feed, Relay, changes, missed, receive, set_relay};
+pub use interface::{Entry, Interface, Protocol};
 pub use select::{Selected, Selection};
 pub use watch::{Event, Watch, Watching};
 
@@ -173,6 +176,15 @@ impl Exposed {
     /// The action with a name, which can come from a client.
     pub fn action(&self, name: &str) -> Option<&manifest::Action> {
         self.actions.iter().find(|action| action.name.as_str() == name)
+    }
+    /// Whether an action can not work without a file. JSON has none, so interfaces that only have JSON do not
+    /// offer it. `ash-files` does.
+    pub fn needs_file(&self, action: &manifest::Action) -> bool {
+        let own = self.resource.action(action.name);
+        own.into_iter().flat_map(|own| &own.arguments).any(|argument| {
+            let type_ = argument.type_.array_inner().unwrap_or(&argument.type_);
+            type_.is("file") && !argument.allow_nil
+        })
     }
     /// The primary action of a type, if clients can call it.
     pub fn primary(&self, type_: ActionType) -> Option<&manifest::Action> {

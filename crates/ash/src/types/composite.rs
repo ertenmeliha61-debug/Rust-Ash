@@ -194,6 +194,11 @@ pub(super) fn fields_constraint(doc: &'static str) -> ConstraintSpec {
         ConstraintSpec::new("allow_nil?", ConstraintKind::Bool, "Whether the field can be `nil`.")
             .default(true),
         ConstraintSpec::new("description", ConstraintKind::String, "Describes the field."),
+        ConstraintSpec::new(
+            "labels",
+            ConstraintKind::KeywordList,
+            "What the field is called, by language.",
+        ),
         ConstraintSpec::new("constraints", ConstraintKind::KeywordList, "Constraints of the type.")
             .default(Keyword::new()),
         ConstraintSpec::new(

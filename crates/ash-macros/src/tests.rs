@@ -59,6 +59,10 @@ fn unknown_names_have_suggestions() {
         "attributes { atribute :title, :string }",
         &["unknown entry of `attributes` `atribute`", "did you mean `attribute`?"],
     );
+    resource_error(
+        "attributes { attribute :title, :string, lables: [en: \"Title\"] }",
+        &["did you mean `labels`?"],
+    );
     resource_error("atributes { }", &["unknown section `atributes`", "did you mean `attributes`?"]);
     resource_error(
         "actions { create :a { change set_atribute(:a, 1) } }",
@@ -391,4 +395,18 @@ fn several_errors_of_a_reactor_are_reported() {
     let input = "Register; input :a  step :a, f { rn f }  step :b, f { wait_for :a }  stp :c, f";
     let messages = errors(reactor::expand, input);
     assert_eq!(messages.len(), 2, "{messages:#?}");
+}
+
+#[test]
+fn names_of_fields_are_in_known_languages() {
+    let error = |labels: &str, part: &str| {
+        let body = format!("attributes {{ attribute :price, :decimal, labels: {labels} }}");
+        resource_error(&body, &[part]);
+    };
+    error("[korean: \"가격\"]", "`korean` is not a language");
+    error("[ko: \"가격\", ko: \"값\"]", "there are two names for `ko`");
+    error("[zh_TW: \"售價\", \"zh-TW\": \"價格\"]", "there are two names for `zh-TW`");
+    error("[ko: \" \"]", "the name is empty");
+    error("[ko: 1]", "expected names by language");
+    error("[\"가격\"]", "expected names by language");
 }

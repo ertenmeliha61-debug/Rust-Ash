@@ -3,7 +3,9 @@
 use super::fields::{ARGUMENT, argument_with, filter};
 use crate::builtins::Kind;
 use crate::convert::*;
-use crate::entity::{Entity, Head, Nested, Opt, Spec, comma, has_argument, set, some, taken};
+use crate::entity::{
+    Entity, Head, Nested, Opt, Spec, comma, has_argument, located, set, some, taken,
+};
 use crate::interface;
 use crate::term::{self, Item, Term};
 use crate::util;
@@ -81,14 +83,16 @@ const STEP_SIBLINGS: &[&str] = &[
 
 fn change_def(head: &Head, input: ParseStream, spec: &Spec) -> Result<TokenStream> {
     let change = Kind::Change.parse(input)?;
-    let entity = Entity::parse(head, input, spec, STEP_SIBLINGS)?;
+    let mut entity = Entity::parse(head, input, spec, STEP_SIBLINGS)?;
+    entity.push(head.locate(input));
     Ok(entity.build(quote! { ::ash::resource::ChangeDef::new(#change) }))
 }
 fn validation_def(head: &Head, input: ParseStream, spec: &Spec) -> Result<TokenStream> {
     let expression = util::peek_call(input, "expr");
     let validation =
         if expression { expression_term(input)? } else { Kind::Validation.parse(input)? };
-    let entity = Entity::parse(head, input, spec, STEP_SIBLINGS)?;
+    let mut entity = Entity::parse(head, input, spec, STEP_SIBLINGS)?;
+    entity.push(head.locate(input));
     let validation = match (expression, entity.take("error_expr")) {
         (true, Some(error)) => quote! {
             ::ash::resource::validation::builtins::expression(#validation, #error)
@@ -109,7 +113,8 @@ fn expression_term(input: ParseStream) -> Result<TokenStream> {
 fn preparation_def(head: &Head, input: ParseStream, mut kind: Kind) -> Result<TokenStream> {
     let start = input.fork();
     let mut preparation = kind.parse(input)?;
-    let entity = Entity::parse(head, input, &PREPARE, STEP_SIBLINGS)?;
+    let mut entity = Entity::parse(head, input, &PREPARE, STEP_SIBLINGS)?;
+    entity.push(head.locate(input));
     // Global preparations can be for generic actions only
     let types = entity.take("on").map(ToString::to_string).unwrap_or_default();
     if kind == Kind::Preparation && types.contains("Action") && !types.contains("Read") {
@@ -149,7 +154,8 @@ pub fn emit_def(head: &Head, input: ParseStream, siblings: &[&str]) -> Result<To
     let module = signals_ref(&input.parse::<syn::Path>()?);
     comma(input, "emit SignalModule, :signal")?;
     let signal = name(input)?;
-    let entity = Entity::parse(head, input, &EMIT, siblings)?;
+    let mut entity = Entity::parse(head, input, &EMIT, siblings)?;
+    entity.push(head.locate(input));
     Ok(entity.build(quote! { ::ash::resource::Emit::new(#module, #signal) }))
 }
 fn emit(head: &Head, input: ParseStream) -> Result<TokenStream> {
@@ -186,6 +192,7 @@ static PAGINATION: Spec = Spec {
 static ACTION_OPTIONS: &[Opt] = &[
     set("primary?", "primary", boolean),
     some("description", "description", string),
+    set("labels", "labels", labels),
     some("transaction?", "transaction", boolean),
     set("touches_resources", "touches_resources", resources),
     set("skip_unknown_inputs", "skip_unknown_inputs", accept),
@@ -222,7 +229,7 @@ static CREATE: Spec = Spec {
         ACTION_OPTIONS,
         WRITE_OPTIONS,
         &[
-            some("manual", "manual", manual_create),
+            located("manual", "manual", "run_location", manual_create),
             set("upsert?", "upsert", boolean),
             some("upsert_identity", "upsert_identity", name),
             some("upsert_fields", "upsert_fields", upsert_fields),
@@ -239,7 +246,7 @@ static UPDATE: Spec = Spec {
         ACTION_OPTIONS,
         WRITE_OPTIONS,
         ATOMIC_OPTIONS,
-        &[some("manual", "manual", manual_update)],
+        &[located("manual", "manual", "run_location", manual_update)],
     ],
     nested: WRITE_NESTED,
 };
@@ -249,7 +256,10 @@ static DESTROY: Spec = Spec {
         ACTION_OPTIONS,
         WRITE_OPTIONS,
         ATOMIC_OPTIONS,
-        &[some("manual", "manual", manual_destroy), set("soft?", "soft", boolean)],
+        &[
+            located("manual", "manual", "run_location", manual_destroy),
+            set("soft?", "soft", boolean),
+        ],
     ],
     nested: WRITE_NESTED,
 };
@@ -258,7 +268,7 @@ static READ: Spec = Spec {
     options: &[
         ACTION_OPTIONS,
         &[
-            some("manual", "manual", manual_read),
+            located("manual", "manual", "run_location", manual_read),
             set("get?", "get", boolean),
             some("modify_query", "modify_query", function),
             set("get_by", "get_by", names),
@@ -285,7 +295,7 @@ static ACTION: Spec = Spec {
             some("returns", "returns", type_ref),
             set("constraints", "constraints", constraints),
             set("allow_nil?", "allow_nil", boolean),
-            some("run", "run", action_implementation),
+            located("run", "run", "run_location", action_implementation),
             some("error_handler", "error_handler", error_handler),
             set("multitenancy", "multitenancy", multitenancy_mode),
             set("skip_global_validations?", "skip_global_validations", boolean),
@@ -426,6 +436,7 @@ fn action(head: &Head, input: ParseStream) -> Result<TokenStream> {
         returns = Some(type_ref(input)?);
     }
     let mut entity = Entity::parse(head, input, spec, &ACTIONS.names())?;
+    entity.push(head.locate(input));
     if let Term::Atom(name) = &term {
         let get = entity.has("get_by")
             || entity.take("get?").is_some_and(|value| value.to_string() == "true");

@@ -84,7 +84,7 @@ mod routes;
 struct Guide;
 
 use crate::request::Failure;
-use ash_api::{Api, ClientError};
+use ash_api::{Api, ClientError, Entry, Interface, Protocol};
 use axum::Router;
 use axum::http::{Method, StatusCode, header::CONTENT_TYPE};
 use axum::response::IntoResponse;
@@ -185,5 +185,21 @@ impl Rest {
                 let code = StatusCode::METHOD_NOT_ALLOWED;
                 Failure::new(code, "method_not_allowed", "this method is not allowed here")
             })
+    }
+}
+/// The list of routes that the router is made from.
+impl Interface for Rest {
+    fn entries(&self) -> Vec<Entry> {
+        let entry = |route: routes::Route| {
+            let (exposed, action) = route.target(&self.api);
+            Entry {
+                protocol: Protocol::Rest,
+                method: route.method.to_string(),
+                resource: exposed.resource,
+                action: action.name,
+                target: route.path,
+            }
+        };
+        routes::routes(&self.api).into_iter().map(entry).collect()
     }
 }

@@ -1,0 +1,152 @@
+.empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  color: var(--ink-2);
+}
+.card {
+  display: block;
+  /* On a phone, all of it has to be on the screen. */
+  width: min(430px, 100cqw - 24px);
+  padding: 13px 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: left;
+  cursor: pointer;
+}
+.card:hover {
+  border-color: var(--line-strong);
+}
+.card[aria-pressed='true'] {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 0.5px var(--ink);
+}
+.head {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 0 16px;
+  line-height: 26px;
+}
+.name {
+  min-width: 0;
+  font-size: var(--text-title);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.domain {
+  flex: none;
+  max-width: 130px;
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.domain,
+.place {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+}
+.about {
+  color: var(--ink-2);
+}
+.place {
+  display: block;
+  padding: 0 16px 10px;
+  line-height: 21px;
+}
+.new {
+  padding: 0 5px;
+  border: 1px solid var(--ink-3);
+  border-radius: 9px;
+  color: var(--ink-2);
+  font-size: var(--text-label);
+  line-height: 19px;
+}
+/* The columns are the same for all fields of a card. */
+.table {
+  display: grid;
+  grid-template-columns: 34px fit-content(44%) minmax(0, 1fr) fit-content(36%);
+}
+.fields,
+.field {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+.fields {
+  padding: 8px 16px 8px 0;
+  border-top: 1px solid var(--line);
+}
+.field {
+  align-items: baseline;
+  padding: 1px 0;
+  line-height: 24px;
+}
+.field code {
+  overflow-wrap: anywhere;
+}
+.field[data-private] :is(code, .called) {
+  color: var(--ink-3);
+}
+.mark {
+  display: grid;
+  height: 24px;
+  place-items: center end;
+  padding-right: 5px;
+  color: var(--ink-3);
+}
+.mark svg {
+  width: 15px;
+  height: 15px;
+}
+.called {
+  padding-left: 12px;
+  overflow-wrap: anywhere;
+}
+.type {
+  padding-left: 12px;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.field .more {
+  grid-column: 2 / -1;
+  padding-bottom: 3px;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.field code.more {
+  font-size: var(--text-label);
+}
+.part {
+  display: block;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+.note {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--text-small);
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+.relation {
+  display: block;
+  max-width: 260px;
+  overflow: hidden;
+  padding: 0 6px;
+  background: var(--ground);
+  color: var(--ink-2);
+  font-size: var(--text-small);
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

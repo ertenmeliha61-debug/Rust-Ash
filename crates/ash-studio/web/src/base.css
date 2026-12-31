@@ -1,0 +1,31 @@
+/* What all elements inside of Ash Studio have in common. Classes of components are stronger. */
+:where(.ash-studio),
+:where(.ash-studio) *,
+:where(.ash-studio) *::before,
+:where(.ash-studio) *::after {
+  box-sizing: border-box;
+}
+:where(.ash-studio) :is(button, input, select) {
+  font: inherit;
+  color: inherit;
+}
+/* Letters of the same width look larger than others. */
+:where(.ash-studio) :is(code, pre) {
+  font-family: var(--mono);
+  font-size: 0.93em;
+}
+:where(.ash-studio) pre code {
+  font-size: inherit;
+}
+:where(.ash-studio) :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.ash-studio) *,
+  :where(.ash-studio) *::before,
+  :where(.ash-studio) *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

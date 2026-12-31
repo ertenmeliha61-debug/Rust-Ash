@@ -200,6 +200,11 @@ impl Definition {
         all.filter(|entry| keywords.contains(&entry.keyword.as_str())).collect()
     }
 
+    /// The entries of a section with any of its keywords.
+    pub fn all_entries(&self, section: &str) -> Vec<Entry> {
+        self.entries(section, keywords_of(section))
+    }
+
     /// Adds code to the end of a section, which is created when it is missing.
     pub fn add_to_section(&self, text: &str, section: &str, code: &str) -> String {
         if let Some(section) = self.section(section) {
@@ -301,6 +306,21 @@ fn keywords_of(section: &str) -> &'static [&'static str] {
         "policies" => &["policy", "bypass", "policy_group", "default_access_type"],
         "code_interface" => &["define", "define_calculation", "domain", "define?"],
         "resources" => &["resource", "allow", "allow_unregistered?"],
+        "resource" => &[
+            "description",
+            "labels",
+            "base_filter",
+            "default_context",
+            "trace_name",
+            "short_name",
+            "plural_name",
+            "require_primary_key?",
+        ],
+        // Of the extensions that the generators know
+        "jobs" => &["schedule", "trigger"],
+        "cache" => &["action"],
+        "limits" => &["limit", "lock"],
+        "states" => &["field", "initial", "transition", "state"],
         _ => &[],
     }
 }

@@ -145,6 +145,7 @@ pub(super) fn add_belongs_to_attributes(dsl: &mut ResourceDsl) -> Result<()> {
             public: relationship.attribute_public.unwrap_or(relationship.public),
             always_select: relationship.attribute_always_select,
             primary_key: relationship.primary_key,
+            labels: relationship.labels.of_key(),
             ..Attribute::new(source, relationship.attribute_type.clone())
         });
     }

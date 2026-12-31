@@ -1,0 +1,13 @@
+/* The document of the page alone. Its `<html>` has the class `ash-studio`. */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font: var(--text-body) / 1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}

@@ -1,0 +1,114 @@
+/*
+ * Ash: everything is a shade of grey, and only what an action does to the data has a colour.
+ * Components use these names, never colours, sizes or shadows of their own.
+ *
+ * They are only there inside of `.ash-studio`, which is the whole document of the page alone. A page around it can have some of
+ * these names as well, so its own are not touched, and theirs do not get in here.
+ */
+.ash-studio,
+.ash-studio[data-theme] {
+  color-scheme: light;
+  --ground: #f4f4f2;
+  --surface: #ffffff;
+  --sunken: #ecece9;
+  --line: #dededa;
+  --line-strong: #bdbdb7;
+  --ink: #1c1d1b;
+  /* On every ground, `--ink-3` has a contrast of more than 4.5, and `--ink-2` of more than 7. */
+  --ink-2: #474944;
+  --ink-3: #63665f;
+
+  /* What an action does. Text and marks in `--read`, areas behind them in `--read-soft`. */
+  --read: #2f6690;
+  --read-soft: #e6eef4;
+  --create: #2d7352;
+  --create-soft: #e4f0ea;
+  --update: #92600a;
+  --update-soft: #f6eedd;
+  --destroy: #a93f38;
+  --destroy-soft: #f7e7e5;
+  --action: #6a4c93;
+  --action-soft: #eee8f5;
+
+  --shadow: 0 1px 2px rgb(28 29 27 / 5%);
+  --shadow-raised: 0 2px 4px rgb(28 29 27 / 5%), 0 8px 24px rgb(28 29 27 / 8%);
+
+  /* Latin letters first, then the fonts of the language, see below. */
+  --latin: system-ui, 'Segoe UI', Roboto, 'Noto Sans';
+  --local: sans-serif;
+
+  /* 13 for labels, 14 for details, 15 for everything, 18 for titles. Nothing is smaller. */
+  --text-label: 13px;
+  --text-small: 14px;
+  --text-body: 15px;
+  --text-title: 18px;
+
+  --radius-small: 4px;
+  --radius: 8px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+/* They are made again wherever the language changes. */
+.ash-studio,
+.ash-studio [lang] {
+  --sans: var(--latin), var(--local);
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, var(--local), monospace;
+}
+.ash-studio[data-theme='dark'] {
+  color-scheme: dark;
+  --ground: #151614;
+  --surface: #1e1f1d;
+  --sunken: #121311;
+  --line: #30322e;
+  --line-strong: #50534c;
+  --ink: #ecede9;
+  --ink-2: #c6c9c1;
+  --ink-3: #a3a69e;
+
+  --read: #8bb8dc;
+  --read-soft: #1f2d38;
+  --create: #83c6a2;
+  --create-soft: #1d3128;
+  --update: #dcae5f;
+  --update-soft: #352a17;
+  --destroy: #e8958d;
+  --destroy-soft: #3a2422;
+  --action: #bda3e0;
+  --action-soft: #2d2538;
+
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-raised: 0 2px 4px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 40%);
+}
+
+/*
+ * The same character looks different in Japan, Taiwan and China, so each language needs its own fonts and line breaks.
+ * That is also true for a part of the page in another language, such as the names of a field.
+ */
+.ash-studio:lang(ko),
+:where(.ash-studio) :lang(ko) {
+  --local: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', sans-serif;
+  /* Lines end between words, and not inside of them. */
+  word-break: keep-all;
+}
+.ash-studio:lang(ja),
+:where(.ash-studio) :lang(ja) {
+  --local: 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+  line-break: strict;
+  word-break: auto-phrase;
+}
+.ash-studio:lang(en),
+:where(.ash-studio) :lang(en) {
+  --local: sans-serif;
+  word-break: normal;
+}
+.ash-studio:lang(zh-TW),
+:where(.ash-studio) :lang(zh-TW) {
+  --local: 'PingFang TC', 'Microsoft JhengHei UI', 'Noto Sans TC', 'Noto Sans CJK TC', sans-serif;
+  line-break: strict;
+  word-break: normal;
+}
+.ash-studio:lang(zh-CN),
+:where(.ash-studio) :lang(zh-CN) {
+  --local: 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+  line-break: strict;
+  word-break: normal;
+}

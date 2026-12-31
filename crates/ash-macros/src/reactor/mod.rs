@@ -220,7 +220,7 @@ static RUN_OPTIONS: Spec = Spec {
 };
 /// `reactor(MyReactor, max_concurrency: 4)` after `run`, as an implementation of a generic action.
 pub fn run_reactor(input: ParseStream) -> Result<TokenStream> {
-    let head = Head { name: input.parse()?, docs: None };
+    let head = Head::new(input.parse()?);
     let content;
     syn::parenthesized!(content in input);
     let rust = crate::expr::strip_parens(term::parse_rust(&content)?);

@@ -4,6 +4,9 @@ use crate::extend::{Role, extend};
 use crate::generate::{self, ResourceOptions};
 use crate::install::{InstallOptions, install};
 use crate::run::{BuildOptions, run_task};
+use crate::sections::{
+    self, CacheOptions, LimitOptions, LockOptions, ScheduleOptions, StateOptions,
+};
 use crate::{Error, Name, Project, Result, config, gettext};
 use clap::{Parser, Subcommand};
 use std::io::{IsTerminal, Write};
@@ -61,7 +64,9 @@ enum Task {
     /// Add extensions to resources and domains
     ///
     /// Extensions are paths, or for resources one of the short names `ets`, `mnesia`, `simple`,
-    /// `embedded`, `policies` and `pub_sub`. Domains can have `policies`.
+    /// `embedded`, `policies`, `pub_sub`, `api`, `jobs`, `cache`, `limits`, `history`, `archive`,
+    /// `states`, `search`, `auth`, `mails` and `webhooks`. The crate of an extension is added to the
+    /// dependencies. Domains can have `policies`.
     #[command(after_help = "Example: cargo ash extend support::Ticket ets,policies")]
     Extend {
         /// Resources and domains, separated by commas
@@ -144,6 +149,72 @@ enum Generator {
         /// Do nothing if the type already exists
         #[arg(long)]
         ignore_if_exists: bool,
+        #[command(flatten)]
+        changes: Changes,
+    },
+    /// Run an action at certain times
+    ///
+    /// Creates a generic action when there is none with this name.
+    #[command(after_help = "Example: \
+        cargo ash gen schedule support::Ticket close_old --cron \"0 3 * * *\" --timezone Asia/Seoul")]
+    Schedule {
+        /// The path of the resource, such as `support::Ticket`
+        resource: String,
+        /// The name of the action
+        action: String,
+        #[command(flatten)]
+        options: ScheduleOptions,
+        #[command(flatten)]
+        changes: Changes,
+    },
+    /// Keep the results of a read action
+    #[command(after_help = "Example: cargo ash gen cache support::Ticket read --ttl 60")]
+    Cache {
+        /// The path of the resource, such as `support::Ticket`
+        resource: String,
+        /// The name of the action
+        action: String,
+        #[command(flatten)]
+        options: CacheOptions,
+        #[command(flatten)]
+        changes: Changes,
+    },
+    /// Limit how often an action can be called
+    #[command(after_help = "Example: \
+        cargo ash gen limit support::Ticket open --to 10 --per 60 --by actor")]
+    Limit {
+        /// The path of the resource, such as `support::Ticket`
+        resource: String,
+        /// The name of the action
+        action: String,
+        #[command(flatten)]
+        options: LimitOptions,
+        #[command(flatten)]
+        changes: Changes,
+    },
+    /// Let an action run only once at a time
+    #[command(after_help = "Example: \
+        cargo ash gen lock support::Ticket import --by supplier --wait 5")]
+    Lock {
+        /// The path of the resource, such as `support::Ticket`
+        resource: String,
+        /// The name of the action
+        action: String,
+        #[command(flatten)]
+        options: LockOptions,
+        #[command(flatten)]
+        changes: Changes,
+    },
+    /// Let only certain actions change a state
+    ///
+    /// Creates an update for each transition whose action does not exist.
+    #[command(after_help = "Example: \
+        cargo ash gen states support::Ticket --field status --transition \"close:open->closed\"")]
+    States {
+        /// The path of the resource, such as `support::Ticket`
+        resource: String,
+        #[command(flatten)]
+        options: StateOptions,
         #[command(flatten)]
         changes: Changes,
     },
@@ -231,6 +302,9 @@ enum ApplicationTask {
     /// Check the definitions of all domains and resources
     #[command(disable_help_flag = true)]
     Verify(Forwarded),
+    /// Check what has to be right before the application goes into production
+    #[command(disable_help_flag = true)]
+    Doctor(Forwarded),
     /// Run the code generators of all extensions
     #[command(disable_help_flag = true)]
     Codegen(Forwarded),
@@ -270,6 +344,7 @@ impl ApplicationTask {
     fn parts(&self) -> (&'static str, &Forwarded) {
         match self {
             ApplicationTask::Verify(args) => ("verify", args),
+            ApplicationTask::Doctor(args) => ("doctor", args),
             ApplicationTask::Codegen(args) => ("codegen", args),
             ApplicationTask::Setup(args) => ("setup", args),
             ApplicationTask::Migrate(args) => ("migrate", args),
@@ -406,6 +481,26 @@ impl Generator {
             Generator::Enum { name, values, short_name, ignore_if_exists, changes } => {
                 let short_name = short_name.as_deref();
                 generate::enumeration(project, name, values, short_name, *ignore_if_exists)?;
+                changes
+            }
+            Generator::Schedule { resource, action, options, changes } => {
+                sections::schedule(project, resource, action, options)?;
+                changes
+            }
+            Generator::Cache { resource, action, options, changes } => {
+                sections::cache(project, resource, action, options)?;
+                changes
+            }
+            Generator::Limit { resource, action, options, changes } => {
+                sections::limit(project, resource, action, options)?;
+                changes
+            }
+            Generator::Lock { resource, action, options, changes } => {
+                sections::lock(project, resource, action, options)?;
+                changes
+            }
+            Generator::States { resource, options, changes } => {
+                sections::states(project, resource, options)?;
                 changes
             }
             Generator::Change { name, changes } => {

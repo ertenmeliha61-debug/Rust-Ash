@@ -9,6 +9,7 @@
 //! translated in two ways: *exactly*, or, where only a match counts, so that `NULL` and `FALSE` can
 //! stand for each other. The latter gives simple SQL that can use indexes.
 
+mod fragment;
 mod functions;
 mod literal;
 mod operators;
@@ -16,6 +17,7 @@ mod related;
 #[cfg(test)]
 mod tests;
 
+pub(crate) use fragment::{Computed, compute, compute_calculation, uses_sql};
 pub(crate) use related::{Loads, Wanted, can_filter_by, can_join, load_aggregates};
 
 use crate::order::Order;
@@ -224,6 +226,12 @@ impl<'a> Translator<'a> {
             Operand::Sql(sql) => sql,
         };
         check_nesting(&sql.text)?;
+        let sql = match sql.type_ {
+            SqlType::Unknown => {
+                self.known_as(sql, attribute.type_.clone(), attribute.constraints.clone())?
+            }
+            _ => sql,
+        };
         let is_same_type =
             sql.ash_type.as_ref().is_some_and(|(type_, _)| *type_ == attribute.type_);
         if is_same_type && sql.type_ == target {
@@ -516,7 +524,13 @@ impl<'a> Translator<'a> {
         let parents = self.parents();
         let expr = resolve(&calculation, &expr, row.resource, &parents)
             .map_err(|error| format!("the calculation `{name}`: {}", error.message_text()))?;
-        self.deeper(&name, |t| t.operand(&expr, exact))
+        let type_ = calculation.type_.clone().map(|type_| (type_, calculation.constraints.clone()));
+        match (self.deeper(&name, |t| t.operand(&expr, exact))?, type_) {
+            (Operand::Sql(sql), Some((type_, constraints))) if sql.type_ == SqlType::Unknown => {
+                self.known_as(sql, type_, constraints).map(Operand::Sql)
+            }
+            (operand, _) => Ok(operand),
+        }
     }
     /// Translates what something with this name consists of. That can never end, when it uses itself.
     fn deeper<T>(
@@ -579,7 +593,9 @@ fn constant(expr: &Expr) -> Translated<Option<Value>> {
         _ => {}
     }
     let depends = |expr: &Expr| match expr {
-        Expr::Function(call) => matches!(call.func.name().as_str(), "error" | "required!"),
+        Expr::Function(call) => {
+            matches!(call.func.name().as_str(), "error" | "required!") || fragment::is_text(call)
+        }
         expr => matches!(
             expr,
             Expr::Ref(_)
@@ -663,6 +679,7 @@ fn truth(operand: Operand, exact: bool) -> Translated<Sql> {
     };
     let text = match (&sql.type_, sql.false_text) {
         (SqlType::Bool, _) => return Ok(sql),
+        (SqlType::Unknown, _) => return Ok(sql.cast(SqlType::Bool)),
         (SqlType::Json, _) => format!("({} <> 'false'::jsonb)", sql.text),
         (SqlType::Text | SqlType::CiText, FalseText::Atom) => {
             format!("({}::text <> 'false')", sql.text)

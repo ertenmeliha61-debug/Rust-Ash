@@ -1,6 +1,6 @@
 use super::Resource;
 use crate::types::structs::InstanceOf;
-use crate::{Atom, Keyword, Map, TypeRef, Value};
+use crate::{Atom, Keyword, Labels, Map, TypeRef, Value};
 
 /// What clients have to know about the values of a type.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -114,6 +114,8 @@ pub struct TypeField {
     pub type_: Type,
     pub allow_nil: bool,
     pub description: Option<String>,
+    /// What it is called in the languages of people.
+    pub labels: Labels,
     pub custom: Map,
 }
 

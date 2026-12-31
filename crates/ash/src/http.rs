@@ -108,6 +108,20 @@ pub trait RequestExt {
         scope.context = update(scope.context.take());
     }
 
+    /// Tells all actions of the request something: `context[:shared][name]`. Ash itself and its extensions use
+    /// `client_ip`, `request_id` and `session_id`.
+    fn share(&mut self, name: &str, value: impl Into<Value>) {
+        let scope = self.request_scope_mut();
+        let context = scope.context.get_or_insert_default();
+        let shared = context.get_atom(crate::atom!("shared")).and_then(Value::as_map);
+        let mut shared = shared.cloned().unwrap_or_default();
+        shared.put(crate::Atom::new(name), value.into());
+        context.put(crate::atom!("shared"), shared);
+    }
+    fn shared(&self, name: &str) -> Option<&Value> {
+        self.context()?.get_atom(crate::atom!("shared"))?.as_map()?.get_atom(crate::Atom::new(name))
+    }
+
     fn as_of(&self) -> Option<&AsOf> {
         self.request_scope()?.as_of.as_ref()
     }

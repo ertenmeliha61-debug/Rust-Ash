@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      // The page is at `/admin` and at `/admin/`, and its files are next to it. The server says where that is, unless a
+      // proxy has changed the address.
+      if (!document.querySelector('base') && !location.pathname.endsWith('/')) {
+        const base = document.createElement('base');
+        base.href = location.pathname + '/';
+        document.head.append(base);
+      }
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <title>Admin</title>
+    <link rel="icon" href="data:," />
+    <script type="module" crossorigin src="./files/index-Qep8bHj3.js"></script>
+    <link rel="stylesheet" crossorigin href="./files/index-CkcRZI23.css">
+  </head>
+  <body>
+    <noscript>This page needs JavaScript.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

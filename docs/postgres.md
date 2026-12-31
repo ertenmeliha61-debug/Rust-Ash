@@ -225,9 +225,43 @@ Records in another data layer or another `repo` can not be joined. Ash reads the
 This gets slow when there are many of them. A condition that compares them with a field of this database, such as
 `exists(comments, likes > parent(likes))`, can not be read first, and is an error.
 
+## Fragments of SQL
+
+`fragment` puts SQL into an expression, for what Ash has no function for. It works wherever expressions do: in filters, policies
+and field policies, calculations, the values of atomic updates, and in `validate expr(..)`:
+
+```rust
+policies {
+    policy action_type(:read) {
+        authorize_if expr(fragment("lower(?) = lower(?)", owner_mail, ^actor(:mail)))
+    }
+}
+calculations {
+    calculate :rank, :float, expr(fragment("ts_rank(to_tsvector('simple', ?), plainto_tsquery('simple', ?))", title, ^arg(:text))) {
+        argument :text, :string
+    }
+}
+```
+
+* Every `?` is one of the other arguments: a field, or a value, which is always sent as a parameter and never becomes a part of
+  the SQL. The text is a literal, so it can not contain input either. `\?` is a question mark.
+* A field is its column. For a function that only takes one type, cast it: `?::uuid`, or `?::integer` for a whole number, which is a
+  `bigint` otherwise. Datetimes are in UTC, as a `timestamp` without a timezone.
+* Only PostgreSQL knows the type of the result. As a condition it is a `boolean`, and next to an operator it has the type of the
+  other side. A calculation has the type that it declares, and an attribute its own. Anywhere else, say it with
+  `type(fragment("now()"), :date)`. When it is not clear, the query is an error, because a wrong guess could change who a policy
+  lets in.
+* A fragment can end in an error, so it is only evaluated for records that match the other conditions. PostgreSQL does not
+  use an index for it then. It can when the fragment is the only condition.
+* When a part of an expression has to be evaluated in memory, such as the error of a validation, PostgreSQL computes the
+  fragments in it with one more statement for each record.
+* Parentheses and quotes have to match, and `;`, comments and `$1` are refused.
+
+`fragment(f, ..)` with a function of Rust only works in memory, and not in filters.
+
 ## What is not supported
 
-Combination queries, tenants by schema, temporal resources, fragments of SQL, and extensions with functions or operators.
+Combination queries, tenants by schema, temporal resources, and extensions with functions or operators.
 `distinct` by a duration, together with a row lock, or with a filter that raises errors. Using them is an error. Of a
 resource with `strategy :context`, reading in a tenant and every write are errors, also with `global? true`.
 

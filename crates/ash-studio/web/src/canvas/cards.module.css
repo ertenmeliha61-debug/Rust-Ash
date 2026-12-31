@@ -1,0 +1,58 @@
+/* What all cards on a canvas have in common. */
+.card {
+  /* On a phone, all of it has to be on the screen. */
+  width: min(var(--spine, 440px), 100cqw - 24px);
+  overflow: hidden;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.row,
+.side {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  line-height: 24px;
+  text-align: left;
+  cursor: pointer;
+}
+.row > svg,
+.side > svg {
+  flex: none;
+  margin-top: 4px;
+}
+.row > svg,
+.side > svg {
+  color: var(--ink-3);
+}
+.row:hover,
+.side:hover {
+  background: var(--sunken);
+}
+.row:focus-visible {
+  outline-offset: -2px;
+}
+.row[aria-pressed='true'] {
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+/* Something that stands on its own next to the spine. */
+.side {
+  width: 200px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.side[aria-pressed='true'],
+.side:has([aria-pressed='true']) {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 0.5px var(--ink);
+}

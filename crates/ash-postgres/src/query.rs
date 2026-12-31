@@ -11,6 +11,7 @@ use crate::Postgres;
 use crate::error::{Subject, unsupported};
 use crate::expr::{ALIAS, Translated, Translator, attribute_column};
 use crate::param::Param;
+use crate::solve::filter_in_memory;
 use crate::table::{not_storable, qualified};
 use crate::transaction::{MAX_PARAMS, Statement};
 use crate::types::{SqlType, quote};
@@ -320,7 +321,7 @@ impl PostgresQuery {
         if self.can_raise() {
             let reader = self.reader();
             for filter in &self.raising {
-                records = reader.filter(records, Some(filter))?;
+                records = filter_in_memory(&reader, records, filter, &[])?;
             }
             records.drain(..self.offset.min(records.len()));
             records.truncate(self.limit.unwrap_or(usize::MAX));

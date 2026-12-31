@@ -37,6 +37,7 @@ macro_rules! arguments {
 
 /// Runs `parse` for a step, and makes a statement that adds the step to `__e`.
 pub fn define(
+    head: &Head,
     input: ParseStream,
     kind: scope::Kind,
     parse: impl FnOnce(&Name) -> Result<TokenStream>,
@@ -45,11 +46,12 @@ pub fn define(
     let Some(step) = scope::step(&name, kind, || parse(&name))? else {
         return Ok(TokenStream::new());
     };
+    let location = head.locate(input);
     // In a function of its own, because definitions of steps can be long
     Ok(quote! {
         __e = __e.step({
             fn __step() -> ::ash::Result<impl ::ash::reactor::IntoSteps<::ash::Value>> {
-                ::std::result::Result::Ok(#step)
+                ::std::result::Result::Ok((#step).configure(|mut __e| { #location __e }))
             }
             __step()?
         });
@@ -155,7 +157,7 @@ static STEP: Spec = Spec {
 /// `ash_step`.
 pub fn step(head: &Head, input: ParseStream) -> Result<TokenStream> {
     let is_ash = head.name.text == "ash_step";
-    define(input, scope::Kind::Other, |name| {
+    define(head, input, scope::Kind::Other, |name| {
         let mut run = None;
         let mut implementation = None;
         if has_argument(input) {
@@ -218,7 +220,7 @@ static COLLECT: Spec = Spec {
 };
 /// `collect :name { argument .. }`
 pub fn collect(head: &Head, input: ParseStream) -> Result<TokenStream> {
-    define(input, scope::Kind::Other, |name| {
+    define(head, input, scope::Kind::Other, |name| {
         let entity = Entity::parse(head, input, &COLLECT, SIBLINGS)?;
         let text = &name.text;
         Ok(entity.build(quote! { ::ash::reactor::collect::<::ash::Value>(#text) }))
@@ -228,7 +230,7 @@ static DEBUG: Spec =
     Spec { label: "debug", options: &[COMMON, &[taken("level", log_level)]], nested: arguments![] };
 /// `debug :name { argument ..  level :info }`
 pub fn debug(head: &Head, input: ParseStream) -> Result<TokenStream> {
-    define(input, scope::Kind::Other, |name| {
+    define(head, input, scope::Kind::Other, |name| {
         let entity = Entity::parse(head, input, &DEBUG, SIBLINGS)?;
         let default = quote! { ::ash::config::LogLevel::Debug };
         let (text, level) = (&name.text, entity.take("level").unwrap_or(&default));
@@ -248,7 +250,7 @@ static TEMPLATE: Spec = Spec {
 };
 /// `template :name { argument :user, input(:user)  template "Hello {user.name}!" }`
 pub fn template(head: &Head, input: ParseStream) -> Result<TokenStream> {
-    define(input, scope::Kind::Other, |name| {
+    define(head, input, scope::Kind::Other, |name| {
         let entity = Entity::parse(head, input, &TEMPLATE, SIBLINGS)?;
         let Some(text) = entity.take("template") else {
             let message = "`template` is required, as in `template \"Hello {name}!\"`";
@@ -262,7 +264,7 @@ pub fn template(head: &Head, input: ParseStream) -> Result<TokenStream> {
 static FLUNK: Spec = Spec { label: "flunk", options: &[COMMON], nested: arguments![] };
 /// `flunk :name, "There is no {what}" { argument .. }`
 pub fn flunk(head: &Head, input: ParseStream) -> Result<TokenStream> {
-    define(input, scope::Kind::Other, |name| {
+    define(head, input, scope::Kind::Other, |name| {
         comma(input, "flunk :name, \"message\"")?;
         let text = &name.text;
         let message = match values::peek_template(input) {
@@ -288,7 +290,7 @@ fn other_reactor(
     spec: &Spec,
     check: fn(&Name, &Entity) -> Result<()>,
 ) -> Result<TokenStream> {
-    define(input, scope::Kind::Other, |name| {
+    define(head, input, scope::Kind::Other, |name| {
         comma(input, &format!("{} :name, MyReactor", spec.label))?;
         let rust = expr::strip_parens(term::parse_rust(input)?);
         let entity = Entity::parse(head, input, spec, SIBLINGS)?;

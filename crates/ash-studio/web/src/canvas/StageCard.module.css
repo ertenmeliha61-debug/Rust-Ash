@@ -1,0 +1,130 @@
+.header {
+  padding: 10px 12px 6px;
+}
+.header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.header p {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: 21px;
+}
+.empty {
+  margin: 0;
+  padding: 0 12px 10px;
+  color: var(--ink-3);
+}
+.text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.first {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+.title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.origin {
+  flex: none;
+  color: var(--ink-3);
+  font-size: var(--text-label);
+}
+.detail {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 21px;
+  overflow-wrap: anywhere;
+}
+/* Below the text of its step. */
+.logic {
+  padding: 0 12px 8px 40px;
+}
+@container ash-studio (max-width: 599px) {
+  .logic {
+    padding-left: 12px;
+  }
+}
+.more {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.condition,
+.note {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: 21px;
+  overflow-wrap: anywhere;
+}
+/* Notes can be longer than a line, and each of them is one of its own. */
+.more_about {
+  margin-top: 3px;
+}
+.checks {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+.check {
+  display: grid;
+  grid-template-columns: minmax(96px, max-content) 1fr;
+  column-gap: 12px;
+  align-items: baseline;
+  line-height: 21px;
+}
+.check > :last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.check .note {
+  display: block;
+}
+.cases {
+  display: grid;
+  grid-template-columns: fit-content(45%) 1fr;
+  gap: 6px 12px;
+  margin-top: 6px;
+  line-height: 21px;
+}
+.cases > span {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+.cases > span > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.effect {
+  color: var(--ink-2);
+  font-size: var(--text-small);
+}
+.transaction {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-3);
+  font-size: var(--text-label);
+  line-height: 21px;
+}
+.transaction span:first-child {
+  color: var(--ink-2);
+  font-weight: 600;
+}

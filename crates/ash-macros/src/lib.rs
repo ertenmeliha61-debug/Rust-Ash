@@ -9,6 +9,7 @@ mod entity;
 mod expr;
 mod extension;
 mod interface;
+mod location;
 mod policy;
 mod pub_sub;
 mod reactor;

@@ -10,6 +10,8 @@ from the definitions, for [axum](https://docs.rs/axum) 0.8:
 | `ash-realtime` | Changes as they happen, over WebSocket or server-sent events | [Realtime](realtime.md) |
 | `ash-mcp` | Tools for AI models, with the Model Context Protocol | [MCP](mcp.md) |
 
+[Ash Studio](studio.md) shows all of them on a page, with the logic behind each action.
+
 They can be used alone or together. [`crates/ash-api/examples/web.rs`](../crates/ash-api/examples/web.rs) is a complete
 application with all of them, which `cargo run -p ash-api --example web` starts.
 
@@ -60,5 +62,6 @@ async fn sign_in(mut request: Request, next: Next) -> Response {
 Without an actor, an action that needs one is refused with 401. Nothing that a client sends is ever taken for the actor or
 tenant.
 
-These crates do not sign anybody in, have no CORS, and do not limit how often somebody asks. Use middleware for that, such as
-`tower-http`.
+These crates do not sign anybody in, have no CORS, and do not limit how often somebody asks. That is what
+[`ash-auth`](auth.md), [`ash-server`](server.md) and [`ash-limits`](limits.md) do, or middleware such as `tower-http`. Files are sent and
+read through [`ash-files`](files.md), and [`ash-admin`](admin.md) has pages for the people who look after the records.

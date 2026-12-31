@@ -2,16 +2,29 @@
 resolver = "3"
 members = [
     "crates/ash",
+    "crates/ash-admin",
     "crates/ash-api",
+    "crates/ash-auth",
+    "crates/ash-cache",
+    "crates/ash-data",
+    "crates/ash-files",
     "crates/ash-graphql",
+    "crates/ash-jobs",
+    "crates/ash-limits",
     "crates/ash-macros",
     "crates/ash-mcp",
+    "crates/ash-messages",
     "crates/ash-postgres",
     "crates/ash-realtime",
+    "crates/ash-redis",
+    "crates/ash-remote",
     "crates/ash-rest",
     "crates/ash-sat",
-    "crates/reactor",
+    "crates/ash-server",
+    "crates/ash-store",
+    "crates/ash-studio",
     "crates/cargo-ash",
+    "crates/reactor",
 ]
 
 [workspace.package]
@@ -24,8 +37,19 @@ description = "A Rust port of the Ash Framework: declarative, extensible resourc
 [workspace.dependencies]
 ash = { path = "crates/ash", version = "0.1.0" }
 ash-api = { path = "crates/ash-api", version = "0.1.0" }
+ash-cache = { path = "crates/ash-cache", version = "0.1.0" }
+ash-data = { path = "crates/ash-data", version = "0.1.0" }
+ash-files = { path = "crates/ash-files", version = "0.1.0" }
+ash-jobs = { path = "crates/ash-jobs", version = "0.1.0" }
+ash-limits = { path = "crates/ash-limits", version = "0.1.0" }
 ash-macros = { path = "crates/ash-macros", version = "0.1.0" }
+ash-messages = { path = "crates/ash-messages", version = "0.1.0" }
+ash-postgres = { path = "crates/ash-postgres", version = "0.1.0" }
+ash-redis = { path = "crates/ash-redis", version = "0.1.0" }
+ash-remote = { path = "crates/ash-remote", version = "0.1.0" }
 ash-sat = { path = "crates/ash-sat", version = "0.1.0" }
+ash-server = { path = "crates/ash-server", version = "0.1.0" }
+ash-store = { path = "crates/ash-store", version = "0.1.0" }
 reactor = { path = "crates/reactor", version = "0.1.0", package = "ash-reactor" }
 # The timezones of the system, and the ones that are compiled in when it has none.
 jiff = { version = "1.1", default-features = false, features = [
@@ -56,6 +80,9 @@ syn = { version = "2", features = ["full", "extra-traits"] }
 quote = "1"
 proc-macro2 = { version = "1", features = ["span-locations"] }
 http = "1"
+# With `ring` for TLS, because the default of these crates needs a C compiler and CMake.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots", "gzip"] }
 clap = { version = "4", features = ["derive", "wrap_help"] }
 toml_edit = "0.25"
 

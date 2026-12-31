@@ -38,6 +38,7 @@ resource! {
     attributes {
         uuid_primary_key :id
         attribute :title, :string { allow_nil? false  public? true  constraints [max_length: 100] }
+        attribute :price, :decimal, public?: true, labels: [ko: "가격", en: "Price", zh_TW: "價格"]
         attribute :status, Status, default: :draft, public?: true
         attribute :tags, {:array, :string}, default: []
         attribute :score, :integer { default 0 }
@@ -208,6 +209,7 @@ domain, the identity is a single parameter: the value, or a map when it has seve
 ## Notes on `resource!` and `domain!`
 
 * A doc comment in front of the name, or of any entity with a `description`, is its description.
+* `labels` are the [names](#names-for-people) of a field or an action for people.
 * `filter` takes an expression or a keyword list: `filter [hidden: false, score: [greater_than: 1]]`,
   also with `is_nil: :name`, `or: [[..], [..]]`, `not: [..]` and `author: [name: "x"]`.
 * `sort` takes `:name`, `"-name,title"`, `[title: :asc, "author.name": :desc_nils_last]`, calculations with
@@ -222,6 +224,8 @@ domain, the identity is a single parameter: the value, or a map when it has seve
   the same name in a module, since the default name does not contain the function.
 * Lists of names, as in `accept` or `select`, can contain constants, and constants can hold several
   names: `accept [SHARED, :score]` with `const SHARED: [&str; 2] = ["title", "body"];`.
+* A generic action has to return what `returns` and `constraints` say, also the `fields` of a map. Everything else is an error, and
+  nothing that the action did in a transaction stays. Values are not cast.
 * An `error_handler` returns the error to use, several of them, or `None` to ignore the error.
 * Interfaces of generic actions and calculations return a `bool` when their name ends in `?`: `define
   :user_exists?` is `Accounts::user_exists(email, (), ())? -> bool`.
@@ -241,6 +245,30 @@ resource! { pub Post, fragments: [PostPolicies]; attributes { .. } }
 resource_fragment! { pub PostPolicies, of: Post; policies { .. }  code_interface { .. } }
 domain_fragment! { pub BlogPosts, of: Blog; resources { .. } }      // domain! { pub Blog, fragments: [BlogPosts]; }
 ```
+
+## Names for people
+
+`labels` says what people call an action or a field, in as many languages as you like:
+
+```rust
+update :restock {
+    labels [ko: "재고 입고", ja: "在庫を補充", en: "Restock", zh_TW: "補貨入庫", zh_CN: "补货入库"]
+    argument :quantity, :integer, allow_nil?: false
+}
+attribute :price, :decimal, public?: true,
+    labels: [ko: "판매 가격", ja: "販売価格", en: "Price", zh_TW: "售價", zh_CN: "售价"]
+```
+
+* Actions, attributes, arguments, relationships, calculations, aggregates and the fields of `typed_struct!` have the option,
+  and so do the `fields` of a map in `constraints`. A resource has it in `resource { .. }`, and a domain in `domain { .. }`.
+* The attribute of a `belongs_to` is called like the relationship, with an "ID" behind it: `고객` makes `고객 ID`.
+* Without labels, clients and the studio still get those of the fields `id`, `inserted_at`, `created_at` and `updated_at`, and
+  of the actions `create`, `read`, `update`, `destroy` and `delete`, in Korean, Japanese, English, Traditional and Simplified
+  Chinese. What you write yourself always wins.
+* An input that is an attribute has the names of the attribute.
+* They change nothing about what anything does, and are an addition to what Ash for Elixir has. In Rust, they are
+  `attribute.labels.get("ko")`. Clients get them as `x-labels` in the [OpenAPI document](rest.md#the-document), and the
+  [studio](studio.md#fields) shows them and writes them into types for clients.
 
 ## Reactors
 
@@ -371,7 +399,25 @@ More literals: `~D[2020-01-31]`, `~T[10:00:00]`, `~N[2020-01-31 10:00:00]`, `~U[
 resources and types need no `^`: `exists(Profile, ..)`, `count(Profile, ..)`, `type(x, Status)`,
 `type(x, {:array, :string})`, `error(InvalidAttribute, %{field: :x})`. `fragment(f, a, b)` takes a
 function of `&[Value]`. The text of `fragment("lower(?)", ^name)` has to be a literal without interpolation,
-so that it can not contain input.
+so that it can not contain input. It needs a data layer that knows SQL, such as [PostgreSQL](postgres.md#fragments-of-sql).
+
+### Names that do not exist
+
+`cargo ash verify`, `Resource::verify` and the [studio](studio.md) find names that do not exist: in expressions, also inside of
+`exists` and inline aggregates, in the checks of policies, and in validations and changes. They say where, and which name is
+similar:
+
+```text
+[blog::Post]
+policies:
+  The policy at src/blog.rs:41 has a wrong name: there is no field `ownr` on `blog::Post`. Did you mean `owner`?
+```
+
+What fails whenever it is used is an error. A rule that never applies, such as `policy action(:updat)`, is a warning, because a
+fragment with rules for several resources can name something that only some of them have. Read these warnings: such a rule
+protects nothing. Without `verify`, they are written to the log when the resource is used for the first time.
+
+What Rust code does with names, for example `changeset.get_attribute("titel")` in a change, can not be seen from the outside.
 
 What the less obvious ones expand to:
 
@@ -396,6 +442,8 @@ What the less obvious ones expand to:
 enum_type! {
     pub Status { :draft, published: "Visible to everyone", archived: [label: "Old", description: ".."] }
 }
+// With names for people, which pages and APIs show in their language
+enum_type! { pub Size { small: [labels: [ko: "작음", ja: "小", en: "Small", zh_TW: "小", zh_CN: "小"]], :large } }
 new_type! { pub Email, subtype_of: :string, constraints: [match: r"@"] }
 typed_struct! { pub Money { field :amount, :decimal, allow_nil?: false  field :currency, :string, default: "EUR" } }
 signals! { pub BlogSignals { signal :post_created { phase :after_transaction  argument :id, :uuid, allow_nil?: false } } }

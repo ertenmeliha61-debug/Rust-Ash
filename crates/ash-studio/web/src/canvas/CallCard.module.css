@@ -1,0 +1,143 @@
+.title {
+  font-size: 16px;
+  font-weight: 600;
+}
+.about {
+  margin: -5px 0 0;
+  padding: 0 12px 12px;
+  color: var(--ink-2);
+  line-height: 24px;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.entries {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0 12px 14px;
+  list-style: none;
+}
+.entry {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  line-height: 24px;
+}
+.entry code {
+  overflow-wrap: anywhere;
+}
+.protocol,
+.method,
+.section h3,
+.type,
+.need,
+.constraints {
+  color: var(--ink-3);
+}
+.protocol,
+.type,
+.need,
+.constraints {
+  font-size: var(--text-small);
+}
+.section {
+  padding: 0 12px 14px;
+}
+.section[data-line] {
+  margin: 0 -6px;
+  padding: 12px 18px 14px;
+  border-top: 1px solid var(--line);
+}
+.section h3 {
+  margin: 0;
+  font-size: var(--text-small);
+  font-weight: 400;
+  line-height: 21px;
+}
+.section h3:last-child {
+  margin-bottom: -4px;
+}
+.section p {
+  margin: 0;
+  color: var(--ink-2);
+}
+.caller {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+  line-height: 24px;
+}
+.caller:first-child {
+  margin-top: 0;
+}
+.caller > svg {
+  flex: none;
+  margin-top: 4px;
+  color: var(--ink-3);
+}
+.caller > div {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  min-width: 0;
+}
+.caller p {
+  overflow-wrap: anywhere;
+}
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+.start code {
+  color: var(--ink-3);
+}
+.section .more {
+  margin-top: 1px;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  line-height: 21px;
+}
+.input {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  align-items: baseline;
+  margin-top: 8px;
+  line-height: 24px;
+}
+.input > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.need {
+  margin-left: auto;
+}
+.constraints {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  line-height: 21px;
+  list-style: none;
+}
+.constraints li {
+  display: inline;
+}
+.constraints li + li::before {
+  content: ' · ';
+}
+.status {
+  margin-left: auto;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  font-weight: 400;
+}
+.asked {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  margin-top: 12px;
+  line-height: 24px;
+}
+.asked .type {
+  width: 100%;
+}

@@ -1,0 +1,9 @@
+.mark {
+  display: grid;
+  flex: none;
+  color: var(--ink-2);
+}
+.mark svg {
+  width: 15px;
+  height: 15px;
+}

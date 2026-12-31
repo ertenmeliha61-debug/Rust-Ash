@@ -212,7 +212,7 @@ pub fn source(input: ParseStream) -> Result<TokenStream> {
 }
 /// Applies the `transform` that may follow.
 pub fn transformed(source: TokenStream, input: ParseStream) -> Result<TokenStream> {
-    let head = Head { name: Name::new("transform", input.span()), docs: None };
+    let head = Head::new(Name::new("transform", input.span()));
     let entity = Entity::parse(&head, input, &TRANSFORM, SIBLINGS)?;
     Ok(match entity.take("transform") {
         Some(f) => quote_spanned! {at(f.span())=> ::ash::__private::reactor::map(#source, #f) },

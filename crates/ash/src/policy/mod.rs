@@ -23,7 +23,7 @@ pub use formula::{Decision, Facts, PolicySet, Scenario};
 pub use report::PolicyBreakdown;
 
 use crate::resource::{ResourceDsl, ResourceEntity};
-use crate::{Action, AshError, Atom, Domain, Resource, Subject, Value};
+use crate::{Action, AshError, Atom, Domain, Location, Resource, Subject, Value};
 use std::sync::Arc;
 
 /// What a check does when it passes or fails.
@@ -143,6 +143,8 @@ pub struct Policy {
     /// Defaults to `default_access_type`.
     pub access_type: Option<AccessType>,
     pub error_message: Option<ErrorMessage>,
+    /// Where it was written.
+    pub location: Option<Location>,
 }
 impl Policy {
     pub fn new(condition: Vec<CheckRef>) -> Self {
@@ -153,6 +155,7 @@ impl Policy {
             description: None,
             access_type: None,
             error_message: None,
+            location: None,
         }
     }
     pub fn bypass(condition: Vec<CheckRef>) -> Self {

@@ -1,0 +1,11 @@
+[package]
+name = "ash-store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Where caches, limits, locks and sessions of Ash applications are kept: in memory, or in Redis"
+
+[dependencies]
+ash.workspace = true
+parking_lot.workspace = true

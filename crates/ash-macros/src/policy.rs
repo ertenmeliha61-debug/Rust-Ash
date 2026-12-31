@@ -104,7 +104,8 @@ fn policy(head: &Head, input: ParseStream) -> Result<TokenStream> {
     let bypass = head.name.text == "bypass";
     let argument = condition(input)?;
     let spec = if bypass { &BYPASS } else { &POLICY };
-    let entity = Entity::parse(head, input, spec, &POLICIES.names())?;
+    let mut entity = Entity::parse(head, input, spec, &POLICIES.names())?;
+    entity.push(head.locate(input));
     let condition = condition_of(head, argument, &entity)?;
     let constructor = Ident::new(if bypass { "bypass" } else { "new" }, head.span());
     let policy = entity.build(quote! { ::ash::policy::Policy::#constructor(#condition) });

@@ -86,6 +86,11 @@ General:
   last one first there, as in those of queries. Values in a map, which have no order in Elixir, are checked in
   the order of their names.
 * Texts of errors do not end with a new line.
+* Definitions are also searched for [names that do not exist](dsl.md#names-that-do-not-exist), in expressions, policies,
+  validations and changes. Upstream looks for a few of them, and otherwise fails when they are used, or never applies the rule.
+* The result of a generic action is checked against its type and constraints. Upstream returns it as it is.
+* Actions, fields, resources and domains can have [`labels`](dsl.md#names-for-people). They are in the JSON of manifests when a definition has them, and
+  among the valid options in errors about the `fields` of a map.
 * `assert_has_error` and `refute_has_error` find no error in a valid changeset, query or input. Upstream makes an
   unknown error of it.
 * `%{field}` in the message of an error is replaced by the variable, as the guide about validations shows
@@ -279,6 +284,9 @@ Reading:
 * Values that are equal, such as the decimals `1.5` and `1.50` or the case insensitive strings `a` and
   `A`, are equal when the built in data layers sort, so that the next field decides about their order, and
   when they look for distinct records.
+* Sensitive attributes of a changeset are `**redacted**` in its `Debug` output, like sensitive arguments. Upstream shows them,
+  so that a password or its hash gets into the log.
+* `EnumValue` has `labels`, the names in several languages.
 * Records with the same primary key are kept apart when they are sorted in memory. Upstream returns the first of
   them several times, and loses the others.
 * What the built in data layers load to sort by it stays on all records or on none. Upstream leaves it on

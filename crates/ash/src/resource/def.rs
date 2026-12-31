@@ -10,7 +10,7 @@ use super::manual::{ManualCreate, ManualDestroy, ManualRead, ManualRelationship,
 use super::preparation::Preparation;
 use super::validation::Validation;
 use crate::resource::action_impl::ActionImpl;
-use crate::{Atom, Expr, Keyword, Map, TypeRef, Value};
+use crate::{Atom, Expr, Keyword, Labels, Location, Map, TypeRef, Value};
 use std::fmt;
 use std::sync::Arc;
 
@@ -91,6 +91,8 @@ pub struct Attribute {
     pub default: Option<DefaultValue>,
     pub update_default: Option<DefaultValue>,
     pub description: Option<String>,
+    /// What it is called in the languages of people.
+    pub labels: Labels,
     /// The name in the data layer. Defaults to the name.
     pub source: Atom,
     pub match_other_defaults: bool,
@@ -116,6 +118,7 @@ impl Attribute {
             default: None,
             update_default: None,
             description: None,
+            labels: Labels::default(),
             source: name,
             match_other_defaults: false,
             sensitive: false,
@@ -211,6 +214,8 @@ pub struct Relationship {
     pub public: bool,
     pub writable: bool,
     pub description: Option<String>,
+    /// What it is called in the languages of people.
+    pub labels: Labels,
     /// `relationship_context`
     pub context: Map,
     pub not_found_message: Option<String>,
@@ -283,6 +288,7 @@ impl Relationship {
             public: false,
             writable: true,
             description: None,
+            labels: Labels::default(),
             context: Map::new(),
             not_found_message: None,
             violation_message: None,
@@ -480,6 +486,8 @@ pub struct Argument {
     pub sensitive: bool,
     pub default: Option<DefaultValue>,
     pub description: Option<String>,
+    /// What it is called in the languages of people.
+    pub labels: Labels,
     /// Calculation arguments only: whether an expression can be given for the argument.
     pub allow_expr: bool,
 }
@@ -494,6 +502,7 @@ impl Argument {
             sensitive: false,
             default: None,
             description: None,
+            labels: Labels::default(),
             allow_expr: false,
         }
     }
@@ -532,6 +541,8 @@ pub struct ChangeDef {
     pub description: Option<String>,
     pub always_atomic: bool,
     pub where_: Vec<Arc<dyn Validation>>,
+    /// Where it was written.
+    pub location: Option<Location>,
 }
 impl ChangeDef {
     pub fn new(change: impl super::change::IntoChange) -> Self {
@@ -542,6 +553,7 @@ impl ChangeDef {
             description: None,
             always_atomic: false,
             where_: vec![],
+            location: None,
         }
     }
 }
@@ -558,6 +570,8 @@ pub struct ValidationDef {
     pub before_action: bool,
     pub always_atomic: bool,
     pub where_: Vec<Arc<dyn Validation>>,
+    /// Where it was written.
+    pub location: Option<Location>,
 }
 impl ValidationDef {
     pub fn new(validation: impl super::validation::IntoValidation) -> Self {
@@ -570,6 +584,7 @@ impl ValidationDef {
             before_action: false,
             always_atomic: false,
             where_: vec![],
+            location: None,
         }
     }
 }
@@ -582,6 +597,8 @@ pub struct PreparationDef {
     pub on: Vec<ActionType>,
     pub only_when_valid: bool,
     pub where_: Vec<Arc<dyn Validation>>,
+    /// Where it was written.
+    pub location: Option<Location>,
 }
 impl PreparationDef {
     pub fn new(preparation: impl super::preparation::IntoPreparation) -> Self {
@@ -590,6 +607,7 @@ impl PreparationDef {
             on: vec![ActionType::Read],
             only_when_valid: false,
             where_: vec![],
+            location: None,
         }
     }
 }
@@ -704,6 +722,8 @@ pub struct Action {
     pub type_: ActionType,
     pub primary: bool,
     pub description: Option<String>,
+    /// What it is called in the languages of people.
+    pub labels: Labels,
     /// Defaults to true for create, update and destroy when the data layer supports it.
     pub transaction: Option<bool>,
     pub touches_resources: Vec<ResourceRef>,
@@ -765,6 +785,10 @@ pub struct Action {
     pub constraints: Keyword,
     pub allow_nil: bool,
     pub run: Option<Arc<dyn ActionImpl>>,
+    /// Where it was written.
+    pub location: Option<Location>,
+    /// Where its `run` or `manual` was written.
+    pub run_location: Option<Location>,
 }
 impl Action {
     pub fn new(type_: ActionType, name: impl Into<Atom>) -> Self {
@@ -773,6 +797,7 @@ impl Action {
             type_,
             primary: false,
             description: None,
+            labels: Labels::default(),
             transaction: None,
             touches_resources: vec![],
             skip_unknown_inputs: Accept::Names(vec![]),
@@ -812,6 +837,8 @@ impl Action {
             constraints: Keyword::new(),
             allow_nil: false,
             run: None,
+            location: None,
+            run_location: None,
         }
     }
     pub fn create(name: impl Into<Atom>) -> Self {
@@ -898,6 +925,8 @@ pub struct CalculationDef {
     pub calculation: Arc<dyn Calculation>,
     pub arguments: Vec<Argument>,
     pub description: Option<String>,
+    /// What it is called in the languages of people.
+    pub labels: Labels,
     pub allow_nil: bool,
     /// Whether the value is stored in a field of the record.
     pub field: bool,
@@ -909,6 +938,8 @@ pub struct CalculationDef {
     pub load: crate::load::LoadStatement,
     pub public: bool,
     pub async_: bool,
+    /// Where it was written.
+    pub location: Option<Location>,
 }
 impl CalculationDef {
     pub fn new(
@@ -923,6 +954,7 @@ impl CalculationDef {
             calculation: calculation.into_calculation(),
             arguments: vec![],
             description: None,
+            labels: Labels::default(),
             allow_nil: true,
             field: true,
             filterable: Filterable::Yes,
@@ -933,6 +965,7 @@ impl CalculationDef {
             load: Default::default(),
             public: false,
             async_: false,
+            location: None,
         }
     }
 }
@@ -1015,6 +1048,8 @@ pub struct AggregateDef {
     pub read_action: Option<Atom>,
     pub default: Option<DefaultValue>,
     pub description: Option<String>,
+    /// What it is called in the languages of people.
+    pub labels: Labels,
     pub public: bool,
     pub uniq: bool,
     pub include_nil: bool,
@@ -1039,6 +1074,7 @@ impl AggregateDef {
             read_action: None,
             default: None,
             description: None,
+            labels: Labels::default(),
             public: false,
             uniq: false,
             include_nil: false,
@@ -1300,6 +1336,8 @@ pub struct Emit {
     pub where_: Vec<Arc<dyn Validation>>,
     pub dynamic: bool,
     pub description: Option<String>,
+    /// Where it was written.
+    pub location: Option<Location>,
 }
 impl Emit {
     pub fn new(signal_module: crate::signals::SignalsRef, signal: impl Into<Atom>) -> Self {
@@ -1312,6 +1350,7 @@ impl Emit {
             where_: vec![],
             dynamic: false,
             description: None,
+            location: None,
         }
     }
 }

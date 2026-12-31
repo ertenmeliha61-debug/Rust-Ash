@@ -88,7 +88,7 @@ impl PostgresQuery {
             let record = loading.read(row.split_off(key_length.min(row.len())))?;
             related.entry(row).or_default().push(record);
         }
-        let calculations = &self.calculations;
+        let calculations = loading.calculations();
         let refers_to_source = calculations.iter().any(|(_, expr)| has_parent_expr(expr));
         let parents = match raises || refers_to_source {
             true => self.read_sources(source, sources)?,

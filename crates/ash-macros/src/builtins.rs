@@ -312,6 +312,20 @@ impl Kind {
                 return Ok(None);
             }
             let names: Vec<&str> = self.builtins().iter().map(|b| b.name).collect();
+            let is_misspelled = util::suggestion(&name.text, &names).is_some();
+            if !is_misspelled && let Ok(call) = named_call(&name, &ahead) {
+                input.parse::<Name>()?;
+                input.parse::<proc_macro2::Group>()?;
+                // `.input_with(|_, order| ..)`
+                let mut more = quote! {};
+                while input.peek(Token![.]) {
+                    input.parse::<Token![.]>()?;
+                    let (name, args): (Ident, proc_macro2::Group) =
+                        (input.parse()?, input.parse()?);
+                    more.extend(quote! { .#name #args });
+                }
+                return Ok(Some(quote! { #call #more }));
+            }
             return Err(util::unknown(self.label(), &name, &names));
         };
         input.parse::<Name>()?;
@@ -337,6 +351,42 @@ impl Kind {
         let function = Ident::new(builtin.function, name.span);
         Ok(Some(quote_spanned! {at(name.span)=> #module::#function(#(#args),*) }))
     }
+}
+/// What is after the name in `run_later(:send_receipt, wait: 60)`, which is a function of the application or an
+/// extension: `run_later(atom!("send_receipt")).wait(60)`. `unique: true` is `.unique()`.
+fn named_call(function: &Name, input: ParseStream) -> Result<TokenStream> {
+    let content;
+    parenthesized!(content in input);
+    let (mut args, mut options) = (vec![], vec![]);
+    while !content.is_empty() {
+        let option = match peek_key(&content) {
+            true => {
+                let name = content.parse::<Name>()?;
+                content.parse::<Token![:]>()?;
+                Some(name.ident())
+            }
+            false => None,
+        };
+        let term = content.parse::<Term>()?;
+        let value = match term {
+            Term::Bool(true, _) if option.is_some() => quote! {},
+            Term::Rust(rust) | Term::Number(rust, _) => rust.to_token_stream(),
+            Term::Str(text) => text.to_token_stream(),
+            Term::Bool(value, _) => quote! { #value },
+            Term::Atom(name) => name.atom(),
+            other => other.value_in(Scope::Definition),
+        };
+        match option {
+            Some(name) => options.push(quote! { .#name(#value) }),
+            None if options.is_empty() => args.push(value),
+            None => return Err(content.error("arguments without a name come first")),
+        }
+        if !content.is_empty() {
+            content.parse::<Token![,]>()?;
+        }
+    }
+    let name = function.ident();
+    Ok(quote_spanned! {at(function.span)=> #name(#(#args),*) #(#options)* })
 }
 /// `MyChange { limit: 10 }` would be a path with a block of options.
 fn check_fields(rust: &syn::Expr, input: ParseStream) -> Result<()> {

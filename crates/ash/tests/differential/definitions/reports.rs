@@ -222,6 +222,21 @@ fn without_replaced(definition: &Definition, mut port: Json) -> Json {
     port
 }
 
+/// The original does not look for names that do not exist, except for a few. What the port says about them is
+/// tested in `suite/names.rs`.
+fn without_wrong_names(mut port: Json) -> Json {
+    let is_about_name = |text: &Json| {
+        text.as_str().is_some_and(|text| text.contains(" has a wrong name: there is no "))
+    };
+    if let Some(errors) = port.get_mut("errors").and_then(Json::as_array_mut) {
+        errors.retain(|error| !is_about_name(&error[2]));
+    }
+    if let Some(warnings) = port.get_mut("warnings").and_then(Json::as_array_mut) {
+        warnings.retain(|warning| !is_about_name(warning));
+    }
+    port
+}
+
 fn compare(file: &str, definitions: Vec<Definition>) {
     crate::configure();
     support::configure();
@@ -232,7 +247,7 @@ fn compare(file: &str, definitions: Vec<Definition>) {
     for line in lines(file) {
         let name = line[0].as_str().unwrap();
         let (definition, original) = (&definitions[name], &line[1]);
-        let port = report::report(definition);
+        let port = without_wrong_names(report::report(definition));
         let mut original_report = original.clone();
         for part in ["info", "manifests"] {
             let Some(expected) = original_report.as_object_mut().unwrap().remove(part) else {

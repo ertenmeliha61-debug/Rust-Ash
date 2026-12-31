@@ -735,3 +735,96 @@ mod field_policies {
         }
     }
 }
+
+typed_struct! {
+    pub ReturnedTotals {
+        field :count, :integer, allow_nil?: false
+        field :label, :string
+    }
+}
+resource! {
+    pub Returning, domain: GenericDomain, data_layer: Ets;
+    ets { private? true }
+    attributes { uuid_primary_key :id  attribute :name, :string, public?: true }
+    actions {
+        defaults [:read, create: :*]
+        action :number, :integer {
+            argument :value, :term
+            constraints [min: 1]
+            run |input, _| Ok(input.get_argument("value"))
+        }
+        action :numbers, {:array, :integer} {
+            argument :value, :term
+            run |input, _| Ok(input.get_argument("value"))
+        }
+        action :shape, :map {
+            argument :value, :term
+            constraints [fields: [
+                count: [type: :integer, allow_nil?: false],
+                inner: [type: :map, constraints: [fields: [name: [type: :string]]]],
+            ]]
+            run |input, _| Ok(input.get_argument("value"))
+        }
+        action :totals, ReturnedTotals {
+            argument :value, :term
+            run |input, _| Ok(input.get_argument("value"))
+        }
+        action :anything, :term { argument :value, :term  run |input, _| Ok(input.get_argument("value")) }
+        action :hooked, :string {
+            run |_, _| Ok("right")
+            prepare after_action(|_, _, _| Ok(Value::from(5)))
+        }
+        action :saves_first, :integer {
+            transaction? true
+            run |_, _| {
+                let new = Changeset::for_create(Returning, "create", map! { name: "kept" }, ());
+                ash::create(new, ())?;
+                Ok("done")
+            }
+        }
+    }
+}
+
+#[test]
+fn what_an_action_returns_is_what_it_says() {
+    let run = |action: &str, value: Value| {
+        let input = ActionInput::for_action(Returning, action, map! { value: value }, ());
+        ash::run_action(input, ())
+    };
+    let wrong = |action: &str, value: Value, problem: &str| {
+        let error = assert_error(run(action, value), problem);
+        assert!(error.has_kind(ErrorKind::InvalidReturnType), "{error}");
+        assert!(
+            error.to_string().contains(&format!("Returning.{action} did not return what it says"))
+        );
+        // The value can be a secret.
+        assert!(!error.to_string().contains("s3cret"), "{error}");
+    };
+    assert_eq!(run("number", 3.into()).unwrap(), 3.into());
+    wrong("number", "s3cret".into(), "expected Ash.Type.Integer, got a value of the kind string");
+    wrong("number", 0.into(), "must be greater than or equal to 1");
+    run("numbers", list![1, 2]).unwrap();
+    wrong("numbers", list![1, "s3cret"], "at [1], expected Ash.Type.Integer");
+    wrong("numbers", 1.into(), "expected {:array, Ash.Type.Integer}");
+    run("shape", map! { count: 1, inner: map! { name: "a" }, more: true }.into()).unwrap();
+    wrong("shape", map! { inner: map! {} }.into(), "the field `count` is missing");
+    let inner = map! { count: 1, inner: map! { name: 5 } };
+    wrong(
+        "shape",
+        inner.into(),
+        "in the field `inner`, in the field `name`, expected Ash.Type.String",
+    );
+    let totals = |count: Value| ReturnedTotals::new(map! { count: count }).map(Value::from);
+    run("totals", totals(2.into()).unwrap()).unwrap();
+    wrong("totals", map! { count: 2 }.into(), "got a value of the kind map");
+    run("anything", map! { a: 1 }.into()).unwrap();
+}
+
+#[test]
+fn a_wrong_result_undoes_the_transaction_and_hooks_are_checked_too() {
+    let input = |action: &str| ActionInput::for_action(Returning, action, (), ());
+    let error = ash::run_action(input("hooked"), ()).unwrap_err();
+    assert!(error.to_string().contains("got a value of the kind integer"), "{error}");
+    let error = ash::run_action(input("saves_first"), ()).unwrap_err();
+    assert!(error.has_kind(ErrorKind::InvalidReturnType), "{error}");
+}

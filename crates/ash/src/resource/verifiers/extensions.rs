@@ -4,7 +4,7 @@ use super::Report;
 use crate::notifier::pub_sub::{PublicationTransform, PublishOn};
 use crate::resource::*;
 
-const POLICY_AUTHORIZER: &str = "Ash.Policy.Authorizer";
+pub(super) const POLICY_AUTHORIZER: &str = "Ash.Policy.Authorizer";
 const PUB_SUB: &str = "Ash.Notifier.PubSub";
 
 pub(super) fn policies(resource: Resource, report: &mut Report) {

@@ -1,0 +1,34 @@
+[package]
+name = "ash-admin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Pages for the people who look after an application: its records, and the jobs that run in the background"
+include = ["src/**", "assets/**", "Cargo.toml"]
+publish = false
+
+[features]
+# Keeps what owners give to others in PostgreSQL.
+postgres = ["dep:ash-postgres", "ash-jobs/postgres"]
+# Shows how everything works to those who are given that.
+studio = ["dep:ash-studio"]
+
+[dependencies]
+ash = { workspace = true, features = ["http"] }
+ash-api.workspace = true
+ash-jobs.workspace = true
+ash-postgres = { workspace = true, optional = true }
+ash-studio = { path = "../ash-studio", version = "0.1.0", optional = true }
+axum = { version = "0.8", default-features = false, features = ["json", "multipart", "original-uri"] }
+jiff.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio = { version = "1.47", features = ["rt"] }
+
+[dev-dependencies]
+ash-jobs = { workspace = true, features = ["postgres"] }
+ash-postgres.workspace = true
+axum = { version = "0.8", default-features = false, features = ["http1", "query", "tokio"] }
+tokio = { version = "1.47", features = ["macros", "net", "rt-multi-thread", "signal"] }
+tower = { version = "0.5", features = ["util"] }

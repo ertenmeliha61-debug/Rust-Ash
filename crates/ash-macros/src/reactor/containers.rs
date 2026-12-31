@@ -40,7 +40,7 @@ static TRANSACTION: Spec = Spec {
 };
 /// `transaction :name, [Post, Author] { create ..  return :post }`
 pub fn transaction(head: &Head, input: ParseStream) -> Result<TokenStream> {
-    define(input, scope::Kind::Other, |name| {
+    define(head, input, scope::Kind::Other, |name| {
         comma(input, "transaction :name, [Resource] { .. }")?;
         let resources = one_or_many(input, |input| Ok(resource(&input.parse()?)))?;
         let entity = Entity::parse(head, input, &TRANSACTION, SIBLINGS)?;
@@ -71,7 +71,7 @@ static MAP: Spec = Spec {
 };
 /// `map :name { source input(:items)  step .. }`
 pub fn map(head: &Head, input: ParseStream) -> Result<TokenStream> {
-    define(input, scope::Kind::Map, |name| {
+    define(head, input, scope::Kind::Map, |name| {
         let entity = Entity::parse_bare(head, input, &MAP)?;
         let Some(source) = entity.take("source") else {
             return Err(Error::new(
@@ -119,7 +119,7 @@ fn before_all(input: ParseStream) -> Result<TokenStream> {
 }
 /// `group :name { before_all |arguments, context| ..  after_all |results| ..  step .. }`
 pub fn group(head: &Head, input: ParseStream) -> Result<TokenStream> {
-    define(input, scope::Kind::GivesInputs, |name| {
+    define(head, input, scope::Kind::GivesInputs, |name| {
         let entity = Entity::parse_bare(head, input, &GROUP)?;
         let text = &name.text;
         Ok(entity.build(quote! { ::ash::reactor::Group::new(#text) }))
@@ -130,7 +130,7 @@ static AROUND: Spec =
     Spec { label: "around", options: &[COMMON, &[ALLOW_ASYNC]], nested: arguments_and_steps!() };
 /// `around :name, |arguments, context, run| .. { step .. }`
 pub fn around(head: &Head, input: ParseStream) -> Result<TokenStream> {
-    define(input, scope::Kind::GivesInputs, |name| {
+    define(head, input, scope::Kind::GivesInputs, |name| {
         comma(input, "around :name, |arguments, context, run| .. { .. }")?;
         let rust = term::parse_rust(input)?;
         let parameters = arity(&rust).unwrap_or(3);
@@ -176,7 +176,7 @@ static SWITCH: Spec = Spec {
     ],
 };
 fn branch(label: &str, input: ParseStream, spec: &Spec) -> Result<TokenStream> {
-    let head = Head { name: util::Name::new(label, input.span()), docs: None };
+    let head = Head::new(util::Name::new(label, input.span()));
     if !input.peek(token::Brace) {
         return Err(input.error(format!("expected `{{` with the steps of `{label}`")));
     }
@@ -195,7 +195,7 @@ fn default(input: ParseStream) -> Result<TokenStream> {
 }
 /// `switch :name { on result(:x)  matches? |value| .. { .. }  default { .. } }`
 pub fn switch(head: &Head, input: ParseStream) -> Result<TokenStream> {
-    define(input, scope::Kind::Other, |name| {
+    define(head, input, scope::Kind::Other, |name| {
         let entity = Entity::parse_bare(head, input, &SWITCH)?;
         let Some(on) = entity.take("on") else {
             return Err(Error::new(name.span, "`on` is required, as in `on result(:step)`"));

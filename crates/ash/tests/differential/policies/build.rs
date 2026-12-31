@@ -452,6 +452,7 @@ impl<'a> World<'a> {
             description: p["desc"].as_str().map(str::to_owned),
             access_type: access_type(&p["access"]),
             error_message,
+            location: None,
         }
         .into()
     }

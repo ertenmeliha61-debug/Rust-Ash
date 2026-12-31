@@ -1,0 +1,272 @@
+.inspector {
+  position: absolute;
+  z-index: 10;
+  inset: 12px 12px 12px auto;
+  width: 380px;
+  padding: 22px 22px 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.inspector :where(p, pre, dl, dd) {
+  margin: 0;
+}
+.inspector p {
+  text-wrap: pretty;
+}
+.inspector code {
+  overflow-wrap: anywhere;
+}
+
+.close {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  float: right;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: -8px -10px 0 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.close:hover {
+  background: var(--sunken);
+  color: var(--ink);
+}
+
+.title {
+  margin-bottom: 12px;
+}
+.title p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+}
+.title h2 {
+  margin: 2px 0 0;
+  font-size: var(--text-title);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.title h2 span {
+  margin-left: 10px;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.beside {
+  margin: 0 0 12px;
+}
+.title ~ p,
+.title ~ pre {
+  margin-top: 8px;
+}
+.quiet {
+  color: var(--ink-3);
+}
+p.quiet {
+  font-size: var(--text-small);
+}
+
+.section {
+  margin-top: 28px;
+}
+.section h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 8px;
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.section > * + * {
+  margin-top: 8px;
+}
+.section ul,
+.section ol {
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.code {
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--ground);
+  font-size: 13.5px;
+  line-height: 1.65;
+  overflow-x: auto;
+}
+.inspector .code code {
+  overflow-wrap: normal;
+}
+.inspector .code[data-short] {
+  white-space: pre-wrap;
+}
+.inspector .code[data-short] code {
+  overflow-wrap: anywhere;
+}
+.code [data-token='comment'] {
+  color: var(--ink-3);
+}
+.code [data-token='keyword'] {
+  font-weight: 600;
+}
+.code [data-token='string'],
+.code [data-token='number'],
+.code [data-token='atom'] {
+  color: var(--read);
+}
+
+.copy {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.copy:hover {
+  background: var(--sunken);
+  color: var(--ink);
+}
+.place {
+  display: block;
+  color: var(--ink-2);
+}
+.section h3 .copy {
+  margin: -4px 0;
+}
+
+.target {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.target:hover {
+  text-decoration-color: var(--ink);
+}
+.quiet .target {
+  color: var(--ink);
+}
+
+.rows,
+.steps {
+  display: grid;
+  gap: 8px;
+}
+.rows li,
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.steps li,
+.rows li:has(.targets) {
+  align-items: baseline;
+}
+.targets {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  min-width: 0;
+}
+.steps li .quiet {
+  font-size: var(--text-small);
+}
+
+.pairs,
+.entries {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+}
+.pairs > div,
+.entries > div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+.pairs dt,
+.entries dt {
+  color: var(--ink-2);
+}
+
+.checks {
+  display: grid;
+  gap: 10px;
+}
+.checks li {
+  display: grid;
+  grid-template-columns: minmax(104px, max-content) 1fr;
+  column-gap: 12px;
+  align-items: baseline;
+}
+.checks p {
+  grid-column: 2;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+}
+.failure {
+  color: var(--destroy);
+  font-weight: 600;
+}
+
+.members {
+  display: grid;
+  gap: 14px;
+}
+.member {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: 12px;
+}
+.called,
+.inside {
+  grid-column: 1 / -1;
+}
+.member p,
+.expression {
+  grid-column: 1 / -1;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+}
+
+@container ash-studio (max-width: 899px) {
+  .inspector {
+    position: fixed;
+    inset: auto 0 0;
+    width: auto;
+    max-height: 60%;
+    border-width: 1px 0 0;
+    border-radius: 12px 12px 0 0;
+  }
+}

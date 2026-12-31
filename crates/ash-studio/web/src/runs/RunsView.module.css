@@ -1,0 +1,185 @@
+.view {
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+.page {
+  container: runs / inline-size;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 24px 56px;
+}
+.notice {
+  max-width: 76ch;
+  margin: 0 0 16px;
+  color: var(--ink-2);
+}
+.table {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-spacing: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  table-layout: fixed;
+}
+.table th,
+.table td {
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.table thead th {
+  padding-block: 10px;
+  border-top: 0;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+}
+.table thead th:first-child {
+  width: 25%;
+}
+.table thead th:nth-child(2) {
+  width: 24%;
+}
+.table thead th:nth-child(4) {
+  width: 22%;
+}
+.table thead th:last-child {
+  width: 10%;
+}
+.table tbody tr {
+  position: relative;
+}
+.table tbody tr:hover {
+  background: var(--ground);
+}
+.table tr[data-failed] > :first-child {
+  box-shadow: inset 3px 0 0 var(--destroy);
+}
+.table tr:last-child > :first-child {
+  border-bottom-left-radius: 7px;
+}
+.quiet {
+  display: block;
+  color: var(--ink-3);
+  font-size: var(--text-small);
+}
+code.quiet {
+  font-size: var(--text-label);
+}
+.none {
+  color: var(--ink-3);
+}
+.action {
+  display: flex;
+  gap: 10px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.action::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.action:focus-visible {
+  outline: 0;
+}
+.action:focus-visible::after {
+  border-radius: 6px;
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.action > svg {
+  flex: none;
+  margin-top: 5px;
+}
+.action > span {
+  min-width: 0;
+}
+.action .quiet {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.result {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+  font-size: var(--text-small);
+}
+.result[data-worked='true'] {
+  color: var(--create);
+}
+.result[data-worked='false'],
+.counts [data-kind='failed'] {
+  color: var(--destroy);
+  font-weight: 600;
+}
+.error {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  color: var(--ink-2);
+  font-size: var(--text-small);
+}
+.counts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Without room for five columns, each row is a card. */
+@container runs (max-width: 860px) {
+  .table,
+  .table tbody,
+  .table tr,
+  .table tbody th,
+  .table td {
+    display: block;
+    width: auto;
+  }
+  .table thead {
+    display: none;
+  }
+  .table tbody tr {
+    padding: 14px 16px;
+  }
+  .table tbody tr + tr {
+    border-top: 1px solid var(--line);
+  }
+  .table tr[data-failed] {
+    box-shadow: inset 3px 0 0 var(--destroy);
+  }
+  .table tr[data-failed] > :first-child {
+    box-shadow: none;
+  }
+  .table tbody th,
+  .table tbody td {
+    padding: 0;
+    border: 0;
+  }
+  .table tbody td {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .table td[data-empty] {
+    display: none;
+  }
+  .table td::before {
+    content: attr(data-column);
+    color: var(--ink-3);
+    font-size: var(--text-small);
+  }
+}
+@media (max-width: 899px) {
+  .page {
+    padding: 12px 12px 32px;
+  }
+}

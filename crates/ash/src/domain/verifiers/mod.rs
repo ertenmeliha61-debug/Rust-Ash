@@ -13,6 +13,7 @@ const BUILT_IN: &[fn(Domain, &mut Report)] = &[
     resources::code_interfaces,
     resources::policies,
     resources::is_configured,
+    crate::resource::verifiers::names::actions_of_domain,
 ];
 
 fn run(domain: Domain) -> Report {

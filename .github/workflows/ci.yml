@@ -98,6 +98,46 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo test -p cargo-ash --test generated_code --locked -- --ignored
 
+  studio:
+    name: Page of the studio
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: crates/ash-studio/web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      # Node and Chrome come with the runner.
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Check that the page in the crate is the one that was just built
+        run: git diff --exit-code ../assets
+      - run: npm run e2e
+
+  admin:
+    name: Admin pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: crates/ash-admin/web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Check that the pages in the crate are those that were just built
+        run: git diff --exit-code ../assets
+
   postgres:
     name: Postgres
     runs-on: ubuntu-latest
@@ -116,9 +156,18 @@ jobs:
           --health-interval 2s
           --health-timeout 5s
           --health-retries 30
+      redis:
+        image: redis:8
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
     env:
       # Without it, the tests skip themselves.
       ASH_POSTGRES_URL: postgres://ci:only-for-ci@localhost:5432/ash_ci
+      ASH_REDIS_URL: redis://localhost:6379
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -128,6 +177,17 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo test -p ash-postgres --locked
+      - name: Test what needs PostgreSQL or Redis, in a database of its own
+        run: |
+          psql "$ASH_POSTGRES_URL" --command "CREATE DATABASE features"
+          export ASH_POSTGRES_URL=postgres://ci:only-for-ci@localhost:5432/features
+          cargo test --all-features --locked -p ash-jobs -p ash-cache -p ash-redis -p ash-data -p ash-auth -p ash-files -p ash-admin
+      - name: Check the SQL that the example of the studio shows
+        run: |
+          psql "$ASH_POSTGRES_URL" --command "CREATE DATABASE warehouse"
+          cargo test -p ash-studio --test shop --locked
+        env:
+          SHOP_WAREHOUSE_URL: postgres://ci:only-for-ci@localhost:5432/warehouse
 
   dependencies:
     name: Advisories and licences of dependencies

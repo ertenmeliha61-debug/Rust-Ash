@@ -1,0 +1,12 @@
+您的订单已付款成功（{{total}}）
+
+{{name}}，您好：
+
+感谢您的订购，以下商品即将为您发货：
+{{#each items}}
+- {{product}} × {{quantity}}：{{amount}}
+{{/each}}
+运费：{{shipping}}
+合计：{{total}}
+
+商品寄出后，我们会再通知您。

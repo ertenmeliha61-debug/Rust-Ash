@@ -75,6 +75,7 @@ impl Translator<'_> {
                 let text = format!("num_nulls({})::bigint", texts.join(", "));
                 Ok(Sql::new(text, SqlType::Int).not_null().can_fail(can_fail).into())
             }
+            ("fragment", _) => self.fragment(call),
             ("has", [list, value]) => self.contains(value, list, exact),
             (_, args) => {
                 let args = self.operands(args)?;
@@ -311,6 +312,9 @@ impl Translator<'_> {
         constraints: Keyword,
     ) -> Translated<Operand> {
         let sql = match value {
+            Operand::Sql(sql) if sql.type_ == SqlType::Unknown => {
+                return self.known_as(sql, type_, constraints).map(Operand::Sql);
+            }
             Operand::Sql(sql) => sql,
             // Only the type of a `nil` matters.
             Operand::Value(Value::Nil) => return Ok(Operand::Value(Value::Nil)),
@@ -365,6 +369,23 @@ impl Translator<'_> {
             _ => return Err(refused),
         };
         Ok(Sql { ash_type, false_text, ..sql }.into())
+    }
+
+    /// A fragment of SQL as the type that somebody says it has. PostgreSQL casts it.
+    pub(super) fn known_as(
+        &mut self,
+        sql: Sql,
+        type_: TypeRef,
+        constraints: Keyword,
+    ) -> Translated<Sql> {
+        let storage = types::storage_type(&type_, &constraints);
+        let target =
+            SqlType::of_storage(&storage).ok_or_else(|| format!("a fragment of SQL as {type_}"))?;
+        let mut sql = sql.cast(target);
+        if matches!(storage, StorageType::UtcDatetime | StorageType::NaiveDatetime) {
+            sql.text = format!("date_trunc('second', {})", sql.text);
+        }
+        Ok(sql.stored_as((type_, constraints)))
     }
 
     /// `value[:key][0]`. The value at a path has the type that the type of the container declares.

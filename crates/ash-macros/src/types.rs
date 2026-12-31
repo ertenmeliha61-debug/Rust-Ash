@@ -58,7 +58,7 @@ fn parse_header(
             let text = term::parse_rust(input)?;
             name = quote! { #text };
         } else {
-            parse(&Head { name: key, docs: None }, input)?;
+            parse(&Head::new(key), input)?;
         }
     }
     if input.peek(Token![;]) {
@@ -159,6 +159,7 @@ fn enum_value(input: ParseStream) -> Result<TokenStream> {
         }
     };
     let (mut label, mut description) = (None, docs.map(|docs| quote! { #docs }));
+    let mut labels = quote! { ::ash::Labels::default() };
     match details {
         None | Some(Term::Nil(_)) => {}
         Some(Term::Str(text)) => description = Some(quote! { #text }),
@@ -171,8 +172,12 @@ fn enum_value(input: ParseStream) -> Result<TokenStream> {
                     Item::Pair(name, Term::Str(text)) if name.text == "description" => {
                         description = Some(quote! { #text });
                     }
+                    Item::Pair(name, Term::List(items, _)) if name.text == "labels" => {
+                        labels = crate::convert::labels_of(&items)?;
+                    }
                     Item::Pair(name, _) => {
-                        return Err(util::unknown("detail", &name, &["label", "description"]));
+                        let known = ["label", "labels", "description"];
+                        return Err(util::unknown("detail", &name, &known));
                     }
                     Item::Term(_) => {
                         return Err(Error::new(
@@ -193,7 +198,9 @@ fn enum_value(input: ParseStream) -> Result<TokenStream> {
     };
     let (label, description) = (option(label), option(description));
     Ok(quote! {
-        ::ash::types::enums::EnumValue { value: #value, label: #label, description: #description }
+        ::ash::types::enums::EnumValue {
+            value: #value, label: #label, labels: #labels, description: #description
+        }
     })
 }
 
@@ -243,6 +250,7 @@ pub fn new_type(input: ParseStream) -> Result<TokenStream> {
 static FIELD: Spec = Spec {
     label: "field",
     options: &[&[
+        set("labels", "labels", labels),
         some("default", "default", default_value),
         some("description", "description", string),
         set("constraints", "constraints", constraints),

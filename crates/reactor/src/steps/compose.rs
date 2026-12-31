@@ -64,6 +64,9 @@ impl<V: Value> StepImpl<V> for Inner<V> {
     fn can_undo(&self, _: &Step<V>) -> bool {
         self.undo && self.is_started
     }
+    fn is_undone(&self, _: &Step<V>) -> bool {
+        self.undo
+    }
     fn inner_reactor(&self) -> Option<&Reactor<V>> {
         Some(&self.reactor)
     }

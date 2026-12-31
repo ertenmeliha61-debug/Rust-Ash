@@ -1,6 +1,7 @@
 //! The JSON representation (`Ash.Info.Manifest.JsonSerializer`).
 
 use super::*;
+use crate::Labels;
 use crate::resource::{Cardinality, MultitenancyStrategy};
 use crate::types::structs::InstanceOf;
 use serde_json::{Value as Json, json};
@@ -125,6 +126,7 @@ fn resource(resource: &Resource) -> Json {
         ("fields", Some(Json::Object(fields.collect()))),
         ("relationships", Some(Json::Object(relationships.collect()))),
         ("description", resource.description.clone().map(Json::String)),
+        ("labels", labels(&resource.labels)),
         ("multitenancy", resource.multitenancy.as_ref().map(multitenancy)),
     ])
 }
@@ -158,12 +160,16 @@ fn field(field: &Field) -> Json {
         ("sensitive", Some(field.sensitive.into())),
         ("select_by_default", Some(field.select_by_default.into())),
         ("description", field.description.clone().map(Json::String)),
+        ("labels", labels(&field.labels)),
         ("arguments", arguments.map(|arguments| list(arguments, argument))),
         ("aggregate_kind", field.aggregate_kind.as_ref().and_then(|kind| text(kind.as_str()))),
         ("filter_operators", applicable(&field.filter_operators)),
         ("filter_functions", applicable(&field.filter_functions)),
         ("filter_custom_expressions", applicable(&field.filter_custom_expressions)),
     ])
+}
+fn labels(labels: &Labels) -> Option<Json> {
+    (!labels.is_empty()).then(|| labels.to_json())
 }
 fn rhs(rhs_: &Rhs) -> Json {
     match rhs_ {
@@ -186,6 +192,7 @@ fn relationship(relationship: &Relationship) -> Json {
         ("filterable", Some(relationship.filterable.into())),
         ("sortable", Some(relationship.sortable.into())),
         ("description", relationship.description.clone().map(Json::String)),
+        ("labels", labels(&relationship.labels)),
     ])
 }
 
@@ -204,6 +211,7 @@ fn action(action: &Action) -> Json {
         ("inputs", Some(list(&action.inputs, argument))),
         ("metadata", Some(list(&action.metadata, metadata))),
         ("description", action.description.clone().map(Json::String)),
+        ("labels", labels(&action.labels)),
         ("returns", action.returns.as_ref().map(type_)),
         ("pagination", action.pagination.as_ref().map(pagination)),
     ])
@@ -217,6 +225,7 @@ fn argument(argument: &Argument) -> Json {
         ("required", Some(argument.required.into())),
         ("sensitive", Some(argument.sensitive.into())),
         ("description", argument.description.clone().map(Json::String)),
+        ("labels", labels(&argument.labels)),
     ])
 }
 fn metadata(metadata: &Metadata) -> Json {
@@ -265,6 +274,7 @@ fn type_field(field: &TypeField) -> Json {
         ("type", Some(type_(&field.type_))),
         ("allow_nil", Some(field.allow_nil.into())),
         ("description", field.description.clone().map(Json::String)),
+        ("labels", labels(&field.labels)),
     ])
 }
 fn member(member: &Member) -> Json {

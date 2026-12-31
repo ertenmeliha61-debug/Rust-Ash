@@ -1,0 +1,18 @@
+[package]
+name = "ash-remote"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Calls of other systems over HTTP, with limits for the time, retries, and a pause when they do not work"
+
+[dependencies]
+ash.workspace = true
+base64.workspace = true
+jiff.workspace = true
+parking_lot.workspace = true
+rand.workspace = true
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ureq.workspace = true

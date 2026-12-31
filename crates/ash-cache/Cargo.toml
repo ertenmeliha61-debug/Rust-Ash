@@ -1,0 +1,19 @@
+[package]
+name = "ash-cache"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "A cache for the reads and functions of Ash applications"
+
+[dependencies]
+ash.workspace = true
+ash-store.workspace = true
+parking_lot.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+ash-postgres.workspace = true
+ash-redis.workspace = true

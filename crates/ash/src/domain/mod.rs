@@ -56,6 +56,8 @@ pub struct DomainDsl {
     /// The file that contains the definition, as given by `file!()`.
     pub source: Option<&'static str>,
     pub description: Option<String>,
+    /// What it is called in the languages of people.
+    pub labels: crate::Labels,
     pub resources: Vec<ResourceReference>,
     /// Allows resources that are not listed.
     pub allow: Option<Arc<dyn Fn(Resource) -> bool + Send + Sync>>,
@@ -81,6 +83,7 @@ impl DomainDsl {
             name: name.into(),
             source: None,
             description: None,
+            labels: Default::default(),
             resources: vec![],
             allow: None,
             allow_unregistered: false,

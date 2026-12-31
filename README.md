@@ -74,6 +74,16 @@ cargo ash gen resource support::Ticket --default-actions read,create \
 | `crates/ash-sat` | boolean expressions and a SAT solver, used by policies and filters |
 | `crates/ash-postgres` | the data layer for PostgreSQL, with migrations |
 | `crates/ash-rest`, `crates/ash-graphql`, `crates/ash-realtime`, `crates/ash-mcp` | web interfaces, on top of `crates/ash-api` |
+| `crates/ash-jobs` | actions that run later, at certain times, or for records that need it |
+| `crates/ash-cache`, `crates/ash-limits` | a cache for reads and functions, limits for calls, and locks |
+| `crates/ash-store`, `crates/ash-redis` | where these are kept: in memory, or in Redis for several servers |
+| `crates/ash-data` | states, history, soft deletes, search, CSV and Excel, and switches for features |
+| `crates/ash-auth` | passwords, sessions, tokens, API keys, and signing in with Google, GitHub and others |
+| `crates/ash-messages`, `crates/ash-remote` | mail, Slack and webhooks, and calls of other systems over HTTP |
+| `crates/ash-files` | files of records, on disk or in S3 |
+| `crates/ash-server` | settings, health, metrics, and protection for a server in production |
+| `crates/ash-studio` | a page that shows how each action works, for development |
+| `crates/ash-admin` | pages for the people who look after the application: its records, jobs and permissions, and the studio for developers |
 | `crates/cargo-ash` | `cargo ash`: generators and project tasks |
 
 * [The DSL](docs/dsl.md), and how it differs from the one in Elixir
@@ -84,6 +94,12 @@ cargo ash gen resource support::Ticket --default-actions read,create \
 * [Async programs](docs/async.md): how to use Ash with tokio
 * [Web interfaces](docs/web.md): [REST with OpenAPI](docs/rest.md), [GraphQL](docs/graphql.md),
   [WebSocket and server-sent events](docs/realtime.md), and [MCP](docs/mcp.md) for AI models
+* What most backends need: [jobs and schedules](docs/jobs.md), [cache](docs/cache.md), [limits and locks](docs/limits.md),
+  [Redis](docs/redis.md), [signing in](docs/auth.md), [mail and webhooks](docs/messages.md), [other systems](docs/remote.md),
+  [files](docs/files.md), [states, history, soft deletes, search and tables](docs/data.md)
+* [Server](docs/server.md): settings, health, metrics and protection, and `cargo ash doctor` before it goes into production
+* [Studio](docs/studio.md): see how each interface of your backend works, while you write it
+* [Admin pages](docs/admin.md): records and background jobs, for the people who look after them
 * [API map](docs/api-map.md): where every public module and function of Ash for Elixir is
 * [Writing extensions](docs/extensions.md)
 * [Command line](docs/cli.md)
@@ -104,11 +120,14 @@ to PostgreSQL, which panics otherwise. The [guide about async programs](docs/asy
 ```sh
 cargo test --workspace --all-features
 cargo test -p cargo-ash --test generated_code -- --ignored   # generates and compiles a project
-ASH_POSTGRES_URL=postgres://user:password@localhost/ash_test cargo test -p ash-postgres
+(cd crates/ash-studio/web && npm ci && npm test && npm run build && npm run e2e) # the page of the studio, in Chrome
+(cd crates/ash-admin/web && npm ci && npm test && npm run build)                 # the admin pages
+export ASH_POSTGRES_URL=postgres://user:password@localhost/ash_test ASH_REDIS_URL=redis://localhost
+cargo test -p ash-postgres -p ash-jobs -p ash-cache -p ash-redis -p ash-data -p ash-auth -p ash-files --all-features
 ```
 
-The last one needs a PostgreSQL database that the tests can fill. Without `ASH_POSTGRES_URL`, those tests are skipped,
-and still count as passed.
+The last one needs a PostgreSQL database that the tests can fill, and a Redis. Without these variables, the tests that need
+them are skipped, and still count as passed.
 
 The port was compared with the original by running both on the same random input: types, expressions,
 queries, writes, policies, definitions, reactors and more. `cargo test --test differential` replays a part of
@@ -120,5 +139,5 @@ or the reason why there is none. `python3 tools/coverage/check.py` checks that n
 
 ## License
 
-MIT, like Ash. This is a derived work of the Ash Framework, copyright 2019 ash contributors
+[MIT](LICENSE), like Ash. This is a derived work of the Ash Framework, copyright 2019 ash contributors
 (<https://github.com/ash-project/ash/graphs/contributors>).

@@ -1,0 +1,104 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.line {
+  display: flex;
+  gap: 8px;
+  padding: 2px 0;
+  line-height: 22px;
+}
+.line > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 4px;
+  color: var(--ink-3);
+}
+.line > p {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+.line code,
+.label code {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.gap {
+  letter-spacing: 4px;
+}
+.title code,
+.open code {
+  color: inherit;
+}
+.line strong {
+  color: var(--destroy);
+  font-weight: 600;
+}
+.line[data-kind='fail'] > svg,
+.line[data-kind='fail'] .title {
+  color: var(--destroy);
+}
+/* The parts of an SQL statement belong together, and only their code is different. */
+.line[data-kind='clause'] {
+  padding: 0;
+}
+.line[data-kind='clause'] .title {
+  color: var(--ink-3);
+}
+.line[data-kind='clause'] code {
+  color: var(--ink);
+}
+
+.open {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.open:hover {
+  text-decoration-color: var(--ink);
+}
+
+/* The line on the left shows what belongs to the line above. */
+.branch {
+  margin-left: 6px;
+  padding-left: 15px;
+  border-left: 1px solid var(--line);
+}
+.label,
+.nothing {
+  margin: 0;
+  padding: 2px 0;
+  color: var(--ink-2);
+  font-size: var(--text-small);
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+.branch[data-inner] > .list,
+.branch[data-inner] > .nothing {
+  padding-left: 16px;
+}
+.nothing {
+  color: var(--ink-3);
+}
+.branch[data-short] {
+  display: flex;
+  gap: 16px;
+}
+.branch[data-short] > .label {
+  flex: none;
+  max-width: 50%;
+}
+.branch[data-short] > .list {
+  min-width: 0;
+}

@@ -239,6 +239,7 @@ fn field_policy_as_policy(policy: &FieldPolicy) -> Policy {
         description: policy.description.clone(),
         access_type: Some(AccessType::Filter),
         error_message: None,
+        location: None,
     }
 }
 

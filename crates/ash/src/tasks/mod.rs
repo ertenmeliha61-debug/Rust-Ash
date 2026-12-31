@@ -14,6 +14,7 @@
 //! work on the domains in [`Config::domains`](crate::config::Config::domains).
 
 mod args;
+mod doctor;
 mod documents;
 mod extensions;
 mod gettext;
@@ -21,6 +22,7 @@ mod mermaid;
 mod verify;
 
 pub use args::TaskOption;
+pub use doctor::{Finding, Severity, add_check};
 pub use extensions::ExtensionTask;
 
 use crate::domain::info::configured_domains;
@@ -129,6 +131,21 @@ pub static TASKS: &[Task] = &[
         details: "Prints errors and warnings, and fails when there are errors.",
         options: &[],
         run: Run::Task(verify::verify),
+    },
+    Task {
+        name: "doctor",
+        arguments: "",
+        summary: "Check what has to be right before the application goes into production",
+        details: "Prints everything that `verify` finds, resources that clients can use without \
+                  policies, secrets that are not hidden, jobs without a queue, missing translations \
+                  and so on, each with what to do about it.\n\n\
+                  Fails when there are errors. Applications and extensions can add checks with \
+                  `ash::tasks::add_check`.",
+        options: &[
+            TaskOption::flag("strict", "Also fail when there are warnings"),
+            TaskOption::flag("json", "Print the findings as JSON"),
+        ],
+        run: Run::Task(doctor::doctor),
     },
     Task {
         name: "signals",

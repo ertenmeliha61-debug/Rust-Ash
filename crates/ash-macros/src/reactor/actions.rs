@@ -279,7 +279,7 @@ pub fn action(head: &Head, input: ParseStream) -> Result<TokenStream> {
         "bulk_destroy" => (&BULK_DESTROY, true),
         _ => (&ACTION, false),
     };
-    define(input, scope::Kind::Other, |step| {
+    define(head, input, scope::Kind::Other, |step| {
         comma(input, &format!("{kind} :name, Resource, :action"))?;
         let resource = resource(&input.parse::<syn::Path>()?);
         let mut action = None;
@@ -349,7 +349,7 @@ static LOAD_STEP: Spec = Spec {
 };
 /// `load :name, result(:post), [:author] { strict? true }`
 pub fn load(head: &Head, input: ParseStream) -> Result<TokenStream> {
-    define(input, scope::Kind::Other, |name| {
+    define(head, input, scope::Kind::Other, |name| {
         comma(input, "load :name, result(:post), [:author]")?;
         let records = super::values::template(input)?;
         comma(input, "load :name, result(:post), [:author]")?;
@@ -386,7 +386,7 @@ static CHANGE: Spec = Spec {
 };
 /// `change :name, set_attribute(:title, arg(:title)) { initial Post  argument :title, .. }`
 pub fn change(head: &Head, input: ParseStream) -> Result<TokenStream> {
-    define(input, scope::Kind::Other, |name| {
+    define(head, input, scope::Kind::Other, |name| {
         comma(input, "change :name, set_attribute(:title, \"..\")")?;
         let change = Kind::Change.parse(input)?;
         let mut entity = Entity::parse(head, input, &CHANGE, SIBLINGS)?;

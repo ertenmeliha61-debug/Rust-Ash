@@ -13,11 +13,14 @@ fn generated(args: &[&str]) -> Project {
     }
     project
 }
-/// Checks what is inside of the macro.
+/// The start of a new resource, which has a name for people.
+const START: &str = "resource! {\n    pub Post, domain: Blog;\n\n    \
+                     resource {\n        labels [en: \"Post\"]\n    }\n";
+/// Checks what is inside of the macro, after that.
 #[track_caller]
 fn assert_body(project: &Project, expected: &str) {
     let text = project.read(FILE).unwrap();
-    let body = text.split_once("resource! {\n    pub Post, domain: Blog;\n").expect(&text).1;
+    let body = text.split_once(START).expect(&text).1;
     let body = body.strip_suffix("}\n").expect(&text).trim_start_matches('\n');
     let body: String = body
         .lines()
@@ -32,8 +35,7 @@ fn creates_everything_that_belongs_to_a_resource() {
     assert_file(
         &project,
         FILE,
-        "use crate::blog::Blog;\nuse ash::prelude::*;\n\n\
-         resource! {\n    pub Post, domain: Blog;\n}\n",
+        &format!("use crate::blog::Blog;\nuse ash::prelude::*;\n\n{START}}}\n"),
     );
     assert_file(
         &project,
@@ -60,7 +62,8 @@ fn the_domain_can_be_given() {
         &project,
         FILE,
         "use crate::content::Content;\nuse ash::prelude::*;\n\n\
-         resource! {\n    pub Post, domain: Content;\n}\n",
+         resource! {\n    pub Post, domain: Content;\n\n    \
+         resource {\n        labels [en: \"Post\"]\n    }\n}\n",
     );
     assert_file(
         &project,
@@ -201,6 +204,10 @@ fn everything_together() {
          \n\
          resource! {\n    \
              pub Post, domain: Blog, data_layer: Ets;\n\
+         \n    \
+             resource {\n        \
+                 labels [en: \"Post\"]\n    \
+             }\n\
          \n    \
              attributes {\n        \
                  uuid_primary_key :id\n        \
@@ -408,6 +415,19 @@ fn conflicts_are_ignored_by_default() {
         "actions {\n    defaults [:read]\n}\n",
     );
     replaced("--timestamps", "--timestamps", "attributes {\n    timestamps()\n}\n");
+}
+
+#[test]
+fn labels() {
+    let labels = "--labels ko=글,en=Article,zh-TW=文章";
+    let code = "labels [ko: \"글\", en: \"Article\", zh_TW: \"文章\"]";
+    let text = |args: &[&str]| generated(args).read(FILE).unwrap();
+    assert_eq!(text(&[labels]), text(&[""]).replace("labels [en: \"Post\"]", code));
+    // Those of an existing resource stay, unless they should be replaced
+    assert_eq!(text(&["", labels]), text(&[""]));
+    assert_eq!(text(&["", &format!("{labels} --conflicts replace")]), text(&[labels]));
+    let empty = "gen resource blog::Post --labels ko=,en=Post";
+    assert_error(&mut project(), empty, "The label for `ko` is empty.");
 }
 
 #[test]

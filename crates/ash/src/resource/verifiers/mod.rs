@@ -7,6 +7,7 @@ mod actions;
 mod extensions;
 mod fields;
 pub(crate) mod interfaces;
+pub(crate) mod names;
 mod relationships;
 mod signals;
 mod tenancy;
@@ -95,6 +96,9 @@ const BUILT_IN: &[fn(Resource, &mut Report)] = &[
     signals::emits,
     extensions::policies,
     extensions::pub_sub,
+    names::expressions,
+    names::steps,
+    names::policies,
 ];
 
 /// The names of resources and domains the definition refers to that were not built yet.

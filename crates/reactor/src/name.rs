@@ -82,7 +82,8 @@ impl Name {
     pub(crate) fn parts(&self) -> Option<&[Part]> {
         self.parts.as_deref()
     }
-    pub(crate) fn is_composite(&self) -> bool {
+    /// Whether it is the name of a step that a reactor makes on its own.
+    pub fn is_composite(&self) -> bool {
         self.parts.is_some()
     }
     pub fn as_str(&self) -> &str {

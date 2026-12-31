@@ -82,6 +82,7 @@ impl Translator<'_> {
                 Evaluated::Unknown => Err(format!("`{}` of two values", op.symbol())),
             };
         }
+        let (left, right) = self.alike(left, right);
         let is_equality = matches!(op, Operator::Eq | Operator::NotEq);
         if is_equality
             && let (Operand::Sql(sql), Operand::Value(value))
@@ -141,6 +142,7 @@ impl Translator<'_> {
             let is_equal = is_equal.map_err(|error| error.message_text())?;
             return Ok(Operand::Value(Value::Bool(is_equal != distinct)));
         }
+        let (left, right) = self.alike(left, right);
         if let Some(sql) = self.equal_to_any(&left, &right, !distinct)? {
             // The value is not `nil`, so `nil` is distinct from it.
             let text = format!("COALESCE({}, {distinct})", sql.text);
@@ -178,6 +180,10 @@ impl Translator<'_> {
         }
         let is_nil = |item: &Operand| matches!(item, Operand::Value(Value::Nil));
         let items: Vec<Operand> = items.into_iter().filter(|item| !is_nil(item)).collect();
+        let value = match items.first() {
+            Some(item) => self.like(value, item),
+            None => value,
+        };
         let Operand::Sql(sql) = &value else {
             // Only the items depend on the record.
             return self.is_one_of(value, items, false);
@@ -255,6 +261,7 @@ impl Translator<'_> {
             Operand::Sql(list) => list,
         };
         let item = item_of(&list)?;
+        let value = self.like(value, &item.clone().into());
         check_equality(&value, &item.clone().into())?;
         if let Operand::Sql(value) = &value
             && (is_hash(value) || is_hash(&item))
@@ -369,6 +376,7 @@ impl Translator<'_> {
         if [&left, &right].iter().any(|o| matches!(o, Operand::Value(Value::Nil))) {
             return Ok(Operand::Value(Value::Nil));
         }
+        let (left, right) = self.alike(left, right);
         let (left_type, right_type) = (type_of(&left)?, type_of(&right)?);
         if !(left_type.is_number() && right_type.is_number()) {
             return self.temporal(op, (left, left_type), (right, right_type));
@@ -470,6 +478,7 @@ impl Translator<'_> {
     pub(super) fn text(&mut self, operand: Operand) -> Translated<Sql> {
         match operand {
             Operand::Sql(sql) if sql.type_.is_text() => check_case(&sql).map(|()| sql),
+            Operand::Sql(sql) if sql.type_ == SqlType::Unknown => Ok(sql.cast(SqlType::Text)),
             Operand::Sql(sql) => Err(format!("a {} as a text", sql.type_.name())),
             Operand::Value(value) => match natural_type(&value) {
                 Some(type_) if type_.is_text() => self.bind(&value, &type_),

@@ -1,6 +1,6 @@
 use super::Type;
 use crate::resource::ActionType;
-use crate::{Atom, Map};
+use crate::{Atom, Labels, Map};
 
 /// An action that clients can call.
 #[derive(Clone, Debug, PartialEq)]
@@ -18,6 +18,8 @@ pub struct Action {
     pub name: Atom,
     pub type_: ActionType,
     pub description: Option<String>,
+    /// What it is called in the languages of people.
+    pub labels: Labels,
     pub primary: bool,
     /// Whether a read action returns at most one record.
     pub get: bool,
@@ -50,6 +52,8 @@ pub struct Argument {
     /// `None` for arguments of calculations.
     pub required: Option<bool>,
     pub description: Option<String>,
+    /// What it is called in the languages of people.
+    pub labels: Labels,
     pub sensitive: bool,
     pub custom: Map,
 }

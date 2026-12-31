@@ -19,6 +19,15 @@ pub trait Preparation: Send + Sync + 'static {
     fn init(&self) -> Result<()> {
         Ok(())
     }
+    /// What it does, for people, when that is more than its name and options say. See
+    /// [`describe`](crate::describe).
+    fn features(
+        &self,
+        resource: crate::Resource,
+        action: &crate::Action,
+    ) -> Vec<crate::describe::Feature> {
+        vec![]
+    }
     fn supports(&self) -> Vec<SubjectKind> {
         vec![SubjectKind::Query]
     }

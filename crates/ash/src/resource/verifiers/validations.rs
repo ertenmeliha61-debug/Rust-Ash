@@ -2,6 +2,7 @@
 //! attribute or argument that exists.
 
 use super::Report;
+use super::names::StepRef;
 use crate::resource::validation::Validation;
 use crate::resource::*;
 use crate::{Atom, Keyword};
@@ -124,7 +125,7 @@ fn check(
 }
 
 /// Visits the validations that `any`, `all` and `negate` consist of.
-fn for_each_leaf(validation: &dyn Validation, f: &mut dyn FnMut(Atom, &Keyword)) {
+pub(super) fn for_each_leaf(validation: &dyn Validation, f: &mut dyn FnMut(Atom, &Keyword)) {
     let nested = validation.nested();
     if nested.is_empty() {
         f(validation.name(), &validation.opts());
@@ -185,5 +186,48 @@ fn actions_with_argument(resource: Resource, name: Atom) -> Option<String> {
         [] => None,
         [name] => Some(format!("the {name} action")),
         names => Some(format!("the {} actions", names.join(", "))),
+    }
+}
+
+/// Visits every validation, change and preparation of the resource, also the conditions of others, with where it
+/// is and the arguments that there are.
+pub(super) fn for_each_place(resource: Resource, f: &mut dyn FnMut(&[&str], &[Atom], StepRef<'_>)) {
+    let dsl = &resource.def().dsl;
+    let of_types = |on: &[ActionType]| argument_names(resource, |a| on.contains(&a.type_));
+    let mut visit = |path: &[&str], arguments: &[Atom], step: &ActionStep| {
+        let (where_, location) = match step {
+            ActionStep::Change(def) => {
+                f(path, arguments, StepRef::Change(def));
+                (&def.where_, def.location)
+            }
+            ActionStep::Validation(def) => {
+                f(path, arguments, StepRef::Validation(&*def.validation, def.location));
+                (&def.where_, def.location)
+            }
+            ActionStep::Preparation(def) => {
+                f(path, arguments, StepRef::Preparation(def));
+                (&def.where_, def.location)
+            }
+            ActionStep::PipeThrough(_) | ActionStep::Emit(_) => return,
+        };
+        for condition in where_ {
+            f(path, arguments, StepRef::Validation(&**condition, location));
+        }
+    };
+    for def in &dsl.validations {
+        visit(&["validations"], &of_types(&def.on), &ActionStep::Validation(def.clone()));
+    }
+    for def in &dsl.changes {
+        visit(&["changes"], &of_types(&def.on), &ActionStep::Change(def.clone()));
+    }
+    for def in &dsl.preparations {
+        visit(&["preparations"], &of_types(&def.on), &ActionStep::Preparation(def.clone()));
+    }
+    // The steps of pipelines are in the actions that use them.
+    for action in resource.actions() {
+        let arguments: Vec<Atom> = action.arguments.iter().map(|a| a.name).collect();
+        for step in &action.steps {
+            visit(&["actions", action.name.as_str()], &arguments, step);
+        }
     }
 }

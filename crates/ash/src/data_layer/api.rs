@@ -168,7 +168,9 @@ where
         }
     };
     let mark = TransactionMark::new(Some(resource));
+    let writes = super::cache::Writes::collect(resource);
     let mut result = None;
+    let mut commits = false;
     let outcome = resource.data_layer().transaction(
         resource,
         &mut || {
@@ -181,12 +183,17 @@ where
                 }
                 (None, Ok(_)) => TransactionOutcome::Commit,
             };
+            commits = matches!(outcome, TransactionOutcome::Commit);
             result = Some(inner);
             outcome
         },
         timeout,
         reason,
     );
+    if commits {
+        // Also when it has failed: nobody knows whether a commit without an answer has happened.
+        writes.committed();
+    }
     match (outcome, result) {
         (Err(_), Some(Err(error))) => Err(error),
         (Err(_), Some(Ok(Err(error)))) if on_error != OnError::Commit => Err(error),
@@ -422,9 +429,17 @@ fn with_converted_tenant(changeset: &Changeset) -> Cow<'_, Changeset> {
     changeset.tenant = changeset.to_tenant.clone();
     Cow::Owned(changeset)
 }
+/// Runs a write, and tells caches about it.
+fn write<T>(resource: Resource, f: impl FnOnce() -> DlResult<T>) -> DlResult<T> {
+    in_time(resource, || {
+        let result = f();
+        super::cache::wrote(resource);
+        result
+    })
+}
 pub fn create(resource: Resource, changeset: &Changeset) -> DlResult<Record> {
     let changeset = with_converted_tenant(changeset);
-    in_time(resource, || resource.data_layer().create(resource, &changeset))
+    write(resource, || resource.data_layer().create(resource, &changeset))
 }
 pub fn upsert(
     resource: Resource,
@@ -433,15 +448,15 @@ pub fn upsert(
     identity: Option<&Identity>,
 ) -> DlResult<Upserted> {
     let changeset = with_converted_tenant(changeset);
-    in_time(resource, || resource.data_layer().upsert(resource, &changeset, keys, identity))
+    write(resource, || resource.data_layer().upsert(resource, &changeset, keys, identity))
 }
 pub fn update(resource: Resource, changeset: &Changeset) -> DlResult<Record> {
     let changeset = with_converted_tenant(changeset);
-    in_time(resource, || resource.data_layer().update(resource, &changeset))
+    write(resource, || resource.data_layer().update(resource, &changeset))
 }
 pub fn destroy(resource: Resource, changeset: &Changeset) -> DlResult<()> {
     let changeset = with_converted_tenant(changeset);
-    in_time(resource, || resource.data_layer().destroy(resource, &changeset))
+    write(resource, || resource.data_layer().destroy(resource, &changeset))
 }
 /// The tenant is taken from the options, and must already be converted.
 pub fn bulk_create(
@@ -449,7 +464,7 @@ pub fn bulk_create(
     changesets: Vec<Changeset>,
     options: &BulkCreateOptions,
 ) -> DlResult<BulkWrite> {
-    in_time(resource, || resource.data_layer().bulk_create(resource, changesets, options))
+    write(resource, || resource.data_layer().bulk_create(resource, changesets, options))
 }
 pub fn update_query(
     query: DlQuery,
@@ -458,7 +473,7 @@ pub fn update_query(
 ) -> DlResult<BulkWrite> {
     let resource = changeset.resource;
     let changeset = with_converted_tenant(changeset);
-    in_time(resource, || resource.data_layer().update_query(query, &changeset, resource, options))
+    write(resource, || resource.data_layer().update_query(query, &changeset, resource, options))
 }
 pub fn destroy_query(
     query: DlQuery,
@@ -467,7 +482,7 @@ pub fn destroy_query(
 ) -> DlResult<BulkWrite> {
     let resource = changeset.resource;
     let changeset = with_converted_tenant(changeset);
-    in_time(resource, || resource.data_layer().destroy_query(query, &changeset, resource, options))
+    write(resource, || resource.data_layer().destroy_query(query, &changeset, resource, options))
 }
 /// Updates many records, each with its own values. Records that do not exist any more are missing
 /// from the result. The tenant is taken from the options, and must already be converted.
@@ -476,5 +491,5 @@ pub fn update_many(
     changesets: Vec<Changeset>,
     options: &BulkUpdateOptions,
 ) -> DlResult<BulkWrite> {
-    in_time(resource, || resource.data_layer().update_many(resource, changesets, options))
+    write(resource, || resource.data_layer().update_many(resource, changesets, options))
 }

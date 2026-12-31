@@ -1,0 +1,29 @@
+[package]
+name = "ash-messages"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Mail, chat messages and webhooks for Ash applications"
+
+[dependencies]
+ash = { workspace = true, features = ["http"] }
+ash-remote.workspace = true
+ash-store.workspace = true
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "pool", "rustls", "ring", "webpki-roots"] }
+axum = { version = "0.8", default-features = false, features = ["json"] }
+tokio = { version = "1.47", features = ["rt"] }
+base64.workspace = true
+hmac.workspace = true
+jiff.workspace = true
+parking_lot.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+tokio = { version = "1.47", features = ["macros", "net", "rt-multi-thread"] }
+tower = { version = "0.5", features = ["util"] }

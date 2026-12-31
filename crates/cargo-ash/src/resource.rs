@@ -116,6 +116,16 @@ pub fn defines_action(project: &Project, resource: &Name, name: &str) -> Result<
     Ok(has_default_action(project, resource, name)?
         || defines(project, resource, "actions", ACTIONS, name)?)
 }
+/// `create`, `read`, `update`, `destroy`, or `action` for a generic one. `None` when the resource does
+/// not define it.
+pub fn type_of_action(project: &Project, resource: &Name, name: &str) -> Result<Option<String>> {
+    if has_default_action(project, resource, name)? {
+        return Ok(Some(name.to_owned()));
+    }
+    let actions = entries(project, resource, "actions", ACTIONS)?;
+    let action = actions.into_iter().find(|action| action.name().as_deref() == Some(name));
+    Ok(action.map(|action| action.keyword))
+}
 fn has_default_action(project: &Project, resource: &Name, type_: &str) -> Result<bool> {
     let defaults = entries(project, resource, "actions", &["defaults"])?;
     Ok(defaults.iter().any(|entry| entry.listed_names().iter().any(|name| name == type_)))

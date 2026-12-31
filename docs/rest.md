@@ -202,6 +202,7 @@ std::fs::write("openapi.json", format!("{:#}", rest.openapi()))
   not rename what is there.
 * The first line of the `description` of an action is its summary. Descriptions of resources, attributes and arguments
   are in the document too, so do not write anything into those that clients must not know.
+* The [names](dsl.md#names-for-people) of fields, records and actions are `x-labels`, by language: `{"en": "Price", "zh-TW": "售價"}`.
 * Everybody who gets through your middleware can read the document, and it lists every exposed action. Turn it off with
   `document_path(None)` when that is too much.
 
@@ -224,7 +225,7 @@ body can have 2 MB, unless a layer in front says something else: `axum::extract:
 
 ## What is not supported
 
-* JSON:API, other formats than JSON, and uploads of files.
+* JSON:API, and other formats than JSON. Actions that need a file have no route here: [`ash-files`](files.md) has them.
 * Calculations with arguments other than their defaults, and filters, sorts and pages for related records. GraphQL has
   these.
 * `fields` for generic actions: their results have the fields that records have by default.

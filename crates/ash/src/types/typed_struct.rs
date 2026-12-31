@@ -11,7 +11,7 @@ use super::{Type, TypeRef, TypeResult, api, registry};
 use crate::error::{TypeError, to_error_class};
 use crate::resource::DefaultValue;
 use crate::value::StructValue;
-use crate::{Atom, Keyword, Map, Result, Value, atom};
+use crate::{Atom, Keyword, Labels, Map, Result, Value, atom};
 use indexmap::IndexMap;
 use parking_lot::RwLock;
 use std::borrow::Cow;
@@ -27,6 +27,8 @@ pub struct TypedStructField {
     pub allow_nil: bool,
     pub default: Option<DefaultValue>,
     pub description: Option<String>,
+    /// What it is called in the languages of people.
+    pub labels: Labels,
 }
 impl TypedStructField {
     pub fn new(name: impl Into<Atom>, type_: impl Into<TypeRef>) -> Self {
@@ -37,6 +39,7 @@ impl TypedStructField {
             allow_nil: true,
             default: None,
             description: None,
+            labels: Labels::default(),
         }
     }
 }
@@ -118,6 +121,9 @@ impl TypedStructDef {
                     .with(atom!("allow_nil?"), field.allow_nil);
                 if let Some(description) = &field.description {
                     config.put(atom!("description"), description);
+                }
+                if !field.labels.is_empty() {
+                    config.put(atom!("labels"), field.labels.to_keyword());
                 }
                 (field.name, config)
             })

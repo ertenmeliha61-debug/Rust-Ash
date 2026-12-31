@@ -1,0 +1,25 @@
+.mark {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mark[data-type='read'] {
+  stroke: var(--read);
+}
+.mark[data-type='create'] {
+  stroke: var(--create);
+}
+.mark[data-type='update'] {
+  stroke: var(--update);
+}
+.mark[data-type='destroy'] {
+  stroke: var(--destroy);
+}
+.mark[data-type='action'] {
+  stroke: var(--action);
+}

@@ -1,6 +1,7 @@
 //! The generators: `cargo ash gen ..`.
 
 use crate::definition::Kind;
+use crate::labels::Labels;
 use crate::name::snake_case;
 use crate::{Error, Item, Name, Project, Result, config, domain, extend, resource};
 
@@ -78,6 +79,10 @@ pub struct ResourceOptions {
     /// Add the timestamps `inserted_at` and `updated_at`
     #[arg(short, long)]
     pub timestamps: bool,
+    /// What people call the resource: `ko=..,ja=..,en=..,zh_TW=..,zh_CN=..`. Defaults to an English
+    /// name made from its name
+    #[arg(long)]
+    pub labels: Option<String>,
     /// Do nothing if the resource already exists
     #[arg(long)]
     pub ignore_if_exists: bool,
@@ -112,6 +117,7 @@ pub fn resource(project: &mut Project, name: &str, options: &ResourceOptions) ->
         options.relationship.iter().map(|text| Relationship::parse(text)).collect::<Result<_>>()?;
     let primary_key = primary_key(options)?;
     let defaults = default_actions(&options.default_actions, &attributes)?;
+    let labels = Labels::or_name(options.labels.as_deref(), &name.name)?;
 
     domain::ensure_domain(project, &domain)?;
     if is_new {
@@ -126,6 +132,9 @@ pub fn resource(project: &mut Project, name: &str, options: &ResourceOptions) ->
     }
 
     let mut target = Target { project, name: &name, conflicts: options.conflicts };
+    if is_new || options.labels.is_some() {
+        target.add_unnamed("resource", "labels", &labels.code())?;
+    }
     if let Some((key, code)) = primary_key {
         target.add("attributes", resource::ATTRIBUTES, &key, &code)?;
     }
@@ -241,7 +250,7 @@ fn block(options: &[impl AsRef<str>]) -> String {
 fn split(text: &str) -> Vec<String> {
     text.replace("::", "\0").split(':').map(|part| part.replace('\0', "::")).collect()
 }
-fn is_valid_name(name: &str) -> bool {
+pub(crate) fn is_valid_name(name: &str) -> bool {
     let name = name.strip_suffix(['!', '?']).unwrap_or(name);
     name.starts_with(|c: char| c.is_ascii_alphabetic())
         && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')

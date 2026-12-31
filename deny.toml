@@ -10,7 +10,13 @@ unsound = "all"
 [licenses]
 # Permissive ones, which only ask for their text to be included.
 allow = [
+    "0BSD",
+    "BSL-1.0",
+    # The certificates of web servers, which are data
+    "CDLA-Permissive-2.0",
+    "ISC",
     "MIT",
+    "Zlib",
     "Apache-2.0",
     "Apache-2.0 WITH LLVM-exception",
     "BSD-2-Clause",

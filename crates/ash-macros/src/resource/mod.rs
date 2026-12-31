@@ -26,6 +26,7 @@ static RESOURCE: Spec = Spec {
     label: "resource",
     options: &[&[
         some("description", "description", string),
+        set("labels", "labels", labels),
         some("base_filter", "base_filter", filter_value),
         set("default_context", "default_context", map),
         some("trace_name", "trace_name", string),
@@ -359,6 +360,7 @@ pub fn expand(input: ParseStream) -> Result<TokenStream> {
                 #[allow(unused_variables)]
                 let __e = &mut __dsl;
                 __e.source = ::std::option::Option::Some(::std::file!());
+                __e.line = ::std::option::Option::Some(::std::line!());
                 #(#statements)*
                 __dsl
             }

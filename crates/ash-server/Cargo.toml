@@ -1,0 +1,25 @@
+[package]
+name = "ash-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "What a server of an Ash application needs: settings, limits, health, metrics and protection"
+
+[dependencies]
+ash = { workspace = true, features = ["http"] }
+ash-api.workspace = true
+ash-limits.workspace = true
+ash-store.workspace = true
+axum = { version = "0.8", default-features = false, features = ["http1", "http2", "json", "matched-path", "tokio"] }
+parking_lot.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio = { version = "1.47", features = ["macros", "net", "rt", "signal", "sync", "time"] }
+toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
+uuid.workspace = true
+
+[dev-dependencies]
+tokio = { version = "1.47", features = ["rt-multi-thread"] }
+tower = { version = "0.5", features = ["util"] }

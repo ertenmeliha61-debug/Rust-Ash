@@ -21,6 +21,7 @@ pub fn build_action(
         name: action.name,
         type_: action.type_,
         description: action.description.clone(),
+        labels: action.labels.clone(),
         primary: action.primary,
         get: action.get,
         inputs: accepted.chain(arguments).collect(),
@@ -61,6 +62,7 @@ fn accepted_input(resource: Resource, action: &resource::Action, name: Atom) -> 
         has_default,
         required: Some(required),
         description: attribute.description.clone(),
+        labels: attribute.labels.clone(),
         sensitive: attribute.sensitive,
         custom: Map::new(),
     })
@@ -75,6 +77,7 @@ pub(super) fn build_argument(argument: &resource::Argument) -> Argument {
         has_default: has_default(&argument.default),
         required: None,
         description: argument.description.clone(),
+        labels: argument.labels.clone(),
         sensitive: argument.sensitive,
         custom: Map::new(),
     }

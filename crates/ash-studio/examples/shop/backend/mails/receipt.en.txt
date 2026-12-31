@@ -1,0 +1,12 @@
+Your order is paid ({{total}})
+
+Hi {{name}},
+
+thank you for your order. This is what is on its way to you soon:
+{{#each items}}
+- {{quantity}} x {{product}}: {{amount}}
+{{/each}}
+Shipping: {{shipping}}
+Total: {{total}}
+
+We write again as soon as the parcel has left the house.

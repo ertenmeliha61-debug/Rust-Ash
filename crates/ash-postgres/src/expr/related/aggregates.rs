@@ -742,7 +742,9 @@ impl Kind<'_> {
                         let list = format!("array_agg({column} ORDER BY {column} {direction})");
                         vec![typed(format!("({list}{})[1]", self.filter(true)), type_)]
                     }
-                    SqlType::Interval | SqlType::Json | SqlType::Array(_) => return refused(),
+                    SqlType::Interval | SqlType::Json | SqlType::Array(_) | SqlType::Unknown => {
+                        return refused();
+                    }
                 }
             }
             // Lists of lists would have to be rectangular.

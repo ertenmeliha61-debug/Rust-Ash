@@ -1,0 +1,6 @@
+{{name}}, your order {{order.number}} is paid
+
+Hi {{name}},
+
+{{#each order.items}}- {{title}} for {{name}}
+{{/each}}{{#if note}}Note: {{note}}{{else}}No note.{{/if}}

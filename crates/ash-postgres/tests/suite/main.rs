@@ -5,6 +5,7 @@ mod actions;
 mod aggregates;
 mod core;
 mod filters;
+mod fragments;
 mod lateral;
 mod migrations;
 mod parity;

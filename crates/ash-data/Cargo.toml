@@ -1,0 +1,25 @@
+[package]
+name = "ash-data"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "History, soft deletes, states, search, tables and switches for Ash resources"
+
+[features]
+postgres = ["dep:ash-postgres"]
+
+[dependencies]
+ash.workspace = true
+ash-postgres = { workspace = true, optional = true }
+ash-store.workspace = true
+calamine = "0.41"
+csv = "1.4"
+jiff.workspace = true
+rust_xlsxwriter = "0.107"
+serde_json.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+ash-jobs.workspace = true
+postgres = "0.19"

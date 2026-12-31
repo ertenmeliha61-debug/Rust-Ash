@@ -266,7 +266,7 @@ fn invalid_field_declarations() {
     assert_eq!(
         message(kw! { fields: kw!{ a: kw!{ type: "string", instance_of: "x" } } }),
         "unknown options [:instance_of], valid options are: \
-         [:type, :allow_nil?, :description, :constraints, :init?] (in options [:fields, :a])"
+         [:type, :allow_nil?, :description, :labels, :constraints, :init?] (in options [:fields, :a])"
     );
     assert_eq!(
         message(kw! { fields: kw!{ a: kw!{ type: "string" } }, something: atom!("invalid") }),

@@ -1,7 +1,9 @@
 //! Tests of the generators, on projects in memory.
 
 mod codemods;
+mod doctor;
 mod extend;
+mod features;
 mod install;
 mod others;
 mod resource;

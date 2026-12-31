@@ -1,0 +1,49 @@
+/*
+ * Ash Studio inside of another page. All of this is only about what is in `.ash-studio`.
+ *
+ * The page around it may have styles for `a`, `button` or `h2`. These would change what is written for the page alone, so
+ * they are taken back here. The names of elements in front make a rule stronger than those, and weaker than a class.
+ * What comes from the page around it, in `[data-outside]`, stays as it is there.
+ */
+.ash-studio {
+  /* The inspector of a small screen stays in here, and nothing lies above the page around it. */
+  contain: layout;
+  container: ash-studio / inline-size;
+  isolation: isolate;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--ink);
+  font: var(--text-body) / 1.6 var(--sans);
+  font-feature-settings: normal;
+  letter-spacing: normal;
+  overflow-wrap: normal;
+  text-align: start;
+  -webkit-font-smoothing: antialiased;
+}
+html :where(.ash-studio) :is(a, h1, h2, h3, p, ul, ol, li, dl, dt, dd, pre, code, table, th, td, summary, button, input):not(:where([data-outside] *)) {
+  all: revert;
+  box-sizing: border-box;
+}
+/* What is in their attributes has to stay. */
+html :where(.ash-studio) svg:not(:where([data-outside] *)) {
+  display: revert;
+  flex: revert;
+}
+html :where(.ash-studio) :is(button, input) {
+  font: inherit;
+  color: inherit;
+}
+html :where(.ash-studio) :is(code, pre) {
+  font-family: var(--mono);
+  font-size: 0.93em;
+}
+html :where(.ash-studio) pre code {
+  font-size: inherit;
+}
+html :where(.ash-studio) :focus-visible:not(:where([data-outside] *)) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: none;
+}

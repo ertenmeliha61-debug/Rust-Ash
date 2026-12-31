@@ -3,8 +3,8 @@
 use crate::{Api, Exposed};
 use ash::manifest::{Action, Argument, Field, FieldKind, Type, TypeField, TypeKind};
 use ash::policy::info::authorizes_fields;
-use ash::resource::Cardinality;
-use ash::{Keyword, Resource, Value};
+use ash::resource::{AggregateKind, Cardinality};
+use ash::{Keyword, Labels, Resource, Value};
 use serde_json::{Map as JsonMap, Value as Json, json};
 use std::collections::BTreeMap;
 
@@ -16,6 +16,7 @@ use std::collections::BTreeMap;
 pub struct Schemas<'a> {
     api: &'a Api,
     prefix: &'a str,
+    has_labels: bool,
 }
 #[derive(Clone, Copy, PartialEq)]
 enum Use {
@@ -27,7 +28,19 @@ impl<'a> Schemas<'a> {
     /// `prefix` is where the document has its definitions: `#/components/schemas/` in OpenAPI, and
     /// `#/$defs/` in a schema of its own.
     pub fn new(api: &'a Api, prefix: &'a str) -> Self {
-        Schemas { api, prefix }
+        Schemas { api, prefix, has_labels: false }
+    }
+    /// Adds what fields and records are called for people as `x-labels`, by language. Extensions of JSON Schema begin with
+    /// `x-`, and whoever does not know them ignores them.
+    pub fn with_labels(self) -> Self {
+        Schemas { has_labels: true, ..self }
+    }
+    fn labelled(&self, mut schema: Json, name: &str, labels: &Labels) -> Json {
+        let labels = labels.or_usual(name);
+        if self.has_labels && !labels.is_empty() {
+            schema["x-labels"] = labels.to_json();
+        }
+        schema
     }
     /// What clients get for a record. Everything but the attributes that are selected by default is only
     /// there when it was asked for.
@@ -44,7 +57,8 @@ impl<'a> Schemas<'a> {
         let required: Vec<&str> = required.map(|input| input.name.as_str()).collect();
         let property = |input: &Argument| {
             let schema = nullable(self.of(&input.type_, Use::Input), input.allow_nil);
-            (input.name.to_string(), described(schema, input.description.as_deref()))
+            let schema = described(schema, input.description.as_deref());
+            (input.name.to_string(), self.labelled(schema, &input.name, &input.labels))
         };
         let mut schema = json!({
             "type": "object",
@@ -95,6 +109,7 @@ impl<'a> Schemas<'a> {
                     _ => nullable(one, true),
                 };
                 let schema = described(schema, relationship.description.as_deref());
+                let schema = self.labelled(schema, &relationship.name, &relationship.labels);
                 properties.insert(relationship.name.to_string(), schema);
             }
             // A primary key does not have to be public.
@@ -102,7 +117,7 @@ impl<'a> Schemas<'a> {
             let required: Vec<&str> = key.map(|name| name.as_str()).collect();
             let schema = json!({"type": "object", "properties": properties, "required": required});
             let schema = described(schema, shape.description.as_deref());
-            definitions.insert(self.record_name(exposed), schema);
+            definitions.insert(self.record_name(exposed), self.labelled(schema, "", &shape.labels));
         }
         for type_ in &self.api.manifest().types {
             let name = self.type_name(type_);
@@ -120,7 +135,8 @@ impl<'a> Schemas<'a> {
             let writable = shape.all_fields().filter(|field| field.writable);
             let input = |field: &Field| {
                 let schema = nullable(self.of(&field.type_, Use::Input), field.allow_nil);
-                (field.name.to_string(), described(schema, field.description.as_deref()))
+                let schema = described(schema, field.description.as_deref());
+                (field.name.to_string(), self.labelled(schema, &field.name, &field.labels))
             };
             let properties: JsonMap<_, _> = writable.map(input).collect();
             let schema = json!({"type": "object", "properties": properties});
@@ -142,8 +158,16 @@ impl<'a> Schemas<'a> {
     /// primary key.
     fn property(&self, resource: Resource, field: &Field) -> (String, Json) {
         let can_be_hidden = !field.primary_key && authorizes_fields(resource);
-        let schema = nullable(self.of(&field.type_, Use::Output), field.allow_nil || can_be_hidden);
-        (field.name.to_string(), described(schema, field.description.as_deref()))
+        let mut schema = self.of(&field.type_, Use::Output);
+        if let (Some(AggregateKind::Sum), Some(schema)) =
+            (&field.aggregate_kind, schema.as_object_mut())
+        {
+            // What each number has to be says nothing about all of them together.
+            schema.retain(|name, _| !["minimum", "maximum"].contains(&name.as_str()));
+        }
+        let schema = nullable(schema, field.allow_nil || can_be_hidden);
+        let schema = described(schema, field.description.as_deref());
+        (field.name.to_string(), self.labelled(schema, &field.name, &field.labels))
     }
     fn reference(&self, name: &str) -> Json {
         json!({"$ref": format!("{}{name}", self.prefix)})
@@ -301,7 +325,7 @@ impl<'a> Schemas<'a> {
     }
     fn part(&self, field: &TypeField, use_: Use) -> Json {
         let schema = nullable(self.of(&field.type_, use_), field.allow_nil);
-        described(schema, field.description.as_deref())
+        self.labelled(described(schema, field.description.as_deref()), &field.name, &field.labels)
     }
 }
 

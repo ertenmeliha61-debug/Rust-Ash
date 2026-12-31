@@ -45,7 +45,8 @@ fn embedded_resources() {
         &project,
         "src/blog/address.rs",
         "use ash::prelude::*;\n\n\
-         resource! {\n    pub Address, data_layer: :embedded;\n\n    actions {\n        \
+         resource! {\n    pub Address, data_layer: :embedded;\n\n    \
+         resource {\n        labels [en: \"Address\"]\n    }\n\n    actions {\n        \
          defaults [:read, :destroy, create: :*, update: :*]\n    }\n}\n",
     );
     let domain = project.read("src/blog.rs").unwrap();
@@ -94,6 +95,42 @@ fn extensions_of_other_crates() {
         header(&project),
         "pub Post, domain: Blog, data_layer: ash_sql::Sql, extensions: [ash_sql::Audit];"
     );
+}
+
+#[test]
+fn extensions_with_a_crate_add_it() {
+    let manifest = |ash: &str| {
+        format!(
+            "[package]\nname = \"my_app\"\n\n[dependencies]\nash = {ash}\nash-postgres = \"1\"\n"
+        )
+    };
+    let extended = |ash: &str| {
+        let mut project = project_with(&[("Cargo.toml", &manifest(ash))]);
+        run(&mut project, "gen resource blog::Post");
+        run(&mut project, "extend blog::Post jobs,limits,states,history,ash_cache");
+        project
+    };
+    let project = extended("{ path = \"../ash/crates/ash\" }");
+    let expected = "ash-jobs = { path = \"../ash/crates/ash-jobs\", features = [\"postgres\"] }\n\
+                    ash-limits = { path = \"../ash/crates/ash-limits\" }\n\
+                    ash-data = { path = \"../ash/crates/ash-data\" }\n\
+                    ash-cache = { path = \"../ash/crates/ash-cache\" }\n";
+    let text = project.read("Cargo.toml").unwrap();
+    assert!(text.ends_with(expected), "{text}");
+    let expected = "pub Post, domain: Blog, extensions: [Jobs, Limited, States, History, Cached];";
+    assert_eq!(header(&project), expected);
+    let notice = "blog::Post needs a section for that, such as `states { field :status";
+    assert!(project.notices.iter().any(|text| text.starts_with(notice)), "{:?}", project.notices);
+    let text = project.read("src/blog/post.rs").unwrap();
+    let imports = "use ash_cache::Cached;\nuse ash_data::History;\nuse ash_data::States;\n\
+                   use ash_jobs::Jobs;\nuse ash_limits::Limited;\n";
+    assert!(text.contains(imports), "{text}");
+
+    let project =
+        extended("{ git = \"https://example.com/ash\", tag = \"1\", features = [\"http\"] }");
+    let text = project.read("Cargo.toml").unwrap();
+    let expected = "\nash-cache = { git = \"https://example.com/ash\", tag = \"1\" }\n";
+    assert!(text.contains(expected), "{text}");
 }
 
 #[test]

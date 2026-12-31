@@ -1,6 +1,7 @@
 //! The interface between Ash and storage.
 
 mod api;
+pub mod cache;
 pub mod ets;
 pub mod memory;
 pub mod mnesia;

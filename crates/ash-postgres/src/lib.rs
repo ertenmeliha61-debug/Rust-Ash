@@ -83,6 +83,7 @@ mod order;
 mod param;
 mod query;
 mod repo;
+mod solve;
 mod table;
 mod transaction;
 mod types;
@@ -218,7 +219,7 @@ impl DataLayer for Postgres {
             }
             // The ones without a translation are only refused in filters and sorts. Calculations and
             // atomics can use them, because they can be evaluated in memory.
-            Feature::FilterFunction(function) => function.name() != "fragment",
+            Feature::FilterFunction(_) => true,
             Feature::SortType(type_) => {
                 let type_ =
                     SqlType::of_storage(&ash::types::storage_type(type_, &Default::default()));
@@ -355,8 +356,14 @@ impl DataLayer for Postgres {
     ) -> DlResult<Vec<Record>> {
         Ok(query.get::<PostgresQuery>().run_with_lateral_join(root_data, path)?)
     }
-    /// Expressions without a record do not need the database.
+    /// Expressions without a record only need the database for what is written in SQL.
     fn calculate(&self, resource: Resource, exprs: &[Expr], context: &Map) -> DlResult<Vec<Value>> {
+        if exprs.iter().any(expr::uses_sql) {
+            let get = |name: &str| context.get_name(Atom::new(name)).cloned().unwrap_or_default();
+            let (actor, tenant) = (get("actor").into_option(), get("tenant").into_option());
+            let reader = memory::Reader { actor, tenant, ..Default::default() };
+            return Ok(solve::calculate(resource, exprs, reader)?);
+        }
         Ok(memory::calculate(resource, exprs, context)?)
     }
 

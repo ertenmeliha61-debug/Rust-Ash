@@ -10,9 +10,10 @@
 
 use crate::Postgres;
 use crate::error::{Subject, not_storable, unsupported};
-use crate::expr::{ALIAS, Translator};
+use crate::expr::{ALIAS, Translator, uses_sql};
 use crate::param::Param;
 use crate::query::{Columns, PostgresQuery};
+use crate::solve::without_sql;
 use crate::table::{column_of, columns_of, identity_filter, qualified};
 use crate::transaction::{MAX_PARAMS, Statement, atomically};
 use crate::types::SqlType;
@@ -45,7 +46,7 @@ fn check_tenancy(resource: Resource) -> Result<()> {
     )))
 }
 /// The stored form of an attribute as a parameter.
-fn param(resource: Resource, name: Atom, value: &Value) -> Result<Param> {
+pub(crate) fn param(resource: Resource, name: Atom, value: &Value) -> Result<Param> {
     let attribute = resource
         .attribute(name)
         .ok_or_else(|| unsupported(resource, &format!("`{name}` is not an attribute")))?;
@@ -122,7 +123,8 @@ fn new_record(changeset: &Changeset) -> Result<Record> {
             .resource(resource)
             .value(record.primary_key()));
     }
-    let atomics = memory::evaluate_atomics(&changeset.create_atomics, &record, changeset)?;
+    let atomics = without_sql(changeset, &changeset.create_atomics, &record)?;
+    let atomics = memory::evaluate_atomics(&atomics, &record, changeset)?;
     record.fields.extend(atomics);
     Ok(record)
 }
@@ -534,6 +536,12 @@ fn lock_where(
 }
 /// The new values of a record that is locked.
 fn evaluate(changeset: &Changeset, current: &Record) -> Result<Row> {
+    let mut changeset = std::borrow::Cow::Borrowed(changeset);
+    if changeset.atomics.iter().any(|(_, expr)| uses_sql(expr)) {
+        let atomics = without_sql(&changeset, &changeset.atomics, current)?;
+        changeset.to_mut().atomics = atomics;
+    }
+    let changeset = &*changeset;
     let mut row = memory::dump_row(&changeset.attributes, changeset.resource)?;
     row.extend(memory::dump_atomics(changeset, current)?);
     Ok(row)
@@ -661,6 +669,10 @@ fn finish_bulk(
         Expr::Template(Template::AtomicRef(name)) => Some(Expr::field(*name)),
         _ => None,
     };
+    if options.calculations.iter().any(|(_, expr)| uses_sql(expr)) {
+        let reason = "a fragment of SQL in a condition that is about the result of a bulk action";
+        return Err(unsupported(resource, reason).into());
+    }
     let calculations: Vec<(QueryCalculation, Expr)> = (options.calculations.iter())
         .map(|(calculation, expr)| (calculation.clone(), expr.map(&mut |expr| written(expr))))
         .collect();

@@ -15,6 +15,7 @@ static DOMAIN: Spec = Spec {
     label: "domain",
     options: &[&[
         some("description", "description", string),
+        set("labels", "labels", labels),
         some("short_name", "short_name", name),
     ]],
     nested: &[],

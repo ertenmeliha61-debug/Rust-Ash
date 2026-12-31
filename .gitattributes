@@ -1,0 +1,4 @@
+# Made by `npm run build` in crates/ash-studio/web
+crates/ash-studio/assets/* linguist-generated -diff
+# Made by `npm run build` in crates/ash-admin/web
+crates/ash-admin/assets/** linguist-generated -diff

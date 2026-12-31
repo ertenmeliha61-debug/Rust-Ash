@@ -45,6 +45,9 @@ pub(crate) fn routes(api: &Api) -> Vec<Route> {
         let list = format!("/{}", encode(&exposed.name));
         let one = format!("{list}/{{key}}");
         for (index, action) in exposed.actions.iter().enumerate() {
+            if exposed.needs_file(action) {
+                continue;
+            }
             let mut add = |method: Method, path: String, name: &str, is_named: bool| {
                 let id = unique(&mut ids, identifier(&format!("{}_{name}", exposed.name)));
                 let has_key = path.starts_with(&one);

@@ -1,0 +1,100 @@
+/* The canvas has the whole page: the frame gives it no margin here (see `tokens.css`). */
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  /* The names of the library that Ash Studio has as well, with something else in them. */
+  --page-line: var(--line-strong);
+  --page-line-strong: var(--line-bright);
+}
+.place {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 52px;
+  padding: 10px 20px;
+  font-size: var(--fs-15);
+}
+.place nav {
+  font-size: 16px;
+}
+.place nav button {
+  width: 32px;
+  height: 32px;
+}
+.action {
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+}
+.code {
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-13);
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.studio {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.records {
+  font-size: 14px;
+}
+
+/*
+ * Ash Studio with the colours, letters and corners of these pages. It only uses its own names, so these are all of them.
+ * What an action does keeps its five colours, taken from this palette.
+ */
+.page :global(.ash-studio[data-theme]) {
+  --ground: var(--bg);
+  --surface: var(--surface-1);
+  --sunken: var(--surface-sunken);
+  --line: var(--page-line);
+  --line-strong: var(--page-line-strong);
+  --ink: var(--text);
+  --ink-2: var(--text-2);
+  --ink-3: var(--text-3);
+
+  --read: #1f4be0;
+  --create: var(--mint);
+  --update: var(--amber);
+  --destroy: var(--red);
+  --action: #5b3bc4;
+  --read-soft: color-mix(in oklab, var(--read) 9%, var(--surface-1));
+  --create-soft: color-mix(in oklab, var(--create) 10%, var(--surface-1));
+  --update-soft: color-mix(in oklab, var(--update) 10%, var(--surface-1));
+  --destroy-soft: color-mix(in oklab, var(--destroy) 9%, var(--surface-1));
+  --action-soft: color-mix(in oklab, var(--action) 9%, var(--surface-1));
+
+  /* Its cards have a line around them already. */
+  --shadow: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-raised: var(--elev-3);
+  --latin: system-ui, 'Segoe UI', Roboto, 'Noto Sans';
+  --radius: 12px;
+  --radius-small: 6px;
+  --ease: var(--ease-out);
+}
+.page :global(.ash-studio[data-theme='dark']) {
+  --read: var(--accent);
+  --action: var(--violet);
+  --read-soft: color-mix(in oklab, var(--read) 16%, var(--surface-1));
+  --create-soft: color-mix(in oklab, var(--create) 14%, var(--surface-1));
+  --update-soft: color-mix(in oklab, var(--update) 14%, var(--surface-1));
+  --destroy-soft: color-mix(in oklab, var(--destroy) 15%, var(--surface-1));
+  --action-soft: color-mix(in oklab, var(--action) 17%, var(--surface-1));
+}
+.page :global(.ash-studio),
+.page :global(.ash-studio [lang]) {
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, var(--local), monospace;
+}

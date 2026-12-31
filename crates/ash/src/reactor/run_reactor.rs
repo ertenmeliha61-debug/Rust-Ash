@@ -39,6 +39,9 @@ impl ActionImpl for RunReactor {
     fn verify(&self) -> Result<()> {
         self.reactor.get().map(drop)
     }
+    fn as_any(&self) -> Option<&dyn std::any::Any> {
+        Some(self)
+    }
     fn run(&self, input: &ActionInput, context: &Context) -> Result<ActionResult> {
         let reactor = self.reactor.get()?;
         let action = input.action.as_ref();

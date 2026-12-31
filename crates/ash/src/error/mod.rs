@@ -110,6 +110,16 @@ impl AshError {
     pub fn framework(message: impl Into<String>) -> Self {
         AshError::new(ErrorKind::InvalidUsage).message(message)
     }
+    /// Somebody asks too often. APIs answer with 429, and say after how many seconds to try again.
+    pub fn too_many_requests(retry_after: u64) -> Self {
+        let error = AshError::new(ErrorKind::TOO_MANY_REQUESTS).with("retry_after", retry_after);
+        error.message("too many requests, try again later")
+    }
+    /// Something that is needed does not work right now, such as another system. APIs answer with 503. The
+    /// reason is only for the log.
+    pub fn unavailable(reason: impl Into<String>) -> Self {
+        AshError::new(ErrorKind::UNAVAILABLE).message(reason)
+    }
     /// Wraps any Rust error, which [`AshError::source_as`] gives back. This is also how to use errors
     /// of your own: implement [`std::error::Error`] for them, and choose the class that they belong
     /// to with [`AshError::with_class`], which is unknown otherwise.

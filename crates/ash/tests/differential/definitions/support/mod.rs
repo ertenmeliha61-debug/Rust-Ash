@@ -421,6 +421,8 @@ pub fn keys(name: &str, many: bool) -> Value {
 pub fn datetime(text: &str) -> Value {
     ash::value::iso8601::parse_datetime(&text.replace(' ', "T")).unwrap().into()
 }
+/// The day on which the original wrote its files. It has read the clock while it compiled the definitions, so the
+/// day is a part of what it reports.
 pub fn today() -> Value {
-    Value::Date(ash::UtcDateTime::now().date())
+    Value::Date(ash::value::iso8601::parse_date("2026-12-30").unwrap())
 }

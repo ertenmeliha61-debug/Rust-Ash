@@ -158,7 +158,7 @@ pub use module::{ReactorModule, ReactorRef};
 pub use notifications::{Notifications, enqueue_notifications};
 pub use read::{Get, Read, ReadOne, get, read, read_one};
 pub use run_reactor::{RunReactor, run_reactor};
-pub use step::{ActionStep, Source, TemplateExt, Undo};
+pub use step::{ActionStep, Source, StepUses, TemplateExt, Undo};
 pub use telemetry::Telemetry;
 pub use tracer::TraceThreads;
 pub use transaction::{Transaction, transaction};

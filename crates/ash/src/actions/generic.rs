@@ -212,9 +212,29 @@ fn run_with_hooks(
             input.resource, action.name
         )));
     }
+    check_result(&input, action, &value)?;
     notifications.extend(result.notifications);
-    let (value, _, notifications) = input.run_after_actions(value, notifications)?;
+    let hooks = input.after_action.len();
+    let (value, input, notifications) = input.run_after_actions(value, notifications)?;
+    // They can return something else.
+    if hooks > 0 {
+        check_result(&input, action, &value)?;
+    }
     Ok((value, notifications))
+}
+
+/// Clients are told what an action returns, so it has to be that. When it is not, nothing that the action did in
+/// a transaction stays.
+fn check_result(input: &ActionInput, action: &Action, value: &Value) -> Result<()> {
+    let Some(returns) = &action.returns else { return Ok(()) };
+    match types::mismatch(returns, value, &action.constraints) {
+        None => Ok(()),
+        Some(problem) => Err(AshError::new(ErrorKind::InvalidReturnType).message(format!(
+            "Generic action {:?}.{} did not return what it says: {problem}. Return a value of this \
+             type, or change `returns` or its `constraints`.\n",
+            input.resource, action.name
+        ))),
+    }
 }
 
 /// Loads what the input asks for on the result.

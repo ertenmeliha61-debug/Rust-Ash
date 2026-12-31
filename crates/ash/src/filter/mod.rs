@@ -28,6 +28,10 @@ pub use refs::*;
 
 pub(crate) use boolean::{Step, in_or_eq, visit};
 pub(crate) use hydrate::expand_through_path;
+/// The parts of expressions that were not resolved yet.
+pub(crate) mod parts {
+    pub(crate) use super::hydrate::{is_function, keyword_items, name_of, path_of, resource_of};
+}
 pub(crate) use names::as_type;
 
 use crate::{Expr, Resource};

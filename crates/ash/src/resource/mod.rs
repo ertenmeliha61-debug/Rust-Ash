@@ -263,6 +263,8 @@ pub struct ResourceDsl {
     pub name: Atom,
     /// The file that contains the definition, as given by `file!()`.
     pub source: Option<&'static str>,
+    /// The line in it.
+    pub line: Option<u32>,
     pub domain: Option<crate::DomainRef>,
     pub data_layer: Option<&'static dyn crate::data_layer::DataLayer>,
     pub authorizers: Vec<&'static dyn crate::authorizer::Authorizer>,
@@ -280,6 +282,8 @@ pub struct ResourceDsl {
 
     // The `resource` section
     pub description: Option<String>,
+    /// What it is called in the languages of people.
+    pub labels: crate::Labels,
     pub base_filter: Option<crate::Expr>,
     pub default_context: crate::Map,
     pub trace_name: Option<String>,
@@ -386,6 +390,23 @@ pub trait Extension: Send + Sync + 'static {
     fn notifier(&self) -> Option<&'static dyn crate::notifier::Notifier> {
         None
     }
+    /// Answers reads of the resource in place of its data layer.
+    fn read_cache(&self) -> Option<&'static dyn crate::data_layer::cache::ReadCache> {
+        None
+    }
+
+    /// What the extension does when an action runs, for people. See [`describe`](crate::describe).
+    fn describe_action(
+        &self,
+        resource: Resource,
+        action: &Action,
+    ) -> crate::describe::ActionDescription {
+        Default::default()
+    }
+    /// What the extension does for a resource, for people.
+    fn describe_resource(&self, resource: Resource) -> crate::describe::ResourceDescription {
+        Default::default()
+    }
 
     // Project tasks, see `ash::tasks`. All of them get the arguments of the command line.
     /// Whether the extension does something for a task. Return false for the ones that it does not
@@ -480,6 +501,7 @@ impl ResourceDsl {
         ResourceDsl {
             name: name.into(),
             source: None,
+            line: None,
             domain: None,
             data_layer: None,
             authorizers: vec![],
@@ -491,6 +513,7 @@ impl ResourceDsl {
             primary_read_warning: true,
             embed_nil_values: true,
             description: None,
+            labels: Default::default(),
             base_filter: None,
             default_context: crate::Map::new(),
             trace_name: None,

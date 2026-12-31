@@ -3,7 +3,7 @@ use crate::types::composite::as_keyword;
 use crate::types::constraints::type_from_value;
 use crate::types::structs::InstanceOf;
 use crate::types::{self, new_type};
-use crate::{Atom, Keyword, Map, TypeRef, Value, atom};
+use crate::{Atom, Keyword, Labels, Map, TypeRef, Value, atom};
 
 /// The built in scalar types, and how they are called.
 const PRIMITIVES: [(&str, TypeKind, &str); 24] = [
@@ -163,12 +163,16 @@ fn member_type(config: &Keyword) -> Type {
 fn description(config: &Keyword) -> Option<String> {
     config.get_str(atom!("description")).map(str::to_owned)
 }
+fn labels(config: &Keyword) -> Labels {
+    config.get_keyword(atom!("labels")).map(Labels::from_keyword).unwrap_or_default()
+}
 fn declared_fields(constraints: &Keyword) -> Option<Vec<TypeField>> {
     let field = |(name, config): (Atom, Keyword)| TypeField {
         name,
         type_: member_type(&config),
         allow_nil: config.get_bool(atom!("allow_nil?")) != Some(false),
         description: description(&config),
+        labels: labels(&config),
         custom: Map::new(),
     };
     Some(declared(constraints, atom!("fields"))?.into_iter().map(field).collect())

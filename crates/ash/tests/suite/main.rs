@@ -56,6 +56,7 @@ mod manifest;
 mod mnesia;
 mod mnesia_data_layer;
 mod multitenancy;
+mod names;
 mod no_such_input;
 mod notifier;
 mod ordered_reads;

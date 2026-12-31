@@ -141,6 +141,7 @@ fn creates_the_example() {
          use crate::support::Support;\n\
          use ash::prelude::*;\n\n\
          resource! {\n    pub Ticket, domain: Support, data_layer: Ets;\n\n    \
+         resource {\n        labels [en: \"Ticket\"]\n    }\n\n    \
          attributes {\n        uuid_primary_key :id\n        \
          attribute :subject, :string { allow_nil? false  public? true }\n        \
          attribute :status, :ticket_status { allow_nil? false  default :open }\n    }\n\n    \
@@ -160,6 +161,51 @@ fn creates_the_example() {
     let config = project.read("src/config.rs").unwrap();
     assert!(config.contains("ash::DomainRef::of::<crate::support::Support>()"), "{config}");
     assert!(config.contains("(\"ticket_status\".into(), "), "{config}");
+}
+
+#[test]
+fn creates_a_server() {
+    let mut project = new_project();
+    run(&mut project, "install --server --example --git https://example.com/ash");
+    let main = project.read("src/main.rs").unwrap();
+    for part in [
+        "async fn main() -> Result<(), Box<dyn std::error::Error>> {\n    help_desk::config::init();\n",
+        "such as HELP_DESK__SERVER__ADDRESS\n    let settings = Settings::load()?;\n",
+        ".title(\"Help desk\")",
+    ] {
+        assert!(main.contains(part), "{main}");
+    }
+    assert!(!main.contains("Hello, world!") && !main.contains("{init}"), "{main}");
+    let settings = project.read("config/default.toml").unwrap();
+    assert!(settings.contains("env_prefix = \"HELP_DESK\"\n"), "{settings}");
+    assert!(project.read("config/production.toml").unwrap().contains("\"${NAME}\""));
+    let manifest = project.read("Cargo.toml").unwrap();
+    for name in ["ash", "ash-api", "ash-jobs", "ash-rest", "ash-server", "ash-studio"] {
+        let dependency = format!("\n{name} = {{ git = \"https://example.com/ash\" }}\n");
+        assert!(manifest.contains(&dependency), "{manifest}");
+    }
+    let ticket = project.read("src/support/ticket.rs").unwrap();
+    let header = "authorizers: [PolicyAuthorizer],\n        extensions: [Expose];";
+    assert!(ticket.contains(header), "{ticket}");
+    assert!(project.notices.is_empty(), "{:?}", project.notices);
+
+    project.files.apply().unwrap();
+    run(&mut project, "install --server --example");
+    let changes = project.files.changes().unwrap();
+    assert!(changes.is_empty(), "{changes:?}");
+}
+
+#[test]
+fn a_program_that_exists_stays() {
+    let mut project = project_with(&[
+        ("src/main.rs", "fn main() {\n    my_app::config::init();\n    work();\n}\n"),
+        (".gitignore", "/target"),
+    ]);
+    run(&mut project, "install --server");
+    assert!(!project.read("src/main.rs").unwrap().contains("ash_server"));
+    assert!(project.read("src/bin/server.rs").unwrap().contains("Server::new(&settings)"));
+    assert!(project.notices[0].contains("cargo run --bin server"), "{:?}", project.notices);
+    assert_file(&project, ".gitignore", "/target\n/config/local.toml\n");
 }
 
 #[test]

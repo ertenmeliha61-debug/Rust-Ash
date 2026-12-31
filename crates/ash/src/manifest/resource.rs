@@ -1,6 +1,6 @@
 use super::{Applicable, Argument, Type};
 use crate::resource::{AggregateKind, Cardinality, MultitenancyStrategy, RelationshipType};
-use crate::{Atom, Map};
+use crate::{Atom, Labels, Map};
 use std::collections::BTreeMap;
 
 /// The shape of a resource. Its actions are in [`Manifest::entrypoints`](super::Manifest::entrypoints).
@@ -12,6 +12,8 @@ pub struct Resource {
     pub embedded: bool,
     pub primary_key: Vec<Atom>,
     pub description: Option<String>,
+    /// What it is called in the languages of people.
+    pub labels: Labels,
     /// Attributes, calculations and aggregates by name.
     pub fields: BTreeMap<Atom, Field>,
     pub relationships: BTreeMap<Atom, Relationship>,
@@ -84,6 +86,8 @@ pub struct Field {
     pub writable: bool,
     pub has_default: bool,
     pub description: Option<String>,
+    /// What it is called in the languages of people.
+    pub labels: Labels,
     pub filterable: bool,
     pub sortable: bool,
     pub primary_key: bool,
@@ -110,6 +114,8 @@ pub struct Relationship {
     pub destination: crate::Resource,
     pub allow_nil: bool,
     pub description: Option<String>,
+    /// What it is called in the languages of people.
+    pub labels: Labels,
     pub filterable: bool,
     pub sortable: bool,
     pub custom: Map,

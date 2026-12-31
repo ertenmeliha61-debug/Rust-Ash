@@ -35,6 +35,7 @@ pub fn build_resource(
         embedded: resource.is_embedded(),
         primary_key: resource.primary_key().to_vec(),
         description: resource.description().map(str::to_owned),
+        labels: resource.dsl.labels.clone(),
         fields: attributes.chain(calculations).chain(aggregates).map(|f| (f.name, f)).collect(),
         relationships: relationships.collect(),
         identities: resource.identities().iter().map(|i| (i.name, i.keys.clone())).collect(),
@@ -71,6 +72,7 @@ impl Builder<'_> {
             writable: attribute.writable,
             has_default: has_default(&attribute.default),
             description: attribute.description.clone(),
+            labels: attribute.labels.clone(),
             sortable: attribute.sortable,
             primary_key: attribute.primary_key,
             sensitive: attribute.sensitive,
@@ -88,6 +90,7 @@ impl Builder<'_> {
         let field = Field {
             allow_nil: calculation.allow_nil,
             description: calculation.description.clone(),
+            labels: calculation.labels.clone(),
             sortable: calculation.sortable,
             sensitive: calculation.sensitive,
             arguments: Some(calculation.arguments.iter().map(build_argument).collect()),
@@ -106,6 +109,7 @@ impl Builder<'_> {
         let field = Field {
             allow_nil: aggregate_allows_nil(aggregate),
             description: aggregate.description.clone(),
+            labels: aggregate.labels.clone(),
             sortable: aggregate.sortable && stable,
             aggregate_kind: Some(aggregate.kind.clone()),
             ..field(
@@ -145,6 +149,7 @@ fn field(name: Atom, kind: FieldKind, type_: Type) -> Field {
         writable: false,
         has_default: false,
         description: None,
+        labels: Default::default(),
         filterable: true,
         sortable: true,
         primary_key: false,
@@ -180,6 +185,7 @@ fn relationship(relationship: &crate::resource::Relationship) -> Relationship {
         destination: relationship.destination(),
         allow_nil: relationship.allow_nil,
         description: relationship.description.clone(),
+        labels: relationship.labels.clone(),
         filterable: relationship.filterable,
         sortable: relationship.sortable,
         custom: Map::new(),

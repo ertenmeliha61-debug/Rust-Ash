@@ -1,0 +1,93 @@
+.link {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  min-width: 0;
+}
+.main {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  line-height: 24px;
+  text-align: left;
+  cursor: pointer;
+}
+.main svg {
+  margin-top: 4px;
+}
+.text {
+  display: grid;
+  min-width: 0;
+}
+.name {
+  overflow-wrap: anywhere;
+}
+.note {
+  color: var(--ink-3);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+.unknown {
+  color: var(--ink-3);
+  font: var(--text-small) / 24px var(--mono);
+  overflow-wrap: anywhere;
+}
+.open {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.open:hover {
+  background: var(--sunken);
+  color: var(--ink);
+}
+.open svg {
+  width: 14px;
+  height: 14px;
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+}
+.mark svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2;
+}
+.mark[data-type] {
+  border-color: transparent;
+}
+.mark[data-type='read'] {
+  background: var(--read-soft);
+}
+.mark[data-type='create'] {
+  background: var(--create-soft);
+}
+.mark[data-type='update'] {
+  background: var(--update-soft);
+}
+.mark[data-type='destroy'] {
+  background: var(--destroy-soft);
+}
+.mark[data-type='action'] {
+  background: var(--action-soft);
+}

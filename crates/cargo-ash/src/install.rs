@@ -1,16 +1,21 @@
 //! Sets up Ash in a package: `cargo ash install`.
 
+use crate::definition::Kind;
 use crate::generate::{self, ResourceOptions};
 use crate::text::{Edit, apply};
-use crate::{Error, Name, Project, Result, config, resource};
+use crate::{Error, Name, Project, Result, config, dependencies, extend, resource, server};
 use std::path::{Path, PathBuf};
-use toml_edit::{InlineTable, Item, Table, value};
+use toml_edit::{Item, Table, value};
 
 #[derive(Clone, Debug, Default, clap::Args)]
 pub struct InstallOptions {
     /// Create example resources: a small help desk
     #[arg(long)]
     pub example: bool,
+    /// Create a program that serves the resources: a REST API with settings from files, jobs in
+    /// memory, and Ash Studio in debug builds
+    #[arg(long)]
+    pub server: bool,
     /// Run `cargo ash setup` afterwards
     #[arg(long)]
     pub setup: bool,
@@ -26,6 +31,9 @@ pub fn install(project: &mut Project, options: &InstallOptions) -> Result<()> {
     if project.package == "ash" {
         return Err(Error::new("A package named `ash` can not depend on `ash`."));
     }
+    if options.server && !project.files.exists("src/main.rs") {
+        project.files.write("src/main.rs", "");
+    }
     add_dependency(project, options)?;
     if !has_library(project)? {
         project.files.write("src/lib.rs", "");
@@ -38,9 +46,15 @@ pub fn install(project: &mut Project, options: &InstallOptions) -> Result<()> {
     }
     let init = add_config(project)?;
     add_binary(project, &init)?;
+    if options.server {
+        server::add_server(project, &init)?;
+    }
     call_init(project, &init)?;
     if options.example {
         add_example(project)?;
+        if options.server {
+            expose_example(project)?;
+        }
     }
     Ok(())
 }
@@ -62,7 +76,8 @@ fn add_dependency(project: &mut Project, options: &InstallOptions) -> Result<()>
     let mut manifest = project.manifest()?;
     let is_missing = manifest.get("dependencies").and_then(|d| d.get("ash")).is_none();
     if is_missing {
-        let dependency = dependency(project, options)?;
+        let dependency =
+            dependencies::ash(project, options.git.as_deref(), options.path.as_deref())?;
         let table = Item::Table(Table::new());
         manifest.entry("dependencies").or_insert(table)["ash"] = value(dependency);
     }
@@ -92,49 +107,6 @@ fn main_binary(manifest: &toml_edit::DocumentMut, package: &str) -> String {
     let name = main.and_then(|binary| binary.get("name")).and_then(|name| name.as_str());
     name.unwrap_or(package).to_owned()
 }
-/// Where to find Ash. The crate that is called `ash` on crates.io is something else.
-fn dependency(project: &Project, options: &InstallOptions) -> Result<InlineTable> {
-    let mut dependency = InlineTable::new();
-    if let Some(url) = &options.git {
-        dependency.insert("git", url.into());
-    } else if let Some(path) = &options.path {
-        if !is_ash(path) {
-            return Err(Error::new(format!("{} is not the `ash` crate.", path.display())));
-        }
-        dependency.insert("path", absolute(path).into());
-    } else if workspace_has_ash(project) {
-        dependency.insert("workspace", true.into());
-    } else {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../ash");
-        if !is_ash(&path) {
-            return Err(Error::new(
-                "Say where to find Ash, with `--path <DIRECTORY>` or `--git <URL>`.",
-            ));
-        }
-        dependency.insert("path", absolute(&path).into());
-    }
-    Ok(dependency)
-}
-fn is_ash(path: &Path) -> bool {
-    let manifest = std::fs::read_to_string(path.join("Cargo.toml")).unwrap_or_default();
-    manifest.contains("name = \"ash\"") && manifest.contains("ash-macros")
-}
-fn absolute(path: &Path) -> String {
-    path.canonicalize().unwrap_or(path.to_path_buf()).display().to_string()
-}
-fn workspace_has_ash(project: &Project) -> bool {
-    let Some(root) = project.root.as_ref().and_then(|root| root.canonicalize().ok()) else {
-        return false;
-    };
-    let mut manifests = root
-        .ancestors()
-        .filter_map(|dir| std::fs::read_to_string(dir.join("Cargo.toml")).ok())
-        .filter_map(|text| text.parse::<toml_edit::DocumentMut>().ok());
-    let workspace = manifests.find_map(|manifest| manifest.get("workspace").cloned());
-    let dependencies = workspace.as_ref().and_then(|w| w.get("dependencies"));
-    dependencies.is_some_and(|dependencies| dependencies.get("ash").is_some())
-}
-
 // The settings
 
 const CONFIG: &str = r#"//! The settings of Ash.
@@ -289,4 +261,25 @@ fn add_example(project: &mut Project) -> Result<()> {
         resource::add_new_action(project, &ticket, name, code)?;
     }
     Ok(())
+}
+/// Lets clients use the tickets of the example.
+fn expose_example(project: &mut Project) -> Result<()> {
+    let ticket = Name::parse("support::Ticket", &project.crate_name)?;
+    let policies = [
+        "policy action([:read, :open]) {\n    authorize_if always()\n}",
+        "policy action([:close, :assign]) {\n    authorize_if actor_present()\n}",
+    ];
+    let is_new = |project: &Project, section: &str| -> Result<bool> {
+        let definition = project.definition(&ticket, &[Kind::Resource])?;
+        Ok(definition.is_some_and(|definition| definition.section(section).is_none()))
+    };
+    if is_new(project, "policies")? {
+        resource::add_block(project, &ticket, "policies", &policies.join("\n"))?;
+    }
+    if is_new(project, "api")? {
+        let api = "actions [:read, :open, :close, :assign]\nname \"tickets\"";
+        resource::add_block(project, &ticket, "api", api)?;
+    }
+    let extensions = ["policies", "api"].map(str::to_owned);
+    extend::extend(project, std::slice::from_ref(&ticket), &extensions, None)
 }

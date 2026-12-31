@@ -878,7 +878,7 @@ fn template_ref(path: &[Expr], name: &Expr) -> Option<Ref> {
     Some(Ref::new(RefField::Name(name_of(name)?), path))
 }
 /// The name that an expression consists of: an atom, a string or a ref.
-fn name_of(expr: &Expr) -> Option<Atom> {
+pub(crate) fn name_of(expr: &Expr) -> Option<Atom> {
     match expr {
         Expr::Value(Value::Atom(name)) => Some(*name),
         Expr::Value(Value::Expr(inner)) => name_of(inner),
@@ -888,7 +888,7 @@ fn name_of(expr: &Expr) -> Option<Atom> {
     }
 }
 /// The resource that an expression names. Macros write a lazy reference to it.
-fn resource_of(expr: &Expr) -> Option<ResourceRef> {
+pub(crate) fn resource_of(expr: &Expr) -> Option<ResourceRef> {
     match expr {
         Expr::Value(Value::Resource(resource)) => Some(ResourceRef::Resolved(*resource)),
         Expr::Value(Value::Opaque(resource)) => resource.downcast_ref().copied(),
@@ -896,7 +896,7 @@ fn resource_of(expr: &Expr) -> Option<ResourceRef> {
     }
 }
 /// A path of relationships written as an expression: `comments.author`, or a list of names.
-fn path_of(expr: &Expr) -> Result<Vec<Atom>> {
+pub(crate) fn path_of(expr: &Expr) -> Result<Vec<Atom>> {
     match expr {
         Expr::Ref(reference) => {
             let mut path = reference.relationship_path.clone();
@@ -917,7 +917,7 @@ fn concat(paths: Vec<Vec<Atom>>) -> Vec<Atom> {
     paths.into_iter().flatten().collect()
 }
 /// The entries of a keyword list, or of a list of pairs.
-pub(super) fn keyword_items(expr: &Expr) -> Option<Vec<(Atom, Expr)>> {
+pub(crate) fn keyword_items(expr: &Expr) -> Option<Vec<(Atom, Expr)>> {
     match lift_containers(expr) {
         Expr::List(items) => items
             .iter()
@@ -954,6 +954,13 @@ fn to_map(expr: &Expr) -> Option<Map> {
     }
 }
 /// The arguments of a call that may be a calculation: a single keyword list.
+/// Whether there is a function or custom expression with this name for a resource.
+pub(crate) fn is_function(resource: Resource, name: &str) -> bool {
+    let custom = || crate::config::get().custom_expressions.iter().any(|m| m.name() == name);
+    matches!(name, "parent" | "exists" | "upsert_conflict")
+        || Scope::new(&HydrateContext::new(resource)).function(name).is_some()
+        || custom()
+}
 fn calculation_args(call: &Call) -> Option<Map> {
     let named = match (&call.args[..], &call.named) {
         ([], Some(named)) => named.clone(),

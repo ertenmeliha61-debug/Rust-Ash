@@ -109,6 +109,12 @@ fn debug_output() {
             _ => format!("{:?}", changeset(&case)),
         };
         let original = case["shown"].as_str().unwrap();
+        // An intended difference: upstream shows sensitive attributes that are about to be written.
+        let hidden = "password: \"**redacted**\"";
+        let original = match case["kind"] == "changeset" {
+            true => original.replace("password: \"secret\"", hidden),
+            false => original.to_owned(),
+        };
         if port != original {
             differences.push(format!("{case}\n--- original\n{original}\n--- port\n{port}"));
         }

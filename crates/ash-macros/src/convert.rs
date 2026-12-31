@@ -331,6 +331,42 @@ pub fn assignments(input: ParseStream) -> Result<TokenStream> {
     Ok(quote! { ::std::vec![#(#pairs),*] })
 }
 
+/// `Labels` from `[ko: "가격", en: "Price", zh_TW: "價格"]`.
+pub fn labels(input: ParseStream) -> Result<TokenStream> {
+    let items = items(input)?;
+    if let [Item::Term(Term::Rust(rust))] = items.as_slice() {
+        return Ok(expr::strip_parens(rust.clone()).to_token_stream());
+    }
+    labels_of(&items)
+}
+pub fn labels_of(items: &[Item]) -> Result<TokenStream> {
+    let usage =
+        "expected names by language, as in `[ko: \"가격\", en: \"Price\", zh_TW: \"價格\"]`";
+    let mut seen = std::collections::HashSet::new();
+    let mut pairs = vec![];
+    for item in items {
+        let (language, text) = match item {
+            Item::Pair(language, Term::Str(text)) => (language, text),
+            Item::Pair(_, term) | Item::Term(term) => return Err(term.error(usage)),
+        };
+        let name = language.text.replace('_', "-");
+        let code = name.split('-').next().unwrap_or_default();
+        if !(2..=3).contains(&code.len()) || !code.chars().all(|char| char.is_ascii_lowercase()) {
+            let message =
+                format!("`{name}` is not a language, such as `ko`, `ja`, `en`, `zh_TW` or `zh_CN`");
+            return Err(Error::new(language.span, message));
+        }
+        if text.value().trim().is_empty() {
+            return Err(Error::new(text.span(), "the name is empty"));
+        }
+        if !seen.insert(name.clone()) {
+            return Err(Error::new(language.span, format!("there are two names for `{name}`")));
+        }
+        pairs.push(quote! { (#name, #text) });
+    }
+    Ok(quote! { ::ash::Labels::new([#(#pairs),*]) })
+}
+
 // Structured values
 
 /// `Keyword`, for constraints.

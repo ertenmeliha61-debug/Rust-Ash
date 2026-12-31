@@ -23,21 +23,26 @@
 pub mod cli;
 pub mod config;
 mod definition;
+mod dependencies;
 pub mod domain;
 pub mod extend;
 mod files;
 pub mod generate;
 pub mod gettext;
 pub mod install;
+mod labels;
 mod name;
 mod project;
 pub mod resource;
 mod run;
+pub mod sections;
+mod server;
 mod source;
 mod text;
 
 pub use definition::{Definition, Entry, HeaderOption, Kind, Section};
 pub use files::{Change, Files};
+pub use labels::Labels;
 pub use name::{Name, camel_case, snake_case};
 pub use project::{Item, Module, Project};
 

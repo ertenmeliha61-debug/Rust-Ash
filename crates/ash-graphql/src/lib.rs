@@ -80,7 +80,7 @@ mod schema;
 
 use ash::Result;
 use ash::http::RequestScope;
-use ash_api::Api;
+use ash_api::{Api, Entry, Interface};
 use async_graphql::dynamic::Schema;
 use async_graphql::{Request, Response};
 use std::sync::Arc;
@@ -137,6 +137,7 @@ impl Default for Options {
 #[derive(Clone)]
 pub struct GraphQl {
     schema: Schema,
+    entries: Arc<Vec<Entry>>,
     options: Arc<Options>,
 }
 impl GraphQl {
@@ -145,7 +146,8 @@ impl GraphQl {
         GraphQl::with_options(api, Options::default())
     }
     pub fn with_options(api: Api, options: Options) -> Result<GraphQl> {
-        Ok(GraphQl { schema: schema::schema(&api, &options)?, options: Arc::new(options) })
+        let (schema, entries) = schema::schema(&api, &options)?;
+        Ok(GraphQl { schema, entries: Arc::new(entries), options: Arc::new(options) })
     }
     /// The schema of `async-graphql`, for servers and tools of its own. It takes who asks from a
     /// [`RequestScope`] in the data of the request, see [`Request::data`].
@@ -165,6 +167,12 @@ impl GraphQl {
     /// [`RequestExt`](ash::http::RequestExt), to the WebSocket as well.
     pub fn router(&self) -> axum::Router {
         http::router(self)
+    }
+}
+/// The fields of `Query`, `Mutation` and `Subscription`.
+impl Interface for GraphQl {
+    fn entries(&self) -> Vec<Entry> {
+        self.entries.to_vec()
     }
 }
 impl std::fmt::Debug for GraphQl {

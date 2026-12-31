@@ -23,10 +23,11 @@ resource! {
 resource! {
     /// Somebody asks for help.
     pub Ticket, domain: Support, data_layer: Ets, authorizers: [PolicyAuthorizer], extensions: [Expose];
-    api { actions [:read, :open, :close, :rename, :destroy, :greet]  name "tickets" }
+    api { actions [:read, :open, :close, :rename, :destroy, :greet, :assign]  name "tickets" }
     attributes {
         uuid_primary_key :id
-        attribute :subject, :string, public?: true, allow_nil?: false, constraints: [min_length: 3]
+        attribute :subject, :string, public?: true, allow_nil?: false, constraints: [min_length: 3],
+            labels: [ko: "제목", zh_TW: "主旨"]
         attribute :status, TicketStatus, public?: true, allow_nil?: false, default: :open
         attribute :owner, :string, public?: true, allow_nil?: false
         attribute :address, Address, public?: true
@@ -46,7 +47,11 @@ resource! {
         }
         calculate :leak, :string, expr(password)
     }
-    aggregates { count :comment_count, :comments { public? true } }
+    aggregates {
+        count :comment_count, :comments { public? true }
+        sum :stars, :comments, :stars { public? true }
+        max :most_stars, :comments, :stars { public? true }
+    }
     actions {
         defaults [:destroy]
         read :read { primary? true  pagination keyset?: true, offset?: true, countable: true, required?: false }
@@ -58,6 +63,7 @@ resource! {
             argument :name, :string, allow_nil?: false
             run |input, _| Ok(format!("Hello {}", input.get_argument("name")))
         }
+        action :assign, :string { argument :to, :string, allow_nil?: false  run reactor(Assign) }
     }
     policies {
         policy action_type([:read, :update, :destroy]) { authorize_if expr(owner == ^actor(:name)) }
@@ -71,10 +77,23 @@ resource! {
     attributes {
         uuid_primary_key :id
         attribute :text, :string, public?: true
+        attribute :stars, :integer, public?: true, constraints: [min: 1, max: 5]
         attribute :draft, :string, default: "not yet"
     }
     relationships { belongs_to :ticket, Ticket { public? true  attribute_public? true } }
     actions { defaults [:read, create: :*] }
+}
+reactor! {
+    pub Assign;
+    input :to
+    step :find {
+        argument :to, input(:to)
+        run |arguments| match arguments["to"].as_text() {
+            Some("nobody") => Err(AshError::invalid_argument("to", "does not work here")),
+            Some("everybody") => Err("the password is hunter2".into()),
+            _ => Ok(arguments["to"].clone()),
+        }
+    }
 }
 // Related, public, but nobody has exposed it.
 resource! {
@@ -148,7 +167,9 @@ fn records_only_have_what_is_public() {
         ..Call::new(Comment, "create")
     };
     let comment = send(comment).unwrap();
-    assert_eq!(comment, json!({"id": comment["id"], "text": "Hm", "ticket_id": ticket["id"]}));
+    let expected =
+        json!({"id": comment["id"], "text": "Hm", "stars": null, "ticket_id": ticket["id"]});
+    assert_eq!(comment, expected);
     let fields = "subject,comment_count,shout,comments.text,comments.ticket.owner";
     let found = page("ada1", List::default(), fields).unwrap().records;
     let comments = json!([{"text": "Hm", "ticket": {"owner": "ada1"}}]);
@@ -333,6 +354,18 @@ fn schemas() {
     assert_eq!(inputs["properties"]["subject"], json!({"type": "string", "minLength": 3}));
     let text = json!(definitions).to_string();
     assert!(!text.contains("geo_hash") && !text.contains("draft"), "{text}");
+    // Five stars are the most for one comment, but not for all of them.
+    assert_eq!(ticket["most_stars"]["maximum"], 5);
+    assert!(ticket["stars"].get("maximum").is_none(), "{}", ticket["stars"]);
+
+    // Only who asks for them gets the names of the fields.
+    assert!(!text.contains("x-labels"), "{text}");
+    let schemas = schemas.with_labels();
+    let labels = json!({"ko": "제목", "zh-TW": "主旨"});
+    assert_eq!(schemas.definitions()["Ticket"]["properties"]["subject"]["x-labels"], labels);
+    let inputs = schemas.inputs(tickets.action("open").unwrap());
+    assert_eq!(inputs["properties"]["subject"]["x-labels"], labels);
+    assert!(inputs["properties"]["owner"].get("x-labels").is_none());
 }
 
 #[test]
@@ -423,4 +456,14 @@ async fn watching() {
     assert_eq!(refused(api.watch(private).map(|_| ())).1, "unknown_field");
     let wrong = Watch { filter: Some(json!({"subject": {"nothing": 1}})), ..Watch::new(Ticket) };
     assert_eq!(refused(api.watch(wrong).map(|_| ())).0, Status::Invalid);
+}
+
+#[test]
+fn errors_in_reactors_are_about_the_input_and_not_about_the_steps() {
+    let assign = |to: &str| send(call("ada", "assign", json!({"to": to})));
+    assert_eq!(assign("bob").unwrap(), "bob");
+    let error = assign("nobody").unwrap_err();
+    let problem = Problem::new("invalid", "does not work here").field("to");
+    assert_eq!(error, ClientError::invalid(problem));
+    assert_eq!(refused(assign("everybody")), (Status::Internal, "internal", None));
 }

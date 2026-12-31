@@ -31,13 +31,16 @@ use crate::actions::helpers::{
 };
 use crate::can::{add_field_level_auth, pkey_filter, replace_placeholder};
 use crate::config::LogLevel;
+use crate::data_layer::cache::FinalRead;
 use crate::data_layer::{self, DlError, DlQuery};
 use crate::filter::authorization::{AuthorizationScope, RelationshipFilters, relationship_filters};
 use crate::notifier::Notification;
 use crate::page::binding::Origins;
 use crate::query::{DataLayerQueryOpts, QueryCalculation, QueryPhase};
 use crate::resource::{Action, ActionType, Manual};
-use crate::{AshError, Atom, ErrorKind, Map, Opts, Query, Record, Resource, Result, Value, atom};
+use crate::{
+    AshError, Atom, ErrorKind, Expr, Map, Opts, Query, Record, Resource, Result, Value, atom,
+};
 use std::collections::HashSet;
 use std::sync::Arc;
 
@@ -67,6 +70,8 @@ pub(super) struct Prepared {
     /// The notifications of the before action hooks.
     pub notifications: Vec<Notification>,
     pub skip_pagination: bool,
+    /// What the data layer calculates, if the resource has a cache, which needs to know.
+    pub calculations: Option<DataLayerCalculations>,
 }
 /// What came back from the data layer.
 pub(super) struct Loaded {
@@ -525,7 +530,7 @@ fn read_from_data_layer(
     let opts = plan.opts.clone();
     let (prepared, count) = prepare_for_data_layer(plan, original, send, ran)?;
     let count = count.start(&opts);
-    let mut loaded = run_in_data_layer(prepared, send, ran)?;
+    let mut loaded = run_or_use_cache(prepared, send, ran)?;
     let timeout = loaded.query.timeout;
     let action = loaded.query.action.as_ref().map(|action| action.name);
     let name = format!("{:?}.{}", loaded.query.resource, action.unwrap_or(atom!("read")));
@@ -564,6 +569,7 @@ pub(super) fn prepare_for_data_layer(
     let count = total_count(&query, &unpaginated);
     let mut query = paginate(query, &action, skip_pagination)?;
     validate_combinations(&query, &at_runtime)?;
+    let for_cache = data_layer::cache::of(query.resource).map(|_| calculations.clone());
     let data_layer_query = query.data_layer_query_with(DataLayerQueryOpts {
         calculations,
         runs_authorize_results: true,
@@ -571,12 +577,22 @@ pub(super) fn prepare_for_data_layer(
     })?;
     query.phase = QueryPhase::Executing;
     *ran = query.clone();
-    let prepared =
-        Prepared { query, data_layer_query, at_runtime, in_query, notifications, skip_pagination };
+    let prepared = Prepared {
+        query,
+        data_layer_query,
+        at_runtime,
+        in_query,
+        notifications,
+        skip_pagination,
+        calculations: for_cache,
+    };
     Ok((prepared, count))
 }
-/// Runs the query of the data layer and the after action hooks.
+/// Runs the query of the data layer, which may have been changed, and the after action hooks.
 pub(super) fn run_in_data_layer(prepared: Prepared, send: bool, ran: &mut Query) -> Result<Loaded> {
+    run_or_use_cache(Prepared { calculations: None, ..prepared }, send, ran)
+}
+fn run_or_use_cache(prepared: Prepared, send: bool, ran: &mut Query) -> Result<Loaded> {
     let Prepared {
         mut query,
         data_layer_query,
@@ -584,8 +600,9 @@ pub(super) fn run_in_data_layer(prepared: Prepared, send: bool, ran: &mut Query)
         in_query,
         mut notifications,
         skip_pagination,
+        calculations,
     } = prepared;
-    let records = run_query(&mut query, data_layer_query, true)
+    let records = run_query(&mut query, data_layer_query, true, calculations.as_deref())
         .map_err(|error| roll_back(query.resource, error))?;
     if query.action.as_ref().is_some_and(|action| action.get) && records.len() > 1 {
         return Err(AshError::new(ErrorKind::MultipleResults)
@@ -699,6 +716,7 @@ fn run_query(
     query: &mut Query,
     data_layer_query: DlQuery,
     attributes: bool,
+    for_cache: Option<&[(QueryCalculation, Expr)]>,
 ) -> Result<Vec<Record>, DlError> {
     let resource = query.resource;
     let is_manual =
@@ -741,7 +759,13 @@ fn run_query(
         }
         result.records
     } else {
-        data_layer::run_query(data_layer_query, resource)?
+        let run = || data_layer::run_query(data_layer_query, resource);
+        match (data_layer::cache::of(resource), for_cache) {
+            (Some(cache), Some(calculations)) => {
+                cache.read(FinalRead { query, calculations }, Box::new(run))?
+            }
+            _ => run()?,
+        }
     };
     select(&mut records, resource, query.select.as_deref());
     Ok(load_runtime_types(records, query, attributes)?)
@@ -820,7 +844,7 @@ fn reselect_and_load(
         runs_authorize_results: true,
         ..Default::default()
     })?;
-    let results = run_query(&mut query, data_layer_query, true)
+    let results = run_query(&mut query, data_layer_query, true, None)
         .map_err(|error| roll_back(query.resource, error))?;
 
     let attached = Attached::of(&query, &query, false);

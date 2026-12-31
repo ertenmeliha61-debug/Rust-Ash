@@ -1,0 +1,31 @@
+[package]
+name = "ash-auth"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Passwords, sessions, tokens and sign-in with others for Ash applications"
+
+[dependencies]
+ash = { workspace = true, features = ["http"] }
+ash-api.workspace = true
+ash-limits.workspace = true
+ash-remote.workspace = true
+ash-store.workspace = true
+argon2 = { version = "0.5", features = ["std"] }
+axum = { version = "0.8", default-features = false, features = ["json", "query"] }
+base64.workspace = true
+hmac.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio = { version = "1.47", features = ["rt"] }
+
+[dev-dependencies]
+ash-messages.workspace = true
+ash-postgres.workspace = true
+ash-redis.workspace = true
+ash-server.workspace = true
+tokio = { version = "1.47", features = ["macros", "net", "rt-multi-thread"] }
+tower = { version = "0.5", features = ["util"] }

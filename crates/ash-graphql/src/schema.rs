@@ -8,13 +8,14 @@ use crate::resolve::{Kind, Listen, Root, resolve};
 use ash::manifest::Action;
 use ash::resource::ActionType;
 use ash::{AshError, Result};
-use ash_api::{Api, Exposed};
+use ash_api::{Api, Entry, Exposed, Protocol};
 use async_graphql::dynamic::{
     Field, Object, Schema, Subscription, SubscriptionField, SubscriptionFieldFuture, TypeRef,
 };
 use std::sync::Arc;
 
-pub(crate) fn schema(api: &Api, options: &Options) -> Result<Schema> {
+/// The schema, and the actions that its fields call.
+pub(crate) fn schema(api: &Api, options: &Options) -> Result<(Schema, Vec<Entry>)> {
     let mut roots = Roots {
         builder: Builder::new(api)?,
         query: Object::new("Query"),
@@ -24,10 +25,11 @@ pub(crate) fn schema(api: &Api, options: &Options) -> Result<Schema> {
         subscription: Subscription::new("Subscription"),
         subscriptions: Taken::default(),
         max_calls: options.max_calls,
+        entries: vec![],
     };
     let (mut has_query, mut has_mutation, mut has_subscription) = (false, false, false);
     for exposed in api.resources() {
-        for action in &exposed.actions {
+        for action in exposed.actions.iter().filter(|action| !exposed.needs_file(action)) {
             if action.type_ == ActionType::Read {
                 has_query = true;
                 roots.read(exposed, action)?;
@@ -36,9 +38,9 @@ pub(crate) fn schema(api: &Api, options: &Options) -> Result<Schema> {
                 roots.mutate(exposed, action)?;
             }
         }
-        if options.subscriptions && exposed.primary(ActionType::Read).is_some() {
+        if let Some(action) = exposed.primary(ActionType::Read).filter(|_| options.subscriptions) {
             has_subscription = true;
-            roots.subscribe(exposed)?;
+            roots.subscribe(exposed, action)?;
         }
     }
     if !has_query {
@@ -66,7 +68,10 @@ pub(crate) fn schema(api: &Api, options: &Options) -> Result<Schema> {
         // Suggestions tell the names of the schema as well.
         schema = schema.disable_introspection().disable_suggestions();
     }
-    schema.finish().map_err(|error| AshError::framework(format!("the GraphQL schema: {error}")))
+    let schema = schema.finish();
+    let schema =
+        schema.map_err(|error| AshError::framework(format!("the GraphQL schema: {error}")))?;
+    Ok((schema, roots.entries))
 }
 
 struct Roots<'a> {
@@ -78,6 +83,7 @@ struct Roots<'a> {
     subscription: Subscription,
     subscriptions: Taken,
     max_calls: usize,
+    entries: Vec<Entry>,
 }
 /// Builders are changed by value.
 fn change<T>(slot: &mut T, empty: T, change: impl FnOnce(T) -> T) {
@@ -99,6 +105,15 @@ impl<'a> Roots<'a> {
             known: Known::new(),
             max_calls: self.max_calls,
         }
+    }
+    fn enter(&mut self, method: &str, name: &str, exposed: &Exposed, action: &Action) {
+        self.entries.push(Entry {
+            protocol: Protocol::GraphQl,
+            method: method.to_owned(),
+            target: name.to_owned(),
+            resource: exposed.resource,
+            action: action.name,
+        });
     }
     /// The names of the primary key in Ash.
     fn key_names(exposed: &Exposed) -> Vec<String> {
@@ -142,6 +157,7 @@ impl<'a> Roots<'a> {
             let field = inputs.values.into_iter().fold(field, Field::argument);
             let field = described!(field, action.description.as_deref());
             self.queries.take(&name, format!("one record with {what}"))?;
+            self.enter("query", &name, exposed, action);
             change(&mut self.query, Object::new("Query"), |query| query.field(field));
         }
         Ok(())
@@ -175,6 +191,7 @@ impl<'a> Roots<'a> {
         let field = inputs.values.into_iter().fold(field, Field::argument);
         let field = described!(field, action.description.as_deref());
         self.queries.take(name, what)?;
+        self.enter("query", name, exposed, action);
         change(&mut self.query, Object::new("Query"), |query| query.field(field));
         Ok(())
     }
@@ -224,10 +241,11 @@ impl<'a> Roots<'a> {
         let field = inputs.values.into_iter().fold(field, Field::argument);
         let field = described!(field, action.description.as_deref());
         self.mutations.take(&name, what)?;
+        self.enter("mutation", &name, exposed, action);
         change(&mut self.mutation, Object::new("Mutation"), |mutation| mutation.field(field));
         Ok(())
     }
-    fn subscribe(&mut self, exposed: &'a Exposed) -> Result<()> {
+    fn subscribe(&mut self, exposed: &'a Exposed, action: &Action) -> Result<()> {
         let what = format!("the subscription for {}", called(exposed));
         let name = camel(&format!("{}_changed", exposed.resource.short_name()));
         let change_type = self.builder.change(exposed)?;
@@ -257,6 +275,7 @@ impl<'a> Roots<'a> {
         });
         let field = inputs.values.into_iter().fold(field, SubscriptionField::argument);
         self.subscriptions.take(&name, what)?;
+        self.enter("subscription", &name, exposed, action);
         change(&mut self.subscription, Subscription::new("Subscription"), |subscription| {
             subscription.field(field)
         });

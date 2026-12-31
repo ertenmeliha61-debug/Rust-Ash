@@ -9,7 +9,7 @@ use crate::expr::Expr;
 use crate::generator::Gen;
 use crate::gettext::error_message;
 use crate::value::lowercase;
-use crate::{Atom, Keyword, Map, Value, atom};
+use crate::{Atom, Keyword, Labels, Map, Value, atom};
 use rand::Rng;
 
 /// A value of an enum.
@@ -19,15 +19,21 @@ pub struct EnumValue {
     pub value: Value,
     /// Defaults to a readable form of the value.
     pub label: Option<String>,
+    /// What it is called in several languages. Without a `label`, the English one is it.
+    pub labels: Labels,
     pub description: Option<String>,
 }
 impl EnumValue {
     /// A value without a description. Pass an [`Atom`] or a string.
     pub fn new(value: impl Into<Value>) -> Self {
-        EnumValue { value: value.into(), label: None, description: None }
+        EnumValue { value: value.into(), label: None, labels: Labels::default(), description: None }
     }
     pub fn label(mut self, label: impl Into<String>) -> Self {
         self.label = Some(label.into());
+        self
+    }
+    pub fn labels(mut self, labels: Labels) -> Self {
+        self.labels = labels;
         self
     }
     pub fn description(mut self, description: impl Into<String>) -> Self {
@@ -47,7 +53,13 @@ pub trait EnumType: Send + Sync {
     /// The label of a value, `None` when there is no such value.
     fn label(&self, value: &Value) -> Option<String> {
         let found = self.values().into_iter().find(|v| v.value == *value)?;
-        found.label.or_else(|| Some(humanize(value.as_text()?)))
+        let english = || found.labels.get("en").map(str::to_owned);
+        found.label.clone().or_else(english).or_else(|| Some(humanize(value.as_text()?)))
+    }
+    /// The names of a value in several languages.
+    fn labels(&self, value: &Value) -> Labels {
+        let found = self.values().into_iter().find(|v| v.value == *value);
+        found.map(|found| found.labels).unwrap_or_default()
     }
     fn description(&self, value: &Value) -> Option<String> {
         self.values().into_iter().find(|v| v.value == *value).and_then(|v| v.description)

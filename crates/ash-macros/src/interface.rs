@@ -150,7 +150,7 @@ fn transform(input: ParseStream) -> Result<TokenStream> {
         let group: Group = input.parse()?;
         entity.parse_section(&group, &TRANSFORM);
     } else if util::peek_key(input) {
-        let head = Head { name: Name::new("transform".to_owned(), input.span()), docs: None };
+        let head = Head::new(Name::new("transform", input.span()));
         entity = Entity::parse_bare(&head, input, &TRANSFORM)?;
     } else {
         return Err(input.error("expected `transform { to :name  using |value| .. }`"));

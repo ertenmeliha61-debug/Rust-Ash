@@ -8,7 +8,7 @@ use ash_api::{Api, Call, ClientError, Exposed, Problem, Reply, Selected, Selecti
 use axum::Json;
 use axum::body::{Body, Bytes};
 use axum::extract::{FromRequest, FromRequestParts, Path, Query, Request};
-use axum::http::header::{CONTENT_TYPE, LOCATION};
+use axum::http::header::{CONTENT_TYPE, LOCATION, RETRY_AFTER};
 use axum::http::request::Parts;
 use axum::http::{HeaderMap, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
@@ -35,7 +35,11 @@ impl From<ClientError> for Failure {
 }
 impl IntoResponse for Failure {
     fn into_response(self) -> Response {
-        (self.0, Json(self.1.to_json())).into_response()
+        let mut response = (self.0, Json(self.1.to_json())).into_response();
+        if let Some(after) = self.1.retry_after {
+            response.headers_mut().insert(RETRY_AFTER, after.into());
+        }
+        response
     }
 }
 

@@ -1,0 +1,12 @@
+您的訂單已完成付款（{{total}}）
+
+{{name}} 您好：
+
+感謝您的訂購，以下商品即將為您出貨：
+{{#each items}}
+- {{product}} × {{quantity}}：{{amount}}
+{{/each}}
+運費：{{shipping}}
+總計：{{total}}
+
+商品寄出後，我們會再通知您。

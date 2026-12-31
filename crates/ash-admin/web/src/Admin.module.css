@@ -1,0 +1,247 @@
+/* Laid out like the pages of the library: an index with its tools, columns of cards, forms. */
+
+.index {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.views {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.filters {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.pages {
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+@media (max-width: 1100px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.facts {
+  padding-top: 22px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.name {
+  color: var(--text);
+  font-weight: var(--fw-medium);
+}
+.number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.time {
+  font-variant-numeric: tabular-nums;
+}
+.quiet {
+  color: var(--text-3);
+}
+.bad {
+  color: var(--bad);
+}
+.link {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.prose {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.none {
+  margin: 0;
+  padding: 18px;
+  color: var(--text-3);
+  text-align: center;
+}
+.yesno {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+}
+.yesno[data-yes] {
+  color: var(--text);
+}
+.yesno > svg {
+  width: 15px;
+  height: 15px;
+}
+.yesno[data-yes] > svg {
+  color: var(--ok);
+}
+
+.job {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.shortError {
+  max-width: 56vw;
+  white-space: normal;
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--bad);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.last {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.error {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-4);
+  background: color-mix(in oklab, var(--bad) 9%, transparent);
+  color: var(--text);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.result {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.file {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.picture {
+  max-width: 100%;
+  max-height: 260px;
+  border-radius: var(--r-4);
+}
+.upload {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.chosen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--r-4);
+  background: var(--field-bg);
+  box-shadow: var(--field-shadow);
+}
+.chosenName {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.thumbnail {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-2);
+  object-fit: cover;
+}
+.key {
+  font-family: var(--font-mono);
+  color: var(--text-2);
+}
+.runs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+}
+.runs + .runs {
+  border-top: 1px solid var(--line);
+}
+
+.person {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+/* A name that opens something, and looks like the names that lead somewhere. */
+.open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--fw-medium);
+  text-align: start;
+  cursor: pointer;
+}
+.open:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mark {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-full);
+  color: var(--text-3);
+}
+.mark[data-on] {
+  background: color-mix(in oklab, var(--ok) 14%, transparent);
+  color: var(--ok);
+}
+.mark > svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.6;
+}
+.switches {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.note {
+  margin: 0;
+  color: var(--text-2);
+}
+.has {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.has > :first-child {
+  flex: none;
+}

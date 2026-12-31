@@ -131,15 +131,15 @@ impl fmt::Debug for ManageOpts {
     }
 }
 
-struct Pairs<'a, K, V>(&'a [(K, V)]);
-impl<K: fmt::Display, V: fmt::Debug> fmt::Debug for Pairs<'_, K, V> {
+struct Pairs<'a>(&'a [(Atom, String)]);
+impl fmt::Display for Pairs<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("[")?;
         for (i, (name, value)) in self.0.iter().enumerate() {
             if i > 0 {
                 f.write_str(", ")?;
             }
-            write!(f, "{name}: {value:?}")?;
+            write!(f, "{name}: {value}")?;
         }
         f.write_str("]")
     }
@@ -180,9 +180,20 @@ impl fmt::Debug for Changeset {
         if self.tenant.is_some() {
             parts.push(format!("tenant: {:?}", self.to_tenant.clone().unwrap_or_default()));
         }
-        parts.push(format!("attributes: {:?}", Named(&self.attributes)));
+        let sensitive = self.resource.sensitive_fields();
+        let shown = |(name, value): (&Atom, &Value)| {
+            let is_sensitive = sensitive.contains(name) && !value.is_nil();
+            (*name, if is_sensitive { redact(value.clone()) } else { value.clone() })
+        };
+        let attributes: IndexMap<Atom, Value> = self.attributes.iter().map(shown).collect();
+        parts.push(format!("attributes: {:?}", Named(&attributes)));
         if !self.atomics.is_empty() {
-            parts.push(format!("atomics: {:?}", Pairs(&self.atomics)));
+            let shown = |(name, expr): &(Atom, Expr)| match sensitive.contains(name) {
+                true if !crate::config::show_sensitive() => (*name, REDACTED.to_owned()),
+                _ => (*name, format!("{expr:?}")),
+            };
+            let atomics: Vec<_> = self.atomics.iter().map(shown).collect();
+            parts.push(format!("atomics: {}", Pairs(&atomics)));
         }
         let relationships: IndexMap<Atom, Managed> =
             self.relationships.iter().map(|(name, inputs)| (*name, Managed(inputs))).collect();
@@ -221,7 +232,8 @@ impl fmt::Debug for Changeset {
     }
 }
 
+const REDACTED: &str = "**redacted**";
 /// Hides a sensitive value, unless the configuration says otherwise.
 pub(crate) fn redact(value: Value) -> Value {
-    if crate::config::show_sensitive() { value } else { Value::str("**redacted**") }
+    if crate::config::show_sensitive() { value } else { Value::str(REDACTED) }
 }

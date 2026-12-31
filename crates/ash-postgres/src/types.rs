@@ -27,6 +27,9 @@ pub(crate) enum SqlType {
     Interval,
     Json,
     Array(Box<SqlType>),
+    /// What a fragment of SQL returns, which only PostgreSQL knows. It becomes another type before anything is
+    /// done with it, and is never the type of a column or value.
+    Unknown,
 }
 impl SqlType {
     /// The type that values of an attribute are stored as. `None` when there is none.
@@ -74,6 +77,11 @@ impl SqlType {
             SqlType::Interval => "interval",
             SqlType::Json => "jsonb",
             SqlType::Array(inner) => return format!("{}[]", inner.name()),
+            // Only errors have it.
+            SqlType::Unknown => {
+                "fragment of SQL whose type is not known: write `type(fragment(..), :string)`, or the type \
+                 that it has"
+            }
         }
         .to_owned()
     }
@@ -110,8 +118,9 @@ impl SqlType {
                 SqlType::Naive | SqlType::Utc => Type::TIMESTAMP_ARRAY,
                 SqlType::Interval => Type::INTERVAL_ARRAY,
                 SqlType::Json => Type::JSONB_ARRAY,
-                SqlType::Array(_) => Type::ANYARRAY,
+                SqlType::Array(_) | SqlType::Unknown => Type::ANYARRAY,
             },
+            SqlType::Unknown => Type::UNKNOWN,
         }
     }
     /// Whether this is a type of the extension `citext`.
@@ -140,7 +149,7 @@ impl SqlType {
     }
     /// Whether PostgreSQL orders values of this type like Ash does, apart from collations.
     pub fn is_ordered(&self) -> bool {
-        !matches!(self, SqlType::Json | SqlType::Array(_))
+        !matches!(self, SqlType::Json | SqlType::Array(_) | SqlType::Unknown)
     }
 }
 

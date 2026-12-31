@@ -1,11 +1,13 @@
 //! The shape shared by everything in a definition: `name arg, arg, option: value { option value }`.
 
+use crate::location;
 use crate::util::{self, Name, peek_key};
 use proc_macro2::{Group, Span, TokenStream, TokenTree};
 use quote::{ToTokens, quote};
 use std::cell::RefCell;
+use syn::buffer::Cursor;
 use syn::ext::IdentExt;
-use syn::parse::{ParseStream, Parser};
+use syn::parse::{ParseBuffer, ParseStream, Parser};
 use syn::{Error, Ident, Result, Token, token};
 
 thread_local! {
@@ -42,11 +44,25 @@ pub fn parse_group(group: &Group, parse: impl FnOnce(ParseStream) -> Result<()>)
 }
 
 /// Where a name in a definition comes from: its doc comment and its span.
-pub struct Head {
+pub struct Head<'a> {
     pub name: Name,
     pub docs: Option<String>,
+    /// Where the name is, when an entity starts with it.
+    pub start: Option<Cursor<'a>>,
 }
-impl Head {
+impl<'a> Head<'a> {
+    pub fn new(name: Name) -> Self {
+        Head { name, docs: None, start: None }
+    }
+    /// Where it was written, as an expression: from the name to where `input` is now.
+    pub fn location(&self, input: &'a ParseBuffer<'a>) -> Option<TokenStream> {
+        Some(location::location(self.start?, input.cursor()))
+    }
+    /// The statement that tells it to `__e`.
+    pub fn locate(&self, input: &'a ParseBuffer<'a>) -> TokenStream {
+        let location = self.location(input).into_iter();
+        quote! { #(__e.location = #location;)* }
+    }
     pub fn span(&self) -> Span {
         self.name.span
     }
@@ -98,11 +114,12 @@ fn parse_entry(
         let list: Vec<String> = names.iter().map(|n| format!("`{n}`")).collect();
         return Err(input.error(format!("expected one of: {}", list.join(", "))));
     }
+    let start = Some(input.cursor());
     let name: Name = input.parse()?;
     if !names.contains(&name.text.as_str()) {
         return Err(util::unknown(what, &name, names));
     }
-    parse(&Head { name, docs }, input)
+    parse(&Head { name, docs, start }, input)
 }
 /// Skips to something that looks like the start of the next entry.
 fn recover(input: ParseStream, names: &[&str]) {
@@ -170,12 +187,13 @@ pub fn parse_options(
             break;
         }
         input.parse::<Option<Token![,]>>()?;
+        let start = Some(input.cursor());
         let name: Name = input.parse()?;
         if !known(&name) {
             return Err(util::unknown(&format!("option of {what}"), &name, &block_names));
         }
         input.parse::<Token![:]>()?;
-        parse(&Head { name, docs: None }, input)?;
+        parse(&Head { name, docs: None, start }, input)?;
         bare = false;
     }
     if input.peek(token::Brace) {
@@ -227,6 +245,8 @@ pub struct Opt {
 enum Wrap {
     Plain,
     Some,
+    /// Also sets a field to where the option was written.
+    Located(&'static str),
     /// Any other statement with the value.
     With(fn(&TokenStream) -> TokenStream),
     /// Left to the code that handles the entity, see [`Entity::take`].
@@ -239,6 +259,15 @@ pub const fn set(name: &'static str, field: &'static str, convert: Convert) -> O
 /// `field = Some(value)`
 pub const fn some(name: &'static str, field: &'static str, convert: Convert) -> Opt {
     Opt { name, field, convert, wrap: Wrap::Some }
+}
+/// `field = Some(value)`, and another field for its location.
+pub const fn located(
+    name: &'static str,
+    field: &'static str,
+    location: &'static str,
+    convert: Convert,
+) -> Opt {
+    Opt { name, field, convert, wrap: Wrap::Located(location) }
 }
 /// The statement that `statement` makes from the value.
 pub const fn with(
@@ -342,6 +371,13 @@ impl Entity {
         let value = match option.wrap {
             Wrap::Plain => value,
             Wrap::Some => quote! { ::std::option::Option::Some(#value) },
+            Wrap::Located(field) => {
+                let field = Ident::new(field, name.span);
+                if let Some(location) = head.location(input) {
+                    self.push(quote! { __e.#field = #location; });
+                }
+                quote! { ::std::option::Option::Some(#value) }
+            }
             Wrap::With(statement) => {
                 self.push(statement(&value));
                 return Ok(());

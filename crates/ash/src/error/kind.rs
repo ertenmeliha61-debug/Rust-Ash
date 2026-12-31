@@ -38,6 +38,14 @@ macro_rules! kinds {
     };
 }
 
+impl ErrorKind {
+    /// See [`AshError::too_many_requests`](super::AshError::too_many_requests). Upstream has nothing like it.
+    pub const TOO_MANY_REQUESTS: ErrorKind =
+        ErrorKind::Custom("Limits.TooManyRequests", ErrorClass::Forbidden);
+    /// See [`AshError::unavailable`](super::AshError::unavailable). Upstream has nothing like it.
+    pub const UNAVAILABLE: ErrorKind = ErrorKind::Custom("Limits.Unavailable", ErrorClass::Unknown);
+}
+
 kinds! {
     // Changes
     /// `resource`

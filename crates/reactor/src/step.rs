@@ -2,8 +2,8 @@ use crate::argument::{GuardFn, TransformFn};
 use crate::name::Part;
 use crate::scope::Scope;
 use crate::{
-    Argument, Arguments, BoxError, Context, Guard, Name, Reactor, Source, StepError, Template,
-    TransformError, Value,
+    Argument, Arguments, BoxError, Context, Guard, Location, Name, Reactor, Source, StepError,
+    Template, TransformError, Value,
 };
 use std::any::Any;
 use std::fmt;
@@ -143,6 +143,11 @@ pub trait StepImpl<V: Value>: Send + Sync + 'static {
     fn can_undo(&self, step: &Step<V>) -> bool {
         false
     }
+    /// Whether the effects are undone when a later step fails, for tools that show it. A step can also leave
+    /// that to the steps that it adds.
+    fn is_undone(&self, step: &Step<V>) -> bool {
+        self.can_undo(step)
+    }
     /// Reverts the effects of a successful run, because a later step failed.
     fn undo(
         &self,
@@ -198,6 +203,10 @@ pub trait StepImpl<V: Value>: Send + Sync + 'static {
     fn inner_reactor(&self) -> Option<&Reactor<V>> {
         None
     }
+    /// For tools that want to know more about a kind of step.
+    fn as_any(&self) -> Option<&dyn Any> {
+        None
+    }
     /// The kind of step, for diagrams and debugging.
     fn describe(&self) -> String {
         let name = std::any::type_name::<Self>();
@@ -248,6 +257,8 @@ pub struct Step<V> {
     pub async_: bool,
     /// Additional values in the context of the step.
     pub context: Vec<(Name, V)>,
+    /// Where the step was written.
+    pub location: Option<Location>,
     pub implementation: Arc<dyn StepImpl<V>>,
     pub(crate) compensate: Option<CompensateFn<V>>,
     pub(crate) undo: Option<StepUndoFn<V>>,
@@ -300,6 +311,7 @@ impl<V: Value> Step<V> {
             max_retries: None,
             async_: true,
             context: vec![],
+            location: None,
             implementation: Arc::new(implementation),
             compensate: None,
             undo: None,
@@ -315,6 +327,11 @@ impl<V: Value> Step<V> {
     }
     pub fn describe(mut self, description: impl Into<String>) -> Self {
         self.description = Some(description.into());
+        self
+    }
+    /// Sets where the step was written. The macros do it.
+    pub fn at(mut self, location: Option<Location>) -> Self {
+        self.location = location;
         self
     }
     /// Calls a function with the step, like the method of the same name of all other steps.
@@ -452,11 +469,17 @@ impl<V: Value> Step<V> {
         steps.push(self);
         steps
     }
-    pub(crate) fn can_compensate(&self) -> bool {
+    /// Whether it handles its own failure.
+    pub fn can_compensate(&self) -> bool {
         self.compensate.is_some() || self.implementation.can_compensate(self)
     }
-    pub(crate) fn can_undo(&self) -> bool {
+    /// Whether it can revert its effects when a later step fails.
+    pub fn can_undo(&self) -> bool {
         self.undo.is_some() || self.implementation.can_undo(self)
+    }
+    /// Whether the effects are undone when a later step fails, also when other steps do that.
+    pub fn is_undone(&self) -> bool {
+        self.undo.is_some() || self.implementation.is_undone(self)
     }
     pub(crate) fn is_async(&self) -> bool {
         self.implementation.is_async(self)

@@ -1,0 +1,57 @@
+.views {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+}
+.canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.message {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 24px;
+  color: var(--ink-2);
+  text-align: center;
+}
+.message div {
+  max-width: 46ch;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.message a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+.problem {
+  margin: 0;
+  padding: 8px 24px;
+  background: var(--destroy-soft);
+  color: var(--destroy);
+}
+.problem summary {
+  width: fit-content;
+  cursor: pointer;
+}
+.problem ul {
+  max-height: 40vh;
+  margin: 8px 0 4px;
+  padding: 0;
+  overflow: auto;
+  color: var(--ink);
+  list-style: none;
+}
+.problem li + li {
+  margin-top: 12px;
+}
+.problem pre {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -69,7 +69,7 @@ mod tool;
 use ash::http::RequestScope;
 use ash::manifest::Action;
 use ash::{AshError, Result};
-use ash_api::{Api, Exposed};
+use ash_api::{Api, Entry, Exposed, Interface, Protocol};
 use axum::Router;
 use rmcp::service::{QuitReason, ServerInitializeError};
 use rmcp::transport::async_rw::TransportAdapterAsyncRW;
@@ -113,7 +113,7 @@ impl Mcp {
     pub fn new(api: Api) -> Result<Mcp> {
         let mut offers: Vec<Offer> = vec![];
         for exposed in api.resources() {
-            for action in &exposed.actions {
+            for action in exposed.actions.iter().filter(|action| !exposed.needs_file(action)) {
                 let name = tool_name(&format!("{}_{}", exposed.name, action.name));
                 if let Some(other) = offers.iter().find(|other| other.name == name) {
                     return Err(AshError::framework(format!(
@@ -288,6 +288,20 @@ impl Mcp {
     }
     fn server(&self, scope: Option<RequestScope>) -> Server {
         Server::new(self, scope)
+    }
+}
+
+/// The tools that are offered.
+impl Interface for Mcp {
+    fn entries(&self) -> Vec<Entry> {
+        let entry = |offer: &Offer| Entry {
+            protocol: Protocol::Mcp,
+            method: "tool".to_owned(),
+            target: offer.name.clone(),
+            resource: offer.exposed.resource,
+            action: offer.action.name,
+        };
+        self.offers.iter().map(entry).collect()
     }
 }
 

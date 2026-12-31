@@ -62,7 +62,10 @@ mod socket;
 
 use ash::http::RequestExt;
 use ash::resource::ActionType;
-use ash_api::{Api, Call, ClientError, Event, List, Problem, Status, Watch, Watching};
+use ash_api::{
+    Api, Call, ClientError, Entry, Event, Exposed, Interface, List, Problem, Protocol, Status,
+    Watch, Watching,
+};
 use axum::Json;
 use axum::Router;
 use axum::extract::State;
@@ -75,6 +78,9 @@ use std::time::Duration;
 use tokio::sync::watch;
 use tokio::time::timeout;
 
+const SOCKET: &str = "/socket";
+/// In front of the name of a resource.
+const EVENTS: &str = "/events";
 /// How long to wait for a client to confirm the end of its connection.
 const FAREWELL: Duration = Duration::from_secs(5);
 
@@ -139,8 +145,8 @@ impl Realtime {
     pub fn router(&self) -> Router {
         Router::new()
             // Not only GET: over HTTP/2 it is CONNECT.
-            .route("/socket", any(open_socket))
-            .route("/events/{resource}", get(events::stream))
+            .route(SOCKET, any(open_socket))
+            .route(&format!("{EVENTS}/{{resource}}"), get(events::stream))
             .with_state(self.clone())
     }
     /// Ends all connections, also those that still come. Returns when the clients know, which takes a few
@@ -175,6 +181,26 @@ impl Realtime {
         call.list = List { filter: watch.filter, keys, limit: Some(1), ..Default::default() };
         self.api.call(call).await?;
         Ok((watching, vec![]))
+    }
+}
+
+/// The primary reads, whose records clients can watch in both ways.
+impl Interface for Realtime {
+    fn entries(&self) -> Vec<Entry> {
+        let entries = |exposed: &Exposed| {
+            let action = exposed.primary(ActionType::Read)?.name;
+            let resource = exposed.resource;
+            let entry = move |method: &str, target: String| Entry {
+                protocol: Protocol::Realtime,
+                method: method.to_owned(),
+                target,
+                resource,
+                action,
+            };
+            let events = format!("{EVENTS}/{}", exposed.name);
+            Some([entry("SSE", events), entry("WS", SOCKET.to_owned())])
+        };
+        self.api.resources().iter().filter_map(entries).flatten().collect()
     }
 }
 
