@@ -90,6 +90,7 @@ impl<'a> Schemas<'a> {
                     "code": {"type": "string"},
                     "message": {"type": "string"},
                     "field": {"type": "string"},
+                    "fields": {"type": "array", "items": {"type": "string"}},
                     "path": {"type": "array", "items": {"type": ["string", "integer"]}},
                 },
             }}},

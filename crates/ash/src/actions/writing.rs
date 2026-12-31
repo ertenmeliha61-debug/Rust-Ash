@@ -42,7 +42,8 @@ pub(super) fn instrument<T>(
         metadata,
         || {
             let name = domain.short_name();
-            telemetry::span(&["ash", name.as_str(), event], metadata, || f().map_err(crumb))
+            let run = || crate::writes::while_running(resource, action.name, f);
+            telemetry::span(&["ash", name.as_str(), event], metadata, || run().map_err(crumb))
         },
     )
 }

@@ -92,7 +92,9 @@ fn invalid(message: &str) -> ClientError {
 /// Adds the field to an error that does not know it yet.
 pub(crate) fn at(mut error: ClientError, field: &str) -> ClientError {
     for problem in &mut error.problems {
-        problem.field.get_or_insert_with(|| field.to_owned());
+        if problem.fields.is_empty() {
+            problem.field.get_or_insert_with(|| field.to_owned());
+        }
     }
     error
 }

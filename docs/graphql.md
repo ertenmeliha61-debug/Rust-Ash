@@ -242,8 +242,8 @@ Problems with a request are in `errors`, next to the results of the other fields
 ```
 
 * There is an error for each problem. `code` is for programs and the same as in the other interfaces: `invalid`, `required`,
-  `not_found`, `forbidden`, `unauthenticated`, `conflict`, `internal` and so on. `field` is the input that it is about, and
-  `extensions.path` says where that is inside of another one.
+  `not_found`, `forbidden`, `unauthenticated`, `conflict`, `internal` and so on. `field` is the input that it is about,
+  or `fields` when it is about several together, and `extensions.path` says where that is inside of another one.
 * Texts come from `ash_api::ClientError`, which has nothing about the program. The reason of `internal` is in the log.
 * Mistakes in the query itself, such as a field that does not exist, are found before anything runs. They come from
   `async-graphql` and have no code.

@@ -502,6 +502,7 @@ dependencies = [
  "ash-limits",
  "ash-mcp",
  "ash-messages",
+ "ash-postgres",
  "ash-reactor",
  "ash-realtime",
  "ash-redis",

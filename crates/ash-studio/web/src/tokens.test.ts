@@ -22,11 +22,13 @@ const contrast = (one: string, other: string) => {
 test.each(['.ash-studio[data-theme]', ".ash-studio[data-theme='dark']"])('all texts can be read on every ground of %s', (selector) => {
   const tokens = tokensOf(selector)
   const weak = ['ground', 'surface', 'sunken'].flatMap((ground) =>
-    Object.entries({ ink: 7, 'ink-2': 7, 'ink-3': 4.5, read: 4.5, destroy: 4.5 }).flatMap(([text, least]) => {
+    Object.entries({ ink: 7, 'ink-2': 7, 'ink-3': 4.5, read: 4.5, destroy: 4.5, update: 4.5 }).flatMap(([text, least]) => {
       const own = contrast(tokens[text]!, tokens[ground]!)
       return own < least ? [`${text} on ${ground}: ${own.toFixed(2)}`] : []
     }),
   )
-  if (contrast(tokens['destroy']!, tokens['destroy-soft']!) < 4.5) weak.push('destroy on destroy-soft')
+  for (const [text, ground] of [['destroy', 'destroy-soft'], ['update', 'update-soft'], ['ink-2', 'update-soft']] as const) {
+    if (contrast(tokens[text]!, tokens[ground]!) < 4.5) weak.push(`${text} on ${ground}`)
+  }
   expect(weak).toEqual([])
 })

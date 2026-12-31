@@ -87,7 +87,9 @@ describe('the logic of an action', () => {
     const long = { ...step, logic: [...Array.from({ length: 60 }, (_, at) => ({ ...step.logic[0]!, id: `${at}` })), step.logic[1]!] }
     const action = { ...ship, stages: ship.stages.with(2, { ...ship.stages[2]!, steps: [long] }) }
     expect(planOf(action, model)[2]!.exits[0]!.rows).toEqual([{ row: step.id, step: step.id }])
-    expect(shownLogic(long)).toMatchObject({ nodes: { length: 60 }, hidden: 2 })
+    expect(shownLogic(long)).toMatchObject({ nodes: { length: 60 }, hidden: 2, unseen: 0 })
+    // What could not be followed is counted, also deep inside of what is cut off.
+    expect(shownLogic({ logic: [...long.logic, step.logic[2]!] })).toMatchObject({ hidden: 5, unseen: 2 })
   })
 
   it('shows signals with the actions that hear them, once for each stage', () => {

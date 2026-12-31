@@ -170,7 +170,9 @@ Errors are always JSON, also those for unknown paths:
 ```
 
 `code` is for programs and `message` for people. `field` and `path` are there when it is known what the error is about;
-for an argument, `field` is its name without `input.`.
+for an argument, `field` is its name without `input.`. When it is about several fields together, such as a combination that has to be
+unique, there is a list `fields` instead: `{"code": "invalid", "message": "has already been taken", "fields": ["room", "day"]}`.
+Private attributes are left out of both.
 
 | Status | When |
 |---|---|

@@ -8,6 +8,7 @@ import type {
   Input,
   LogicNode,
   Part,
+  Problem,
   ReactorStep,
   Resource,
   Returned,
@@ -62,6 +63,7 @@ const field = (name: string, type: string, more: Partial<Field> = {}): Field => 
   constraints: [],
   expression: null,
   logic: [],
+  unseen: 0,
   labels: {},
   description: null,
   ...more,
@@ -124,11 +126,27 @@ const node = (id: string, kind: LogicNode['kind'], title: Text, code: string | n
   kind,
   title,
   code,
+  note: null,
   failure: null,
   links: [],
   source: null,
   branches: [],
   ...more,
+})
+/** What could not be followed, with the sentence that says why. */
+const unseen = (id: string, code: string, why: Sentence, more: Partial<LogicNode> = {}) =>
+  node(id, 'unseen', said('unseen', {}, 'What happens here is not shown'), code, { note: why, ...more })
+const WHY = {
+  warehouse: said('unseen_no_implementation', { name: 'Warehouse' }, 'No implementation of Warehouse was found in the source code.'),
+  statement: said('unseen_sql', {}, 'This SQL is only put together when it runs.'),
+  price: said('unseen_several', { names: { list: ['MemberPrice', 'GuestPrice'] } }, 'It can be any of these: MemberPrice, GuestPrice.'),
+}
+const problem = (resource: string, member: string, code: string, reason: Sentence): Problem => ({
+  kind: 'unseen',
+  resource,
+  member,
+  message: said('unseen_place', { code, reason }, `${code} is not shown. ${reason.text}`),
+  source: { file: 'crates/ash-studio/examples/shop/main.rs', line: 101, code: null },
 })
 const invalid = (message: string | null): Failure => ({ status: 422, code: 'invalid', message })
 const forbidden: Failure = { status: 403, code: 'forbidden', message: 'forbidden' }
@@ -169,6 +187,7 @@ const action = (
       id: `${own}/${at}`,
       steps: stage.steps.map((step, index) => ({ ...step, id: `${own}/${at}/${index}` })),
     })),
+    unseen: 0,
     ...more,
   }
 }
@@ -217,7 +236,11 @@ const resource = (id: string, domain: string, api_name: string | null, more: Par
 
 export const shop: Blueprint = {
   format: 1,
-  problems: [],
+  problems: [
+    problem('shop::Order', 'ship', 'warehouse.tell(&order, print_label)', WHY.warehouse),
+    problem('shop::Order', 'ship', 'sqlx::query(&statement)', WHY.statement),
+    problem('shop::Order', 'place', 'pricing.price_of(&product)', WHY.price),
+  ],
   app: { name: 'Shop', version: '1.0.0', revision: 'fixture' },
   domains: [
     { id: 'shop::Catalog', name: 'Catalog', labels: {}, description: 'What can be bought', resources: ['shop::Product'] },
@@ -380,6 +403,7 @@ export const shop: Blueprint = {
         ],
       },
       typescript: 'export interface OrdersPlaceRequest {\n  product_id: string\n}\n',
+      unseen: 1,
     }),
     action('shop::Order', 'ship', 'update', web('POST', '/api/orders/{key}/actions/ship', ['mutation', 'shipOrder'], 'orders_ship'), [
       stage('logic', 'Decide what changes', [
@@ -397,12 +421,25 @@ export const shop: Blueprint = {
             { label: said('otherwise', {}, 'otherwise'), nodes: [] },
           ],
         }),
+        unseen('2', 'warehouse.tell(&order, print_label)', WHY.warehouse, {
+          branches: [
+            {
+              label: said('given_to', { name: 'tell' }, 'given to tell, which decides whether it runs'),
+              nodes: [
+                node('2.0/0', 'sql', said('sql_read', { tables: { list: ['shipments'] } }, 'Read from shipments'), null, {
+                  note: said('sql_at_runtime', {}, 'Parts of it are only known when it runs'),
+                }),
+                unseen('2.0/1', 'sqlx::query(&statement)', WHY.statement),
+              ],
+            },
+          ],
+        }),
       ] })], true),
       stage('run', 'Write', [step('write', 'Update the order', { origin: 'framework', failure: { status: 404, code: 'not_found', message: 'not found' }, links: [{ kind: 'resource', id: 'shop::Order', label: 'updates' }] })], true),
       stage('after', 'After the write', [step('signal', 'Emit order_shipped', { links: [{ kind: 'signal', id: 'shop::SalesSignals.order_shipped', label: 'emits' }] })], true),
       stage('notify', 'Tell others', [step('publish', 'Tell clients that listen', { origin: 'framework' })]),
       stage('result', 'Answer', [step('return', 'The updated Order', { origin: 'framework' })]),
-    ]),
+    ], { unseen: 2 }),
     action('shop::Order', 'confirm', 'update', [], [
       stage('first', said('before_all', {}, 'Before anything else'), [
         step('identity', spoken(['서명 확인', '署名を確認', 'Check the signature', '驗證簽章', '验证签名']), { origin: 'extension', detail: 'Stripe-Signature', failure: { status: 401, code: 'unauthenticated', message: 'the signature is wrong' } }),
@@ -478,7 +515,7 @@ export const shop: Blueprint = {
       steps: [
         reactorStep('product', 'get', 'Get Product', { arguments: [{ name: 'id', from: 'input', text: 'product_id' }] }),
         reactorStep('taken', 'update', 'Update Product with take', { after: after('product'), undo: true, arguments: [{ name: 'initial', from: 'step', text: 'product' }, { name: 'quantity', from: 'input', text: 'quantity' }] }),
-        reactorStep('price', 'step', 'Call a function', { after: after('product'), arguments: [{ name: 'price', from: 'step', text: 'product.price' }], source: { file: 'crates/ash-studio/examples/shop/main.rs', line: 130, code: 'run |arguments| Ok(arguments["price"].clone())' } }),
+        reactorStep('price', 'step', 'Call a function', { after: after('product'), arguments: [{ name: 'price', from: 'step', text: 'product.price' }], source: { file: 'crates/ash-studio/examples/shop/main.rs', line: 130, code: 'run |arguments| Ok(pricing.price_of(&product))' }, logic: [unseen('0', 'pricing.price_of(&product)', WHY.price, { id: 'shop::Checkout/price/0' })] }),
         reactorStep('payment', 'create', 'Create Payment with charge', { after: after('price', 'taken'), max_retries: 2, undo: true, compensate: true, arguments: [{ name: 'amount', from: 'step', text: 'price' }], links: [{ kind: 'action', id: 'shop::Payment.charge', label: 'calls' }] }),
         reactorStep('notes', 'switch', 'Choose by gift', {
           after: after('payment'),

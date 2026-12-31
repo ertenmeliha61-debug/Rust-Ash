@@ -6,6 +6,7 @@ import { hashOf } from '../lib/route.ts'
 import { search } from '../lib/search.ts'
 import type { ThemeChoice } from '../lib/theme.ts'
 import { StartMark } from '../canvas/StartMark.tsx'
+import { UnseenMark } from '../canvas/UnseenMark.tsx'
 import { Icon } from './Icon.tsx'
 import styles from './Sidebar.module.css'
 import { TypeMark } from './TypeMark.tsx'
@@ -148,6 +149,7 @@ function Hits(props: { hits: ReturnType<typeof search>; at: number; model: Model
           <TypeMark type={action.type} />
           <span className={styles['name']}>{action.name}</span>
           <Called {...action} />
+          <UnseenMark count={action.unseen} short />
           <span className={styles['of']}>{model.resources.get(action.resource)?.name}</span>
           {entry && <code>{entry.target}</code>}
         </li>
@@ -229,6 +231,7 @@ function Tree({ model, route, selection, changed, onlyExposed, onSelect }: Props
                   <Called {...action} />
                   {changed.has(action.id) && <span className={styles['new']}>{t('new_mark')}</span>}
                   <span className={styles['method']}>
+                    <UnseenMark count={action.unseen} short />
                     <StartMark triggers={action.triggers} />
                     {mainEntry(action)?.method}
                   </span>

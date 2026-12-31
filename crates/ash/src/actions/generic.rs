@@ -49,7 +49,8 @@ pub fn run(domain: Domain, input: ActionInput, opts: Opts) -> Result<Value> {
         || {
             telemetry::span(&event, metadata, || {
                 let subject = input.clone();
-                run_authorized(domain, input, &action, &opts)
+                let run = || run_authorized(domain, input, &action, &opts);
+                crate::writes::while_running(resource, action.name, run)
                     .map_err(|error| report_error(error, &subject, &action, &opts))
             })
         },

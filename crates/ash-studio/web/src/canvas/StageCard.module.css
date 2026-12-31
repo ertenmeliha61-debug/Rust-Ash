@@ -29,6 +29,7 @@
   justify-content: space-between;
 }
 .title {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -65,6 +66,18 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+.more[data-unseen] {
+  display: flex;
+  gap: 8px;
+  color: var(--update);
+  text-align: left;
+}
+.more[data-unseen] svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 3px;
 }
 .condition,
 .note {

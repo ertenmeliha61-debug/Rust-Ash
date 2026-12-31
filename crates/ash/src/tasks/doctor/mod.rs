@@ -100,22 +100,26 @@ type Found = Vec<(String, Finding)>;
 
 pub(super) fn doctor(tasks: &mut Tasks, args: &Args) -> Result<()> {
     let domains = tasks.domains()?;
+    let checks = CHECKS.read().clone();
+    let wanted: Vec<&str> = args.values("check").collect();
+    check_names(&wanted, &checks)?;
     let checked = verify::check(&domains);
     let mut found: Found = vec![];
-    let mut add = |name: &str, findings: Vec<Finding>| {
-        found.extend(findings.into_iter().map(|finding| (name.to_owned(), finding)));
+    let mut add = |name: &str, check: &dyn Fn() -> Vec<Finding>| {
+        if wanted.is_empty() || wanted.contains(&name) {
+            found.extend(check().into_iter().map(|finding| (name.to_owned(), finding)));
+        }
     };
-    add("definitions", definitions(&checked));
+    add(DEFINITIONS, &|| definitions(&checked));
     let resources = &checked.resources;
     for (name, check) in BUILT_IN {
         // An invalid definition that is in the way was found above
-        add(name, valid(|| check(resources)).unwrap_or_default());
+        add(name, &|| valid(|| check(resources)).unwrap_or_default());
     }
     let get = |name: &str| std::env::var_os(name).map(|value| value.to_string_lossy().into_owned());
-    add("environment", environment::check(resources, get));
-    let checks = CHECKS.read().clone();
+    add(ENVIRONMENT, &|| environment::check(resources, get));
     for (name, check) in &checks {
-        add(name, run(&**check));
+        add(name, &|| run(&**check));
     }
     found.sort_by_key(|(_, finding)| finding.severity);
 
@@ -133,6 +137,20 @@ pub(super) fn doctor(tasks: &mut Tasks, args: &Args) -> Result<()> {
         true => Err(AshError::framework(format!("Found {summary}."))),
         false => Ok(()),
     }
+}
+
+const DEFINITIONS: &str = "definitions";
+const ENVIRONMENT: &str = "environment";
+/// A check that nobody has must not look like one that has found nothing.
+fn check_names(wanted: &[&str], added: &[(String, Check)]) -> Result<()> {
+    let mut known = vec![DEFINITIONS, ENVIRONMENT];
+    known.extend(BUILT_IN.iter().map(|(name, _)| *name));
+    known.extend(added.iter().map(|(name, _)| name.as_str()));
+    let Some(name) = wanted.iter().find(|name| !known.contains(name)) else { return Ok(()) };
+    Err(AshError::framework(match *name {
+        "logic" => "There is no check `logic`. Call `ash_studio::add_check` in `src/bin/ash.rs`, see docs/studio.md.".into(),
+        _ => format!("There is no check `{name}`. There are {}.", known.join(", ")),
+    }))
 }
 
 /// A check of all resources.

@@ -286,7 +286,9 @@ pub(crate) fn instrument<T>(
         metadata,
         || {
             let name = domain.short_name();
-            telemetry::span(&["ash", name.as_str(), kind.map_or("action", Kind::name)], metadata, f)
+            let event = ["ash", name.as_str(), kind.map_or("action", Kind::name)];
+            let run = || crate::writes::while_running(resource, action.name, f);
+            telemetry::span(&event, metadata, run)
         },
     )
 }

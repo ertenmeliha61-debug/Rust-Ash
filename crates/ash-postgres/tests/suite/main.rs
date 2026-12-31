@@ -12,6 +12,7 @@ mod parity;
 mod policies;
 mod pool;
 mod related;
+mod sql;
 mod support;
 mod tables;
 mod transactions;

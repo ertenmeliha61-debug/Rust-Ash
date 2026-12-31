@@ -6,6 +6,8 @@ export interface Problem {
   code: string;
   message: string;
   field?: string;
+  /** Instead of `field`, when only all of them together are wrong. */
+  fields?: string[];
 }
 /** Why a call has failed. `status` is 0 when there was no answer. */
 export class Failure extends Error {

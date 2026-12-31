@@ -50,9 +50,14 @@ export type Filling = Text | { all: Text[] } | { any: Text[] } | { list: Text[] 
 export type Labels = Record<string, string>
 
 export interface Problem {
+  /** A mistake in a definition, or logic that the studio could not follow. */
+  kind: 'mistake' | 'unseen'
   /** The id of the resource, or `null` when it is about a domain. */
   resource: string | null
+  /** The name of the action or field of the resource whose logic it is about. */
+  member: string | null
   message: Text
+  source: Source | null
 }
 
 export interface Domain {
@@ -115,6 +120,8 @@ export interface Field {
   expression: string | null
   /** What its function does, for a calculation that has one. */
   logic: LogicNode[]
+  /** In how many places that could not be followed. */
+  unseen: number
   labels: Labels
   description: string | null
 }
@@ -159,6 +166,8 @@ export interface Action {
   typescript: string | null
   /** What happens, in the order in which it happens. */
   stages: Stage[]
+  /** In how many places its logic, also that of its reactors, could not be followed. What is shown is complete when it is 0. */
+  unseen: number
 }
 
 export type Parameter = 'fields' | 'limit' | 'offset' | 'after' | 'before' | 'count' | 'sort' | 'filter'
@@ -256,6 +265,8 @@ export type StageKind =
   | 'notify'
   /** What the caller gets. */
   | 'result'
+  /** What the action has written while it was recorded, although nothing in the other stages says so. */
+  | 'recorded'
 
 export interface Stage {
   id: string
@@ -342,6 +353,8 @@ export interface LogicNode {
   title: Text
   /** The code that says the rest. */
   code: string | null
+  /** One more sentence, such as why something is `unseen`. */
+  note: Text | null
   /** How the call ends here. */
   failure: Failure | null
   links: Link[]
@@ -372,6 +385,8 @@ export type LogicKind =
   | 'remote'
   /** A part of an SQL statement. */
   | 'clause'
+  /** Something that could not be followed, so that nobody takes the rest for everything. The note says why. */
+  | 'unseen'
 
 export interface Policy {
   /** A bypass that passes makes the policies after it irrelevant. */

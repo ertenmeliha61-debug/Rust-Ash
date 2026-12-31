@@ -8,6 +8,7 @@ use ash::prelude::*;
 use ash_api::Expose;
 use ash_jobs::Jobs;
 use ash_limits::Limited;
+use ash_postgres::Postgres;
 use bigdecimal::{BigDecimal, ToPrimitive};
 use jiff::{Timestamp, ToSpan};
 
@@ -23,7 +24,10 @@ domain! {
             authorize_if actor_attribute_equals(:role, :staff)
         }
     }
-    resources { resource Report { define :close_month, args: [:month], type: :action } }
+    resources {
+        resource Report { define :close_month, args: [:month], type: :action }
+        resource Month { define :mark_closed, action: :close, args: [:month], type: :create }
+    }
 }
 
 resource! {
@@ -88,8 +92,10 @@ resource! {
             argument :days, :integer, default: 30, constraints: [min: 1, max: 365],
                 labels: [ko: "조회 기간(일)", ja: "対象期間（日）", en: "Number of days", zh_TW: "查詢天數", zh_CN: "查询天数"]
             run |input, _| {
+                warehouse::check()?;
                 let days = input.get_argument("days").to_string().parse::<i32>().unwrap_or(30);
-                let rows = warehouse::connect()?.query(TOP_CUSTOMERS, &[&days, &100.0_f64]).map_err(warehouse::failed)?;
+                // `Month` only says which database it is.
+                let rows = Postgres::query(Month, TOP_CUSTOMERS, &[&days, &100.0_f64])?;
                 let row = |row: &postgres::Row| {
                     let (name, spent, favourite): (String, f64, Option<String>) = (row.get(0), row.get(1), row.get(2));
                     map! { name: name, spent: spent, favourite: favourite }
@@ -112,6 +118,38 @@ resource! {
         }
     }
     policies { policy always() { authorize_if actor_present() } }
+}
+
+resource! {
+    /// A month that nobody can close again.
+    pub Month, domain: Reports, data_layer: Postgres, authorizers: [PolicyAuthorizer];
+    resource { labels [ko: "마감한 달", ja: "締めた月", en: "Closed month", zh_TW: "已結帳月份", zh_CN: "已结账月份"] }
+    postgres {
+        table "months"
+        repo :warehouse
+        // The tables of this database come from `sql/schema.sql`.
+        migrate? false
+    }
+
+    attributes {
+        attribute :month, :date, primary_key?: true, public?: true, allow_nil?: false,
+            labels: [ko: "마감한 달", ja: "締めた月", en: "Month", zh_TW: "結帳月份", zh_CN: "结账月份"]
+        create_timestamp :closed_at, public?: true,
+            labels: [ko: "마감 일시", ja: "締め日時", en: "Closed at", zh_TW: "結帳時間", zh_CN: "结账时间"]
+    }
+    actions {
+        create :close {
+            labels [ko: "마감 기록", ja: "締めを記録", en: "Record closing", zh_TW: "記錄結帳", zh_CN: "记录结账"]
+            description "The last step of closing a month."
+            public? false
+            accept [:month]
+            // When two close it at the same time, only the primary key of the table stops the second one.
+            error_handler |_, error| match error.kind() {
+                ErrorKind::InvalidChanges => AshError::invalid_attribute("month", "is closed already"),
+                _ => error,
+            }
+        }
+    }
 }
 
 /// Uses what somebody has bought, and how much of it they gave back.
@@ -174,48 +212,45 @@ fn last_month() -> Result<String> {
     Ok(last.map_err(AshError::from_std)?.to_string())
 }
 /// Everything in one transaction, so that a month is closed completely or not at all.
-fn close_month(input: &ActionInput, _: &Context) -> Result<Value> {
+fn close_month(input: &ActionInput, context: &Context) -> Result<Value> {
+    warehouse::check()?;
     let month = input.get_argument("month").to_string();
-    let mut client = warehouse::connect()?;
-    let mut transaction = client.transaction().map_err(warehouse::failed)?;
-    let closed = transaction
-        .query_opt(
+    ash::transact(&[Month::resource()], || {
+        let closed = Postgres::query(
+            Month,
             "SELECT closed_at FROM months WHERE month = $1::text::date FOR UPDATE",
             &[&month],
-        )
-        .map_err(warehouse::failed)?;
-    if closed.is_some() {
-        return Err(AshError::invalid_argument("month", "is closed already"));
-    }
-    let products = transaction
-        .execute(
+        )?;
+        if !closed.is_empty() {
+            return Err(AshError::invalid_argument("month", "is closed already"));
+        }
+        // The connections of Ash are in UTC, where a month ends nine hours later than in the shop.
+        let products = Postgres::execute(
+            Month,
             "INSERT INTO monthly_sales (month, product_id, quantity, amount)
              SELECT $1::text::date, i.product_id, sum(i.quantity), sum(i.quantity * i.unit_price)
              FROM orders o JOIN order_items i ON i.order_id = o.id
-             WHERE date_trunc('month', o.placed_at) = $1::text::date AND o.status <> 'cancelled'
+             WHERE date_trunc('month', o.placed_at AT TIME ZONE 'Asia/Seoul') = $1::text::date
+               AND o.status <> 'cancelled'
              GROUP BY i.product_id
              ON CONFLICT (month, product_id)
              DO UPDATE SET quantity = EXCLUDED.quantity, amount = EXCLUDED.amount",
             &[&month],
-        )
-        .map_err(warehouse::failed)?;
-    transaction
-        .execute(
+        )?;
+        Postgres::execute(
+            Month,
             "UPDATE products p SET sold = p.sold + s.quantity::bigint
              FROM monthly_sales s WHERE s.product_id = p.id AND s.month = $1::text::date",
             &[&month],
-        )
-        .map_err(warehouse::failed)?;
-    transaction
-        .execute(
+        )?;
+        Postgres::execute(
+            Month,
             "DELETE FROM carts c WHERE c.updated_at < $1::text::date
              AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id AND o.status = 'placed')",
             &[&month],
-        )
-        .map_err(warehouse::failed)?;
-    transaction
-        .execute("INSERT INTO months (month, closed_at) VALUES ($1::text::date, now())", &[&month])
-        .map_err(warehouse::failed)?;
-    transaction.commit().map_err(warehouse::failed)?;
-    Ok(Value::from(products))
+        )?;
+        // It belongs to the same transaction: when it fails, nothing of the above stays.
+        Reports::mark_closed(month.as_str(), (), context)?;
+        Ok(Value::from(products))
+    })
 }

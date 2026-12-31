@@ -13,7 +13,9 @@
 //! The card `tok_declined` is refused, and `tok_flaky` only works the second time. A moment after an order, there is a receipt
 //! in the folder that the program names when it starts.
 //!
-//! It needs no other service. With `REDIS_URL`, caches and limits are in Redis, where several servers can share them.
+//! It needs no other service. With `REDIS_URL`, caches and limits are in Redis, where several servers can share them. With
+//! `SHOP_WAREHOUSE_URL`, a PostgreSQL database with the tables of `backend/sql/schema.sql`, `Report.close_month` and
+//! `Report.top_customers` work as well.
 
 mod backend;
 
@@ -33,6 +35,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ash_files::set_storage(Disk::new(temp_dir().join("ash-shop-files")));
 
     let shop = backend::shop()?;
+    tokio::task::spawn_blocking(backend::warehouse::start).await??;
     tokio::task::spawn_blocking(backend::stock_up).await??;
     let jobs = backend::worker().start()?;
 

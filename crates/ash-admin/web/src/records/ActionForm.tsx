@@ -4,9 +4,9 @@ import { type FormEvent, useState } from 'react';
 import { AppLink, useConfirm, useKitText } from '@aster/kit';
 import { Button, Callout, Dialog, Drawer, JsonView, useLingering, useToast } from '@aster/ui';
 
-import { api, type Called, Failure } from '@/lib/api';
+import { api, type Called, Failure, type Problem } from '@/lib/api';
 import { useSection } from '@/lib/context';
-import { reason, sentence } from '@/lib/problems';
+import { fieldsOf, named, reason, sentence } from '@/lib/problems';
 import { type ActionDoc, called, type Fields, isFinal, type Json, keyOf, paths, type ResourceDoc, titleOf } from '@/lib/schema';
 import { useWords } from '@/lib/words';
 import styles from '@/Admin.module.css';
@@ -171,11 +171,12 @@ function Form({
     setRefused(({ [name]: _, ...others }) => others);
   };
   const problems = call.error instanceof Failure ? call.error.problems : [];
-  const isShown = (field?: string) => field !== undefined && inputs.some((input) => input.name === field);
+  /** The inputs of this form that a problem is about. */
+  const shownAt = (problem: Problem) => fieldsOf(problem).filter((name) => inputs.some((input) => input.name === name));
   const others = call.error && !(call.error instanceof Failure) ? [reason(call.error, t)] : [];
   const general = [
     ...others,
-    ...problems.filter((one) => !isShown(one.field)).map((one) => `${one.field ? `${one.field}: ` : ''}${sentence(one, t)}`),
+    ...problems.filter((one) => shownAt(one).length === 0).map((one) => named(one, t)),
   ];
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -194,8 +195,8 @@ function Form({
       {
         onError: (error) => {
           if (!(error instanceof Failure)) return;
-          const found = error.problems.filter((one) => isShown(one.field));
-          setRefused(Object.fromEntries(found.map((one) => [one.field!, sentence(one, t)])));
+          const found = error.problems.flatMap((one) => shownAt(one).map((name) => [name, sentence(one, t)]));
+          setRefused(Object.fromEntries(found));
           showWrong();
         },
       },

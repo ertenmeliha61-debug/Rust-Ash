@@ -12,6 +12,10 @@ pub fn last_segment(name: &str) -> &str {
     let name = name.split('<').next().unwrap_or(name);
     name.rsplit(['.', ':']).next().unwrap_or(name)
 }
+/// `Order.place` for the action `shop::Order.place`.
+pub fn short_action(id: &str) -> &str {
+    id.rsplit("::").next().unwrap_or(id)
+}
 /// The name of a type of the developer in words: `Normalize sku` for `shop::NormalizeSku`. Nothing for a
 /// closure, which has no name.
 pub fn words(name: &str) -> Option<String> {

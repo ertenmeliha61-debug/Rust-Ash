@@ -45,7 +45,7 @@ pub fn install(project: &mut Project, options: &InstallOptions) -> Result<()> {
         }
     }
     let init = add_config(project)?;
-    add_binary(project, &init)?;
+    add_binary(project, &init, options.server)?;
     if options.server {
         server::add_server(project, &init)?;
     }
@@ -167,17 +167,27 @@ fn add_config(project: &mut Project) -> Result<Vec<String>> {
     project.add_item(&module, &[], &CONFIG.replace("{secret}", &secret))?;
     Ok([module, vec!["init".into()]].concat())
 }
-fn add_binary(project: &mut Project, init: &[String]) -> Result<()> {
+/// With Ash Studio, `cargo ash doctor` also checks whether it can show the logic of all actions.
+fn add_binary(project: &mut Project, init: &[String], has_studio: bool) -> Result<()> {
     if project.files.exists("src/bin/ash.rs") {
         return Ok(());
     }
     let init = format!("{}::{}", project.crate_name, init.join("::"));
+    let (imports, check) = match has_studio {
+        true => (
+            "use ash::domain::info::configured_domains;\nuse ash_api::Api;\nuse ash_studio::Studio;\n",
+            "    // `cargo ash doctor` says where the logic of an action can not be reviewed in the studio\n    \
+             ash_studio::add_check(|| {\n        let domains = configured_domains();\n        \
+             Ok(Studio::new(Api::of(domains.clone())?).domains(domains))\n    });\n",
+        ),
+        false => ("", ""),
+    };
     project.files.write(
         "src/bin/ash.rs",
         format!(
             "//! Runs the tasks of `cargo ash` that need the resources of the application.\n\n\
-             use std::process::ExitCode;\n\n\
-             fn main() -> ExitCode {{\n    {init}();\n    ash::tasks::main()\n}}\n"
+             {imports}use std::process::ExitCode;\n\n\
+             fn main() -> ExitCode {{\n    {init}();\n{check}    ash::tasks::main()\n}}\n"
         ),
     );
     Ok(())

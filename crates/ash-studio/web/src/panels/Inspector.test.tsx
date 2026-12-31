@@ -38,6 +38,10 @@ test('a step says what its function does', () => {
     'Read records ash::count(shipments, all())',
     'If waiting > 100Refuse it has to wait for the others 422otherwiseNothing',
     'Refuse it has to wait for the others 422',
+    // Why something is not shown is a sentence below it.
+    expect.stringMatching(/^What happens here is not shown warehouse\.tell\(&order, print_label\)No implementation of Warehouse was found in the source code\.given to tell, which/),
+    'Read from shipmentsParts of it are only known when it runs',
+    'What happens here is not shown sqlx::query(&statement)This SQL is only put together when it runs.',
   ])
   fireEvent.click(screen.getByRole('button', { name: 'Read records' }))
   expect(onNavigate).toHaveBeenCalledWith({ view: 'action', id: 'shop::Shipment.read' })

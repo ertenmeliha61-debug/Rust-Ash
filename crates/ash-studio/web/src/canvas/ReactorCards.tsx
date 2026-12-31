@@ -1,15 +1,12 @@
 import type { Link, Reactor, ReactorStep } from '../blueprint.ts'
 import { useWords } from '../i18n/index.tsx'
-import type { Model } from '../lib/model.ts'
+import { unseenBy, type Model } from '../lib/model.ts'
 import { ActionLink } from './ActionLink.tsx'
 import { Icon } from './Icon.tsx'
 import { Logic } from './StageCard.tsx'
+import { UnseenMark } from './UnseenMark.tsx'
 import { useSelectable, useView } from './view.ts'
 import styles from './ReactorCards.module.css'
-
-/** The steps, and all steps inside of them. */
-export const stepsIn = (steps: ReactorStep[]): ReactorStep[] =>
-  steps.flatMap((step) => [step, ...stepsIn(step.branches.flatMap((branch) => branch.steps))])
 
 export function ReactorHead({ reactor: { name, description, returns } }: { reactor: Reactor }) {
   const { t } = useWords()
@@ -46,7 +43,7 @@ export function ReactorStepCard({ reactor, step }: { reactor: Reactor; step: Rea
       <button {...selectable} className={styles['main']}>
         <span className={styles['title']}>{show(step.title)}</span>
         <code className={styles['name']}>{step.name}</code>
-        <Marks step={step} returned={reactor.returns === step.id} />
+        <Marks step={step} returned={reactor.returns === step.id} unseen={unseenBy(step, model, [reactor.id])} />
       </button>
       {step.logic.length > 0 && <Logic className={styles['logic']} of={step} selection={{ kind: 'reactor-step', reactor: reactor.id, step: step.id }} />}
       {actions.map(({ id }) => (
@@ -62,12 +59,13 @@ export function ReactorStepCard({ reactor, step }: { reactor: Reactor; step: Rea
 const partOf = ({ kind, id }: Link, { reactors, signals, resources }: Model) =>
   (kind === 'reactor' ? reactors : kind === 'signal' ? signals : resources).get(id)
 
-function Marks({ step, returned }: { step: ReactorStep; returned: boolean }) {
+function Marks({ step, returned, unseen }: { step: ReactorStep; returned: boolean; unseen: number }) {
   const { t } = useWords()
   const retries = step.max_retries ?? 0
-  if (!step.conditional && !step.undo && !step.compensate && retries === 0 && !returned) return null
+  if (!step.conditional && !step.undo && !step.compensate && retries === 0 && !returned && unseen === 0) return null
   return (
     <span className={styles['marks']}>
+      <UnseenMark count={unseen} />
       {step.conditional && <Mark icon="conditional" text={t('conditional')} title={t('conditional_why')} />}
       {retries > 0 && <Mark icon="retry" text={`×${retries}`} title={t('retries_why', { count: retries })} />}
       {step.undo && <Mark icon="undo" text={t('undo')} title={t('undo_why')} />}

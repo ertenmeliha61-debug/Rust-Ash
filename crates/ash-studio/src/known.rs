@@ -1,12 +1,12 @@
 //! What is in the document, so that nothing refers to something that is not.
 
 use crate::blueprint::{Entry, Link, LinkKind, LinkLabel, Node, NodeKind, Reactor, Step};
-use crate::logic::{self, Sources};
+use crate::logic::{self, Limits, Sources};
 use crate::text;
 use ash::reactor::RunReactor;
 use ash::resource::Relationship;
 use ash::signals::graph::{self, Entry as SignalEntry};
-use ash::{Atom, Domain, Resource, TypeRef};
+use ash::{Atom, Domain, Resource, TypeRef, Value};
 use ash_api::{Api, Protocol};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
@@ -23,6 +23,7 @@ pub(crate) struct Known {
     pub reactors: RefCell<BTreeMap<String, Option<Reactor>>>,
     /// The source code of the application.
     pub sources: Sources,
+    pub limits: Limits,
 }
 
 pub(crate) fn action_id(resource: Resource, action: Atom) -> String {
@@ -30,7 +31,12 @@ pub(crate) fn action_id(resource: Resource, action: Atom) -> String {
 }
 
 impl Known {
-    pub fn new(api: &Api, more: &[Domain], interfaces: &[(String, ash_api::Entry)]) -> Known {
+    pub fn new(
+        api: &Api,
+        more: &[Domain],
+        interfaces: &[(String, ash_api::Entry)],
+        limits: Limits,
+    ) -> Known {
         let exposed: Vec<Resource> =
             api.resources().iter().map(|exposed| exposed.resource).collect();
         let mut domains: Vec<Domain> = exposed.iter().filter_map(Resource::domain).collect();
@@ -77,7 +83,7 @@ impl Known {
 
         let api = api.clone();
         let (reactors, sources) = (RefCell::default(), Sources::new());
-        Known { api, domains, resources, entries, signals, reactors, sources }
+        Known { api, domains, resources, entries, signals, reactors, sources, limits }
     }
 
     /// What the functions of a step do.
@@ -143,6 +149,37 @@ impl Known {
             table.is_some_and(|table| table.as_str() == Some(name))
         };
         self.resources.iter().find(is_it).and_then(|r| self.resource_link(*r, label))
+    }
+    /// What the database does itself when records are deleted: the resources whose tables refer to that of this one with
+    /// `on_delete: :delete`, or with `:nilify` and then the attribute that it clears.
+    pub fn deleted_with(&self, resource: Resource) -> Vec<(Resource, Option<Atom>)> {
+        let (mut found, mut waiting) = (vec![], vec![resource]);
+        while let Some(deleted) = waiting.pop() {
+            for other in &self.resources {
+                let references = other.section_option("postgres", "references");
+                let references = references.and_then(Value::as_keyword);
+                for (name, options) in references.into_iter().flat_map(|all| all.iter()) {
+                    let relationship = other
+                        .relationship(*name)
+                        .filter(|relationship| relationship.try_destination() == Some(deleted));
+                    let action =
+                        options.as_keyword().and_then(|options| options.get_atom("on_delete"));
+                    let (Some(relationship), Some(action)) = (relationship, action) else {
+                        continue;
+                    };
+                    let one = match action.as_str() {
+                        "delete" => (*other, None),
+                        "nilify" => (*other, Some(relationship.source_attribute())),
+                        _ => continue,
+                    };
+                    if !found.contains(&one) {
+                        found.push(one);
+                        waiting.extend(one.1.is_none().then_some(*other));
+                    }
+                }
+            }
+        }
+        found
     }
     pub fn signal_link(&self, module: &str, name: &str, label: &'static str) -> Option<Link> {
         let is_it = |signal: &SignalEntry| {

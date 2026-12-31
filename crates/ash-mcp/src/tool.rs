@@ -96,10 +96,15 @@ impl Tool {
         let mut text = String::new();
         for problem in &error.problems {
             let part = |part: &Json| part.as_str().map_or_else(|| part.to_string(), str::to_owned);
-            let mut place: Vec<String> = problem.path.iter().map(part).collect();
-            place.extend(problem.field.clone());
-            if !place.is_empty() {
-                text += &format!("`{}`: ", place.join("."));
+            let path: Vec<String> = problem.path.iter().map(part).collect();
+            let at = |name: &String| [&path[..], std::slice::from_ref(name)].concat().join(".");
+            let mut places: Vec<String> =
+                problem.field.iter().chain(&problem.fields).map(at).collect();
+            if places.is_empty() && !path.is_empty() {
+                places.push(path.join("."));
+            }
+            if !places.is_empty() {
+                text += &format!("{}: ", code(places));
             }
             text += &format!("{} ({})\n", problem.message, problem.code);
         }

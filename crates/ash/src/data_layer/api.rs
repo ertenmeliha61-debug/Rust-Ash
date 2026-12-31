@@ -429,11 +429,14 @@ fn with_converted_tenant(changeset: &Changeset) -> Cow<'_, Changeset> {
     changeset.tenant = changeset.to_tenant.clone();
     Cow::Owned(changeset)
 }
-/// Runs a write, and tells caches about it.
+/// Runs a write, and tells caches about it, and whoever records.
 fn write<T>(resource: Resource, f: impl FnOnce() -> DlResult<T>) -> DlResult<T> {
     in_time(resource, || {
         let result = f();
         super::cache::wrote(resource);
+        if result.is_ok() {
+            crate::writes::wrote(resource);
+        }
         result
     })
 }

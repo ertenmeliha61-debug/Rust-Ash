@@ -140,7 +140,8 @@ away, and `--dry-run` only shows them.
 | Task | What it does |
 | --- | --- |
 | `verify` | checks all definitions, and fails when there are errors. Good for CI |
-| `doctor` | checks what has to be right [before production](#before-production). `--strict` also fails with warnings, `--json` is for machines |
+| `doctor` | checks what has to be right [before production](#before-production). `--strict` also fails with warnings, `--check NAME` only runs one check, `--json` is for machines |
+| `test` | runs the tests, and compares what actions really write with what [Ash Studio](studio.md#compared-with-what-really-happens) shows. `--strict` fails when something is not shown. The arguments of `cargo test` come after `--` |
 | `codegen [name]` | runs the code generators of extensions. `--check` fails when something is missing, `--dry-run` only prints it, `--dev` needs no name |
 | `setup`, `migrate`, `rollback`, `tear-down` | call the extensions. For PostgreSQL, they run and undo [migrations](migrations.md): `migrate --status`, `rollback --step 2` or `--to VERSION`, `tear-down --database NAME` |
 | `reset` | `tear-down`, and then `setup` |
@@ -175,6 +176,7 @@ to do about each finding:
 | `jobs` | schedules, triggers and `run_later`, when there is no queue |
 | `store` | caches, limits and locks, which several servers have to share in [Redis](redis.md) |
 | `labels` | public names that are missing in Korean, Japanese, English, Traditional or Simplified Chinese |
+| `logic` | places in functions and SQL that [Ash Studio](studio.md#what-it-can-not-follow) can not follow, so that nobody can review them there, and with `cargo ash test`, what actions have written and it does not show. Only when it was [added](studio.md#in-ci) |
 | `environment` | whether `APP_ENV`, `ASH_KEYSET_SIGNING_SECRET` and, with PostgreSQL, `DATABASE_URL` are set. Values are never printed |
 
 * Errors end with the exit code 1, warnings only with `--strict`, and hints never.

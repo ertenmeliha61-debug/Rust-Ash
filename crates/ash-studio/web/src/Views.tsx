@@ -92,16 +92,16 @@ function Canvas({ route, ...view }: { route: Route } & ViewProps) {
   return <MapView {...view} />
 }
 
-/** Mistakes in the definitions, which otherwise only show when somebody calls an action. */
+/** Mistakes in the definitions, which otherwise only show when somebody calls an action. What could not be followed is marked where it is. */
 function Problems({ model }: { model: Model }) {
   const { t, show, say } = useWords()
-  const { problems } = model.blueprint
-  if (!problems.length) return null
+  const mistakes = model.blueprint.problems.filter(({ kind }) => kind === 'mistake')
+  if (!mistakes.length) return null
   return (
     <details className={styles['problem']}>
-      <summary>{problems.length === 1 ? t('one_mistake') : t('mistakes', { count: problems.length })}</summary>
+      <summary>{mistakes.length === 1 ? t('one_mistake') : t('mistakes', { count: mistakes.length })}</summary>
       <ul>
-        {problems.map(({ resource, message }) => (
+        {mistakes.map(({ resource, message }) => (
           <li key={`${resource} ${say(message)}`}>
             {resource && <strong>{model.resources.get(resource)?.name ?? resource}</strong>}
             {typeof message === 'string' ? <pre>{message}</pre> : <p>{show(message)}</p>}

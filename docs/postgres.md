@@ -259,6 +259,81 @@ calculations {
 
 `fragment(f, ..)` with a function of Rust only works in memory, and not in filters.
 
+## Statements of your own
+
+`Postgres::query` and `Postgres::execute` run a whole statement, for what is more than a part of an expression. They take the
+same arguments as the functions of a client of the crate `postgres`, after the resource, and return its rows, or how many
+there were. The resource only names the database (`repo`). This action closes a month:
+
+```rust
+resource! {
+    pub Month, domain: Books, data_layer: Postgres;
+    postgres { table "months" }
+    attributes {
+        attribute :name, :string, primary_key?: true, allow_nil?: false, public?: true
+        attribute :total, :integer, public?: true
+    }
+    actions {
+        defaults [:read, create: :*]
+        action :close, :integer {
+            argument :name, :string, allow_nil?: false
+            transaction? true
+            run |input, _| {
+                let name = input.get_argument("name").to_string();
+                let close = "UPDATE entries SET closed = true WHERE month = $1 AND NOT closed";
+                let closed = Postgres::execute(Month, close, &[&name])? as i64;
+                let sum = "SELECT coalesce(sum(amount), 0)::bigint FROM entries WHERE month = $1";
+                let total: i64 = Postgres::query(Month, sum, &[&name])?[0].get(0);
+                ash::create_input(Month, map! { name: name, total: total }, ())?;
+                Ok(closed)
+            }
+        }
+    }
+}
+```
+
+When the month has been closed before, the last step fails, and no entry stays closed.
+
+* In a transaction, the statement is a part of it, also in a savepoint and in the threads of `process::spawn`. It sees what the
+  action has written, and is committed or rolled back with it. The `timeout` counts for it, too. Hooks of
+  creates, updates and destroys such as `before_action` and `after_action` run in one. A read or an `action` has one with
+  `transaction? true`, and so does everything inside of `ash::transact`.
+* An error rolls back the transaction like the error of a write, whatever becomes of the error. That is also so for an error
+  that was to be expected, like a division by zero.
+* Without a transaction, the statement runs alone on a connection of the pool, and has an effect as a whole or not at all.
+* **Nothing of Ash looks at the statement.** Policies and tenants do not apply to it: say `WHERE org_id = $1` yourself. It has no
+  validations and hooks, and sends no notifications.
+* Send values as parameters (`$1`), and never as a part of the text. PostgreSQL decides which type a parameter has: a `bigint`
+  takes an `i64`, and not an `i32`. A cast says something else, as in `$1::text::uuid`. The features of the crate `postgres`
+  add types, such as `with-uuid-1`.
+* The violation of a constraint is an error of the resource as [described above](#violations-of-constraints) when the constraint
+  belongs to the table of the resource. All other errors have the message of PostgreSQL, also when records of other tables
+  would be left behind.
+* No error contains a parameter. With a logger at the level `debug`, the crate `tokio_postgres` does write them into the log.
+* It blocks the thread, like all of Ash, and panics in [async code](async.md).
+
+[`cargo ash test`](studio.md#compared-with-what-really-happens) finds out which tables your statements really write, and whether a review with
+Ash Studio shows them.
+
+Ash has to know about the transaction, and others use the connection later. So these are errors, and are not sent:
+
+| Refused | Instead |
+| --- | --- |
+| `BEGIN`, `START TRANSACTION`, `COMMIT`, `END`, `ROLLBACK`, `ABORT`, `PREPARE TRANSACTION`, `SET TRANSACTION` | `ash::transact`, or `transaction? true` in an action |
+| `SAVEPOINT`, `RELEASE` | `DataLayer::transaction`, see [Transactions](#transactions) |
+| `SET` without `LOCAL`, `RESET` | `SET LOCAL` in a transaction. `SET CONSTRAINTS` is fine |
+| `LISTEN`, `UNLISTEN`, `DISCARD`, `DEALLOCATE ALL` | a client of your own. `NOTIFY` is fine |
+
+* Only the beginning of a statement is looked at, without comments. What stays on a connection in another way is not
+  recognized: use `pg_advisory_xact_lock` and not `pg_advisory_lock`, `set_config(.., true)` and not `false`, and
+  `ON COMMIT DROP` for temporary tables. The same goes for `PREPARE`.
+* PostgreSQL only takes one statement at a time, so that `SELECT 1; COMMIT` is an error.
+* A `DO` block or a procedure with a `COMMIT` in it is an error of PostgreSQL in a transaction, which is rolled back then. Outside
+  of one it works, for example to delete a lot in steps. What it has committed stays when a later step fails.
+* `SET LOCAL` does nothing outside of a transaction. A `statement_timeout` that it sets can only make the `timeout` of the
+  transaction stricter.
+* `COPY .. FROM STDIN` and `COPY .. TO STDOUT` are errors, because there is nothing to send or receive the data with.
+
 ## What is not supported
 
 Combination queries, tenants by schema, temporal resources, and extensions with functions or operators.

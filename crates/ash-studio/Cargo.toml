@@ -16,7 +16,7 @@ serde_json.workspace = true
 axum = { version = "0.8", default-features = false, features = ["json"] }
 proc-macro2.workspace = true
 sqlparser = { version = "0.64", features = ["visitor"] }
-syn.workspace = true
+syn = { workspace = true, features = ["visit"] }
 tokio = { version = "1.47", features = ["rt"] }
 
 [dev-dependencies]
@@ -29,6 +29,7 @@ ash-jobs.workspace = true
 ash-limits.workspace = true
 ash-mcp = { path = "../ash-mcp" }
 ash-messages.workspace = true
+ash-postgres.workspace = true
 ash-realtime = { path = "../ash-realtime" }
 ash-redis.workspace = true
 ash-remote.workspace = true

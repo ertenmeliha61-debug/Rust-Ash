@@ -221,7 +221,7 @@ Got:
         changeset.timeout = changeset.timeout.or(opts.timeout);
         let given = opts.tenant.clone().filter(|tenant| !tenant.is_nil());
         let tenant = given.or_else(|| changeset.tenant.clone()).unwrap_or_default();
-        changeset.in_span(|changeset| {
+        changeset.in_span(action.name, |changeset| {
             changeset
                 .set_private_arguments_for_action(opts.private_arguments.as_ref())
                 .use_error_handler_of(&action)
@@ -302,7 +302,7 @@ Got:
             ));
         }
         let condition = changeset.private.upsert_condition.clone();
-        changeset.in_span(|changeset| {
+        changeset.in_span(action.name, |changeset| {
             let changeset = changeset
                 .set_private_arguments_for_action(opts.private_arguments.as_ref())
                 .prepare_for_action(&action, &opts)
@@ -325,7 +325,7 @@ Got:
     }
 
     /// Runs the building of a changeset inside of a span.
-    fn in_span(self, build: impl FnOnce(Changeset) -> Changeset) -> Changeset {
+    fn in_span(self, name: Atom, build: impl FnOnce(Changeset) -> Changeset) -> Changeset {
         let resource = self.resource;
         let span = SpanInfo::of((&self).into());
         let tracers = self.private.tracer.clone();
@@ -339,7 +339,7 @@ Got:
                 telemetry::span(
                     &["ash", "changeset"],
                     || Map::new().with("resource_short_name", resource.short_name()),
-                    || build(self),
+                    || crate::writes::while_building(resource, name, || build(self)),
                 )
             },
         )

@@ -1,9 +1,10 @@
 import { Fragment } from 'react'
 import type { LogicNode, Policy, Stage, Step } from '../blueprint.ts'
 import { useWords } from '../i18n/index.tsx'
-import { shownLogic, type Selection } from '../lib/model.ts'
+import { shownLogic, unseenIn, type Selection } from '../lib/model.ts'
 import { Outline } from '../logic/Outline.tsx'
 import { Icon } from './Icon.tsx'
+import { UnseenMark } from './UnseenMark.tsx'
 import { useSelectable, useView } from './view.ts'
 import cards from './cards.module.css'
 import styles from './StageCard.module.css'
@@ -27,17 +28,18 @@ export function StageCard({ action, stage }: { action: string; stage: Stage }) {
   )
 }
 
-/** What the functions of a step do. The inspector has the rest when there is too much of it. */
+/** What the functions of a step do. The inspector has the rest when there is too much of it. The card says when something in that rest could not be followed. */
 export function Logic({ of, selection, className }: { of: { logic: LogicNode[] }; selection: Selection; className: string | undefined }) {
   const { t } = useWords()
   const { model, onSelect, onNavigate } = useView()
-  const { nodes, hidden } = shownLogic(of)
+  const { nodes, hidden, unseen } = shownLogic(of)
   return (
     <div className={className}>
       <Outline nodes={nodes} {...{ model, onSelect, onNavigate }} />
       {hidden > 0 && (
-        <button type="button" className={styles['more']} onClick={() => onSelect(selection)}>
-          {t('more', { count: hidden })}
+        <button type="button" className={styles['more']} data-unseen={unseen > 0 || undefined} onClick={() => onSelect(selection)}>
+          {unseen > 0 && <Icon name="unseen" />}
+          {unseen > 0 ? t('more_unseen', { count: hidden, unseen }) : t('more', { count: hidden })}
         </button>
       )}
     </div>
@@ -57,6 +59,7 @@ function StepRow({ action, step, isLast }: { action: string; step: Step; isLast:
       <span className={styles['text']}>
         <span className={styles['first']}>
           <span className={styles['title']}>{show(step.title)}</span>
+          <UnseenMark count={unseenIn(step.logic)} />
           {shared && <span className={styles['origin']}>{t(shared)}</span>}
         </span>
         {step.detail && <code className={styles['detail']}>{step.detail}</code>}

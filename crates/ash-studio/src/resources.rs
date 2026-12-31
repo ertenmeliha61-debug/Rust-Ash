@@ -35,8 +35,7 @@ pub(crate) fn problems(known: &Known) -> Vec<Problem> {
     let found = all.flat_map(|(resource, report)| {
         let errors = report.errors.iter().map(|error| error.message_text());
         let messages = errors.chain(report.wrong_names().cloned());
-        messages
-            .map(move |message| Problem { resource: resource.clone(), message: Text::Own(message) })
+        messages.map(move |message| Problem::mistake(resource.clone(), Text::Own(message)))
     });
     let never_atomic = known.resources.iter().flat_map(|resource| never_atomic(*resource));
     found.chain(never_atomic).collect()
@@ -60,7 +59,7 @@ fn never_atomic(resource: Resource) -> impl Iterator<Item = Problem> {
         let values =
             [("action", action.to_string().into()), ("identity", identity.to_string().into())];
         let message = phrases::NEVER_ATOMIC.with(values);
-        Some(Problem { resource: Some(resource.name().to_string()), message })
+        Some(Problem::mistake(Some(resource.name().to_string()), message))
     })
 }
 
@@ -104,6 +103,7 @@ fn attribute(resource: Resource, attribute: &Attribute) -> Field {
         constraints: text::constraints(&attribute.type_, &attribute.constraints),
         expression: None,
         logic: vec![],
+        unseen: 0,
         labels: Labels::of(&attribute.name, &attribute.labels),
         description: attribute.description.clone(),
     }
@@ -130,6 +130,8 @@ fn calculation(known: &Known, resource: Resource, calculation: &CalculationDef) 
             Some(_) => vec![],
             None => logic_of(known, resource, calculation),
         },
+        // Counted with those of the actions.
+        unseen: 0,
         expression: expression.or_else(code).or_else(name),
         labels: Labels::of(&calculation.name, &calculation.labels),
         description: calculation.description.clone(),
@@ -172,6 +174,7 @@ pub(crate) fn aggregate(resource: Resource, aggregate: &AggregateDef) -> Field {
         constraints,
         expression: Some(over(aggregate)),
         logic: vec![],
+        unseen: 0,
         labels: Labels::of(&aggregate.name, &aggregate.labels),
         description: aggregate.description.clone(),
     }

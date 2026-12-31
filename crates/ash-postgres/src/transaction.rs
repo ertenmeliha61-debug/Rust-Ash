@@ -10,13 +10,14 @@
 //! threads that work in there can use the connection. All others wait for its end, and so does the
 //! end of whatever is around it. Work that has lost its savepoint is refused.
 
+use crate::changes::{self, Counts};
 use crate::error::{self, Subject};
 use crate::param::{Param, Raw};
 use crate::repo::{self, Pooled, Repo};
 use crate::types::SqlType;
 use ash::data_layer::{self, DlResult, TransactionBody, TransactionOutcome, TransactionReason};
 use ash::error::Result;
-use ash::{AshError, Atom, ErrorKind, Resource, Value, process};
+use ash::{AshError, Atom, ErrorKind, Resource, Value, process, writes};
 use parking_lot::{Condvar, Mutex, MutexGuard};
 use postgres::Client;
 use postgres::types::{ToSql, Type};
@@ -84,6 +85,8 @@ struct State {
     statement_limit: Option<Duration>,
     /// What was written, for errors that only the `COMMIT` reports.
     written: Vec<Subject>,
+    /// The rows that PostgreSQL had counted after the last statement, while somebody records.
+    counted: Option<Counts>,
 }
 struct Level {
     number: u64,
@@ -239,18 +242,25 @@ impl Scope {
     /// Uses the connection. An error of `f` ends this level.
     fn run<T>(
         &self,
+        text: &str,
         f: impl FnOnce(&mut Client) -> Result<T, postgres::Error>,
         subject: Option<&Subject>,
     ) -> Result<T> {
-        self.run_in(&mut *self.turn(false)?, f, subject)
+        self.run_in(&mut *self.turn(false)?, text, f, subject)
     }
     fn run_in<T>(
         &self,
         state: &mut State,
+        text: &str,
         f: impl FnOnce(&mut Client) -> Result<T, postgres::Error>,
         subject: Option<&Subject>,
     ) -> Result<T> {
-        let result = self.transaction.execute(state, f, |e| error::explain(e, subject));
+        let run =
+            |state: &mut State| self.transaction.execute(state, f, |e| error::explain(e, subject));
+        let result = match writes::is_recorded() {
+            true => self.run_counted(state, text, run),
+            false => run(state),
+        };
         if let Err(error) = &result {
             state.fail(self.level, error);
         }
@@ -259,16 +269,41 @@ impl Scope {
         {
             state.written.push(*subject);
         }
+        if subject.is_some_and(|subject| subject.any_table) {
+            // It can have changed settings.
+            state.statement_limit = None;
+        }
         result
+    }
+    /// Tells whoever records which tables a statement has changed.
+    fn run_counted<T>(
+        &self,
+        state: &mut State,
+        text: &str,
+        run: impl FnOnce(&mut State) -> Result<T>,
+    ) -> Result<T> {
+        let count = |state: &mut State| {
+            self.transaction.execute(state, changes::count, |e| error::explain(e, None))
+        };
+        let before = match state.counted.take() {
+            Some(before) => before,
+            None => count(state)?,
+        };
+        let result = run(state)?;
+        let after = count(state)?;
+        changes::report(&before, &after, text);
+        state.counted = Some(after);
+        Ok(result)
     }
     /// [`Scope::run`] for a write. This level can not end before the [`Unread`] is dropped.
     fn run_unread<T>(
         &self,
+        text: &str,
         f: impl FnOnce(&mut Client) -> Result<T, postgres::Error>,
         subject: &Subject,
     ) -> Result<(T, Unread<'_>)> {
         let mut state = self.turn(false)?;
-        let result = self.run_in(&mut state, f, Some(subject))?;
+        let result = self.run_in(&mut state, text, f, Some(subject))?;
         if let Some(position) = state.position(self.level) {
             state.levels[position].unread += 1;
         }
@@ -277,11 +312,13 @@ impl Scope {
     /// [`Scope::run`] for something whose error does not end this level.
     fn try_run<T>(
         &self,
+        text: &str,
         f: impl FnOnce(&mut Client) -> Result<T, postgres::Error>,
         subject: Option<&Subject>,
     ) -> Result<T> {
         // In one go, because helper threads must not use the transaction in between.
         let result = self.run(
+            text,
             |client| {
                 client.batch_execute("SAVEPOINT ash_try")?;
                 let result = f(client);
@@ -457,6 +494,7 @@ impl Running {
             last_used: Instant::now(),
             statement_limit: remaining,
             written: vec![],
+            counted: None,
         };
         let transaction = Transaction {
             repo,
@@ -550,20 +588,44 @@ pub(crate) struct Statement {
 /// The most parameters that a statement can have.
 pub(crate) const MAX_PARAMS: usize = u16::MAX as usize;
 
+/// The server would not understand more parameters, and close the connection.
+pub(crate) fn check_count(params: usize) -> Result<()> {
+    if params <= MAX_PARAMS {
+        return Ok(());
+    }
+    Err(AshError::framework(format!(
+        "a statement can not have {params} values, because PostgreSQL only allows {MAX_PARAMS}"
+    )))
+}
+/// Runs a statement in the transaction that is open, whose level an error ends, or alone on a
+/// connection of the pool.
+pub(crate) fn run_statement<T>(
+    repo: Atom,
+    subject: &Subject,
+    text: &str,
+    f: impl FnOnce(&mut Client) -> Result<T, postgres::Error>,
+) -> Result<T> {
+    if let Some(scope) = Scope::current(repo) {
+        return scope.run(text, f, Some(subject));
+    }
+    if writes::is_recorded() && changes::can_be_counted(text) {
+        let running = Running::start(repo, Limit::none())?;
+        let result = running.0.run(text, f, Some(subject))?;
+        running.0.commit()?;
+        return Ok(result);
+    }
+    let mut connection = Repo::find(repo)?.get(&Limit::none())?;
+    connection.run(f).map_err(|error| error::explain(error, Some(subject)))
+}
+
 impl Statement {
     /// Runs the statement, and reads the rows that it returns. `subject` tells what errors are about.
     pub fn run(&self, repo: Atom, subject: &Subject) -> Result<Vec<Vec<Value>>> {
-        self.check()?;
-        let rows = match Scope::current(repo) {
-            Some(scope) if self.can_fail => {
-                scope.try_run(|client| self.query(client), Some(subject))?
-            }
-            Some(scope) => scope.run(|client| self.query(client), Some(subject))?,
-            None => {
-                let mut connection = Repo::find(repo)?.get(&Limit::none())?;
-                let rows = connection.run(|client| self.query(client));
-                rows.map_err(|error| error::explain(error, Some(subject)))?
-            }
+        check_count(self.params.len())?;
+        let query = |client: &mut Client| self.query(client);
+        let rows = match Scope::current(repo).filter(|_| self.can_fail) {
+            Some(scope) => scope.try_run(&self.text, query, Some(subject))?,
+            None => run_statement(repo, subject, &self.text, query)?,
         };
         self.read_all(&rows)
     }
@@ -577,7 +639,7 @@ impl Statement {
         can_not_fail: bool,
         finish: impl FnOnce(Vec<Vec<Value>>) -> Result<T>,
     ) -> Result<T> {
-        self.check()?;
+        check_count(self.params.len())?;
         if let Some(scope) = Scope::current(repo) {
             return self.write_in(&scope, subject, finish);
         }
@@ -595,18 +657,8 @@ impl Statement {
         subject: &Subject,
         finish: impl FnOnce(Vec<Vec<Value>>) -> Result<T>,
     ) -> Result<T> {
-        let (rows, unread) = scope.run_unread(|client| self.query(client), subject)?;
+        let (rows, unread) = scope.run_unread(&self.text, |client| self.query(client), subject)?;
         self.read_all(&rows).and_then(finish).inspect_err(|error| unread.fail(error))
-    }
-    /// The server would not understand more parameters, and close the connection.
-    fn check(&self) -> Result<()> {
-        let count = self.params.len();
-        if count <= MAX_PARAMS {
-            return Ok(());
-        }
-        Err(AshError::framework(format!(
-            "a statement can not have {count} values, because PostgreSQL only allows {MAX_PARAMS}"
-        )))
     }
     fn query(&self, client: &mut Client) -> Result<Vec<postgres::Row>, postgres::Error> {
         let params: Vec<(&(dyn ToSql + Sync), Type)> = self

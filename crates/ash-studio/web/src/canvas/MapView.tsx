@@ -8,6 +8,7 @@ import { ActionMark } from './ActionLink.tsx'
 import { Canvas, readable } from './Canvas.tsx'
 import { StartMark } from './StartMark.tsx'
 import { callLabelId, callsOf, layoutMap, topicsOf, treeOf, type Topic } from './layout/map.ts'
+import { UnseenMark } from './UnseenMark.tsx'
 import { useSizes } from './useSizes.tsx'
 import { useSelectable, useView, ViewContext } from './view.ts'
 import styles from './MapView.module.css'
@@ -99,6 +100,7 @@ function ActionNode({ id }: { id: string }) {
       <span className={styles['name']}>{action.name}</span>
       <Called {...action} />
       <New id={id} />
+      <UnseenMark count={action.unseen} />
       <StartMark triggers={action.triggers} />
       {entry || !action.triggers.length ? (
         <code className={styles['entry']}>{entry ? `${entry.method} ${entry.target}` : t(isInAdmin(action) ? 'admin_pages' : 'internal')}</code>

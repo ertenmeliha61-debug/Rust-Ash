@@ -20,8 +20,27 @@ pub(crate) struct Blueprint {
 }
 #[derive(Debug, Serialize)]
 pub(crate) struct Problem {
+    pub kind: ProblemKind,
     pub resource: Option<String>,
+    pub member: Option<String>,
     pub message: Text,
+    pub source: Option<Source>,
+    /// Whether nothing but a recording knows it.
+    #[serde(skip)]
+    pub is_recorded: bool,
+}
+impl Problem {
+    pub fn mistake(resource: Option<String>, message: Text) -> Self {
+        let (kind, member, source) = (ProblemKind::Mistake, None, None);
+        Problem { kind, resource, member, message, source, is_recorded: false }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum ProblemKind {
+    Mistake,
+    /// Logic that the studio could not follow.
+    Unseen,
 }
 #[derive(Debug, Serialize)]
 pub(crate) struct App {
@@ -84,6 +103,7 @@ pub(crate) struct Field {
     pub constraints: Vec<Text>,
     pub expression: Option<String>,
     pub logic: Vec<Node>,
+    pub unseen: usize,
     pub labels: Labels,
     pub description: Option<String>,
 }
@@ -117,6 +137,7 @@ pub(crate) struct Action {
     pub output: Output,
     pub typescript: Option<String>,
     pub stages: Vec<Stage>,
+    pub unseen: usize,
 }
 #[derive(Clone, Debug, Serialize)]
 pub(crate) struct Entry {
@@ -209,6 +230,7 @@ pub(crate) enum StageKind {
     After,
     Notify,
     Result,
+    Recorded,
 }
 #[derive(Debug, Serialize)]
 pub(crate) struct Stage {
@@ -283,10 +305,17 @@ pub(crate) struct Node {
     pub kind: NodeKind,
     pub title: Text,
     pub code: Option<String>,
+    pub note: Option<Text>,
     pub failure: Option<Failure>,
     pub links: Vec<Link>,
     pub source: Option<Source>,
     pub branches: Vec<NodeBranch>,
+    /// Whether it is a line of code that does something outside of the program.
+    #[serde(skip)]
+    pub has_effect: bool,
+    /// The tables that a statement writes, as it calls them.
+    #[serde(skip)]
+    pub writes: Vec<String>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -311,6 +340,8 @@ pub(crate) enum NodeKind {
     Remote,
     /// A part of an SQL statement.
     Clause,
+    /// Something that could not be followed. The note says why.
+    Unseen,
 }
 #[derive(Clone, Debug, Serialize)]
 pub(crate) struct NodeBranch {
@@ -324,10 +355,13 @@ impl Node {
             kind,
             title: title.into(),
             code: None,
+            note: None,
             failure: None,
             links: vec![],
             source: None,
             branches: vec![],
+            has_effect: false,
+            writes: vec![],
         }
     }
     pub fn code(self, code: impl Into<String>) -> Self {

@@ -29,6 +29,10 @@ pub(crate) fn error_of(problem: Problem) -> Error {
         if let Some(field) = &problem.field {
             extensions.set("field", shown(field));
         }
+        if !problem.fields.is_empty() {
+            let names = problem.fields.iter().map(|name| Value::from(shown(name))).collect();
+            extensions.set("fields", Value::List(names));
+        }
         if !problem.path.is_empty() {
             let part = |part: &Json| match part {
                 Json::String(name) => Value::from(shown(name)),

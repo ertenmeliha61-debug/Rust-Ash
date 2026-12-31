@@ -102,13 +102,38 @@ impl Api {
     /// Calls an action in this thread.
     pub fn call_blocking(&self, call: Call) -> Result<Reply, ClientError> {
         let is_known = call.scope.actor.as_ref().is_some_and(|actor| !actor.is_nil());
-        self.answer(call).map_err(|error| match error.status {
+        let (resource, name) = (call.resource, call.action.clone());
+        let result =
+            self.answer(call).map_err(|error| self.without_private(error, resource, &name));
+        result.map_err(|error| match error.status {
             Status::Forbidden if !is_known => {
                 let problem = Problem::new("unauthenticated", "sign in first");
                 ClientError::new(Status::Unauthenticated, problem)
             }
             _ => error,
         })
+    }
+    /// What is invalid can be a private attribute, such as the tenant in an identity.
+    fn without_private(
+        &self,
+        mut error: ClientError,
+        resource: Resource,
+        action: &str,
+    ) -> ClientError {
+        let action = self.of_resource(resource).and_then(|exposed| exposed.action(action));
+        let is_input = |name: &str| {
+            action.is_some_and(|action| action.inputs.iter().any(|input| input.name == name))
+        };
+        let is_private = |name: &str| {
+            let attribute = Atom::existing(name).and_then(|name| resource.attribute(name));
+            attribute.is_some_and(|attribute| !attribute.public)
+        };
+        // With a path, it is about something else inside of the input.
+        let own = |problem: &&mut Problem| problem.code == "invalid" && problem.path.is_empty();
+        for problem in error.problems.iter_mut().filter(own) {
+            problem.keep_names(|name| is_input(name) || !is_private(name));
+        }
+        error
     }
     fn answer(&self, call: Call) -> Result<Reply, ClientError> {
         let exposed = self.of_resource(call.resource).ok_or_else(ClientError::not_found)?;

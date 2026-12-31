@@ -18,7 +18,7 @@ use crate::blueprint::{LinkKind, Opt, Origin, Stage, StageKind, Step, StepKind};
 use crate::features::Voice;
 use crate::known::Known;
 use crate::phrases::{Phrase, Several, Text, all, any};
-use crate::{actions, features, phrases, policies, reactors, text, titles};
+use crate::{actions, features, logic, phrases, policies, reactors, text, titles};
 use ash::data_layer::{self, Feature};
 use ash::describe;
 use ash::notifier::pub_sub::{PublishOn, TopicPart};
@@ -510,6 +510,19 @@ impl Plan<'_> {
             true => around,
             false => around.into_iter().chain(run_steps).collect(),
         };
+        self.before_action.extend(option(
+            action,
+            action.modify_query.is_some(),
+            "modify_query",
+            phrases::MODIFY_QUERY,
+        ));
+        let handles = action.error_handler.is_some();
+        self.after_transaction.extend(option(
+            action,
+            handles,
+            "error_handler",
+            phrases::ERROR_HANDLER,
+        ));
         let mut stages = vec![
             stage(StageKind::First, phrases::BEFORE_ALL, self.first, false),
             stage(StageKind::Input, phrases::CHECK_INPUT, input, false),
@@ -660,7 +673,25 @@ impl Plan<'_> {
             type_name: action.manual.as_ref().map(manual_type),
             ..Step::new(kind, about(title, resource))
         });
+        if action.type_ == ActionType::Destroy && !action.soft && action.manual.is_none() {
+            let deleted = self.known.deleted_with(resource);
+            steps.extend(deleted.into_iter().map(|(other, field)| self.by_database(other, field)));
+        }
         steps
+    }
+    /// What the database does to the records that refer to one that is deleted.
+    fn by_database(&self, other: Resource, field: Option<Atom>) -> Step {
+        let name = text::last_segment(other.name().as_str()).to_owned();
+        let (title, label) = match field {
+            None => (phrases::DATABASE_DESTROYS.with([("resource", name.into())]), "destroys"),
+            Some(field) => {
+                let field = field.to_string();
+                let values = [("resource", name.into()), ("field", field.into())];
+                (phrases::DATABASE_CLEARS.with(values), "updates")
+            }
+        };
+        let links = self.known.resource_link(other, label).into_iter().collect();
+        Step { links, ..Step::new(StepKind::Write, title) }
     }
     fn run_generic(&self) -> Step {
         let step = Step {
@@ -843,6 +874,15 @@ fn is_atomic(resource: Resource, action: &Action) -> bool {
         && resource.primary_action(ActionType::Read).is_some()
         && changes()
         && validations()
+}
+/// A function that is an option of the action itself.
+fn option(action: &Action, is_there: bool, name: &str, title: Phrase) -> Option<Step> {
+    let source = || logic::option(&action.location?.into(), name);
+    is_there.then(|| Step {
+        origin: Origin::Action,
+        source: source(),
+        ..Step::new(StepKind::Function, title)
+    })
 }
 fn manual_type(manual: &Manual) -> String {
     let name = match manual {

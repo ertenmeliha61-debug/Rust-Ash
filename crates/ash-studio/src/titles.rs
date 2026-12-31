@@ -7,6 +7,7 @@ use crate::known::Known;
 use crate::phrases::{Filling, Several, Text, all, any};
 use crate::{phrases, text};
 use ash::expr::Template;
+use ash::resource::RelationshipType;
 use ash::resource::change::Change;
 use ash::resource::preparation::Preparation;
 use ash::resource::validation::Validation;
@@ -104,8 +105,16 @@ pub fn change(change: &dyn Change, resource: Resource, known: &Known) -> Step {
         let destination = resource.related(&[opts.get_atom("relationship")?])?;
         known.resource_link(destination, label)
     };
+    // The records that connect both sides of a `many_to_many`
+    let through = |label: &'static str| {
+        let relationship = resource.relationship(opts.get_atom("relationship")?)?;
+        known.resource_link(relationship.through?.try_get()?, label)
+    };
     let of_relationship = |phrase: phrases::Phrase, label: &'static str| Step {
-        links: destination(label).into_iter().collect(),
+        links: destination(label)
+            .into_iter()
+            .chain(through(label).filter(|_| label == "manages"))
+            .collect(),
         ..new(phrase.with(named("relationship")))
     };
     match name.as_str().strip_prefix("Ash.Resource.Change.").unwrap_or_default() {
@@ -172,7 +181,14 @@ pub fn change(change: &dyn Change, resource: Resource, known: &Known) -> Step {
         "RelateActor" => Step {
             options: options(&opts, &["field"]),
             failure: (opts.get_bool("allow_nil?") != Some(true)).then(|| invalid(None)),
-            ..of_relationship(phrases::RELATE_ACTOR, "relates")
+            // Any other relationship is in the record of the actor.
+            ..of_relationship(
+                phrases::RELATE_ACTOR,
+                match resource.relationship(opts.get_atom("relationship").unwrap_or(name)) {
+                    Some(one) if one.type_ != RelationshipType::BelongsTo => "manages",
+                    _ => "relates",
+                },
+            )
         },
         "CascadeDestroy" => Step {
             options: options(&opts, &["action", "read_action"]),

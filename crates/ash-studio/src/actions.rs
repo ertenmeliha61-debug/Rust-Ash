@@ -28,6 +28,8 @@ pub(crate) fn action(known: &Known, resource: Resource, action: &Action) -> doc:
         output: output(known, resource, action),
         typescript: typescript::action(&known.api, resource, action.name),
         stages: stages::stages(known, resource, action, voices, starts_itself),
+        // Counted when the reactors are known as well.
+        unseen: 0,
         id,
     }
 }

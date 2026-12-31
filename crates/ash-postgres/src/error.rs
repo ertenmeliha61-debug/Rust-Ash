@@ -7,7 +7,9 @@ use ash::data_layer::memory::primary_key_taken;
 use ash::resource::{Attribute, Relationship, RelationshipType};
 use ash::{AshError, Atom, Changeset, ErrorKind, Resource, Value};
 use postgres::error::{DbError, SqlState};
+use postgres::types::WrongType;
 use std::error::Error;
+use std::io;
 
 /// What a statement is about.
 #[derive(Clone, Copy, PartialEq)]
@@ -17,10 +19,12 @@ pub(crate) struct Subject {
     creates: bool,
     /// Whether it takes a key away that other records can refer to.
     removes_keys: bool,
+    /// Whether it is SQL of the application, which can do anything to any table.
+    pub any_table: bool,
 }
 impl Subject {
     pub fn read(resource: Resource) -> Self {
-        Subject { resource, creates: false, removes_keys: false }
+        Subject { resource, creates: false, removes_keys: false, any_table: false }
     }
     pub fn create(resource: Resource) -> Self {
         Subject { creates: true, ..Subject::read(resource) }
@@ -32,6 +36,9 @@ impl Subject {
     pub fn destroy(resource: Resource) -> Self {
         Subject { removes_keys: true, ..Subject::read(resource) }
     }
+    pub fn sql(resource: Resource) -> Self {
+        Subject { resource, creates: true, removes_keys: true, any_table: true }
+    }
     pub fn writes(&self) -> bool {
         self.creates || self.removes_keys
     }
@@ -40,6 +47,7 @@ impl Subject {
         Subject {
             creates: self.creates || other.creates,
             removes_keys: self.removes_keys || other.removes_keys,
+            any_table: self.any_table && other.any_table,
             ..self
         }
     }
@@ -59,7 +67,10 @@ pub(crate) fn explain(error: postgres::Error, subject: Option<&Subject>) -> AshE
     };
     let unknown = || match error.as_db_error() {
         Some(_) => format!("PostgreSQL: {}", describe(&error)),
-        None => format!("the connection to PostgreSQL failed: {}", describe(&error)),
+        None => match describe_misfit(&error) {
+            Some(problem) => format!("could not run the statement: {problem}"),
+            None => format!("the connection to PostgreSQL failed: {}", describe(&error)),
+        },
     };
     known.unwrap_or_else(|| AshError::unknown(unknown())).source(error)
 }
@@ -80,6 +91,22 @@ pub(crate) fn describe(error: &postgres::Error) -> String {
         (None, Some(reason)) => format!("{error}: {reason}"),
         (None, None) => error.to_string(),
     }
+}
+/// What is wrong with a statement that the client can not send, such as a value of another type than
+/// PostgreSQL expects. The connection still works then. Types of an application can give any reason,
+/// also one with the value in it.
+fn describe_misfit(error: &postgres::Error) -> Option<String> {
+    let reason = error.source();
+    let of_text = reason.and_then(|reason| reason.downcast_ref::<io::Error>());
+    let is_text = of_text.is_some_and(|reason| reason.kind() == io::ErrorKind::InvalidInput);
+    if error.is_closed() || of_text.is_some() && !is_text {
+        return None;
+    }
+    let is_known = |reason: &&(dyn Error + 'static)| is_text || reason.is::<WrongType>();
+    Some(match reason.filter(is_known) {
+        Some(reason) => format!("{error}: {reason}"),
+        None => error.to_string(),
+    })
 }
 /// The messages about wrong data quote it. Nobody knows here whether it is sensitive.
 fn describe_database_error(error: &DbError) -> String {
@@ -103,6 +130,10 @@ fn describe_database_error(error: &DbError) -> String {
 fn explain_known(error: &DbError, subject: &Subject) -> Option<AshError> {
     let resource = subject.resource;
     let code = error.code();
+    let is_of_resource = error.table().is_some() && is_table_of(resource, error);
+    if subject.any_table && !is_of_resource {
+        return None;
+    }
     if *code == SqlState::NUMERIC_VALUE_OUT_OF_RANGE && subject.writes() {
         return Some(AshError::invalid_changes(&[], "a number is out of range"));
     }
@@ -152,6 +183,10 @@ fn violation(error: &DbError, subject: &Subject) -> Option<AshError> {
         [SqlState::FOREIGN_KEY_VIOLATION, SqlState::RESTRICT_VIOLATION].contains(code);
     let reference = is_reference.then(|| names.foreign_key()).flatten();
     let leaves_behind = is_reference && is_left_behind(error, subject, reference);
+    if leaves_behind && subject.any_table {
+        // Records of another table are gone, most likely.
+        return None;
+    }
 
     let taken = "has already been taken";
     let message = match () {

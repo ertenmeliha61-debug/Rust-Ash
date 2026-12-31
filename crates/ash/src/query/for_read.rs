@@ -60,7 +60,8 @@ impl Query {
             || metadata,
             || {
                 telemetry::span(&["ash", "query"], short_name, || {
-                    query.build_for_action(action, args, &opts)
+                    let build = || query.build_for_action(action, args, &opts);
+                    crate::writes::while_building(resource, action.name, build)
                 })
             },
         )

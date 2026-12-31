@@ -15,7 +15,7 @@ service, and has something of everything:
 | `Product.search` | a [cache](cache.md), with the actions that clear it. `Order.revenue` uses one in its function |
 | `Order.open` | a receipt that is [sent later](jobs.md#after-another-action) as a [mail](messages.md), by `Order.send_receipt` |
 | `Order.remind_staff` | an action for all records that need it, here orders that wait for more than two days |
-| `Report.close_last_month` | a [schedule](jobs.md#at-certain-times), and `Report.close_month` with a [lock](limits.md#locks) and SQL |
+| `Report.close_last_month` | a [schedule](jobs.md#at-certain-times), and `Report.close_month` with a [lock](limits.md#locks), and with [SQL](postgres.md#statements-of-your-own) and an action in one transaction |
 | `Payment.hear_provider` | a [webhook](messages.md#webhooks-that-come-in) of the payment provider |
 | `Shipment.prepare` | a call of [another system](remote.md), which a fake answers |
 | `Product.reprice` | the [history](data.md#history) of a product, which every change of it is written to |
@@ -23,7 +23,8 @@ service, and has something of everything:
 | `Review.delete` | an [archive](data.md#archive), from which `Review.restore` takes it back |
 
 The page **Runs** shows when the schedules run next. The program says where it puts the mails. With `REDIS_URL`, its caches, limits and
-locks are in [Redis](redis.md).
+locks are in [Redis](redis.md). With `SHOP_WAREHOUSE_URL`, a PostgreSQL database with the tables of
+[`schema.sql`](../crates/ash-studio/examples/shop/backend/sql/schema.sql), `Report.close_month` and `Report.top_customers` work as well.
 
 At <http://localhost:4000/admin/> are the [pages for staff](admin.md) of the same shop. The button there signs you in as `sam`,
 without a password, which is only good enough for an example. A real application uses [`ash-auth`](auth.md).
@@ -82,31 +83,143 @@ the source code of these, and shows below the step what they do, without anythin
 
 * **Decisions** with all of their cases, loops, and what is worked out or given back
 * **What is read and written**, with a link to the action that is called
-* **How the call can be refused**: `AshError::invalid_argument("month", "is closed already")` has its own way out to the right
+* **How the call can be refused**: `AshError::invalid_argument("month", "is closed already")` has its own way out to the right. So have
+  `ensure!`, `assert!`, `.ok_or(Problem::Missing)?` and `.map_err(|_| Problem::Wrong)?`. An error that is only passed on has none
 * **Functions of your application** that are called, also in other files. The first sentence of their documentation is the
   title: `/// How many were sold in the last two weeks.` says more than `sold_lately(&product)`.
 * **SQL statements of PostgreSQL**, clause by clause: which tables are read or changed, how they are joined, all conditions,
   what is added up, and what happens when a row is there already. The statement can be in a string, in a constant, in a file
   with `include_str!`, or made with `format!`.
 
-It works for closures and functions in actions, changes, validations, preparations, calculations, checks and the steps of
-reactors, and for your own types that implement the traits of Ash. In the example shop, look at the actions of `Report`. The
+It works for closures and functions in actions (also `error_handler` and `modify_query`), changes, validations, preparations,
+calculations, checks and the steps of reactors, and for your own types that implement the traits of Ash. In the example shop, look at the actions of `Report`. The
 examples in [`tests/logic`](../crates/ash-studio/tests/logic/main.rs) have the code first, and then what the studio says
-about it.
+about it. Those in [`tests/followed`](../crates/ash-studio/tests/followed/main.rs) are harder to follow, and
+[`tests/backend`](../crates/ash-studio/tests/backend/store.rs) is a backend of a usual size.
 
-What it shows is made by reading the code, and not by running it, so there are limits. The code itself is always next to it:
+Names mean what they mean for the compiler: `use billing::charge as pay`, `super::till::take()`, or two modules that end with the
+same name. Methods are found by the type of the value, as far as the code says it: parameters, fields, statics, results of
+functions, `Arc<Mutex<Till>>`, and what a pattern takes out of these. Behind `dyn Purse` or `impl Purse` is each type that
+implements it, with a case for each when there are several. The other crates of the workspace that belong to the application are read as
+well, also those that implement what a library only declares. Of variants with `#[cfg(..)]`, it is the one for this system. When a feature
+of the package decides, the page says that there are several.
 
-* It needs the source files, on the machine where the program runs, and a build with debug assertions. A file that was changed after
-  the program was compiled is left out until it is compiled again.
-* Functions of other crates are only shown as a call. The same is true for methods of values whose type is not clear from the code,
-  for functions in macros of your own, and for what is inside of the database, such as triggers.
-* Parts of an SQL statement that are only known when it runs are marked. A statement that can not be read is shown as it is.
-* A card on the canvas has room for about 60 lines. The panel of the step has all of them.
+A closure or function that is given to another one is shown inside of that call, as "given to `retry`, which decides whether it runs".
 
-The functions of the crates next to Ash are known as well: `ash_cache::fetch(key, time, || ..)` with what happens when nothing is
+### What it can not follow
+
+What it shows is made by reading the code, and not by running it, so not everything can be followed. **It says so then**: at the
+place where something is missing there is a line of its own, with the code and the reason. An action with such a place is marked as
+"partly shown", also on the map and in the list, and so is the field of a calculation in the data model. So what is not shown and not marked is not in the functions of your application.
+
+| Reason | What helps |
+| --- | --- |
+| It can be any of several functions | write down the type of the value, or use an [index](#with-rust-analyzer) |
+| Which function it is, is only known when it runs: `(self.on_close)()` | a trait, whose types are known |
+| No function or implementation was found, for example because a macro makes it | write the function without the macro |
+| A macro of the application makes the code | a function instead of the macro |
+| SQL that is only put together when it runs, or that can not be read | a whole statement in one text, with parameters |
+| More than 12 calls away from the action, or more than 400 lines | `Studio::new(api).limits(20, 1000)` |
+| The file was changed after the program was compiled, or is not on this machine | compile again |
+
+Only functions and methods of your application get a mark, and only when they could do more than to work something out.
+
+Code that runs without a call of its own is shown as well, when it does more than that: operators such as `+` and `==`, `From` behind a
+`?`, `Display` in `format!("{till}")`, `Drop` at the place where the value is made ("when `Guard` is no longer needed"), and
+`Future`, `Iterator`, `Serialize` or other traits that a value has which is given to another crate ("given to `pool.run`, which decides
+whether it runs").
+
+There is no mark for these, so keep them in mind:
+
+* What **other crates** do themselves is only shown as a call.
+* When only Rust knows the type of a value that is given to another crate, the studio does not know which traits it has. Write the type down.
+* What is inside of the database, such as triggers and functions. [Your tests](#compared-with-what-really-happens) find what these write.
+* Release builds do not know their source code, and show no logic at all.
+
+A card on the canvas has room for about 60 lines, and says how many are missing. The panel of the step has all of them. The code itself is
+always next to what is shown.
+
+### With rust-analyzer
+
+Rust finds out many types itself, and the studio does not. rust-analyzer does, and can write down what every name in the code means:
+
+```sh
+rust-analyzer scip . --output target/index.scip
+```
+
+When this file is there, or `index.scip` in the folder of the workspace, the studio uses it, and goes on without it for files that
+were changed since. It takes about a minute for a workspace with 1000 files, so do it before a review or in CI, and not after every
+change. rust-analyzer installs the component `rust-src` with rustup when it is missing. It knows nothing about code inside of `macro_rules!`.
+
+### In CI
+
+`cargo ash doctor` lists all places that can not be followed, as warnings of the check `logic`. With `--strict`, it fails, so that no
+code gets in that nobody can review here. `cargo ash install --server` adds the check to `src/bin/ash.rs`. In a project that exists
+already, add it there after the call that configures Ash:
+
+```rust,ignore
+ash_studio::add_check(|| {
+    let domains = configured_domains();
+    Ok(Studio::new(Api::of(domains.clone())?).domains(domains))
+});
+```
+
+Other programs find the same in the document: `problems` of the kind `unseen` in `blueprint.json`, and the number of places in `unseen` of each
+action.
+
+### Compared with what really happens
+
+Everything above comes from reading the code. The tests of your application run it, so they know more:
+
+```sh
+cargo ash test --strict -- --workspace
+```
+
+This runs `cargo test` with the arguments after `--`, and records which tables every action really writes. Then it compares them with
+what the studio shows. What was written and is not shown is one more place that could not be followed, however it came about. With the
+check `logic` in `src/bin/ash.rs` as [above](#in-ci), there is nothing to add to your tests:
+
+```text
+warning: Wallet.buy: It has written more than Ash Studio shows:
+  It has written into wallet_log, which is not shown. The statement does not name this table: a trigger, a function or a
+  reference of the database has written it.
+```
+
+* With `data_layer: Postgres`, PostgreSQL itself says what was written. So it does not matter how a statement was put together, and
+  triggers, functions and `ON DELETE` are found as well. With other data layers, it is what Ash has written.
+* An action that runs another one is only asked whether it shows that. What the other one writes is a matter of that action.
+* Only actions that ran can be compared, and only in the ways in which they ran. A hint lists those that did not run at all. The
+  other way around says nothing: an action writes less than is shown whenever a condition does not hold.
+* `on_delete` in `references` is shown for the action that destroys the record. A trigger is not in the code, so tell the studio about
+  its table, or nothing gets through with `--strict`: `Studio::new(api).database_writes(["wallet_log"])`.
+
+What it does not find:
+
+* Statements on connections that your application has opened itself, and not with `ash_postgres::Repo`.
+* What happens in a thread that was started with `std::thread::spawn` or by another crate, because nobody knows which action it works for.
+  Use `ash::process::spawn`, or `ash::process::capture`.
+* What is only read, and what goes to other systems.
+
+To see it on the page, let the tests and the program with the studio use the same folder:
+
+```sh
+export ASH_RECORD_WRITES="$PWD/target/ash-writes"
+rm -rf "$ASH_RECORD_WRITES" && cargo test && cargo run
+```
+
+Such an action has a last card, "Seen when it ran". What you do in the program meanwhile is recorded as well, and is there after the next
+start. In a single test, `ash::writes::Recorder` records, and `Studio::recorded` compares. The
+[test of the example shop](../crates/ash-studio/tests/shop.rs) does that.
+
+A recording asks PostgreSQL after every statement, so tests that count statements can fail with it. It needs debug assertions, and costs
+nothing without the variable.
+
+### Crates next to Ash
+
+The studio knows what the functions of these crates do: `ash_cache::fetch(key, time, || ..)` with what happens when nothing is
 there yet, `ash_cache::forget`, `ash_limits::check` and `with_lock`, `ash_messages::send`, `Later::new(Order, "remind")..add()` with a
 link to the action, and calls such as `PAYMENTS.post("/charges")`, when `PAYMENTS` is a static with a `Remote`, or `payments()` a
-function that returns one. They are found by these names, so write `ash_cache::fetch` and not only `fetch`.
+function that returns one.
 
 ## Extensions
 

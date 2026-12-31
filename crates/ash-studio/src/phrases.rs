@@ -56,6 +56,13 @@ impl Text {
     pub fn own(text: impl Into<String>) -> Text {
         Text::Own(text.into())
     }
+    /// What was filled into a phrase, if this is that phrase.
+    pub fn value_of(&self, phrase: Phrase, name: &str) -> Option<&Filling> {
+        match self {
+            Text::Known(sentence) if self.is(phrase) => sentence.values.get(name),
+            _ => None,
+        }
+    }
     pub fn is(&self, phrase: Phrase) -> bool {
         matches!(self, Text::Known(sentence) if sentence.phrase == phrase.id())
     }
@@ -216,6 +223,8 @@ phrases! {
     AFTER_WRITE = "After the write";
     AT_THE_END = "At the very end";
     AT_THE_END_WHY = "Also runs when something has failed.";
+    ERROR_HANDLER = "When it fails, decide which error the caller gets";
+    MODIFY_QUERY = "Change the query right before it is sent";
     TELL_OTHERS = "Tell others";
     TELL_OTHERS_WHY = "Only when it has worked.";
     ANSWER = "Answer";
@@ -314,6 +323,8 @@ phrases! {
     UPDATE_RECORD = "Update {resource}";
     DESTROY_RECORD = "Destroy {resource}";
     MARK_DESTROYED = "Mark {resource} as destroyed";
+    DATABASE_DESTROYS = "The database also deletes each {resource} that refers to it";
+    DATABASE_CLEARS = "The database also clears {field} of each {resource} that refers to it";
     READ_RECORD = "Read one {resource}";
     READ_PAGE = "Read a page of {resource}";
     NOTHING_TO_RUN = "There is nothing to run";
@@ -431,6 +442,39 @@ phrases! {
     IS_THERE_ONE = "Look whether there is any {resource}";
     CHANGE_SOME = "Change a record";
     READ_SOME = "Read records";
+
+    GIVEN_TO = "given to {name}, which decides whether it runs";
+    TRANSACT = "In one transaction, which is undone when something fails";
+    LOCAL_FUNCTION = "The function {name}, which only runs when something calls it";
+    GIVEN_FUNCTION = "Run the function {name}, which the caller gives";
+
+    FIRST_USE = "The first use of {name} makes it";
+    DROPPED = "When {name} is no longer needed";
+
+    // What could not be followed, and why
+    UNSEEN = "What happens here is not shown";
+    UNSEEN_NOT_FOUND = "The function was not found in the source code.";
+    UNSEEN_NO_IMPLEMENTATION = "No implementation of {name} was found in the source code.";
+    UNSEEN_SEVERAL = "It can be any of these: {names}.";
+    UNSEEN_DEEP = "It is more than {number} calls away from the action.";
+    UNSEEN_LONG = "There is more than fits, so everything after this is left out.";
+    UNSEEN_MACRO = "It is code that a macro of the application makes.";
+    UNSEEN_SQL = "This SQL is only put together when it runs.";
+    UNSEEN_VALUE = "Which function this is, is only known when it runs.";
+    UNSEEN_ACTION = "Which action this is, is only known when it runs.";
+    UNSEEN_CHANGED = "{file} was changed after the program was compiled.";
+    UNSEEN_NO_SOURCE = "The source code is not on this machine.";
+    UNSEEN_PLACE = "{code} is not shown. {reason}";
+
+    // What a recording has found, and the page does not say
+    RECORDED = "Seen when it ran";
+    RECORDED_WHY = "This has happened, but nothing above says so.";
+    RECORDED_STEP = "Write more than is shown";
+    RECORDED_WRITE = "Write into {table}";
+    RECORDED_ITSELF = "Nothing above says that the action writes this table.";
+    RECORDED_ACTION = "The action {action} has done it, and nothing above says that it runs.";
+    RECORDED_DATABASE = "The statement does not name this table: a trigger, a function or a reference of the database has written it.";
+    RECORDED_PLACE = "It has written into {table}, which is not shown. {reason}";
 
     // What functions do with the crates next to Ash
     CACHE_FETCH = "Take it from the cache";

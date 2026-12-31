@@ -1,5 +1,6 @@
 /*
- * Ash: everything is a shade of grey, and only what an action does to the data has a colour.
+ * Ash: everything is a shade of grey, and only what an action does to the data has a colour. Failures have the one of
+ * `--destroy`, and what could not be followed the one of `--update`.
  * Components use these names, never colours, sizes or shadows of their own.
  *
  * They are only there inside of `.ash-studio`, which is the whole document of the page alone. A page around it can have some of

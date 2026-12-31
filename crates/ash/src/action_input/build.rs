@@ -62,12 +62,14 @@ impl ActionInput {
             input.handle_errors =
                 Some(Arc::new(move |input, error| handler(&input.clone().into(), error)));
         }
-        input
-            .cast_params(&action, params.into(), &opts)
-            .set_defaults(&action)
-            .require_arguments(&action)
-            .run_preparations_and_validations(&action)
-            .load(opts.load.clone().unwrap_or_default())
+        crate::writes::while_building(resource, action.name, || {
+            input
+                .cast_params(&action, params.into(), &opts)
+                .set_defaults(&action)
+                .require_arguments(&action)
+                .run_preparations_and_validations(&action)
+                .load(opts.load.clone().unwrap_or_default())
+        })
     }
 
     fn cast_params(mut self, action: &Arc<Action>, params: Map, opts: &Opts) -> Self {

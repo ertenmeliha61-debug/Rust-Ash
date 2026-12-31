@@ -199,6 +199,7 @@ pub mod tracer;
 pub mod types;
 pub mod uuid;
 pub mod value;
+pub mod writes;
 
 pub use ::reactor::Location;
 pub use action_input::ActionInput;

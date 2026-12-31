@@ -85,11 +85,11 @@ pub(super) fn run(
         || domain.span_name(resource, action_name),
         &metadata,
         || {
-            if loading {
-                run_wrapped(query, action, options)
-            } else {
-                telemetry::span(&event, &metadata, || run_wrapped(query, action, options))
-            }
+            let run = || {
+                let run = || run_wrapped(query, action, options);
+                crate::writes::while_running(resource, action_name, run)
+            };
+            if loading { run() } else { telemetry::span(&event, &metadata, run) }
         },
     )
 }

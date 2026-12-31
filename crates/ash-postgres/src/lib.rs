@@ -44,6 +44,9 @@
 //! What is supported, and where the results differ from those of other data layers, is described in
 //! `docs/postgres.md`.
 //!
+//! [`Postgres::query`] and [`Postgres::execute`] run a statement of your own in the transaction of the
+//! action that calls them.
+//!
 //! # Async programs
 //!
 //! All calls block the thread, like in all of Ash. Directly in async code, [`Repo::connect`],
@@ -76,6 +79,7 @@
 //! belong together into one closure, above all a transaction. The guide `docs/async.md` explains the
 //! rest: what a closure does not inherit, async code in hooks, and limits.
 
+mod changes;
 mod error;
 mod expr;
 pub mod migrations;
@@ -84,6 +88,7 @@ mod param;
 mod query;
 mod repo;
 mod solve;
+mod sql;
 mod table;
 mod transaction;
 mod types;

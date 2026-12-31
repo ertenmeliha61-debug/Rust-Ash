@@ -45,9 +45,14 @@ export function sentence(problem: Problem, t: Translate): string {
   }
   return problem.message;
 }
+/** The names of all fields that a problem is about. */
+export const fieldsOf = (problem: Problem): string[] => problem.fields ?? (problem.field ? [problem.field] : []);
+/** The sentence, after the names of the fields. */
+export function named(problem: Problem, t: Translate): string {
+  const names = fieldsOf(problem).join(', ');
+  return names ? `${names}: ${sentence(problem, t)}` : sentence(problem, t);
+}
 export function reason(error: unknown, t: Translate): string {
   if (!(error instanceof Failure)) return t('problem.internal');
-  return error.problems
-    .map((problem) => (problem.field ? `${problem.field}: ${sentence(problem, t)}` : sentence(problem, t)))
-    .join(' ');
+  return error.problems.map((problem) => named(problem, t)).join(' ');
 }

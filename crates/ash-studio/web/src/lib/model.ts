@@ -88,6 +88,20 @@ export function findReactorStep(steps: ReactorStep[], id: string): ReactorStep |
 export const nodesIn = (nodes: LogicNode[]): LogicNode[] =>
   nodes.flatMap((node) => [node, ...nodesIn(node.branches.flatMap((branch) => branch.nodes))])
 
+/** In how many places of a logic nobody could follow what happens. */
+export const unseenIn = (logic: LogicNode[]): number => nodesIn(logic).filter(({ kind }) => kind === 'unseen').length
+
+/** The steps of a reactor, and all steps inside of them. */
+export const stepsIn = (steps: ReactorStep[]): ReactorStep[] =>
+  steps.flatMap((step) => [step, ...stepsIn(step.branches.flatMap((branch) => branch.steps))])
+
+/** The same as `unseenIn` for a step of a reactor. Of another reactor that it runs, the canvas only has the name, so its places count here. */
+export function unseenBy(step: ReactorStep, model: Model, outer: string[] = []): number {
+  const ran = step.links.filter(({ kind, id }) => kind === 'reactor' && !outer.includes(id))
+  const inside = ran.flatMap(({ id }) => stepsIn(model.reactors.get(id)?.steps ?? []).map((inner) => unseenBy(inner, model, [...outer, id])))
+  return inside.reduce((sum, count) => sum + count, unseenIn(step.logic))
+}
+
 /** The ids of the actions that an action runs later, by an extension or in its own functions. */
 export const laterOf = (action: Action): string[] => {
   const steps = action.stages.flatMap((stage) => stage.steps)
@@ -100,11 +114,11 @@ export const askingFor = (action: Action, { blueprint }: Model): Action[] => blu
 
 /** More than this does not fit into a card. The inspector has all of it. */
 const MOST_NODES = 60
-/** What a card shows of the functions of a step, and how much it leaves out. */
-export function shownLogic({ logic }: { logic: LogicNode[] }): { nodes: LogicNode[]; hidden: number } {
+/** What a card shows of the functions of a step, how much it leaves out, and how much of that is `unseen`. */
+export function shownLogic({ logic }: { logic: LogicNode[] }): { nodes: LogicNode[]; hidden: number; unseen: number } {
   let count = 0
   const nodes = logic.filter((node) => (count += nodesIn([node]).length) <= MOST_NODES || node === logic[0])
-  return { nodes, hidden: nodesIn(logic).length - nodesIn(nodes).length }
+  return { nodes, hidden: nodesIn(logic).length - nodesIn(nodes).length, unseen: unseenIn(logic) - unseenIn(nodes) }
 }
 
 /** What every view on the canvas gets. */

@@ -166,3 +166,18 @@ fn hints_and_warnings_do_not_fail() {
     let (_, result) = doctor(Notes::domain(), &["--strict"]);
     assert!(result.unwrap_err().to_string().contains("warning"));
 }
+#[test]
+fn a_single_check_can_be_run() {
+    add_check("disk", || vec![Finding::warning("The disk is full.", "Remove something.")]);
+    let (text, result) = doctor(Shop::domain(), &["--check", "disk"]);
+    assert!(text.starts_with("warning: The disk is full."), "{text}");
+    assert!(text.contains("no problems") || text.contains(": 1 warning."), "{text}");
+    result.unwrap();
+    doctor(Shop::domain(), &["--check=disk", "--strict"]).1.unwrap_err();
+
+    // Nobody should think that this has found nothing.
+    let error = doctor(Shop::domain(), &["--check", "disks"]).1.unwrap_err().to_string();
+    assert!(error.contains("There is no check `disks`. There are definitions, "), "{error}");
+    let error = doctor(Shop::domain(), &["--check", "logic"]).1.unwrap_err().to_string();
+    assert!(error.contains("ash_studio::add_check"), "{error}");
+}

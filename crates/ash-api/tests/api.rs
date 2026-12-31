@@ -102,7 +102,28 @@ resource! {
     relationships { belongs_to :ticket, Ticket }
     actions { defaults [:read, create: :*] }
 }
-domain! { pub Support; resources { resource Ticket  resource Comment  resource Audit } }
+// Each customer has its own names, and nobody has to know that there are others.
+resource! {
+    pub Label, domain: Support, data_layer: Ets, extensions: [Expose];
+    api { actions [:create, :of_customer] }
+    attributes {
+        uuid_primary_key :id
+        attribute :name, :string, public?: true
+        attribute :color, :string, public?: true
+        attribute :shelf, :integer, public?: true
+        attribute :customer_id, :integer
+    }
+    identities {
+        identity :unique_name, [:name], pre_check_with: Support
+        identity :unique_place, [:color, :shelf], pre_check_with: Support, message: "is not free"
+        identity :unique_color, [:customer_id, :color], pre_check_with: Support
+    }
+    actions {
+        defaults [:read, create: :*]
+        create :of_customer { accept [:color]  change set_attribute(:customer_id, 7) }
+    }
+}
+domain! { pub Support; resources { resource Ticket  resource Comment  resource Audit  resource Label } }
 
 fn api() -> Api {
     Api::of([Support::domain()]).unwrap()
@@ -343,7 +364,7 @@ fn schemas() {
     let schemas = Schemas::new(&api, "#/$defs/");
     let definitions = schemas.definitions();
     let names: Vec<&str> = definitions.keys().map(String::as_str).collect();
-    assert_eq!(names, ["Address", "AddressInput", "Comment", "Ticket", "TicketStatus"]);
+    assert_eq!(names, ["Address", "AddressInput", "Comment", "Label", "Ticket", "TicketStatus"]);
     let ticket = &definitions["Ticket"]["properties"];
     assert_eq!(ticket["status"], json!({"$ref": "#/$defs/TicketStatus"}));
     assert_eq!(ticket["comments"], json!({"type": "array", "items": {"$ref": "#/$defs/Comment"}}));
@@ -466,4 +487,23 @@ fn errors_in_reactors_are_about_the_input_and_not_about_the_steps() {
     let problem = Problem::new("invalid", "does not work here").field("to");
     assert_eq!(error, ClientError::invalid(problem));
     assert_eq!(refused(assign("everybody")), (Status::Internal, "internal", None));
+}
+
+#[test]
+fn what_is_taken_is_known_to_the_client() {
+    let add = |action: &str, input: Json| {
+        let call = Call { input: input.as_object().unwrap().clone(), ..Call::new(Label, action) };
+        send(call).map_err(|error| error.to_json()["errors"].clone())
+    };
+    add("create", json!({"name": "Urgent", "color": "red", "shelf": 1})).unwrap();
+    let taken = json!([{"code": "invalid", "message": "has already been taken", "field": "name"}]);
+    assert_eq!(add("create", json!({"name": "Urgent"})).unwrap_err(), taken);
+    // Each of them is fine without the other one.
+    let error = add("create", json!({"name": "Later", "color": "red", "shelf": 1})).unwrap_err();
+    let fields = json!(["color", "shelf"]);
+    assert_eq!(error, json!([{"code": "invalid", "message": "is not free", "fields": fields}]));
+
+    add("of_customer", json!({"color": "blue"})).unwrap();
+    let taken = json!([{"code": "invalid", "message": "has already been taken", "field": "color"}]);
+    assert_eq!(add("of_customer", json!({"color": "blue"})).unwrap_err(), taken);
 }

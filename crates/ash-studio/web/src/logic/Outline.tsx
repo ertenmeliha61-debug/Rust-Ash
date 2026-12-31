@@ -26,6 +26,7 @@ const ICONS: Record<LogicKind, Parameters<typeof Icon>[0]['name'] | null> = {
   mail: 'mail',
   remote: 'remote',
   clause: null,
+  unseen: 'unseen',
 }
 
 /** What functions and SQL statements do, line by line. What happens in a case, a loop or another function is further to the right. */
@@ -44,7 +45,7 @@ export function Outline({ nodes, ...panel }: { nodes: LogicNode[] } & PanelProps
   )
 }
 
-function Line({ node: { id, kind, title, code, failure, links, source }, model, onSelect, onNavigate }: { node: LogicNode } & PanelProps) {
+function Line({ node: { id, kind, title, code, note, failure, links, source }, model, onSelect, onNavigate }: { node: LogicNode } & PanelProps) {
   const { t, show } = useWords()
   const icon = ICONS[kind]
   const action = links.map((link) => link.kind === 'action' && model.actions.get(link.id)).find((action) => !!action)
@@ -56,27 +57,30 @@ function Line({ node: { id, kind, title, code, failure, links, source }, model, 
     // An exit begins at the middle of the line, which is not as high as the row of a step.
     <div className={styles['line']} data-kind={kind} data-row={failure ? id : undefined} data-lift="8">
       {action ? <TypeMark type={action.type} /> : icon && <Icon name={icon} />}
-      <p title={source ? `${source.file}:${source.line}` : undefined}>
-        {open ? (
-          <button type="button" className={styles['open']} title={action && t('open_named', { name: nameOf(action, model) })} onClick={open}>
-            {show(title)}
-          </button>
-        ) : (
-          <span className={styles['title']}>{show(title)}</span>
-        )}
-        {code && (
-          <>
-            <Gap />
-            <code>{code}</code>
-          </>
-        )}
-        {failure && (
-          <>
-            <Gap />
-            <strong>{failure.status}</strong>
-          </>
-        )}
-      </p>
+      <div className={styles['text']}>
+        <p title={source ? `${source.file}:${source.line}` : undefined}>
+          {open ? (
+            <button type="button" className={styles['open']} title={action && t('open_named', { name: nameOf(action, model) })} onClick={open}>
+              {show(title)}
+            </button>
+          ) : (
+            <span className={styles['title']}>{show(title)}</span>
+          )}
+          {code && (
+            <>
+              <Gap />
+              <code>{code}</code>
+            </>
+          )}
+          {failure && (
+            <>
+              <Gap />
+              <strong>{failure.status}</strong>
+            </>
+          )}
+        </p>
+        {note && <p className={styles['note']}>{show(note)}</p>}
+      </div>
     </div>
   )
 }
@@ -90,7 +94,7 @@ const SHORT = 18
 function Branch({ label, nodes, isOneOfSeveral, ...panel }: LogicNode['branches'][number] & { isOneOfSeveral: boolean } & PanelProps) {
   const { t, say, show } = useWords()
   // A short case is a single line, so that they can be compared like the rows of a table.
-  const isShort = label !== null && say(label).length <= SHORT && nodes.length < 2 && !nodes[0]?.branches.length
+  const isShort = label !== null && say(label).length <= SHORT && nodes.length < 2 && !nodes[0]?.branches.length && !nodes[0]?.note
   return (
     <div className={styles['branch']} data-short={isShort || undefined} data-inner={(!isShort && isOneOfSeveral) || undefined}>
       {label !== null && <p className={styles['label']}>{typeof label === 'string' ? <code>{label}</code> : show(label)}</p>}

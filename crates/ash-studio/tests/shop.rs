@@ -4,15 +4,19 @@
 mod backend;
 
 use ash::prelude::*;
+use ash::tasks::Finding;
+use ash::writes::Recorder;
 use ash_data::history;
 use ash_files::Memory;
 use ash_jobs::Worker;
 use ash_messages::Outbox;
+use ash_postgres::Postgres;
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, header};
 use backend::catalog::Product;
 use backend::delivery::Message;
+use backend::reports::{Month, Reports};
 use backend::sales::{Customer, Order, Payment, Sales};
 use hmac::{Hmac, Mac};
 use serde_json::{Value as Json, json};
@@ -118,8 +122,10 @@ fn worker() -> Worker {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn the_shop_does_what_the_studio_says() {
+    let recorder = Recorder::start();
     let shop = backend::shop().unwrap();
     blocking(backend::stock_up).await;
+    blocking(backend::warehouse::start).await;
     let mails = Outbox::new();
     ash_files::set_storage(Memory::new());
     ash_messages::set_mailer(mails.clone(), "Shop <shop@example.com>");
@@ -221,6 +227,11 @@ async fn the_shop_does_what_the_studio_says() {
     a_photo_is_uploaded(&client, &drill).await;
     only_staff_gets_into_the_admin_pages(&client).await;
     nobody_orders_too_often(&client).await;
+
+    // Everything that was written meanwhile is on the page of the action that did it.
+    let findings = shop.studio.recorded(recorder.recorded()).findings();
+    let is_hint = |finding: &Finding| finding.problem.contains("they did not run in the tests");
+    assert!(findings.iter().all(is_hint), "{findings:#?}");
 }
 
 async fn receipts_are_sent_later(mails: &Outbox) {
@@ -457,16 +468,25 @@ async fn reports_do_what_the_studio_says(client: &Client, drill: &str) {
     match std::env::var("SHOP_WAREHOUSE_URL") {
         Ok(url) => the_sql_does_what_the_studio_says(client, url).await,
         Err(_) => {
-            let failed = client.post("sam", "reports/actions/top_customers", json!({})).await;
-            assert_eq!(failed.0, 500);
+            let top = client.post("sam", "reports/actions/top_customers", json!({})).await;
+            let month = json!({"month": "2020-05-01"});
+            let closed = client.post("sam", "reports/actions/close_month", month).await;
+            assert_eq!((top.0, closed.0), (500, 500));
+            // Only the backend itself hears why.
+            let close =
+                || Ok(Reports::close_month("2020-05-01", (), opts! { authorize: false }).err());
+            let error = blocking(close).await.unwrap().to_string();
+            assert!(error.contains("set `SHOP_WAREHOUSE_URL`"), "{error}");
         }
     }
 }
 
 /// Needs an empty database.
 async fn the_sql_does_what_the_studio_says(client: &Client, url: String) {
+    let connect = move || postgres::Client::connect(&url, postgres::NoTls).unwrap();
+    let setup = connect.clone();
     let setup = move || {
-        let mut database = postgres::Client::connect(&url, postgres::NoTls).unwrap();
+        let mut database = setup();
         database.batch_execute(include_str!("../examples/shop/backend/sql/schema.sql")).unwrap();
         database
             .batch_execute(
@@ -475,15 +495,19 @@ async fn the_sql_does_what_the_studio_says(client: &Client, url: String) {
                  INSERT INTO products (id, name) VALUES ('d', 'Drill'), ('h', 'Hammer');
                  INSERT INTO orders VALUES
                      ('1', 'a', 'paid', now()), ('2', 'a', 'cancelled', now()),
-                     ('3', 'b', 'paid', now()), ('4', 'e', 'paid', now());
+                     ('3', 'b', 'paid', now()), ('4', 'e', 'paid', now()),
+                     ('5', 'b', 'paid', '2020-05-10');
                  INSERT INTO order_items VALUES
                      ('1', 'd', 2, 129.00), ('1', 'h', 1, 18.00), ('2', 'd', 9, 129.00),
-                     ('3', 'h', 1, 18.00), ('4', 'd', 5, 129.00);
+                     ('3', 'h', 1, 18.00), ('4', 'd', 5, 129.00), ('5', 'h', 7, 18.00);
                  INSERT INTO carts VALUES ('a', now() - interval '3 months'), ('b', now())",
             )
             .unwrap();
         let month: String = database
-            .query_one("SELECT date_trunc('month', now())::date::text", &[])
+            .query_one(
+                "SELECT date_trunc('month', now() AT TIME ZONE 'Asia/Seoul')::date::text",
+                &[],
+            )
             .unwrap()
             .get(0);
         month
@@ -499,6 +523,46 @@ async fn the_sql_does_what_the_studio_says(client: &Client, url: String) {
     let again = client.post("sam", "reports/actions/close_month", close).await;
     assert_eq!(again.0, 422);
     client.assert_documented("Report.close_month", &again);
+
+    // Somebody else closes a month while this does, and is a moment faster. So the last step fails, and nothing stays of
+    // the others.
+    let written = || {
+        let sql =
+            "SELECT (SELECT count(*) FROM monthly_sales), (SELECT sum(sold)::bigint FROM products)";
+        let row = Postgres::query(Month, sql, &[])?.remove(0);
+        Ok((row.get::<_, i64>(0), row.get::<_, i64>(1)))
+    };
+    assert_eq!(blocking(written).await, (2, 9));
+    let insert = move || {
+        let mut other = connect();
+        other.batch_execute("BEGIN; INSERT INTO months VALUES ('2020-05-01', now())").unwrap();
+        Ok(other)
+    };
+    let mut other = blocking(insert).await;
+    let commit = move || {
+        let waits = "SELECT 1 FROM pg_locks WHERE NOT granted";
+        // It never waits when it has failed before the last step.
+        for _ in 0..1000 {
+            if !other.query(waits, &[]).unwrap().is_empty() {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        other.batch_execute("COMMIT").unwrap();
+        Ok(())
+    };
+    let close = || {
+        let month = json!({"month": "2020-05-01"});
+        client.post("sam", "reports/actions/close_month", month)
+    };
+    let (slower, ()) = tokio::join!(close(), blocking(commit));
+    assert_eq!(slower, again);
+    assert_eq!(blocking(written).await, (2, 9));
+    // The same statements do write something.
+    let open = || Postgres::execute(Month, "DELETE FROM months WHERE month = '2020-05-01'", &[]);
+    assert_eq!(blocking(open).await, 1);
+    assert_eq!(close().await, (200, json!(1)));
+    assert_eq!(blocking(written).await, (3, 16));
 }
 
 /// What the studio says about the answers of REST is what they have.
@@ -567,6 +631,18 @@ fn what_is_shown_about_the_shop_is_true() {
     let mut cancel = steps(client.action("Order.cancel"));
     let emit = cancel.find(|step| said(&step["title"]) == "Emit order_cancelled").unwrap();
     assert_eq!(said(&emit["conditions"][0]), "everything before has worked");
+
+    // Everything is undone together, and the last step says what happens when somebody else was faster.
+    let mut close =
+        steps(client.action("Report.close_month")).flat_map(|step| nodes(&step["logic"]));
+    let transaction = close.find(|node| said(&node["title"]).starts_with("In one transaction"));
+    let inside = nodes(&transaction.unwrap()["branches"][0]["nodes"]);
+    let link = |node: &&Json| {
+        node["links"][0]["id"].as_str().is_some_and(|id| id.ends_with("Month.close"))
+    };
+    assert!(inside.iter().any(link), "{inside:#?}");
+    let mut last = steps(client.action("Month.close")).flat_map(|step| nodes(&step["logic"]));
+    assert!(last.any(|node| node["failure"]["status"] == 422));
 
     let lines = &client.action("Order.place")["inputs"][0];
     assert_eq!(lines["parts"][1]["name"], "quantity");

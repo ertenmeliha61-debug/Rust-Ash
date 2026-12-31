@@ -114,6 +114,12 @@
   text-align: right;
   overflow-wrap: anywhere;
 }
+/* What its function does is in the panel, so this is only the hint to look there. */
+.unseen {
+  display: flex;
+  grid-column: 2 / -1;
+  padding: 2px 0 5px;
+}
 .field .more {
   grid-column: 2 / -1;
   padding-bottom: 3px;

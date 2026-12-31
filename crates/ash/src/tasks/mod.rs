@@ -143,6 +143,11 @@ pub static TASKS: &[Task] = &[
                   `ash::tasks::add_check`.",
         options: &[
             TaskOption::flag("strict", "Also fail when there are warnings"),
+            TaskOption::value(
+                "check",
+                "NAME",
+                "Only run the check with this name. Can be given several times",
+            ),
             TaskOption::flag("json", "Print the findings as JSON"),
         ],
         run: Run::Task(doctor::doctor),

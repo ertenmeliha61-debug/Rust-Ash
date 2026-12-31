@@ -5,15 +5,45 @@
 //! the ways in which the action can be refused. Functions of the application that it calls are followed.
 //! Everything has the code that it was made from next to it, because a summary can leave something out.
 //!
+//! People use it to review code, and take what is not shown for something that does not happen. So a call that
+//! can not be followed is never left out, and never followed by guessing: it is a node of the kind `Unseen`.
+//!
+//! * [`source`] has the files, and which of them belong together.
+//! * [`names`] finds what a name means, [`types`] what a value is, and [`index`] what rust-analyzer says about both.
+//! * [`rust`] goes through the code, with [`calls`], [`implicit`] and [`values`], and [`sql`] through statements.
+//!
 //! Only builds with debug assertions know their source code, so there is nothing of this in others.
 
+mod calls;
+mod cfg;
+mod implicit;
+mod index;
+mod names;
 mod rust;
 mod source;
 mod sql;
+#[cfg(test)]
+mod tests;
+mod types;
+mod values;
 
 use crate::blueprint::{Node, Source};
 use crate::known::Known;
-pub(crate) use source::Sources;
+pub(crate) use source::{Sources, is_of_ash};
+
+/// How much of a function is shown. More than that is one node that says that there is more.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Limits {
+    /// How far calls of functions are followed.
+    pub depth: usize,
+    /// How many nodes a function can have, with all that it calls.
+    pub nodes: usize,
+}
+impl Default for Limits {
+    fn default() -> Self {
+        Limits { depth: 12, nodes: 400 }
+    }
+}
 
 /// Longer code is cut off. The page shows all of it with the step.
 const MAX_CODE: usize = 240;
@@ -24,12 +54,18 @@ pub(crate) fn of_code(known: &Known, source: Option<&Source>, id: &str) -> Vec<N
     let Some(code) = &source.code else { return vec![] };
     numbered(rust::of_definition(known, &source.file, source.line, code), id)
 }
+/// The part of the definition of an action that is one of its options, such as `error_handler |_, error| ..`.
+pub(crate) fn option(definition: &Source, name: &str) -> Option<Source> {
+    let (line, code) = rust::option(definition.code.as_ref()?, name)?;
+    let line = definition.line + line.checked_sub(1)?;
+    Some(Source { file: definition.file.clone(), line, code: Some(code) })
+}
 /// The logic of a type of the application that implements a trait of Ash, by its name in Rust. `near` is a file
 /// of the same crate.
 pub(crate) fn of_type(known: &Known, near: Option<&str>, name: &str, id: &str) -> Vec<Node> {
     let is_own = !name.starts_with("Ash.") && !name.starts_with("ash::") && !name.contains("{{");
     match near.filter(|_| is_own && cfg!(debug_assertions)) {
-        Some(near) => numbered(rust::of_type(known, near, crate::text::last_segment(name)), id),
+        Some(near) => numbered(rust::of_type(known, near, name), id),
         None => vec![],
     }
 }
@@ -66,11 +102,10 @@ fn compact(code: &str) -> String {
     // `expr!(stock < 5)` is an expression anyway, and how an error is made says nothing about the logic.
     text = without_call(&text, "expr!(", true);
     text = without_call(&text, ".map_err(", false);
-    let text = text.trim_end_matches('?');
     // The whole text is in the source code.
     match text.chars().count() > MAX_CODE {
         true => format!("{}…", text.chars().take(MAX_CODE).collect::<String>()),
-        false => text.to_owned(),
+        false => text,
     }
 }
 /// Takes a call out of a text, and leaves its arguments there when it `keeps` them.

@@ -16,8 +16,10 @@
   margin-top: 4px;
   color: var(--ink-3);
 }
-.line > p {
+.text {
   min-width: 0;
+}
+.text > p {
   margin: 0;
   font-size: var(--text-small);
   overflow-wrap: anywhere;
@@ -41,6 +43,26 @@
 .line[data-kind='fail'] > svg,
 .line[data-kind='fail'] .title {
   color: var(--destroy);
+}
+.text > .note {
+  color: var(--ink-3);
+}
+/* Anything can happen here, so nobody may overlook it. Its text is still in line with the others. */
+.line[data-kind='unseen'] {
+  margin: 3px 0 3px -8px;
+  padding: 2px 8px 4px;
+  border-radius: var(--radius-small);
+  background: var(--update-soft);
+}
+.line[data-kind='unseen'] > svg,
+.line[data-kind='unseen'] .title {
+  color: var(--update);
+}
+.line[data-kind='unseen'] .title {
+  font-weight: 600;
+}
+.line[data-kind='unseen'] .note {
+  color: var(--ink-2);
 }
 /* The parts of an SQL statement belong together, and only their code is different. */
 .line[data-kind='clause'] {

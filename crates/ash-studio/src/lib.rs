@@ -49,6 +49,7 @@ mod logic;
 mod phrases;
 mod policies;
 mod reactors;
+mod recorded;
 mod resources;
 mod runs;
 mod signals;
@@ -56,8 +57,10 @@ mod stages;
 mod text;
 mod titles;
 mod typescript;
+mod unseen;
 
 use ash::Domain;
+use ash::writes::{self, Recorded};
 use ash_api::{Api, Interface};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{Html, IntoResponse, Response};
@@ -65,7 +68,9 @@ use axum::routing::get;
 use axum::{Json, Router};
 use blueprint::{App, Blueprint};
 use known::Known;
+use logic::Limits;
 use std::sync::Arc;
+pub use unseen::add_check;
 
 /// Made by `npm run build` in `web`.
 const PAGE: &str = include_str!("../assets/index.html");
@@ -78,12 +83,25 @@ pub struct Studio {
     version: Option<String>,
     domains: Vec<Domain>,
     entries: Vec<(String, ash_api::Entry)>,
+    limits: Limits,
+    recorded: Option<Arc<Recorded>>,
+    by_database: Vec<String>,
 }
 impl Studio {
     /// Shows the resources of an [`Api`], and all others in their domains.
     pub fn new(api: Api) -> Studio {
         let title = "Backend".to_owned();
-        Studio { api, title, version: None, domains: vec![], entries: vec![] }
+        let limits = Limits::default();
+        Studio {
+            api,
+            title,
+            version: None,
+            domains: vec![],
+            entries: vec![],
+            limits,
+            recorded: None,
+            by_database: vec![],
+        }
     }
     /// What the backend is called.
     pub fn title(mut self, title: impl Into<String>) -> Studio {
@@ -106,10 +124,59 @@ impl Studio {
         self.entries.extend(entries.map(|entry| (path.to_owned(), entry)));
         self
     }
+    /// How much of the logic in functions is shown: how many calls away from the action, and how many lines for each step with
+    /// all that it calls. Without this, it is 12 and 400. Where one of them ends, the page says that there is more.
+    pub fn limits(mut self, depth: usize, nodes: usize) -> Studio {
+        self.limits = Limits { depth, nodes };
+        self
+    }
+    /// Compares what the page shows with what actions have written while they were [recorded](ash::writes::Recorder). What is
+    /// not shown is added to the page of the action, and to what [`findings`](Self::findings) returns.
+    ///
+    /// Without this, a debug build takes what is in the folder of the environment variable `ASH_RECORD_WRITES`. That is what
+    /// `cargo ash test` does with all tests.
+    pub fn recorded(mut self, recorded: Recorded) -> Studio {
+        self.recorded = Some(Arc::new(recorded));
+        self
+    }
+    /// Tables that the database writes itself, for example with a trigger. The code of the application can not say so, so
+    /// they are left out of the comparison with what was [recorded](Self::recorded), when the statement does not name them.
+    pub fn database_writes(
+        mut self,
+        tables: impl IntoIterator<Item = impl Into<String>>,
+    ) -> Studio {
+        self.by_database.extend(tables.into_iter().map(Into::into));
+        self
+    }
+    fn recording(&self) -> Option<Arc<Recorded>> {
+        if self.recorded.is_some() {
+            return self.recorded.clone();
+        }
+        let folder = std::env::var_os(writes::FOLDER).filter(|folder| !folder.is_empty())?;
+        cfg!(debug_assertions).then(|| Recorded::read(folder).unwrap_or_default().into())
+    }
 
     /// The document that the page shows. It needs no server, so a program can also write it to a file.
     pub fn blueprint(&self) -> serde_json::Value {
-        let known = Known::new(&self.api, &self.domains, &self.entries);
+        serde_json::to_value(self.document()).expect("it only has texts, numbers and lists")
+    }
+    /// Code can be nested deeply, and the threads of a server have a small stack. So this has a thread of its own.
+    fn document(&self) -> Blueprint {
+        /// The system only gives as much of it as is used.
+        const STACK: usize = 256 << 20;
+        std::thread::scope(|scope| {
+            let builder =
+                std::thread::Builder::new().name("ash-studio".to_owned()).stack_size(STACK);
+            match builder.spawn_scoped(scope, || self.describe()) {
+                Ok(thread) => {
+                    thread.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+                }
+                Err(_) => self.describe(),
+            }
+        })
+    }
+    fn describe(&self) -> Blueprint {
+        let known = Known::new(&self.api, &self.domains, &self.entries, self.limits);
         let actions = actions::all(&known);
         let signals = known.signals.iter().map(|entry| signals::signal(&known, entry)).collect();
         let resources = known.resources.iter().map(|r| resources::resource(&known, *r)).collect();
@@ -128,9 +195,13 @@ impl Studio {
             signals,
             problems: resources::problems(&known),
         };
+        if let Some(recorded) = self.recording() {
+            recorded::add_to(&mut document, &known, &recorded, &self.by_database);
+        }
+        unseen::add_to(&mut document);
         let text = serde_json::to_string(&document).expect("it only has texts, numbers and lists");
         document.app.revision = format!("{:016x}", hash(&text));
-        serde_json::to_value(document).expect("it was written before")
+        document
     }
     /// TypeScript types of what clients send and get, with the names of all fields in all languages. For people and
     /// for AI models that write a client.

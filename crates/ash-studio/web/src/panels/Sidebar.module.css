@@ -172,7 +172,8 @@
 .resource a[data-internal='true'] {
   color: var(--ink-3);
 }
-.resource a[data-internal='true'] svg {
+/* Only what it does to the data. Other marks have to be read. */
+.resource a[data-internal='true'] > svg {
   opacity: 0.6;
 }
 .name {

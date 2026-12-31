@@ -176,6 +176,9 @@ fn creates_a_server() {
         assert!(main.contains(part), "{main}");
     }
     assert!(!main.contains("Hello, world!") && !main.contains("{init}"), "{main}");
+    let tasks = project.read("src/bin/ash.rs").unwrap();
+    let check = "    ash_studio::add_check(|| {\n        let domains = configured_domains();\n        Ok(Studio::new(Api::of(domains.clone())?).domains(domains))\n    });\n    ash::tasks::main()\n";
+    assert!(tasks.contains(check), "{tasks}");
     let settings = project.read("config/default.toml").unwrap();
     assert!(settings.contains("env_prefix = \"HELP_DESK\"\n"), "{settings}");
     assert!(project.read("config/production.toml").unwrap().contains("\"${NAME}\""));

@@ -3,7 +3,7 @@
 use crate::extend::{Role, extend};
 use crate::generate::{self, ResourceOptions};
 use crate::install::{InstallOptions, install};
-use crate::run::{BuildOptions, run_task};
+use crate::run::{BuildOptions, run_task, run_tests};
 use crate::sections::{
     self, CacheOptions, LimitOptions, LockOptions, ScheduleOptions, StateOptions,
 };
@@ -86,6 +86,26 @@ enum Task {
     /// Work with translations of messages
     #[command(subcommand)]
     Gettext(Gettext),
+
+    /// Run the tests, and compare what actions write with what Ash Studio shows
+    ///
+    /// While the tests run, every table that an action really writes is recorded, however that happens: with SQL that
+    /// is put together when it runs, or with a trigger. Whatever Ash Studio does not show is a place that nobody finds
+    /// when they review the code there.
+    ///
+    /// Needs the check `logic`, which `ash_studio::add_check` adds, and tests with debug assertions.
+    #[command(after_help = "Example: cargo ash test --strict -- --workspace")]
+    Test {
+        /// Also fail when Ash Studio does not show everything
+        #[arg(long)]
+        strict: bool,
+        /// Features of the package to activate for its `ash` binary
+        #[arg(long, value_name = "FEATURES")]
+        features: Option<String>,
+        /// The arguments of `cargo test`
+        #[arg(last = true, value_name = "ARGUMENTS")]
+        args: Vec<String>,
+    },
 
     #[command(flatten)]
     Application(ApplicationTask),
@@ -404,6 +424,9 @@ fn run(cli: Cli) -> Result<ExitCode> {
     if let Some((build, args)) = application_task {
         return run_task(&project, build, &args);
     }
+    if let Task::Test { strict, features, args } = &cli.task {
+        return run_tests(&project, *strict, features.clone(), args);
+    }
     if let Some(changes) = cli.task.change(&mut project)? {
         let is_written = finish(&mut project, changes)?;
         if is_written && matches!(&cli.task, Task::Install { options, .. } if options.setup) {
@@ -459,7 +482,7 @@ impl Task {
                 }
                 changes
             }
-            Task::Gettext(_) | Task::Application(_) => return Ok(None),
+            Task::Gettext(_) | Task::Test { .. } | Task::Application(_) => return Ok(None),
         }))
     }
 }

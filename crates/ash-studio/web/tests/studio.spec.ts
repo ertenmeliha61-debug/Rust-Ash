@@ -1,7 +1,7 @@
 import { expect, test as base, type Page } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
-import type { Action, Blueprint, Labels, LogicNode, Part, ReactorStep, Spoken, Text } from '../src/blueprint.ts'
+import type { Action, Blueprint, Labels, LogicNode, Part, Problem, ReactorStep, Spoken, Text } from '../src/blueprint.ts'
 import { report, shop } from '../src/fixtures/shop.ts'
 import { en, type PhraseKey } from '../src/i18n/en.ts'
 import { ja } from '../src/i18n/ja.ts'
@@ -55,7 +55,7 @@ function textsOf(action: Action, { reactors, signals, actions, resources }: Blue
     ...links.flatMap(({ kind, label }) => (typeof label === 'string' || kind === 'reactor' ? [] : [said(label)])),
     ...steps.flatMap((step) => step.policy?.checks.map((check) => said(check.text)) ?? []),
     ...steps.flatMap(({ failure }) => (failure ? [String(failure.status)] : [])),
-    ...inside.flatMap(({ title, code, failure, branches }) => [title, code ?? '', String(failure?.status ?? ''), ...branches.map(({ label }) => label ?? '')].map(said)),
+    ...inside.flatMap(({ title, code, note, failure, branches }) => [title, code ?? '', note ?? '', String(failure?.status ?? ''), ...branches.map(({ label }) => label ?? '')].map(said)),
     ...ran.flatMap((reactor) => [reactor.name, ...reactor.inputs.map((input) => input.name)]),
     ...ran.flatMap((reactor) => stepsIn(reactor.steps).flatMap((step) => [said(step.title), step.name])),
     ...heard.flatMap((signal) => [signal.name, ...signal.heard_by.map(({ action }) => nameOf(action))]),
@@ -286,7 +286,7 @@ test('what is new in the backend shows up by itself', async ({ page, blueprint }
 
   const read = named(blueprint, 'Order.read')
   const added: Action = { ...read, id: read.id.replace('.read', '.export_all'), name: 'export_all', primary: false }
-  const problem = { resource: read.resource, message: 'there is no such field' }
+  const problem: Problem = { kind: 'mistake', resource: read.resource, member: null, message: 'there is no such field', source: null }
   current = {
     ...blueprint,
     app: { ...blueprint.app, revision: 'another' },

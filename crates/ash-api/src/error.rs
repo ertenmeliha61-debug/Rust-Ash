@@ -51,22 +51,38 @@ pub struct Problem {
     pub message: String,
     /// The input or field that it is about.
     pub field: Option<String>,
+    /// Those that it is about when only all of them together are wrong, such as a combination that somebody else
+    /// already has. There is no `field` then.
+    pub fields: Vec<String>,
     /// Where the field is, when it is inside of something else.
     pub path: Vec<Json>,
 }
 impl Problem {
     pub fn new(code: &'static str, message: impl Into<String>) -> Self {
-        Problem { code, message: message.into(), field: None, path: vec![] }
+        Problem { code, message: message.into(), field: None, fields: vec![], path: vec![] }
     }
     pub fn field(mut self, field: impl Into<String>) -> Self {
         self.field = Some(field.into());
         self
     }
-    /// `{"code", "message"}`, and `field` and `path` when they are known.
+    /// One name is the `field`, and several are the `fields`.
+    fn about(&mut self, mut names: Vec<String>) {
+        self.field = if names.len() == 1 { names.pop() } else { None };
+        self.fields = names;
+    }
+    /// Forgets the names that clients are not to know.
+    pub(crate) fn keep_names(&mut self, is_known: impl Fn(&str) -> bool) {
+        let names = self.field.take().into_iter().chain(std::mem::take(&mut self.fields));
+        self.about(names.filter(|name| is_known(name)).collect());
+    }
+    /// `{"code", "message"}`, and `field` or `fields`, and `path`, when they are known.
     pub fn to_json(&self) -> Json {
         let mut json = json!({"code": self.code, "message": self.message});
         if let Some(field) = &self.field {
             json["field"] = field.as_str().into();
+        }
+        if !self.fields.is_empty() {
+            json["fields"] = self.fields.clone().into();
         }
         if !self.path.is_empty() {
             json["path"] = self.path.clone().into();
@@ -114,8 +130,10 @@ impl fmt::Display for ClientError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         for (index, problem) in self.problems.iter().enumerate() {
             let separator = if index > 0 { "; " } else { "" };
-            let field = problem.field.iter().map(|field| format!("{field}: ")).collect::<String>();
-            write!(f, "{separator}{field}{}", problem.message)?;
+            let names: Vec<&str> =
+                problem.field.iter().chain(&problem.fields).map(String::as_str).collect();
+            let place = if names.is_empty() { String::new() } else { names.join(", ") + ": " };
+            write!(f, "{separator}{place}{}", problem.message)?;
         }
         Ok(())
     }
@@ -236,8 +254,13 @@ fn translate(error: &AshError) -> (Status, Problem) {
         }
         _ => fixed(Status::Internal, "internal", "something went wrong"),
     };
-    let field = error.get_field().map(|field| field.to_string());
-    problem.field = field.or_else(|| error.get("input")?.as_text().map(str::to_owned));
+    let text = |name: &Value| name.as_text().map(str::to_owned);
+    let named = |name: &str| error.get(name).and_then(text);
+    problem.field = named("field").or_else(|| named("input"));
+    if problem.field.is_none() {
+        let names = error.get("fields").cloned().unwrap_or_default().wrap_list();
+        problem.about(names.iter().filter_map(text).collect());
+    }
     problem.path = error.path().iter().map(Value::to_json).collect();
     (status, problem)
 }

@@ -71,6 +71,8 @@ const schema: SchemaDoc = {
 test('problems are shown at their inputs, those of the server as well', async () => {
   const answers = [
     { status: 422, body: { errors: [{ code: 'invalid', field: 'number', message: 'has already been taken' }] } },
+    // Each of them is fine without the other one, so both have to be marked.
+    { status: 422, body: { errors: [{ code: 'invalid', fields: ['number', 'total'], message: 'is not free' }] } },
     { status: 200, body: { record: { id: '1', number: 'B-2' } } },
   ];
   const sent: unknown[] = [];
@@ -114,6 +116,10 @@ test('problems are shown at their inputs, those of the server as well', async ()
   await user.type(number, 'B-2');
   expect(screen.queryByText('이미 사용 중입니다.')).toBeNull();
   await user.click(submit);
+  await waitFor(() => expect(screen.getAllByText('is not free')).toHaveLength(2));
+  expect([number, total].map((one) => one.getAttribute('aria-invalid'))).toEqual(['true', 'true']);
+
+  await user.click(submit);
   await waitFor(() => expect(done).toHaveBeenCalled());
-  expect(sent[1]).toEqual({ resource: 'Shop.Order', action: 'place', input: { number: 'B-2', total: '12.50' } });
+  expect(sent[2]).toEqual({ resource: 'Shop.Order', action: 'place', input: { number: 'B-2', total: '12.50' } });
 });

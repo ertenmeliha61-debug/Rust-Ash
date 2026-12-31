@@ -1,0 +1,9 @@
+# What `rust-analyzer scip .` says about this crate is in `index.scip`, for the tests of `src/logic/index.rs`. To write
+# it again, copy the folder to `/private/tmp/shop` first: the index has the path of the project in it. rust-analyzer
+# needs the source code of std (`rust-src`), and installs it with rustup when `RUST_SRC_PATH` does not say where it is.
+[package]
+name = "shop"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]

@@ -142,3 +142,58 @@ fn a_generated_server_compiles() {
     let output = package.ash("doctor");
     assert!(output.contains("none is set where Ash is configured: Ticket.close_old."), "{output}");
 }
+
+#[test]
+#[ignore = "slow"]
+fn what_the_tests_write_is_compared_with_the_studio() {
+    let package = Package::new("compared");
+    package.ash("install --server --example");
+    package.ash("gen resource support::Note -u id --default-actions read,create -e ets");
+    package.ash("gen resource support::Hidden -u id -e ets");
+    // The name of the function is not at the place where it is called.
+    std::fs::create_dir_all(package.root.join("tests")).unwrap();
+    let action = |way: &str| {
+        let text = format!(
+            "//! Something that a studio does not see.\n\n\
+             use crate::support::{{Note, Support}};\nuse ash::prelude::*;\n\n\
+             resource! {{\n    pub Hidden, domain: Support, data_layer: Ets;\n    \
+                 attributes {{ uuid_primary_key :id }}\n    \
+                 actions {{ action :run, :integer {{ run |_, _| {way} }} }}\n}}\n\
+             static WAYS: [fn() -> Result<i64>; 1] = [add_note];\n\
+             pub fn add_note() -> Result<i64> {{\n    ash::create_input(Note, (), opts! {{ authorize: false }})?;\n    \
+                 let _ = WAYS.len();\n    Ok(1)\n}}\n"
+        );
+        std::fs::write(package.root.join("src/support/hidden.rs"), text).unwrap();
+    };
+    action("(WAYS[0])()");
+    std::fs::write(
+        package.root.join("tests/notes.rs"),
+        "use ash::prelude::*;\nuse compared::support::Hidden;\n\n\
+         #[test]\nfn a_note_is_added() {\n    compared::config::init();\n    \
+             ash::run_action(ActionInput::for_action(Hidden, \"run\", (), ()), opts! { authorize: false }).unwrap();\n}\n",
+    )
+    .unwrap();
+
+    let test = |args: &str| {
+        let output = Command::new(env!("CARGO_BIN_EXE_cargo-ash"))
+            .args(["ash", "test"])
+            .args(args.split_whitespace())
+            .current_dir(&package.root)
+            .env("CARGO_TARGET_DIR", &package.target)
+            .output()
+            .unwrap();
+        let text =
+            String::from_utf8_lossy(&output.stdout) + String::from_utf8_lossy(&output.stderr);
+        (output.status.success(), text.into_owned())
+    };
+    let (works, text) = test("-- --test notes");
+    assert!(works, "{text}");
+    assert!(text.contains("It has written into Note, which is not shown."), "{text}");
+    assert!(!test("--strict -- --test notes").0);
+    // Without a test, nothing was compared.
+    assert!(test("-- --bin compared").1.contains("Nothing was recorded"));
+
+    action("add_note()");
+    let (works, text) = test("--strict -- --test notes");
+    assert!(works, "{text}");
+}

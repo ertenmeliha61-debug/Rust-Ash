@@ -6,6 +6,7 @@ import { Canvas, readable } from './Canvas.tsx'
 import { Icon } from './Icon.tsx'
 import { cardId, layoutData, relationsOf } from './layout/data.ts'
 import { States } from '../panels/States.tsx'
+import { UnseenMark } from './UnseenMark.tsx'
 import { useSizes } from './useSizes.tsx'
 import { useSelectable, useView, ViewContext } from './view.ts'
 import styles from './DataView.module.css'
@@ -74,7 +75,7 @@ function Fields({ fields }: { fields: Field[] }) {
   const { say, called } = useWords()
   return (
     <span className={styles['fields']}>
-      {fields.map(({ name, type, primary_key, labels, constraints, description, expression, ...field }) => (
+      {fields.map(({ name, type, primary_key, labels, constraints, description, expression, unseen, ...field }) => (
         <span key={name} className={styles['field']} data-private={!field.public || undefined}>
           <span className={styles['mark']}>{primary_key && <Icon name="key" />}</span>
           <code>{name}</code>
@@ -83,6 +84,11 @@ function Fields({ fields }: { fields: Field[] }) {
           {constraints.length > 0 && <span className={styles['more']}>{constraints.map(say).join(' · ')}</span>}
           {description && <span className={styles['more']}>{description}</span>}
           {expression && <code className={styles['more']}>{expression}</code>}
+          {unseen > 0 && (
+            <span className={styles['unseen']}>
+              <UnseenMark count={unseen} />
+            </span>
+          )}
         </span>
       ))}
     </span>
